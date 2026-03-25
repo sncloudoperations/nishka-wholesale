@@ -164,10 +164,29 @@ export default function Layout({ children }) {
       {/* Global Theme Styles */}
       <style jsx global>{`
         :root {
-          --primary-color: ${theme.primaryColor || '#1e293b'};
-          --secondary-color: ${theme.secondaryColor || '#64748b'};
+          --primary: ${theme.primaryColor || '#0f172a'};
+          --secondary: ${theme.secondaryColor || '#334155'};
+          --accent: ${theme.accent || '#6366f1'};
+          
+          --success: ${theme.success || '#10b981'};
+          --warning: ${theme.warning || '#f59e0b'};
+          --danger: ${theme.danger || '#ef4444'};
+          --info: ${theme.info || '#3b82f6'};
+          
+          --background: ${theme.background || '#fafafa'};
+          --surface: ${theme.surface || '#ffffff'};
+          
+          --text-primary: ${theme.textPrimary || '#0f172a'};
+          --text-secondary: ${theme.textSecondary || '#64748b'};
+          
+          --border: ${theme.border || '#f1f5f9'};
+          --hover: ${theme.hover || '#f8fafc'};
+          --active: ${theme.active || '#f1f5f9'};
+          
+          --primary-light: ${theme.primaryColor}20;
         }
       `}</style>
+
 
       {showNavigation && (
         <div className={`flex flex-col bg-white/95 backdrop-blur-md border-b border-gray-200 sticky top-0 z-50 transition-all duration-500 

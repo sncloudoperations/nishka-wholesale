@@ -28,18 +28,18 @@ export default function SalesPerformance() {
     if (loading) return <div className="p-20 text-center font-black text-slate-300 uppercase animate-pulse">Calculating Performance Metrics...</div>;
 
     return (
-        <div className="p-8 w-full max-w-[1920px] mx-auto min-h-screen bg-[#f8fafc]">
+        <div className="p-8 w-full max-w-[1920px] mx-auto min-h-screen" style={{ backgroundColor: 'var(--background)' }}>
             <header className="mb-12">
                 <div className="flex items-center gap-3 mb-2">
-                    <div className="w-10 h-10 rounded-2xl bg-emerald-100 flex items-center justify-center text-emerald-600">
+                    <div className="w-10 h-10 rounded-2xl flex items-center justify-center shadow-sm" style={{ backgroundColor: 'var(--success-light)', color: 'var(--success)' }}>
                         <FiTrendingUp className="text-xl" />
                     </div>
-                    <span className="text-[10px] font-black text-emerald-600 uppercase tracking-[0.4em]">Growth Intelligence</span>
+                    <span className="text-[10px] font-black uppercase tracking-[0.4em]" style={{ color: 'var(--success)' }}>Growth Intelligence</span>
                 </div>
-                <h1 className="text-5xl font-black text-slate-900 tracking-tightest mb-4">
-                    Sales <span className="text-emerald-500 italic font-light">Performance</span>
+                <h1 className="text-5xl font-black tracking-tightest mb-4" style={{ color: 'var(--text-primary)' }}>
+                    Sales <span className="italic font-light" style={{ color: 'var(--success)' }}>Performance</span>
                 </h1>
-                <p className="text-slate-400 font-bold text-xs uppercase tracking-widest max-w-2xl">
+                <p className="font-bold text-xs uppercase tracking-widest max-w-2xl" style={{ color: 'var(--text-secondary)' }}>
                     Real-time leaderboard and individual performance tracking for the CRM sales and relationship management teams.
                 </p>
             </header>
@@ -47,22 +47,23 @@ export default function SalesPerformance() {
             {/* Quick Stats Banner */}
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 mb-16">
                 {[
-                    { label: 'Total Revenue (Won)', value: `₹${performance?.totalWonValue?.toLocaleString() || 0}`, icon: FiBriefcase, color: 'text-slate-900' },
-                    { label: 'Avg. Conv. Rate', value: '18.4%', icon: FiTrendingUp, color: 'text-emerald-500' },
-                    { label: 'Active Pipeline', value: '420', icon: FiUsers, color: 'text-blue-500' },
-                    { label: 'Staff Contribution', value: performance?.staffPerformance?.length || 0, icon: FiAward, color: 'text-rose-500' },
+                    { label: 'Total Revenue (Won)', value: `₹${performance?.totalWonValue?.toLocaleString() || 0}`, icon: FiBriefcase, color: 'var(--text-primary)' },
+                    { label: 'Avg. Conv. Rate', value: '18.4%', icon: FiTrendingUp, color: 'var(--success)' },
+                    { label: 'Active Pipeline', value: '420', icon: FiUsers, color: 'var(--info)' },
+                    { label: 'Staff Contribution', value: performance?.staffPerformance?.length || 0, icon: FiAward, color: 'var(--danger)' },
                 ].map((stat, idx) => (
                     <motion.div 
                         key={idx}
                         initial={{ opacity: 0, y: 10 }}
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ delay: idx * 0.1 }}
-                        className="bg-white p-8 rounded-[2.5rem] border border-slate-100 shadow-xl shadow-slate-200/40 relative overflow-hidden"
+                        className="p-8 rounded-[2.5rem] border shadow-xl relative overflow-hidden"
+                        style={{ backgroundColor: 'var(--surface)', borderColor: 'var(--border)', boxShadow: '0 10px 25px -5px rgba(0,0,0,0.05)' }}
                     >
-                        <div className="absolute top-0 right-0 w-24 h-24 bg-slate-50 rounded-full -mr-12 -mt-12 blur-2xl"></div>
-                        <stat.icon className={`mb-4 text-2xl ${stat.color}`} />
-                        <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">{stat.label}</p>
-                        <h4 className={`text-2xl font-black ${stat.color} tracking-tight`}>{stat.value}</h4>
+                        <div className="absolute top-0 right-0 w-24 h-24 rounded-full -mr-12 -mt-12 blur-2xl opacity-30" style={{ backgroundColor: 'var(--background)' }}></div>
+                        <stat.icon className="mb-4 text-2xl" style={{ color: stat.color }} />
+                        <p className="text-[10px] font-black uppercase tracking-widest mb-1" style={{ color: 'var(--text-secondary)' }}>{stat.label}</p>
+                        <h4 className="text-2xl font-black tracking-tight" style={{ color: stat.color }}>{stat.value}</h4>
                     </motion.div>
                 ))}
             </div>
@@ -70,10 +71,10 @@ export default function SalesPerformance() {
             {/* Leaderboard Section */}
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
                 <div className="lg:col-span-8">
-                    <div className="bg-white rounded-[3rem] p-10 border border-slate-100 shadow-2xl shadow-slate-200/50">
+                    <div className="rounded-[3rem] p-10 border shadow-2xl" style={{ backgroundColor: 'var(--surface)', borderColor: 'var(--border)' }}>
                         <div className="flex items-center justify-between mb-10">
-                            <h2 className="text-2xl font-black text-slate-900 tracking-tight flex items-center gap-4 italic uppercase">
-                                <FiAward className="text-amber-500" /> Top Performers
+                            <h2 className="text-2xl font-black tracking-tight flex items-center gap-4 italic uppercase" style={{ color: 'var(--text-primary)' }}>
+                                <FiAward style={{ color: 'var(--warning)' }} /> Top Performers
                             </h2>
                         </div>
                         
@@ -84,21 +85,22 @@ export default function SalesPerformance() {
                                     initial={{ opacity: 0, x: -20 }}
                                     animate={{ opacity: 1, x: 0 }}
                                     transition={{ delay: idx * 0.1 }}
-                                    className="flex items-center gap-6 p-6 bg-slate-50/50 rounded-3xl border border-slate-100 hover:bg-white hover:shadow-xl transition-all group"
+                                    className="flex items-center gap-6 p-6 rounded-3xl border transition-all group"
+                                    style={{ backgroundColor: 'var(--background)', borderColor: 'var(--border)' }}
                                 >
-                                    <div className="w-16 h-16 rounded-2xl bg-slate-900 flex items-center justify-center text-xl font-black text-white shadow-lg group-hover:bg-emerald-500 transition-colors">
+                                    <div className="w-16 h-16 rounded-2xl flex items-center justify-center text-xl font-black text-white shadow-lg transition-colors" style={{ backgroundColor: 'var(--primary)' }}>
                                         #{idx + 1}
                                     </div>
                                     <div className="flex-1">
-                                        <h3 className="font-black text-slate-800 text-lg">{staff.name}</h3>
+                                        <h3 className="font-black text-lg" style={{ color: 'var(--text-primary)' }}>{staff.name}</h3>
                                         <div className="flex gap-4 mt-2">
-                                            <span className="text-[9px] font-black text-slate-400 uppercase tracking-widest bg-white px-2 py-0.5 rounded border border-slate-100 italic">Interactions: {staff.interactions}</span>
-                                            <span className="text-[9px] font-black text-slate-400 uppercase tracking-widest bg-white px-2 py-0.5 rounded border border-slate-100 italic">Won: {staff.dealsWon}</span>
+                                            <span className="text-[9px] font-black uppercase tracking-widest px-2 py-0.5 rounded border italic" style={{ backgroundColor: 'var(--surface)', color: 'var(--text-secondary)', borderColor: 'var(--border)' }}>Interactions: {staff.interactions}</span>
+                                            <span className="text-[9px] font-black uppercase tracking-widest px-2 py-0.5 rounded border italic" style={{ backgroundColor: 'var(--surface)', color: 'var(--text-secondary)', borderColor: 'var(--border)' }}>Won: {staff.dealsWon}</span>
                                         </div>
                                     </div>
                                     <div className="text-right">
-                                        <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest leading-none mb-1">Sales Generated</p>
-                                        <p className="text-xl font-black text-emerald-600 transition-colors group-hover:text-emerald-500">₹{staff.totalSales.toLocaleString()}</p>
+                                        <p className="text-[10px] font-black uppercase tracking-widest leading-none mb-1" style={{ color: 'var(--text-secondary)' }}>Sales Generated</p>
+                                        <p className="text-xl font-black transition-colors" style={{ color: 'var(--success)' }}>₹{staff.totalSales.toLocaleString()}</p>
                                     </div>
                                 </motion.div>
                             ))}
@@ -108,34 +110,34 @@ export default function SalesPerformance() {
 
                 <div className="lg:col-span-4 space-y-8">
                     {/* Excellence Badge */}
-                    <div className="bg-slate-900 rounded-[3.5rem] p-12 text-white relative overflow-hidden shadow-2xl text-center">
-                        <div className="absolute inset-0 bg-gradient-to-br from-emerald-600/20 to-transparent"></div>
-                        <FiStar className="mx-auto text-6xl text-amber-500 mb-6 drop-shadow-2xl" />
+                    <div className="rounded-[3.5rem] p-12 text-white relative overflow-hidden shadow-2xl text-center" style={{ backgroundColor: 'var(--primary-dark)' }}>
+                        <div className="absolute inset-0 opacity-10" style={{ backgroundColor: 'var(--success)' }}></div>
+                        <FiStar className="mx-auto text-6xl mb-6 drop-shadow-2xl" style={{ color: 'var(--warning)' }} />
                         <h3 className="text-2xl font-black italic tracking-tighter mb-4 uppercase">Excellence Club</h3>
-                        <p className="text-slate-400 font-bold text-xs leading-relaxed mb-8 uppercase tracking-widest">
+                        <p className="font-bold text-xs leading-relaxed mb-8 uppercase tracking-widest" style={{ color: 'var(--text-secondary)', opacity: 0.8 }}>
                             Exclusive tier for relationship managers exceeding ₹10M in quarterly revenue.
                         </p>
-                        <button className="px-8 py-3 bg-white text-slate-900 rounded-2xl font-black text-[10px] uppercase tracking-[0.3em] active:scale-95 transition-all w-full">View Perks</button>
+                        <button className="px-8 py-3 rounded-2xl font-black text-[10px] uppercase tracking-[0.3em] active:scale-95 transition-all w-full" style={{ backgroundColor: 'var(--surface)', color: 'var(--text-primary)' }}>View Perks</button>
                     </div>
 
                     {/* Team Metrics */}
-                    <div className="bg-white rounded-[2.5rem] p-10 border border-slate-100 shadow-xl shadow-slate-200/40">
-                        <h3 className="font-black text-slate-900 italic uppercase tracking-tighter mb-8 flex items-center gap-3">
-                            <FiCheckCircle className="text-blue-500" /> Efficiency Index
+                    <div className="rounded-[2.5rem] p-10 border shadow-xl" style={{ backgroundColor: 'var(--surface)', borderColor: 'var(--border)' }}>
+                        <h3 className="font-black italic uppercase tracking-tighter mb-8 flex items-center gap-3" style={{ color: 'var(--text-primary)' }}>
+                            <FiCheckCircle style={{ color: 'var(--info)' }} /> Efficiency Index
                         </h3>
                         <div className="space-y-8">
                             {[
-                                { label: 'Task Compliance', val: '94%', color: 'bg-emerald-500' },
-                                { label: 'Follow-up Time', val: '2.4 hrs', color: 'bg-blue-500' },
-                                { label: 'Customer Rating', val: '4.8/5.0', color: 'bg-amber-500' },
+                                { label: 'Task Compliance', val: '94%', color: 'var(--success)' },
+                                { label: 'Follow-up Time', val: '2.4 hrs', color: 'var(--info)' },
+                                { label: 'Customer Rating', val: '4.8/5.0', color: 'var(--warning)' },
                             ].map((mt, i) => (
                                 <div key={i}>
                                     <div className="flex justify-between items-end mb-2">
-                                        <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">{mt.label}</span>
-                                        <span className="text-xs font-black text-slate-700">{mt.val}</span>
+                                        <span className="text-[10px] font-black uppercase tracking-widest" style={{ color: 'var(--text-secondary)' }}>{mt.label}</span>
+                                        <span className="text-xs font-black" style={{ color: 'var(--text-primary)' }}>{mt.val}</span>
                                     </div>
-                                    <div className="w-full h-2 bg-slate-50 rounded-full overflow-hidden border border-slate-100 p-0.5 shadow-inner">
-                                        <div className={`h-full ${mt.color} rounded-full`} style={{ width: i === 0 ? '94%' : i === 1 ? '70%' : '85%' }}></div>
+                                    <div className="w-full h-2 rounded-full overflow-hidden border p-0.5 shadow-inner" style={{ backgroundColor: 'var(--background)', borderColor: 'var(--border)' }}>
+                                        <div className="h-full rounded-full transition-all duration-1000" style={{ width: i === 0 ? '94%' : i === 1 ? '70%' : '85%', backgroundColor: mt.color }}></div>
                                     </div>
                                 </div>
                             ))}

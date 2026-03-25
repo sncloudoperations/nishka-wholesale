@@ -197,9 +197,9 @@ const SearchableSelect = ({
     };
 
     const baseStyles = "w-full h-full flex items-center justify-between cursor-pointer transition-all group";
-    const standardStyles = `min-h-[38px] ${multiple ? 'py-1' : 'h-10'} bg-white border rounded-xl px-3 flex items-center ${isOpen ? 'border-primary ring-2 ring-primary/10' : 'border-slate-200 hover:border-slate-300'}`;
+    const standardStyles = `min-h-[38px] ${multiple ? 'py-1' : 'h-10'} bg-white border rounded-xl px-3 flex items-center ${isOpen ? 'ring-2' : 'hover:border-slate-300'}`;
     const gridStyles = `min-h-[24px] bg-transparent px-1 focus:bg-white ${isOpen ? 'bg-white' : ''} ${className.includes('text-right') ? 'justify-end' : ''}`;
-    const compactStyles = `min-h-[32px] bg-white border rounded-lg px-3 ${isOpen ? 'border-primary ring-2 ring-primary/10' : 'border-slate-200 hover:border-slate-300'}`;
+    const compactStyles = `min-h-[32px] bg-white border rounded-lg px-3 ${isOpen ? 'ring-2' : 'hover:border-slate-300'}`;
     const disabledStyles = "opacity-60 cursor-not-allowed bg-slate-50 border-slate-200";
 
     const containerStyle = variant === 'grid' ? gridStyles : (variant === 'compact' ? compactStyles : standardStyles);
@@ -209,6 +209,7 @@ const SearchableSelect = ({
             <div
                 onClick={() => !disabled && setIsOpen(!isOpen)}
                 className={`${baseStyles} ${containerStyle} ${disabled ? disabledStyles : ''} ${className}`}
+                style={isOpen ? { borderColor: 'var(--primary)', '--tw-ring-color': 'var(--primary-light)' } : { borderColor: 'var(--border)' }}
             >
                 {multiple ? (
                     <div className="flex flex-wrap gap-1 items-center py-0.5 max-w-[calc(100%-24px)]">
@@ -260,14 +261,20 @@ const SearchableSelect = ({
                     <div className="p-2 border-b border-slate-100 bg-slate-50">
                         <div className="relative">
                             {loading ? (
-                                <FiLoader className="absolute left-3 top-1/2 -translate-y-1/2 text-primary animate-spin" size={12} />
+                                <FiLoader className="absolute left-3 top-1/2 -translate-y-1/2 animate-spin" style={{ color: 'var(--primary)' }} size={12} />
                             ) : (
-                                <FiSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" size={12} />
+                                <FiSearch className="absolute left-3 top-1/2 -translate-y-1/2" style={{ color: 'var(--text-secondary)' }} size={12} />
                             )}
                             <input
                                 ref={inputRef}
                                 type="text"
-                                className="w-full pl-8 pr-3 py-1.5 text-xs bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-primary/20 focus:border-primary/50 transition-all font-medium"
+                                className="w-full pl-8 pr-3 py-1.5 text-xs rounded-lg focus:outline-none focus:ring-1 transition-all font-medium"
+                                style={{ 
+                                    backgroundColor: 'var(--surface)', 
+                                    borderColor: 'var(--border)', 
+                                    color: 'var(--text-primary)',
+                                    '--tw-ring-color': 'var(--primary-light)' 
+                                }}
                                 placeholder="Search..."
                                 value={searchTerm}
                                 onChange={handleSearchChange}
@@ -294,18 +301,21 @@ const SearchableSelect = ({
                                         }}
                                         className={`px-3 py-2 text-xs sm:text-sm cursor-pointer transition-all flex items-center justify-between gap-3 ${isSelected
                                             ? 'font-bold'
-                                            : 'hover:bg-slate-100 text-slate-700 font-medium'
+                                            : 'hover:bg-slate-100 font-medium'
                                             }`}
-                                        style={isSelected ? { backgroundColor: `${theme.primaryColor}12`, color: theme.primaryColor } : {}}
+                                        style={isSelected 
+                                            ? { backgroundColor: 'var(--primary-light)', color: 'var(--primary)' } 
+                                            : { color: 'var(--text-primary)' }
+                                        }
                                     >
                                         <div className="flex flex-col truncate min-w-0">
                                             <span className="truncate text-xs sm:text-[13px]">{label}</span>
-                                            {subLabel && <span className="text-[10px] text-slate-400 font-normal mt-0.5">{subLabel}</span>}
+                                            {subLabel && <span className="text-[10px] font-normal mt-0.5" style={{ color: 'var(--text-secondary)' }}>{subLabel}</span>}
                                         </div>
                                         {isSelected && (
                                             multiple
-                                                ? <div className="w-5 h-5 rounded-md flex items-center justify-center text-white text-[10px] flex-shrink-0" style={{ backgroundColor: theme.primaryColor }}>✓</div>
-                                                : <div className="w-2 h-2 rounded-full flex-shrink-0" style={{ backgroundColor: theme.primaryColor }} />
+                                                ? <div className="w-5 h-5 rounded-md flex items-center justify-center text-white text-[10px] flex-shrink-0" style={{ backgroundColor: 'var(--primary)' }}>✓</div>
+                                                : <div className="w-2 h-2 rounded-full flex-shrink-0" style={{ backgroundColor: 'var(--primary)' }} />
                                         )}
                                     </div>
                                 );

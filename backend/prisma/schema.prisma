@@ -90,6 +90,7 @@ model User {
   crmInteractions             CRMInteraction[]            @relation("InteractedStaff")
   crmReminders                CRMReminder[]               @relation("AssignedReminders")
   managedCustomers             Customer[]                  @relation("CustomerAccountManager")
+  leadHistory                 LeadHistory[]               @relation("LeadHistoryPerformer")
 }
 
 model Branch {
@@ -1179,7 +1180,7 @@ model Lead {
   email           String?
   phone           String?
   source          String?
-  status          String    @default("NEW")
+  status          String    @default("PENDING")
   assignedTo      Int?
   notes           String?
   visitedDate     DateTime?
@@ -1196,6 +1197,8 @@ model Lead {
   address         String?
   priority        String?   @default("MEDIUM")
   followUpDate    DateTime?
+  dueDate         DateTime?
+  stageId         Int?
   createdAt       DateTime  @default(now())
   updatedAt       DateTime  @updatedAt
   tasks           CRMTask[]
@@ -1204,8 +1207,29 @@ model Lead {
   branch          Branch?   @relation(fields: [branchId], references: [id])
   assignedUser    User?     @relation(fields: [assignedTo], references: [id])
   crmInteractions CRMInteraction[]
+  stage           CRMStage? @relation(fields: [stageId], references: [id])
+  history         LeadHistory[]
 
   @@index([branchId])
+}
+
+model LeadHistory {
+  id           Int      @id @default(autoincrement())
+  leadId       Int
+  action       String   // CREATED, STAGE_CHANGE, STATUS_CHANGE, NOTE_ADDED, COMPLETED, LOST
+  fromStageId  Int?
+  toStageId    Int?
+  fromStatus   String?
+  toStatus     String?
+  notes        String?
+  dueDate      DateTime?
+  performedBy  Int
+  timestamp    DateTime @default(now())
+
+  lead        Lead      @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  fromStage   CRMStage? @relation("FromStage", fields: [fromStageId], references: [id])
+  toStage     CRMStage? @relation("ToStage", fields: [toStageId], references: [id])
+  performer   User      @relation("LeadHistoryPerformer", fields: [performedBy], references: [id])
 }
 
 model CRMStage {
@@ -1217,6 +1241,9 @@ model CRMStage {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
   deals     Deal[]
+  leads     Lead[]
+  historyFrom LeadHistory[] @relation("FromStage")
+  historyTo   LeadHistory[] @relation("ToStage")
 }
 
 model Deal {

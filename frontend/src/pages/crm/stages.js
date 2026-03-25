@@ -89,11 +89,11 @@ export default function CRMStages() {
     };
 
     return (
-        <div className="p-8 w-full mx-auto">
+        <div className="p-8 w-full mx-auto min-h-screen" style={{ backgroundColor: 'var(--background)' }}>
             <div className="flex justify-between items-center mb-8">
                 <div>
-                    <h1 className="text-3xl font-black text-slate-800 tracking-tight">CRM Stage Master</h1>
-                    <p className="text-slate-500 mt-1 font-medium">Manage your sales pipeline stages</p>
+                    <h1 className="text-3xl font-black tracking-tight" style={{ color: 'var(--text-primary)' }}>CRM Stage Master</h1>
+                    <p className="mt-1 font-medium" style={{ color: 'var(--text-secondary)' }}>Manage your sales pipeline stages</p>
                 </div>
                 <button
                     onClick={() => {
@@ -101,16 +101,16 @@ export default function CRMStages() {
                         setForm({ name: '', color: 'bg-blue-500', order: stages.length, isActive: true });
                         setShowModal(true);
                     }}
-                    className="flex items-center gap-2 text-white px-5 py-3 rounded-xl font-bold transition shadow-lg active:scale-95"
-                    style={{ backgroundColor: theme.primaryColor, boxShadow: `0 10px 15px -3px ${theme.primaryColor}33` }}
+                    className="flex items-center gap-2 text-white px-5 py-3 rounded-xl font-bold transition shadow-lg active:scale-95 border-none"
+                    style={{ backgroundColor: 'var(--primary)', boxShadow: `0 10px 15px -3px var(--primary-light)` }}
                 >
                     <FiPlus /> Add Stage
                 </button>
             </div>
 
-            <div className="bg-white rounded-3xl shadow-sm border border-slate-200 overflow-hidden">
+            <div className="rounded-3xl shadow-sm border overflow-hidden" style={{ backgroundColor: 'var(--surface)', borderColor: 'var(--border)' }}>
                 <table className="w-full text-sm text-left">
-                    <thead className="bg-slate-50 text-slate-500 font-bold border-b border-slate-200 uppercase tracking-wider text-xs">
+                    <thead className="font-bold border-b uppercase tracking-wider text-xs" style={{ backgroundColor: 'var(--background)', borderColor: 'var(--border)', color: 'var(--text-secondary)' }}>
                         <tr>
                             <th className="px-6 py-5 w-20 text-center">Order</th>
                             <th className="px-6 py-5">Stage Name</th>
@@ -119,66 +119,65 @@ export default function CRMStages() {
                             <th className="px-6 py-5 text-right">Actions</th>
                         </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-100">
+                    <tbody className="divide-y" style={{ divideColor: 'var(--border)' }}>
                         {stages.map((stage, idx) => (
-                            <tr key={stage.id} className="hover:bg-slate-50/80 transition-colors group">
+                            <tr key={stage.id} className="transition-colors group hover:opacity-80">
                                 <td className="px-6 py-4 text-center">
-                                    <span className="font-mono font-bold text-slate-400">#{stage.order}</span>
+                                    <span className="font-mono font-bold" style={{ color: 'var(--text-secondary)', opacity: 0.5 }}>#{stage.order}</span>
                                 </td>
                                 <td className="px-6 py-4">
-                                    <p className="font-bold text-slate-800 text-base">{stage.name}</p>
+                                    <p className="font-bold text-base" style={{ color: 'var(--text-primary)' }}>{stage.name}</p>
                                 </td>
                                 <td className="px-6 py-4">
                                     <div className="flex items-center gap-3">
                                         <div className={`w-4 h-4 rounded-full ${stage.color} shadow-sm border border-white`}></div>
-                                        <span className="font-medium text-slate-600 uppercase text-[10px] tracking-widest">{stage.color.replace('bg-', '')}</span>
+                                        <span className="font-medium uppercase text-[10px] tracking-widest" style={{ color: 'var(--text-secondary)' }}>{stage.color.replace('bg-', '')}</span>
                                     </div>
                                 </td>
                                 <td className="px-6 py-4">
                                     {stage.isActive ? (
-                                        <span className="px-2 py-0.5 rounded-full bg-green-100 text-green-700 text-[10px] font-bold uppercase tracking-wider flex items-center gap-1 w-fit">
+                                        <span className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider flex items-center gap-1 w-fit" style={{ backgroundColor: 'var(--success-light)', color: 'var(--success)' }}>
                                             <FiCheck /> Active
                                         </span>
                                     ) : (
-                                        <span className="px-2 py-0.5 rounded-full bg-slate-100 text-slate-500 text-[10px] font-bold uppercase tracking-wider flex items-center gap-1 w-fit">
+                                        <span className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider flex items-center gap-1 w-fit" style={{ backgroundColor: 'var(--background)', color: 'var(--text-secondary)' }}>
                                             <FiX /> Inactive
                                         </span>
                                     )}
                                 </td>
                                 <td className="px-6 py-4 text-right">
                                     <div className="flex justify-end gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
-                                        <button onClick={() => handleEdit(stage)} className="p-2 text-slate-400 hover:bg-primary-light/10 rounded-lg transition-colors" style={{ color: 'inherit' }} onMouseEnter={e => e.currentTarget.style.color = theme.primaryColor} onMouseLeave={e => e.currentTarget.style.color = 'inherit'}><FiEdit2 /></button>
-                                        <button onClick={() => handleDelete(stage.id)} className="p-2 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors"><FiTrash2 /></button>
+                                        <button onClick={() => handleEdit(stage)} className="p-2 transition-colors rounded-lg" style={{ color: 'var(--text-secondary)' }} onMouseEnter={e => e.currentTarget.style.color = 'var(--primary)'} onMouseLeave={e => e.currentTarget.style.color = 'var(--text-secondary)'}><FiEdit2 /></button>
+                                        <button onClick={() => handleDelete(stage.id)} className="p-2 transition-colors rounded-lg" style={{ color: 'var(--text-secondary)' }} onMouseEnter={e => e.currentTarget.style.color = 'var(--danger)'} onMouseLeave={e => e.currentTarget.style.color = 'var(--text-secondary)'}><FiTrash2 /></button>
                                     </div>
                                 </td>
                             </tr>
                         ))}
                         {stages.length === 0 && !loading && (
-                            <tr><td colSpan="5" className="p-12 text-center text-slate-400 font-medium">No stages configured. Add your first stage to start managing your pipeline.</td></tr>
+                            <tr><td colSpan="5" className="p-12 text-center font-medium" style={{ color: 'var(--text-secondary)' }}>No stages configured. Add your first stage to start managing your pipeline.</td></tr>
                         )}
                         {loading && (
-                            <tr><td colSpan="5" className="p-12 text-center text-slate-400 font-medium animate-pulse">Loading stages...</td></tr>
+                            <tr><td colSpan="5" className="p-12 text-center font-medium animate-pulse" style={{ color: 'var(--text-secondary)' }}>Loading stages...</td></tr>
                         )}
                     </tbody>
                 </table>
             </div>
 
-            {/* Modal */}
             {showModal && (
                 <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-md">
-                    <div className="bg-white rounded-3xl shadow-2xl w-full max-w-md overflow-hidden animate-in fade-in zoom-in duration-200">
-                        <div className="p-6 border-b border-slate-100 bg-slate-50/50 flex justify-between items-center">
-                            <h2 className="text-xl font-black text-slate-800">{editingId ? 'Edit Stage' : 'New Stage'}</h2>
-                            <button onClick={() => setShowModal(false)} className="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-400 hover:text-slate-600 font-bold transition-colors">✕</button>
+                    <div className="rounded-3xl shadow-2xl w-full max-w-md overflow-hidden animate-in fade-in zoom-in duration-200 border" style={{ backgroundColor: 'var(--surface)', borderColor: 'var(--border)' }}>
+                        <div className="p-6 border-b flex justify-between items-center" style={{ backgroundColor: 'var(--background)', borderColor: 'var(--border)' }}>
+                            <h2 className="text-xl font-black" style={{ color: 'var(--text-primary)' }}>{editingId ? 'Edit Stage' : 'New Stage'}</h2>
+                            <button onClick={() => setShowModal(false)} className="w-8 h-8 rounded-full flex items-center justify-center transition-colors border" style={{ backgroundColor: 'var(--background)', borderColor: 'var(--border)', color: 'var(--text-secondary)' }}>✕</button>
                         </div>
                         <form onSubmit={handleSubmit} className="p-8 space-y-6">
                             <div>
-                                <label className="block text-xs font-bold text-slate-400 uppercase mb-2 ml-1">Stage Name</label>
-                                <input required className="input w-full bg-slate-50 border-slate-200 focus:bg-white focus:ring-4 focus:ring-primary/10 transition-all font-bold" value={form.name} onChange={e => setForm({ ...form, name: e.target.value })} placeholder="e.g. Negotiation" />
+                                <label className="block text-xs font-bold uppercase mb-2 ml-1" style={{ color: 'var(--text-secondary)' }}>Stage Name</label>
+                                <input required className="input w-full border-none focus:ring-4 transition-all font-bold" style={{ backgroundColor: 'var(--background)', color: 'var(--text-primary)', '--tw-ring-color': 'var(--primary-light)' }} value={form.name} onChange={e => setForm({ ...form, name: e.target.value })} placeholder="e.g. Negotiation" />
                             </div>
 
                             <div>
-                                <label className="block text-xs font-bold text-slate-400 uppercase mb-3 ml-1">Pipeline Theme Color</label>
+                                <label className="block text-xs font-bold uppercase mb-3 ml-1" style={{ color: 'var(--text-secondary)' }}>Pipeline Theme Color</label>
                                 <div className="grid grid-cols-7 gap-3">
                                     {colors.map((c) => (
                                         <button
@@ -194,30 +193,30 @@ export default function CRMStages() {
 
                             <div className="grid grid-cols-2 gap-6">
                                 <div>
-                                    <label className="block text-xs font-bold text-slate-400 uppercase mb-2 ml-1">Display Order</label>
-                                    <input type="number" required className="input w-full bg-slate-50 border-slate-200 focus:bg-white font-bold" value={form.order} onChange={e => setForm({ ...form, order: e.target.value })} />
+                                    <label className="block text-xs font-bold uppercase mb-2 ml-1" style={{ color: 'var(--text-secondary)' }}>Display Order</label>
+                                    <input type="number" required className="input w-full border-none font-bold" style={{ backgroundColor: 'var(--background)', color: 'var(--text-primary)' }} value={form.order} onChange={e => setForm({ ...form, order: e.target.value })} />
                                 </div>
                                 <div>
-                                    <label className="block text-xs font-bold text-slate-400 uppercase mb-2 ml-1">Visible in CRM</label>
+                                    <label className="block text-xs font-bold uppercase mb-2 ml-1" style={{ color: 'var(--text-secondary)' }}>Visible in CRM</label>
                                     <div className="flex items-center gap-3 mt-2">
                                         <button
                                             type="button"
                                             onClick={() => setForm({ ...form, isActive: !form.isActive })}
                                             className="relative inline-flex h-6 w-11 items-center rounded-full transition-colors"
-                                            style={{ backgroundColor: form.isActive ? theme.primaryColor : '#e2e8f0' }}
+                                            style={{ backgroundColor: form.isActive ? 'var(--primary)' : 'var(--border)' }}
                                         >
                                             <span className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${form.isActive ? 'translate-x-6' : 'translate-x-1'}`} />
                                         </button>
-                                        <span className="text-sm font-bold text-slate-600">{form.isActive ? 'Online' : 'Hidden'}</span>
+                                        <span className="text-sm font-bold" style={{ color: 'var(--text-secondary)' }}>{form.isActive ? 'Online' : 'Hidden'}</span>
                                     </div>
                                 </div>
                             </div>
 
                              <div className="pt-4 flex gap-3">
-                                <button type="submit" className="flex-1 text-white py-4 rounded-2xl font-black text-lg transition shadow-xl active:scale-[0.98]" style={{ backgroundColor: theme.primaryColor, boxShadow: `0 20px 25px -5px ${theme.primaryColor}33` }}>
+                                <button type="submit" className="flex-1 text-white py-4 rounded-2xl font-black text-lg transition shadow-xl active:scale-[0.98] border-none" style={{ backgroundColor: 'var(--primary)', boxShadow: `0 20px 25px -5px var(--primary-light)` }}>
                                     {editingId ? 'Update Stage' : 'Create Stage'}
                                 </button>
-                                <button type="button" onClick={() => setShowModal(false)} className="px-6 bg-slate-100 text-slate-600 py-4 rounded-2xl font-bold hover:bg-slate-200 transition">
+                                <button type="button" onClick={() => setShowModal(false)} className="px-6 py-4 rounded-2xl font-bold transition border-none" style={{ backgroundColor: 'var(--background)', color: 'var(--text-secondary)' }}>
                                     Exit
                                 </button>
                             </div>
@@ -225,6 +224,7 @@ export default function CRMStages() {
                     </div>
                 </div>
             )}
+
         </div>
     );
 }

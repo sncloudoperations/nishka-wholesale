@@ -103,25 +103,33 @@ export default function InteractionLogs() {
 
     const getTypeIcon = (type) => {
         switch (type) {
-            case 'CALL': return <FiPhone className="text-blue-500" />;
-            case 'EMAIL': return <FiMail className="text-amber-500" />;
-            case 'VISIT': return <FiMapPin className="text-rose-500" />;
-            case 'WHATSAPP': return <FiMessageSquare className="text-emerald-500" />;
-            default: return <FiClock className="text-slate-400" />;
+            case 'CALL': return <FiPhone style={{ color: 'var(--info)' }} />;
+            case 'EMAIL': return <FiMail style={{ color: 'var(--warning)' }} />;
+            case 'VISIT': return <FiMapPin style={{ color: 'var(--danger)' }} />;
+            case 'WHATSAPP': return <FiMessageSquare style={{ color: 'var(--success)' }} />;
+            default: return <FiClock style={{ color: 'var(--text-secondary)' }} />;
         }
     };
 
     const ViewToggle = () => (
-        <div className="flex bg-slate-100 p-1 rounded-xl items-center">
+        <div className="flex p-1 rounded-xl items-center" style={{ backgroundColor: 'var(--background)' }}>
             <button 
                 onClick={() => setViewMode('card')}
-                className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${viewMode === 'card' ? 'bg-white text-primary shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}
+                className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${viewMode === 'card' ? 'shadow-sm' : ''}`}
+                style={viewMode === 'card' 
+                    ? { backgroundColor: 'var(--surface)', color: 'var(--primary)' } 
+                    : { color: 'var(--text-secondary)' }
+                }
             >
                 Card
             </button>
             <button 
                 onClick={() => setViewMode('grid')}
-                className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${viewMode === 'grid' ? 'bg-white text-primary shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}
+                className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${viewMode === 'grid' ? 'shadow-sm' : ''}`}
+                style={viewMode === 'grid' 
+                    ? { backgroundColor: 'var(--surface)', color: 'var(--primary)' } 
+                    : { color: 'var(--text-secondary)' }
+                }
             >
                 Grid
             </button>
@@ -129,28 +137,29 @@ export default function InteractionLogs() {
     );
 
     const FilterSection = () => (
-        <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm mb-6">
+        <div className="p-4 rounded-xl border shadow-sm mb-6" style={{ backgroundColor: 'var(--surface)', borderColor: 'var(--border)' }}>
             <div className="grid grid-cols-1 md:grid-cols-6 gap-4 items-end">
                 <div className="col-span-1 md:col-span-2 relative">
-                    <FiSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+                    <FiSearch className="absolute left-3 top-1/2 -translate-y-1/2" style={{ color: 'var(--text-secondary)' }} />
                     <input 
                         type="text" 
                         placeholder="Search notes or customer..." 
-                        className="w-full bg-slate-50 border border-slate-100 rounded-xl pl-9 p-2.5 text-xs font-bold" 
+                        className="w-full border rounded-xl pl-9 p-2.5 text-xs font-bold focus:outline-none focus:ring-2" 
+                        style={{ backgroundColor: 'var(--background)', borderColor: 'var(--border)', color: 'var(--text-primary)', '--tw-ring-color': 'var(--primary-light)' }}
                         value={filters.searchTerm} 
                         onChange={e => setFilters({ ...filters, searchTerm: e.target.value })} 
                     />
                 </div>
                 <div>
-                    <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2 block">Staff</label>
-                    <select className="w-full bg-slate-50 border border-slate-100 rounded-xl p-2.5 text-xs font-bold" value={filters.staffId} onChange={e => setFilters({ ...filters, staffId: e.target.value })}>
+                    <label className="text-[10px] font-black uppercase tracking-widest mb-2 block" style={{ color: 'var(--text-secondary)' }}>Staff</label>
+                    <select className="w-full border rounded-xl p-2.5 text-xs font-bold" style={{ backgroundColor: 'var(--background)', borderColor: 'var(--border)', color: 'var(--text-primary)' }} value={filters.staffId} onChange={e => setFilters({ ...filters, staffId: e.target.value })}>
                         <option value="">All Staff</option>
                         {staff.map(s => <option key={s.id} value={s.id}>{s.name || s.username}</option>)}
                     </select>
                 </div>
                 <div>
-                    <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2 block">Channel</label>
-                    <select className="w-full bg-slate-50 border border-slate-100 rounded-xl p-2.5 text-xs font-bold" value={filters.type} onChange={e => setFilters({ ...filters, type: e.target.value })}>
+                    <label className="text-[10px] font-black uppercase tracking-widest mb-2 block" style={{ color: 'var(--text-secondary)' }}>Channel</label>
+                    <select className="w-full border rounded-xl p-2.5 text-xs font-bold" style={{ backgroundColor: 'var(--background)', borderColor: 'var(--border)', color: 'var(--text-primary)' }} value={filters.type} onChange={e => setFilters({ ...filters, type: e.target.value })}>
                         <option value="ALL">All Channels</option>
                         <option value="CALL">Call</option>
                         <option value="EMAIL">Email</option>
@@ -159,33 +168,42 @@ export default function InteractionLogs() {
                     </select>
                 </div>
                 <div>
-                    <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2 block">Date</label>
-                    <input type="date" className="w-full bg-slate-50 border border-slate-100 rounded-xl p-2.5 text-xs font-bold" value={filters.fromDate} onChange={e => setFilters({ ...filters, fromDate: e.target.value, toDate: e.target.value })} />
+                    <label className="text-[10px] font-black uppercase tracking-widest mb-2 block" style={{ color: 'var(--text-secondary)' }}>Date</label>
+                    <input type="date" className="w-full border rounded-xl p-2.5 text-xs font-bold" style={{ backgroundColor: 'var(--background)', borderColor: 'var(--border)', color: 'var(--text-primary)' }} value={filters.fromDate} onChange={e => setFilters({ ...filters, fromDate: e.target.value, toDate: e.target.value })} />
                 </div>
-                <button onClick={() => setFilters({ fromDate: today, toDate: today, staffId: '', type: 'ALL', searchTerm: '' })} className="px-4 py-2.5 bg-slate-50 text-slate-400 hover:bg-slate-100 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all">Reset</button>
+                <button 
+                    onClick={() => setFilters({ fromDate: today, toDate: today, staffId: '', type: 'ALL', searchTerm: '' })} 
+                    className="px-4 py-2.5 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all border"
+                    style={{ backgroundColor: 'var(--background)', color: 'var(--text-secondary)', borderColor: 'var(--border)' }}
+                >
+                    Reset
+                </button>
             </div>
         </div>
     );
 
     return (
-        <div className={`p-6 w-full mx-auto max-w-full bg-slate-50 min-h-screen ${isFullScreen ? 'fixed inset-0 z-[1000] overflow-y-auto' : ''}`}>
+        <div className={`p-6 w-full mx-auto max-w-full min-h-screen ${isFullScreen ? 'fixed inset-0 z-[1000] overflow-y-auto' : ''}`} style={{ backgroundColor: 'var(--background)' }}>
             <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-6">
                 <div>
-                    <h1 className="text-2xl font-black text-slate-800 tracking-tightest">Interaction <span className="text-primary italic font-light" style={{ color: theme.primaryColor }}>Audit</span></h1>
-                    <p className="text-slate-500 text-sm font-medium uppercase tracking-widest text-[10px]">Communication touchpoint tracking system</p>
+                    <h1 className="text-2xl font-black tracking-tightest" style={{ color: 'var(--text-primary)' }}>Interaction <span className="italic font-light" style={{ color: 'var(--primary)' }}>Audit</span></h1>
+                    <p className="text-sm font-medium uppercase tracking-widest text-[10px]" style={{ color: 'var(--text-secondary)' }}>Communication touchpoint tracking system</p>
                 </div>
                 <div className="flex items-center gap-3">
                     <button 
                         onClick={() => setIsFullScreen(!isFullScreen)}
-                        className="p-3 bg-white border border-slate-200 rounded-xl text-slate-500 hover:text-primary transition shadow-sm"
+                        className="p-3 border rounded-xl transition shadow-sm"
+                        style={{ backgroundColor: 'var(--surface)', borderColor: 'var(--border)', color: 'var(--text-secondary)' }}
+                        onMouseEnter={e => e.currentTarget.style.color = 'var(--primary)'}
+                        onMouseLeave={e => e.currentTarget.style.color = 'var(--text-secondary)'}
                     >
                         {isFullScreen ? <FiMinimize size={20} /> : <FiMaximize size={20} />}
                     </button>
                     <ViewToggle />
                     <button
                         onClick={() => setShowModal(true)}
-                        className="btn shadow-lg text-white font-bold"
-                        style={{ backgroundColor: theme.primaryColor }}
+                        className="px-5 py-2.5 text-white font-bold rounded-xl shadow-lg transition-all active:scale-95 border-none"
+                        style={{ backgroundColor: 'var(--primary)', boxShadow: `0 10px 15px -3px var(--primary-light)` }}
                     >
                         <FiPlus size={18} /> Log Interaction
                     </button>
@@ -205,50 +223,65 @@ export default function InteractionLogs() {
                                     key={ix.id}
                                     initial={{ opacity: 0, y: 10 }}
                                     animate={{ opacity: 1, y: 0 }}
-                                    className="bg-white rounded-[1.5rem] border border-slate-100 shadow-sm hover:shadow-md transition-all overflow-hidden flex flex-col group"
+                                    className="rounded-[1.5rem] border shadow-sm transition-all overflow-hidden flex flex-col group"
+                                    style={{ backgroundColor: 'var(--surface)', borderColor: 'var(--border)' }}
+                                    onMouseEnter={e => e.currentTarget.style.boxShadow = 'var(--shadow-lg)'}
+                                    onMouseLeave={e => e.currentTarget.style.boxShadow = 'var(--shadow-sm)'}
                                 >
                                     <div className="p-4 flex-1">
                                         <div className="flex justify-between items-start mb-4">
                                             <div className="flex items-center gap-3">
-                                                <div className="w-10 h-10 rounded-2xl bg-slate-50 flex items-center justify-center shadow-inner group-hover:bg-primary/5 transition-colors">
+                                                <div className="w-10 h-10 rounded-2xl flex items-center justify-center shadow-inner transition-colors" style={{ backgroundColor: 'var(--background)' }}>
                                                     {getTypeIcon(ix.type)}
                                                 </div>
                                                 <div className="min-w-0">
-                                                    <h3 className="font-black text-slate-900 text-sm truncate tracking-tight">{ix.customer?.name || 'Walk-in'}</h3>
+                                                    <h3 className="font-black text-sm truncate tracking-tight" style={{ color: 'var(--text-primary)' }}>{ix.customer?.name || 'Walk-in'}</h3>
                                                     <div className="flex items-center gap-2">
-                                                        <span className="text-[8px] font-black text-slate-400 uppercase tracking-widest px-1.5 py-0.5 bg-slate-50 rounded border border-slate-100">{ix.type}</span>
+                                                        <span className="text-[8px] font-black uppercase tracking-widest px-1.5 py-0.5 rounded border" style={{ color: 'var(--text-secondary)', backgroundColor: 'var(--background)', borderColor: 'var(--border)' }}>{ix.type}</span>
                                                     </div>
                                                 </div>
                                             </div>
                                             <button 
                                                 onClick={() => handleDelete(ix.id)}
-                                                className="p-2 text-rose-300 hover:text-rose-500 hover:bg-rose-50 rounded-xl transition-all opacity-0 group-hover:opacity-100"
+                                                className="p-2 transition-all opacity-0 group-hover:opacity-100 rounded-xl"
+                                                style={{ color: 'var(--danger-light)' }}
+                                                onMouseEnter={e => {
+                                                    e.currentTarget.style.color = 'var(--danger)';
+                                                    e.currentTarget.style.backgroundColor = 'var(--danger-light)';
+                                                }}
+                                                onMouseLeave={e => {
+                                                    e.currentTarget.style.color = 'var(--danger-light)';
+                                                    e.currentTarget.style.backgroundColor = 'transparent';
+                                                }}
                                             >
                                                 <FiTrash2 size={14} />
                                             </button>
                                         </div>
 
-                                        <p className="text-xs text-slate-600 font-medium leading-relaxed mb-4 line-clamp-3">
+                                        <p className="text-xs font-medium leading-relaxed mb-4 line-clamp-3" style={{ color: 'var(--text-secondary)' }}>
                                             {ix.notes || 'No notes recorded.'}
                                         </p>
 
-                                        <div className="grid grid-cols-2 gap-2 pt-4 border-t border-slate-50 text-[9px] font-black text-slate-400 uppercase tracking-widest">
+                                        <div className="grid grid-cols-2 gap-2 pt-4 border-t text-[9px] font-black uppercase tracking-widest" style={{ borderColor: 'var(--border)' }}>
                                             <div>
-                                                <p className="mb-1 text-slate-300">Staff</p>
-                                                <p className="text-slate-600 truncate">{ix.staff?.name || 'System'}</p>
+                                                <p className="mb-1" style={{ color: 'var(--text-secondary)', opacity: 0.6 }}>Staff</p>
+                                                <p className="truncate" style={{ color: 'var(--text-primary)' }}>{ix.staff?.name || 'System'}</p>
                                             </div>
                                             <div>
-                                                <p className="mb-1 text-slate-300">Timestamp</p>
-                                                <p className="text-slate-600">{new Date(ix.createdAt).toLocaleDateString()}</p>
+                                                <p className="mb-1" style={{ color: 'var(--text-secondary)', opacity: 0.6 }}>Timestamp</p>
+                                                <p style={{ color: 'var(--text-primary)' }}>{new Date(ix.createdAt).toLocaleDateString()}</p>
                                             </div>
                                         </div>
                                     </div>
 
-                                    <div className="px-4 py-3 bg-slate-50 border-t border-slate-100 flex items-center justify-end">
+                                    <div className="px-4 py-3 border-t flex items-center justify-end" style={{ backgroundColor: 'var(--background)', borderColor: 'var(--border)' }}>
                                         {ix.customerId && (
                                             <button 
                                                 onClick={() => window.open(`/crm/customer-360/${ix.customerId}`, '_blank')}
-                                                className="p-2 text-blue-500 hover:bg-blue-50 rounded-xl transition"
+                                                className="p-2 transition rounded-xl"
+                                                style={{ color: 'var(--info)' }}
+                                                onMouseEnter={e => e.currentTarget.style.backgroundColor = 'var(--info-light)'}
+                                                onMouseLeave={e => e.currentTarget.style.backgroundColor = 'transparent'}
                                                 title="View 360"
                                             >
                                                 <FiActivity size={16} />
@@ -259,40 +292,52 @@ export default function InteractionLogs() {
                             ))}
                         </div>
                     ) : (
-                        <div className="bg-white rounded-[2rem] border border-slate-100 shadow-xl overflow-hidden">
+                        <div className="rounded-[2rem] border shadow-xl overflow-hidden" style={{ backgroundColor: 'var(--surface)', borderColor: 'var(--border)' }}>
                             <div className="overflow-x-auto">
                                 <table className="w-full text-left border-collapse">
                                     <thead>
-                                        <tr className="bg-slate-50 border-b border-slate-100">
-                                            <th className="px-6 py-4 text-[10px] font-black text-slate-400 uppercase tracking-widest">Customer</th>
-                                            <th className="px-6 py-4 text-[10px] font-black text-slate-400 uppercase tracking-widest">Channel</th>
-                                            <th className="px-6 py-4 text-[10px] font-black text-slate-400 uppercase tracking-widest">Staff</th>
-                                            <th className="px-6 py-4 text-[10px] font-black text-slate-400 uppercase tracking-widest">Notes</th>
-                                            <th className="px-6 py-4 text-[10px] font-black text-slate-400 uppercase tracking-widest">Date</th>
-                                            <th className="px-6 py-4 text-[10px] font-black text-slate-400 uppercase tracking-widest text-right">Actions</th>
+                                        <tr className="border-b" style={{ backgroundColor: 'var(--background)', borderColor: 'var(--border)' }}>
+                                            <th className="px-6 py-4 text-[10px] font-black uppercase tracking-widest" style={{ color: 'var(--text-secondary)' }}>Customer</th>
+                                            <th className="px-6 py-4 text-[10px] font-black uppercase tracking-widest" style={{ color: 'var(--text-secondary)' }}>Channel</th>
+                                            <th className="px-6 py-4 text-[10px] font-black uppercase tracking-widest" style={{ color: 'var(--text-secondary)' }}>Staff</th>
+                                            <th className="px-6 py-4 text-[10px] font-black uppercase tracking-widest" style={{ color: 'var(--text-secondary)' }}>Notes</th>
+                                            <th className="px-6 py-4 text-[10px] font-black uppercase tracking-widest" style={{ color: 'var(--text-secondary)' }}>Date</th>
+                                            <th className="px-6 py-4 text-[10px] font-black uppercase tracking-widest text-right" style={{ color: 'var(--text-secondary)' }}>Actions</th>
                                         </tr>
                                     </thead>
-                                    <tbody className="divide-y divide-slate-50">
+                                    <tbody className="divide-y" style={{ divideColor: 'var(--border)' }}>
                                         {interactions.map(ix => (
-                                            <tr key={ix.id} className="hover:bg-slate-50/50 transition-colors group">
-                                                <td className="px-6 py-4 font-bold text-slate-800 text-sm whitespace-nowrap">{ix.customer?.name || 'N/A'}</td>
-                                                <td className="px-6 py-4 whitespace-nowrap"><span className="text-[10px] font-black px-2 py-0.5 bg-slate-100 rounded-full border border-slate-200">{ix.type}</span></td>
-                                                <td className="px-6 py-4 text-sm font-bold text-slate-600 whitespace-nowrap">{ix.staff?.name || 'System'}</td>
-                                                <td className="px-6 py-4 text-xs font-medium text-slate-500 max-w-[300px] truncate">{ix.notes}</td>
-                                                <td className="px-6 py-4 text-xs font-bold text-slate-600 whitespace-nowrap">{new Date(ix.createdAt).toLocaleString()}</td>
+                                            <tr key={ix.id} className="transition-colors group hover:opacity-80" style={{ backgroundColor: 'transparent' }}>
+                                                <td className="px-6 py-4 font-bold text-sm whitespace-nowrap" style={{ color: 'var(--text-primary)' }}>{ix.customer?.name || 'N/A'}</td>
+                                                <td className="px-6 py-4 whitespace-nowrap"><span className="text-[10px] font-black px-2 py-0.5 rounded-full border" style={{ backgroundColor: 'var(--background)', color: 'var(--text-primary)', borderColor: 'var(--border)' }}>{ix.type}</span></td>
+                                                <td className="px-6 py-4 text-sm font-bold whitespace-nowrap" style={{ color: 'var(--text-secondary)' }}>{ix.staff?.name || 'System'}</td>
+                                                <td className="px-6 py-4 text-xs font-medium max-w-[300px] truncate" style={{ color: 'var(--text-secondary)' }}>{ix.notes}</td>
+                                                <td className="px-6 py-4 text-xs font-bold whitespace-nowrap" style={{ color: 'var(--text-secondary)' }}>{new Date(ix.createdAt).toLocaleString()}</td>
                                                 <td className="px-6 py-4 text-right">
                                                     <div className="flex justify-end gap-2">
                                                         {ix.customerId && (
                                                             <button 
                                                                 onClick={() => window.open(`/crm/customer-360/${ix.customerId}`, '_blank')}
-                                                                className="p-2 text-blue-400 hover:text-blue-600 rounded-xl"
+                                                                className="p-2 transition rounded-xl"
+                                                                style={{ color: 'var(--info)' }}
+                                                                onMouseEnter={e => e.currentTarget.style.backgroundColor = 'var(--info-light)'}
+                                                                onMouseLeave={e => e.currentTarget.style.backgroundColor = 'transparent'}
                                                             >
                                                                 <FiActivity size={16} />
                                                             </button>
                                                         )}
                                                         <button 
                                                             onClick={() => handleDelete(ix.id)}
-                                                            className="p-2 text-rose-300 hover:text-rose-500 rounded-xl"
+                                                            className="p-2 transition rounded-xl"
+                                                            style={{ color: 'var(--danger-light)' }}
+                                                            onMouseEnter={e => {
+                                                                e.currentTarget.style.color = 'var(--danger)';
+                                                                e.currentTarget.style.backgroundColor = 'var(--danger-light)';
+                                                            }}
+                                                            onMouseLeave={e => {
+                                                                e.currentTarget.style.color = 'var(--danger-light)';
+                                                                e.currentTarget.style.backgroundColor = 'transparent';
+                                                            }}
                                                         >
                                                             <FiTrash2 size={16} />
                                                         </button>
@@ -323,24 +368,26 @@ export default function InteractionLogs() {
                             initial={{ opacity: 0, scale: 0.9, y: 20 }}
                             animate={{ opacity: 1, scale: 1, y: 0 }}
                             exit={{ opacity: 0, scale: 0.9, y: 20 }}
-                            className="bg-white rounded-[2.5rem] shadow-2xl w-full max-w-lg overflow-hidden border border-slate-100"
+                            className="rounded-[2.5rem] shadow-2xl w-full max-w-lg overflow-hidden border"
+                            style={{ backgroundColor: 'var(--surface)', borderColor: 'var(--border)' }}
                         >
-                            <div className="p-8 border-b border-slate-100 bg-slate-50/50 flex justify-between items-center">
+                            <div className="p-8 border-b flex justify-between items-center" style={{ backgroundColor: 'var(--background)', borderColor: 'var(--border)' }}>
                                 <div>
-                                    <h2 className="text-2xl font-black text-slate-900 tracking-tight">Log Interaction</h2>
-                                    <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mt-1">Record a new communication touchpoint</p>
+                                    <h2 className="text-2xl font-black tracking-tight" style={{ color: 'var(--text-primary)' }}>Log Interaction</h2>
+                                    <p className="text-[10px] font-black uppercase tracking-widest mt-1" style={{ color: 'var(--text-secondary)' }}>Record a new communication touchpoint</p>
                                 </div>
-                                <button onClick={() => setShowModal(false)} className="w-10 h-10 rounded-xl bg-white border border-slate-100 flex items-center justify-center text-slate-400 hover:text-rose-500 transition-all shadow-sm">
+                                <button onClick={() => setShowModal(false)} className="w-10 h-10 rounded-xl flex items-center justify-center transition-all shadow-sm border" style={{ backgroundColor: 'var(--surface)', borderColor: 'var(--border)', color: 'var(--text-secondary)' }}>
                                     X
                                 </button>
                             </div>
                             
                             <form onSubmit={handleSubmit} className="p-8 space-y-6">
                                 <div>
-                                    <label className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] mb-2 block">Customer</label>
+                                    <label className="text-[10px] font-black uppercase tracking-[0.2em] mb-2 block" style={{ color: 'var(--text-secondary)' }}>Customer</label>
                                     <select 
                                         required 
-                                        className="w-full bg-slate-50 border border-slate-100 rounded-2xl p-4 font-bold text-slate-700 focus:outline-none focus:ring-4 focus:ring-primary/5 transition-all appearance-none"
+                                        className="w-full border rounded-2xl p-4 font-bold focus:outline-none focus:ring-4 transition-all appearance-none"
+                                        style={{ backgroundColor: 'var(--background)', borderColor: 'var(--border)', color: 'var(--text-primary)', '--tw-ring-color': 'var(--primary-light)' }}
                                         value={form.customerId}
                                         onChange={e => setForm({ ...form, customerId: e.target.value })}
                                     >
@@ -353,10 +400,11 @@ export default function InteractionLogs() {
 
                                 <div className="grid grid-cols-2 gap-4">
                                     <div>
-                                        <label className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] mb-2 block">Channel</label>
+                                        <label className="text-[10px] font-black uppercase tracking-[0.2em] mb-2 block" style={{ color: 'var(--text-secondary)' }}>Channel</label>
                                         <select 
                                             required 
-                                            className="w-full bg-slate-50 border border-slate-100 rounded-2xl p-4 font-bold text-slate-700 focus:outline-none focus:ring-4 focus:ring-primary/5 transition-all text-sm"
+                                            className="w-full border rounded-2xl p-4 font-bold focus:outline-none focus:ring-4 transition-all text-sm"
+                                            style={{ backgroundColor: 'var(--background)', borderColor: 'var(--border)', color: 'var(--text-primary)', '--tw-ring-color': 'var(--primary-light)' }}
                                             value={form.type}
                                             onChange={e => setForm({ ...form, type: e.target.value })}
                                         >
@@ -368,10 +416,11 @@ export default function InteractionLogs() {
                                         </select>
                                     </div>
                                     <div>
-                                        <label className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] mb-2 block">Logged By</label>
+                                        <label className="text-[10px] font-black uppercase tracking-[0.2em] mb-2 block" style={{ color: 'var(--text-secondary)' }}>Logged By</label>
                                         <select 
                                             required 
-                                            className="w-full bg-slate-50 border border-slate-100 rounded-2xl p-4 font-bold text-slate-700 focus:outline-none focus:ring-4 focus:ring-primary/5 transition-all text-sm"
+                                            className="w-full border rounded-2xl p-4 font-bold focus:outline-none focus:ring-4 transition-all text-sm"
+                                            style={{ backgroundColor: 'var(--background)', borderColor: 'var(--border)', color: 'var(--text-primary)', '--tw-ring-color': 'var(--primary-light)' }}
                                             value={form.staffId}
                                             onChange={e => setForm({ ...form, staffId: e.target.value })}
                                         >
@@ -384,11 +433,12 @@ export default function InteractionLogs() {
                                 </div>
 
                                 <div>
-                                    <label className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] mb-2 block">Interaction Notes</label>
+                                    <label className="text-[10px] font-black uppercase tracking-[0.2em] mb-2 block" style={{ color: 'var(--text-secondary)' }}>Interaction Notes</label>
                                     <textarea 
                                         required 
                                         placeholder="Add details about the conversation..."
-                                        className="w-full bg-slate-50 border border-slate-100 rounded-2xl p-4 font-bold text-slate-700 focus:outline-none focus:ring-4 focus:ring-primary/5 transition-all h-32"
+                                        className="w-full border rounded-2xl p-4 font-bold focus:outline-none focus:ring-4 transition-all h-32"
+                                        style={{ backgroundColor: 'var(--background)', borderColor: 'var(--border)', color: 'var(--text-primary)', '--tw-ring-color': 'var(--primary-light)' }}
                                         value={form.notes}
                                         onChange={e => setForm({ ...form, notes: e.target.value })}
                                     ></textarea>
@@ -396,8 +446,8 @@ export default function InteractionLogs() {
 
                                 <button 
                                     type="submit" 
-                                    className="w-full py-5 bg-slate-900 text-white rounded-2xl font-black uppercase text-xs tracking-[0.3em] shadow-2xl shadow-slate-900/40 hover:bg-primary transition-all active:scale-95 mt-4"
-                                    style={{ backgroundColor: theme.primaryColor }}
+                                    className="w-full py-5 text-white rounded-2xl font-black uppercase text-xs tracking-[0.3em] shadow-2xl transition-all active:scale-95 mt-4 border-none"
+                                    style={{ backgroundColor: 'var(--primary)', boxShadow: `0 10px 15px -3px var(--primary-light)` }}
                                 >
                                     Save Interaction Log
                                 </button>

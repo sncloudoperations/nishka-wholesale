@@ -105,18 +105,21 @@ export default function FeedbackModal({ isOpen, onClose, sale, onSave, editingFe
                     className="bg-white rounded-2xl shadow-xl w-full max-w-lg overflow-hidden border border-slate-100 flex flex-col"
                 >
                     {/* Header - Matching visits.js Entry Modal */}
-                    <div className="px-6 py-4 border-b border-slate-100 bg-slate-50 flex justify-between items-center">
+                    <div className="px-6 py-4 border-b flex justify-between items-center" style={{ backgroundColor: 'var(--background)', borderColor: 'var(--border)' }}>
                         <div>
-                            <h2 className="text-xl font-bold text-slate-800 uppercase tracking-tight">
+                            <h2 className="text-xl font-bold uppercase tracking-tight" style={{ color: 'var(--text-primary)' }}>
                                 {editingFeedback ? 'Update Feedback' : 'Collect Feedback'}
                             </h2>
-                            <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-0.5">
+                            <p className="text-[10px] font-bold uppercase tracking-widest mt-0.5" style={{ color: 'var(--text-secondary)' }}>
                                 Customer: {sale?.customer?.name || editingFeedback?.customer?.name || 'Walk-in'}
                             </p>
                         </div>
                         <button 
                             onClick={onClose} 
-                            className="w-8 h-8 rounded-lg bg-white border border-slate-200 shadow-sm flex items-center justify-center text-slate-400 hover:text-rose-600 transition-all"
+                            className="w-8 h-8 rounded-lg border shadow-sm flex items-center justify-center transition-all"
+                            style={{ backgroundColor: 'var(--surface)', borderColor: 'var(--border)', color: 'var(--text-secondary)' }}
+                            onMouseEnter={e => e.currentTarget.style.color = 'var(--danger)'}
+                            onMouseLeave={e => e.currentTarget.style.color = 'var(--text-secondary)'}
                         >
                             <FiX size={18} />
                         </button>
@@ -125,8 +128,8 @@ export default function FeedbackModal({ isOpen, onClose, sale, onSave, editingFe
                     <form onSubmit={handleSubmit} className="p-6 space-y-6 overflow-y-auto max-h-[85vh] custom-scrollbar">
                         {/* Rating Section */}
                         <div className="space-y-3">
-                            <label className="text-[11px] font-bold text-slate-500 uppercase tracking-wider ml-1">Overall Satisfaction</label>
-                            <div className="flex justify-center gap-3 py-4 bg-slate-50 rounded-xl border border-slate-100">
+                            <label className="text-[11px] font-bold uppercase tracking-wider ml-1" style={{ color: 'var(--text-secondary)' }}>Overall Satisfaction</label>
+                            <div className="flex justify-center gap-3 py-4 rounded-xl border" style={{ backgroundColor: 'var(--background)', borderColor: 'var(--border)' }}>
                                 {[1, 2, 3, 4, 5].map((star) => (
                                     <button
                                         key={star}
@@ -139,6 +142,7 @@ export default function FeedbackModal({ isOpen, onClose, sale, onSave, editingFe
                                         <FiStar
                                             size={32}
                                             className={`${(hover || rating) >= star ? 'fill-amber-400 text-amber-400' : 'text-slate-200'} transition-colors duration-200`}
+                                            style={(hover || rating) >= star ? { color: '#fbbf24', fill: '#fbbf24' } : { color: 'var(--border)' }}
                                         />
                                     </button>
                                 ))}
@@ -147,34 +151,47 @@ export default function FeedbackModal({ isOpen, onClose, sale, onSave, editingFe
 
                         {/* Experience Type */}
                         <div className="space-y-3">
-                            <label className="text-[11px] font-bold text-slate-500 uppercase tracking-wider ml-1">Experience Type</label>
+                            <label className="text-[11px] font-bold uppercase tracking-wider ml-1" style={{ color: 'var(--text-secondary)' }}>Experience Type</label>
                             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                                {experienceTypes.map((type) => (
-                                    <button
-                                        key={type.id}
-                                        type="button"
-                                        onClick={() => setExperience(type.id)}
-                                        className={`flex items-center justify-center gap-2 py-2 px-3 rounded-xl border text-[10px] font-black uppercase tracking-widest transition-all ${
-                                            experience === type.id 
-                                            ? `${type.color} ring-2 ring-offset-1` 
-                                            : 'bg-white text-slate-400 border-slate-100 hover:bg-slate-50'
-                                        }`}
-                                        style={experience === type.id ? { ringColor: crmColor } : {}}
-                                    >
-                                        {type.icon}
-                                        {type.label}
-                                    </button>
-                                ))}
+                                {experienceTypes.map((type) => {
+                                    const typeColors = {
+                                        HAPPY: { bg: 'var(--success-light)', text: 'var(--success)', border: 'var(--success-border)' },
+                                        GOOD: { bg: 'var(--info-light)', text: 'var(--info)', border: 'var(--info-border)' },
+                                        NEUTRAL: { bg: 'var(--background)', text: 'var(--text-secondary)', border: 'var(--border)' },
+                                        UNHAPPY: { bg: 'var(--danger-light)', text: 'var(--danger)', border: 'var(--danger-border)' }
+                                    }[type.id];
+
+                                    return (
+                                        <button
+                                            key={type.id}
+                                            type="button"
+                                            onClick={() => setExperience(type.id)}
+                                            className={`flex items-center justify-center gap-2 py-2 px-3 rounded-xl border text-[10px] font-black uppercase tracking-widest transition-all ${
+                                                experience === type.id 
+                                                ? 'ring-2 ring-offset-1' 
+                                                : 'hover:bg-opacity-50'
+                                            }`}
+                                            style={experience === type.id 
+                                                ? { backgroundColor: typeColors.bg, color: typeColors.text, borderColor: typeColors.border, '--tw-ring-color': 'var(--primary-light)' }
+                                                : { backgroundColor: 'var(--surface)', color: 'var(--text-secondary)', borderColor: 'var(--border)' }
+                                            }
+                                        >
+                                            {type.icon}
+                                            {type.label}
+                                        </button>
+                                    );
+                                })}
                             </div>
                         </div>
 
                         {/* Remarks */}
                         <div className="space-y-1.5">
-                            <label className="text-[11px] font-bold text-slate-500 uppercase tracking-wider ml-1">Detailed Remarks</label>
+                            <label className="text-[11px] font-bold uppercase tracking-wider ml-1" style={{ color: 'var(--text-secondary)' }}>Detailed Remarks</label>
                             <textarea
                                 value={feedback}
                                 onChange={(e) => setFeedback(e.target.value)}
-                                className="w-full bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs focus:outline-none focus:ring-2 focus:ring-primary/50 transition-all h-24 placeholder:text-slate-400 font-medium"
+                                className="w-full border rounded-xl p-3 text-xs focus:outline-none focus:ring-2 transition-all h-24 font-medium"
+                                style={{ backgroundColor: 'var(--background)', borderColor: 'var(--border)', color: 'var(--text-primary)', '--tw-ring-color': 'var(--primary-light)' }}
                                 placeholder="What did the customer say about our service?"
                             />
                         </div>
@@ -182,9 +199,9 @@ export default function FeedbackModal({ isOpen, onClose, sale, onSave, editingFe
                         {/* Salesman Dropdown */}
                         <div className="space-y-1.5">
                             <div className="flex justify-between items-center px-1">
-                                <label className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Served By (Salesman)</label>
+                                <label className="text-[11px] font-bold uppercase tracking-wider" style={{ color: 'var(--text-secondary)' }}>Served By (Salesman)</label>
                                 {visitId && (
-                                    <span className="text-[9px] font-black text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200 uppercase tracking-tighter">
+                                    <span className="text-[9px] font-black px-2 py-0.5 rounded-full border uppercase tracking-tighter" style={{ backgroundColor: 'var(--success-light)', color: 'var(--success)', borderColor: 'var(--success-border)' }}>
                                         Auto-Linked to Visit
                                     </span>
                                 )}
@@ -205,8 +222,8 @@ export default function FeedbackModal({ isOpen, onClose, sale, onSave, editingFe
                         <button
                             type="submit"
                             disabled={loading}
-                            className="w-full btn shadow-lg text-white font-bold py-3.5 rounded-xl flex items-center justify-center gap-2 transition-all active:scale-95 disabled:opacity-50"
-                            style={{ backgroundColor: crmColor }}
+                            className="w-full text-white font-bold py-3.5 rounded-xl flex items-center justify-center gap-2 transition-all active:scale-95 disabled:opacity-50 border-none shadow-lg"
+                            style={{ backgroundColor: 'var(--primary)', boxShadow: `0 10px 15px -3px var(--primary-light)` }}
                         >
                             {loading ? (
                                 <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />

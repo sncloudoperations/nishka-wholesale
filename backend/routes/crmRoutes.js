@@ -55,6 +55,8 @@ router.post('/leads', crmController.createLead);
 router.get('/leads', crmController.getLeads);
 router.put('/leads/:id', crmController.updateLead);
 router.delete('/leads/:id', crmController.deleteLead);
+router.post('/leads/:id/stage', crmController.updateLeadStage);
+router.get('/leads/:id/history', crmController.getLeadHistory);
 
 // Deals
 router.post('/deals', crmController.createDeal);

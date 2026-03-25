@@ -7,6 +7,12 @@ exports.createLead = async (req, res) => {
         customerType, dateNotFixed, sourceOfAddress, areaName,
         locationName, response, address, priority, followUpDate } = req.body;
     try {
+        // Fetch the first stage from CRMStage Master
+        const firstStage = await prisma.cRMStage.findFirst({
+            where: { isActive: true },
+            orderBy: { order: 'asc' }
+        });
+
         const lead = await prisma.lead.create({
             data: {
                 name,
@@ -30,10 +36,24 @@ exports.createLead = async (req, res) => {
                 address,
                 priority: priority || 'MEDIUM',
                 followUpDate: followUpDate ? new Date(followUpDate) : null,
-                status: 'NEW',
+                status: 'PENDING',
+                stageId: firstStage ? firstStage.id : null,
                 branchId: req.user.branchId
             }
         });
+
+        // Audit Trail: Log creation
+        await prisma.leadHistory.create({
+            data: {
+                leadId: lead.id,
+                action: 'CREATED',
+                toStageId: lead.stageId,
+                toStatus: 'PENDING',
+                performedBy: req.user.id,
+                notes: 'Lead created'
+            }
+        });
+
         res.json(lead);
     } catch (error) {
         res.status(500).json({ error: error.message });
@@ -42,14 +62,61 @@ exports.createLead = async (req, res) => {
 
 exports.getLeads = async (req, res) => {
     try {
+        const { startDate, endDate, stageId, status, staffId, dueDateType } = req.query;
         const where = {};
         if (req.user.role !== 'admin' && req.user.branchId) {
             where.branchId = req.user.branchId;
         }
 
+        // Filters
+        if (startDate || endDate) {
+            where.createdAt = {};
+            if (startDate) where.createdAt.gte = new Date(startDate);
+            if (endDate) {
+                const end = new Date(endDate);
+                end.setHours(23, 59, 59, 999);
+                where.createdAt.lte = end;
+            }
+        }
+
+        if (stageId) where.stageId = parseInt(stageId);
+        if (status) where.status = status;
+        if (staffId) where.assignedTo = parseInt(staffId);
+
+        // Due Date Tracking Filters
+        if (dueDateType) {
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            const tomorrow = new Date(today);
+            tomorrow.setDate(today.getDate() + 1);
+
+            switch (dueDateType) {
+                case 'TODAY':
+                    where.dueDate = {
+                        gte: today,
+                        lt: tomorrow
+                    };
+                    break;
+                case 'OVERDUE':
+                    where.dueDate = {
+                        lt: today
+                    };
+                    where.status = 'PENDING'; // Usually only tracking pending for overdue
+                    break;
+                case 'UPCOMING':
+                    where.dueDate = {
+                        gte: tomorrow
+                    };
+                    break;
+            }
+        }
+
         const leads = await prisma.lead.findMany({
             where,
-            include: { assignedUser: { select: { name: true, username: true } } },
+            include: { 
+                assignedUser: { select: { name: true, username: true } },
+                stage: true 
+            },
             orderBy: { createdAt: 'desc' }
         });
         res.json(leads);
@@ -84,6 +151,78 @@ exports.deleteLead = async (req, res) => {
     try {
         await prisma.lead.delete({ where: { id: parseInt(id) } });
         res.json({ message: 'Lead deleted' });
+    } catch (error) {
+        res.status(500).json({ error: error.message });
+    }
+};
+
+exports.updateLeadStage = async (req, res) => {
+    const { id } = req.params;
+    const { stageId, dueDate, notes, status } = req.body; // status optional, used for COMPLETED/LOST
+
+    if (!stageId && !status) return res.status(400).json({ error: 'Stage or Status is required' });
+    if (!notes) return res.status(400).json({ error: 'Notes are mandatory for stage change' });
+    if (!dueDate) return res.status(400).json({ error: 'Due Date is mandatory for stage change' });
+
+    try {
+        const leadId = parseInt(id);
+        const oldLead = await prisma.lead.findUnique({ where: { id: leadId } });
+        if (!oldLead) return res.status(404).json({ error: 'Lead not found' });
+
+        // Role-Based Validation
+        if (status === 'COMPLETED' || status === 'LOST') {
+            if (req.user.role !== 'admin') {
+                return res.status(403).json({ error: 'Only administrators can mark leads as COMPLETED or LOST' });
+            }
+        }
+
+        const nextStageId = stageId ? parseInt(stageId) : undefined;
+        const nextStatus = status || oldLead.status;
+
+        const updatedLead = await prisma.lead.update({
+            where: { id: leadId },
+            data: {
+                stageId: nextStageId,
+                status: nextStatus,
+                dueDate: new Date(dueDate),
+                notes: notes // Add to notes or overwrite? Overwriting lead main notes often used for current status
+            }
+        });
+
+        // Audit Trail: Log stage change
+        await prisma.leadHistory.create({
+            data: {
+                leadId,
+                action: status === 'COMPLETED' ? 'COMPLETED' : status === 'LOST' ? 'LOST' : 'STAGE_CHANGE',
+                fromStageId: oldLead.stageId,
+                toStageId: nextStageId,
+                fromStatus: oldLead.status,
+                toStatus: nextStatus,
+                notes,
+                dueDate: new Date(dueDate),
+                performedBy: req.user.id
+            }
+        });
+
+        res.json(updatedLead);
+    } catch (error) {
+        res.status(500).json({ error: error.message });
+    }
+};
+
+exports.getLeadHistory = async (req, res) => {
+    const { id } = req.params;
+    try {
+        const history = await prisma.leadHistory.findMany({
+            where: { leadId: parseInt(id) },
+            include: {
+                fromStage: { select: { name: true, color: true } },
+                toStage: { select: { name: true, color: true } },
+                performer: { select: { name: true, username: true } }
+            },
+            orderBy: { timestamp: 'desc' }
+        });
+        res.json(history);
     } catch (error) {
         res.status(500).json({ error: error.message });
     }
@@ -232,17 +371,68 @@ exports.updateTask = async (req, res) => {
 
 exports.getDashboardStats = async (req, res) => {
     try {
-        const where = {};
-        const feedbackWhere = {};
-        if (req.user.role !== 'admin' && req.user.branchId) {
-            where.branchId = req.user.branchId;
-            feedbackWhere.branchId = req.user.branchId;
+        const { startDate, endDate, staffId, status } = req.query;
+        
+        const branchId = req.user.branchId;
+        const baseWhere = branchId && req.user.role !== 'admin' ? { branchId } : {};
+
+        // 1. Construct Filters
+        const dateFilter = {};
+        if (startDate || endDate) {
+            dateFilter.createdAt = {};
+            if (startDate) dateFilter.createdAt.gte = new Date(startDate);
+            if (endDate) {
+                const end = new Date(endDate);
+                end.setHours(23, 59, 59, 999);
+                dateFilter.createdAt.lte = end;
+            }
         }
 
-        const [totalLeads, newLeads, pipelines, stages, feedbackStats, recentFeedback, feedbackStatsBySalesman] = await Promise.all([
-            prisma.lead.count({ where }),
-            prisma.lead.count({ where: { ...where, status: 'NEW' } }),
-            prisma.deal.findMany({ where }),
+        const visitDateFilter = {};
+        if (startDate || endDate) {
+            visitDateFilter.visitDate = {};
+            if (startDate) visitDateFilter.visitDate.gte = new Date(startDate);
+            if (endDate) {
+                const end = new Date(endDate);
+                end.setHours(23, 59, 59, 999);
+                visitDateFilter.visitDate.lte = end;
+            }
+        }
+
+        const mainWhere = { ...baseWhere, ...dateFilter };
+        if (staffId) mainWhere.assignedTo = parseInt(staffId);
+        if (status) mainWhere.status = status;
+
+        const visitWhere = { ...baseWhere, ...visitDateFilter };
+        if (staffId) visitWhere.assignedTo = parseInt(staffId);
+        if (status) visitWhere.status = status;
+
+        const feedbackWhere = { ...baseWhere };
+        if (startDate || endDate) {
+            feedbackWhere.collectedAt = {};
+            if (startDate) feedbackWhere.collectedAt.gte = new Date(startDate);
+            if (endDate) {
+                const end = new Date(endDate);
+                end.setHours(23, 59, 59, 999);
+                feedbackWhere.collectedAt.lte = end;
+            }
+        }
+        if (staffId) feedbackWhere.salesmanId = parseInt(staffId);
+
+        // 2. Fetch Data with Filters
+        const [
+            totalLeads, 
+            leadsByStatusRaw,
+            pipelines, 
+            stages, 
+            feedbackStats, 
+            recentFeedback, 
+            feedbackStatsBySalesman, 
+            visitsByStatusRaw
+        ] = await Promise.all([
+            prisma.lead.count({ where: mainWhere }),
+            prisma.lead.groupBy({ by: ['status'], where: mainWhere, _count: true }),
+            prisma.deal.findMany({ where: mainWhere, orderBy: { createdAt: 'desc' } }),
             prisma.cRMStage.findMany({ orderBy: { order: 'asc' } }),
             prisma.customerFeedback.groupBy({
                 by: ['experience'],
@@ -254,56 +444,67 @@ exports.getDashboardStats = async (req, res) => {
                 where: feedbackWhere,
                 take: 5,
                 orderBy: { collectedAt: 'desc' },
-                include: {
-                    customer: { select: { name: true } }
-                }
+                include: { customer: { select: { name: true } } }
             }),
             prisma.customerFeedback.groupBy({
                 by: ['salesmanId'],
-                where: {
-                    ...feedbackWhere,
-                    salesmanId: { not: null }
-                },
+                where: { ...feedbackWhere, salesmanId: { not: null } },
                 _count: true,
                 _avg: { rating: true }
-            })
+            }),
+            prisma.cRMVisit.groupBy({ by: ['status'], where: visitWhere, _count: true })
         ]);
 
+        // 3. Process Data
         const totalPipelineValue = pipelines.reduce((sum, deal) => sum + Number(deal.value), 0);
+        const wonDealsValue = pipelines.filter(d => d.stage === 'WON').reduce((sum, deal) => sum + Number(deal.value), 0);
+        const lostDealsValue = pipelines.filter(d => d.stage === 'LOST').reduce((sum, deal) => sum + Number(deal.value), 0);
 
-        // Group deals by stage
-        const dealStages = stages.reduce((acc, s) => {
-            acc[s.name] = 0;
-            return acc;
-        }, {});
-
+        const dealStages = stages.reduce((acc, s) => { acc[s.name] = 0; return acc; }, {});
         pipelines.forEach(deal => {
             const stageName = deal.stage;
             dealStages[stageName] = (dealStages[stageName] || 0) + 1;
         });
 
-        // Format feedback stats
-        const experienceStats = {
-            HAPPY: 0,
-            GOOD: 0,
-            NEUTRAL: 0,
-            UNHAPPY: 0
-        };
+        // Pipeline Trend (Filtered)
+        const monthlyPipeline = {};
+        const now = new Date();
+        const startMonth = startDate ? new Date(startDate) : new Date(now.getFullYear(), now.getMonth() - 5, 1);
+        const endMonth = endDate ? new Date(endDate) : now;
+        
+        let current = new Date(startMonth.getFullYear(), startMonth.getMonth(), 1);
+        while (current <= endMonth) {
+            const mName = current.toLocaleString('default', { month: 'short' });
+            monthlyPipeline[mName] = 0;
+            current.setMonth(current.getMonth() + 1);
+        }
+
+        pipelines.forEach(deal => {
+            const date = new Date(deal.createdAt);
+            const mName = date.toLocaleString('default', { month: 'short' });
+            if (monthlyPipeline.hasOwnProperty(mName)) {
+                monthlyPipeline[mName] += Number(deal.value || 0);
+            }
+        });
+
+        const leadsByStatus = { NEW: 0, QUALIFIED: 0, CONTACTED: 0, WON: 0, LOST: 0 };
+        leadsByStatusRaw.forEach(s => { if (leadsByStatus.hasOwnProperty(s.status)) leadsByStatus[s.status] = s._count; });
+
+        const visitsByStatus = { PENDING: 0, IN_PROGRESS: 0, CONVERTED: 0, LOST: 0, COMPLETED: 0 };
+        visitsByStatusRaw.forEach(s => { if (visitsByStatus.hasOwnProperty(s.status)) visitsByStatus[s.status] = s._count; });
 
         let totalRatingSum = 0;
         let totalFeedbackCount = 0;
+        const experienceStats = { HAPPY: 0, GOOD: 0, NEUTRAL: 0, UNHAPPY: 0 };
 
         feedbackStats.forEach(stat => {
-            if (experienceStats.hasOwnProperty(stat.experience)) {
-                experienceStats[stat.experience] = stat._count;
-            }
+            if (experienceStats.hasOwnProperty(stat.experience)) experienceStats[stat.experience] = stat._count;
             totalRatingSum += (stat._avg.rating || 0) * stat._count;
             totalFeedbackCount += stat._count;
         });
 
         const avgRating = totalFeedbackCount > 0 ? (totalRatingSum / totalFeedbackCount).toFixed(1) : 0;
 
-        // Fetch salesman names for the stats
         const salesmanIds = feedbackStatsBySalesman.map(s => s.salesmanId);
         const salesmen = await prisma.user.findMany({
             where: { id: { in: salesmanIds } },
@@ -322,10 +523,15 @@ exports.getDashboardStats = async (req, res) => {
 
         res.json({
             totalLeads,
-            newLeads,
+            leadsByStatus,
             totalPipelineValue,
+            wonDealsValue,
+            lostDealsValue,
             dealStages,
             stages,
+            totalVisits: Object.values(visitsByStatus).reduce((a, b) => a + b, 0),
+            visitsByStatus,
+            monthlyPipeline: Object.entries(monthlyPipeline).map(([month, value]) => ({ month, value })),
             feedbackStats: {
                 avgRating,
                 totalCount: totalFeedbackCount,
@@ -344,6 +550,7 @@ exports.getDashboardStats = async (req, res) => {
         res.status(500).json({ error: error.message });
     }
 };
+
 
 exports.getCustomer360Data = async (req, res) => {
     let { id } = req.params;

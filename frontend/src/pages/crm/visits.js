@@ -190,32 +190,46 @@ export default function CRMVisits() {
     }
 
     const statusColors = {
-        'PENDING': 'bg-amber-50 text-amber-700 border-amber-200',
-        'ASSIGNED': 'bg-indigo-50 text-indigo-700 border-indigo-200',
-        'ACCEPTED': 'bg-blue-50 text-blue-700 border-blue-200',
-        'IN_PROGRESS': 'bg-blue-50 text-blue-700 border-blue-200',
-        'CONVERTED': 'bg-emerald-50 text-emerald-700 border-emerald-200',
-        'LOST': 'bg-rose-50 text-rose-700 border-rose-200',
-        'COMPLETED': 'bg-emerald-50 text-emerald-700 border-emerald-200'
+        'PENDING': { bg: 'var(--warning-light)', text: 'var(--warning)', border: 'var(--warning-border)' },
+        'ASSIGNED': { bg: 'var(--info-light)', text: 'var(--info)', border: 'var(--info-border)' },
+        'ACCEPTED': { bg: 'var(--primary-light)', text: 'var(--primary)', border: 'var(--primary-border)' },
+        'IN_PROGRESS': { bg: 'var(--primary-light)', text: 'var(--primary)', border: 'var(--primary-border)' },
+        'CONVERTED': { bg: 'var(--success-light)', text: 'var(--success)', border: 'var(--success-border)' },
+        'LOST': { bg: 'var(--danger-light)', text: 'var(--danger)', border: 'var(--danger-border)' },
+        'COMPLETED': { bg: 'var(--success-light)', text: 'var(--success)', border: 'var(--success-border)' }
     };
 
-    const StatusBadge = ({ status }) => (
-        <span className={`px-2 py-0.5 rounded-full border text-[9px] font-black uppercase tracking-widest shadow-sm ${statusColors[status] || 'bg-slate-50 text-slate-700 border-slate-200'}`}>
-            {status?.replace('_', ' ')}
-        </span>
-    );
+    const StatusBadge = ({ status }) => {
+        const colors = statusColors[status] || { bg: 'var(--surface)', text: 'var(--text-secondary)', border: 'var(--border)' };
+        return (
+            <span 
+                className="px-2 py-0.5 rounded-full border text-[9px] font-black uppercase tracking-widest shadow-sm"
+                style={{ backgroundColor: colors.bg, color: colors.text, borderColor: colors.border }}
+            >
+                {status?.replace('_', ' ')}
+            </span>
+        );
+    };
 
     const ViewToggle = () => (
-        <div className="flex bg-slate-100 p-1 rounded-xl items-center">
+        <div className="flex p-1 rounded-xl items-center" style={{ backgroundColor: 'var(--background)', border: '1px solid var(--border)' }}>
             <button 
                 onClick={() => setViewMode('card')}
-                className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${viewMode === 'card' ? 'bg-white text-primary shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}
+                className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${viewMode === 'card' ? 'shadow-sm' : 'opacity-50 hover:opacity-100'}`}
+                style={{ 
+                    backgroundColor: viewMode === 'card' ? 'var(--surface)' : 'transparent', 
+                    color: viewMode === 'card' ? 'var(--primary)' : 'var(--text-secondary)' 
+                }}
             >
                 Card
             </button>
             <button 
                 onClick={() => setViewMode('grid')}
-                className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${viewMode === 'grid' ? 'bg-white text-primary shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}
+                className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${viewMode === 'grid' ? 'shadow-sm' : 'opacity-50 hover:opacity-100'}`}
+                style={{ 
+                    backgroundColor: viewMode === 'grid' ? 'var(--surface)' : 'transparent', 
+                    color: viewMode === 'grid' ? 'var(--primary)' : 'var(--text-secondary)' 
+                }}
             >
                 Grid
             </button>
@@ -223,21 +237,23 @@ export default function CRMVisits() {
     );
 
     const FilterSection = () => (
-        <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm mb-6">
+        <div className="p-4 rounded-xl border shadow-sm mb-6" style={{ backgroundColor: 'var(--surface)', borderColor: 'var(--border)' }}>
             <div className="grid grid-cols-1 md:grid-cols-7 gap-4 items-end">
                 {/* Date Range Grouped (2 Columns wide) */}
                 <div className="md:col-span-2 space-y-1">
-                    <label className="text-[11px] font-bold text-slate-500 uppercase tracking-wider ml-1">Date Range</label>
+                    <label className="text-[11px] font-bold uppercase tracking-wider ml-1" style={{ color: 'var(--text-secondary)' }}>Date Range</label>
                     <div className="flex flex-nowrap gap-1">
                         <input
                             type="date"
                             className="input text-xs py-2 h-[38px] flex-1 min-w-0"
+                            style={{ backgroundColor: 'var(--background)', borderColor: 'var(--border)', color: 'var(--text-primary)' }}
                             value={filters.fromDate}
                             onChange={e => setFilters({ ...filters, fromDate: e.target.value })}
                         />
                         <input
                             type="date"
                             className="input text-xs py-2 h-[38px] flex-1 min-w-0"
+                            style={{ backgroundColor: 'var(--background)', borderColor: 'var(--border)', color: 'var(--text-primary)' }}
                             value={filters.toDate}
                             onChange={e => setFilters({ ...filters, toDate: e.target.value })}
                         />
@@ -246,9 +262,10 @@ export default function CRMVisits() {
 
                 {/* Staff */}
                 <div className="md:col-span-1 space-y-1">
-                    <label className="text-[11px] font-bold text-slate-500 uppercase tracking-wider ml-1">Staff</label>
+                    <label className="text-[11px] font-bold uppercase tracking-wider ml-1" style={{ color: 'var(--text-secondary)' }}>Staff</label>
                     <select
                         className="input text-xs py-2 h-[38px]"
+                        style={{ backgroundColor: 'var(--background)', borderColor: 'var(--border)', color: 'var(--text-primary)' }}
                         value={filters.employeeId}
                         onChange={e => setFilters({ ...filters, employeeId: e.target.value })}
                     >
@@ -259,9 +276,10 @@ export default function CRMVisits() {
 
                 {/* Status */}
                 <div className="md:col-span-1 space-y-1">
-                    <label className="text-[11px] font-bold text-slate-500 uppercase tracking-wider ml-1">Status</label>
+                    <label className="text-[11px] font-bold uppercase tracking-wider ml-1" style={{ color: 'var(--text-secondary)' }}>Status</label>
                     <select
                         className="input text-xs py-2 h-[38px]"
+                        style={{ backgroundColor: 'var(--background)', borderColor: 'var(--border)', color: 'var(--text-primary)' }}
                         value={filters.status}
                         onChange={e => setFilters({ ...filters, status: e.target.value })}
                     >
@@ -272,9 +290,10 @@ export default function CRMVisits() {
 
                 {/* Counter */}
                 <div className="md:col-span-1 space-y-1">
-                    <label className="text-[11px] font-bold text-slate-500 uppercase tracking-wider ml-1">Counter</label>
+                    <label className="text-[11px] font-bold uppercase tracking-wider ml-1" style={{ color: 'var(--text-secondary)' }}>Counter</label>
                     <select
                         className="input text-xs py-2 h-[38px]"
+                        style={{ backgroundColor: 'var(--background)', borderColor: 'var(--border)', color: 'var(--text-primary)' }}
                         value={filters.counterId}
                         onChange={e => setFilters({ ...filters, counterId: e.target.value })}
                     >
@@ -285,13 +304,14 @@ export default function CRMVisits() {
 
                 {/* Search Customer */}
                 <div className="md:col-span-1 space-y-1">
-                    <label className="text-[11px] font-bold text-slate-500 uppercase tracking-wider ml-1">Search Customer</label>
+                    <label className="text-[11px] font-bold uppercase tracking-wider ml-1" style={{ color: 'var(--text-secondary)' }}>Search Customer</label>
                     <div className="relative">
-                        <FiSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" size={14} />
+                        <FiSearch className="absolute left-3 top-1/2 -translate-y-1/2" style={{ color: 'var(--text-secondary)' }} size={14} />
                         <input
                             type="text"
                             placeholder="Name or Phone..."
                             className="input pl-9 text-xs py-2 h-[38px]"
+                            style={{ backgroundColor: 'var(--background)', borderColor: 'var(--border)', color: 'var(--text-primary)' }}
                             value={filters.customerSearch}
                             onChange={e => setFilters({ ...filters, customerSearch: e.target.value })}
                         />
@@ -302,7 +322,8 @@ export default function CRMVisits() {
                 <div className="md:col-span-1 flex items-end">
                     <button
                         onClick={() => setFilters({ fromDate: today, toDate: today, employeeId: '', status: '', counterId: '', customerSearch: '', visitType: '' })}
-                        className="btn w-full px-4 py-2 border border-slate-200 text-[11px] font-bold uppercase tracking-widest text-slate-500 bg-slate-50 hover:bg-slate-100 transition-all rounded-xl h-[38px]"
+                        className="btn w-full px-4 py-2 border text-[11px] font-bold uppercase tracking-widest transition-all rounded-xl h-[38px]"
+                        style={{ backgroundColor: 'var(--background)', borderColor: 'var(--border)', color: 'var(--text-secondary)' }}
                     >
                         Reset Filters
                     </button>
@@ -312,11 +333,11 @@ export default function CRMVisits() {
     );
 
     return (
-        <div className={`p-6 w-full mx-auto max-w-full bg-slate-50 min-h-screen ${isFullScreen ? 'fixed inset-0 z-[1000] overflow-y-auto' : ''}`}>
+        <div className={`p-6 w-full mx-auto max-w-full min-h-screen ${isFullScreen ? 'fixed inset-0 z-[1000] overflow-y-auto' : ''}`} style={{ backgroundColor: 'var(--background)' }}>
             <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-6">
                 <div>
-                    <h1 className="text-2xl font-black text-slate-800 tracking-tight">Visit Pipeline</h1>
-                    <p className="text-slate-500 text-sm font-medium">Manage walk-ins and conversions in real-time</p>
+                    <h1 className="text-2xl font-black tracking-tight" style={{ color: 'var(--text-primary)' }}>Visit Pipeline</h1>
+                    <p className="text-sm font-medium" style={{ color: 'var(--text-secondary)' }}>Manage walk-ins and conversions in real-time</p>
                 </div>
                 <div className="flex items-center gap-3">
                     <button 
@@ -345,43 +366,43 @@ export default function CRMVisits() {
             {viewMode === 'card' ? (
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
                     {visits.map(visit => (
-                        <div key={visit.id} id={`visit-card-${visit.id}`} className="bg-white rounded-[1.5rem] border border-slate-100 shadow-sm hover:shadow-md transition-all overflow-hidden flex flex-col group">
+                        <div key={visit.id} id={`visit-card-${visit.id}`} className="rounded-[1.5rem] border shadow-sm hover:shadow-md transition-all overflow-hidden flex flex-col group" style={{ backgroundColor: 'var(--surface)', borderColor: 'var(--border)' }}>
                             <div className="p-4 flex-1">
                                 <div className="flex justify-between items-start mb-3">
                                     <div className="flex items-center gap-3">
-                                        <div className="w-10 h-10 rounded-2xl bg-slate-900 flex items-center justify-center text-white text-sm font-black shadow-lg">
+                                        <div className="w-10 h-10 rounded-2xl flex items-center justify-center text-[var(--primary)] text-sm font-black shadow-lg" style={{ backgroundColor: 'var(--primary-light)' }}>
                                             {(visit.visitorName || visit.customer?.name)?.[0] || 'V'}
                                         </div>
                                         <div className="min-w-0">
-                                            <h3 className="font-black text-slate-900 text-sm truncate tracking-tight">{visit.visitorName || visit.customer?.name}</h3>
-                                            <p className="text-[10px] text-slate-400 font-bold uppercase tracking-widest">{visit.visitorPhone || visit.customer?.phone}</p>
+                                            <h3 className="font-black text-sm truncate tracking-tight" style={{ color: 'var(--text-primary)' }}>{visit.visitorName || visit.customer?.name}</h3>
+                                            <p className="text-[10px] font-bold uppercase tracking-widest" style={{ color: 'var(--text-secondary)' }}>{visit.visitorPhone || visit.customer?.phone}</p>
                                         </div>
                                     </div>
                                     <StatusBadge status={visit.status} />
                                 </div>
 
                                 <div className="grid grid-cols-2 gap-2 mb-3">
-                                    <div className="bg-slate-50/50 p-2 rounded-xl border border-slate-100 col-span-2">
-                                        <p className="text-[8px] font-black text-slate-400 uppercase tracking-widest mb-0.5">Assigned Staff</p>
+                                    <div className="p-2 rounded-xl border col-span-2" style={{ backgroundColor: 'var(--background)', borderColor: 'var(--border)' }}>
+                                        <p className="text-[8px] font-black uppercase tracking-widest mb-0.5" style={{ color: 'var(--text-secondary)' }}>Assigned Staff</p>
                                         <div className="flex items-center gap-2">
-                                            <div className="w-5 h-5 rounded-full bg-primary/10 flex items-center justify-center text-[9px] font-black text-primary uppercase">
+                                            <div className="w-5 h-5 rounded-full flex items-center justify-center text-[9px] font-black uppercase" style={{ backgroundColor: 'var(--primary-light)', color: 'var(--primary)' }}>
                                                 {visit.assignedUser?.name?.[0]}
                                             </div>
-                                            <p className="text-xs font-black text-slate-700 truncate">{visit.assignedUser?.name || 'Unassigned'}</p>
+                                            <p className="text-xs font-black truncate" style={{ color: 'var(--text-primary)' }}>{visit.assignedUser?.name || 'Unassigned'}</p>
                                         </div>
                                     </div>
-                                    <div className="bg-slate-50/50 p-2 rounded-xl border border-slate-100">
-                                        <p className="text-[8px] font-black text-slate-400 uppercase tracking-widest mb-0.5">Category</p>
-                                        <p className="text-[11px] font-bold text-slate-700 truncate">{visit.category?.name || 'N/A'}</p>
+                                    <div className="p-2 rounded-xl border" style={{ backgroundColor: 'var(--background)', borderColor: 'var(--border)' }}>
+                                        <p className="text-[8px] font-black uppercase tracking-widest mb-0.5" style={{ color: 'var(--text-secondary)' }}>Category</p>
+                                        <p className="text-[11px] font-bold truncate" style={{ color: 'var(--text-primary)' }}>{visit.category?.name || 'N/A'}</p>
                                     </div>
-                                    <div className="bg-slate-50/50 p-2 rounded-xl border border-slate-100">
-                                        <p className="text-[8px] font-black text-slate-400 uppercase tracking-widest mb-0.5">Counter</p>
-                                        <p className="text-[11px] font-bold text-slate-700 truncate">{visit.counter?.name || 'Main'}</p>
+                                    <div className="p-2 rounded-xl border" style={{ backgroundColor: 'var(--background)', borderColor: 'var(--border)' }}>
+                                        <p className="text-[8px] font-black uppercase tracking-widest mb-0.5" style={{ color: 'var(--text-secondary)' }}>Counter</p>
+                                        <p className="text-[11px] font-bold truncate" style={{ color: 'var(--text-primary)' }}>{visit.counter?.name || 'Main'}</p>
                                     </div>
                                 </div>
 
                                 <div className="mb-3">
-                                    <p className="text-xs text-slate-600 font-medium line-clamp-2 bg-slate-50 p-2 rounded-xl border border-slate-100">
+                                    <p className="text-xs font-medium line-clamp-2 p-2 rounded-xl border" style={{ backgroundColor: 'var(--background)', borderColor: 'var(--border)', color: 'var(--text-primary)' }}>
                                         {visit.purpose}
                                     </p>
                                 </div>
@@ -390,7 +411,8 @@ export default function CRMVisits() {
                                 {(visit.status === 'PENDING' || visit.status === 'IN_PROGRESS' || visit.status === 'ACCEPTED') && (currentUser?.role === 'admin' || visit.assignedTo === currentUser?.id) && (
                                     <div className="mb-4 animate-in fade-in slide-in-from-top-1 duration-300">
                                         <textarea 
-                                            className="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-[11px] focus:outline-none focus:ring-2 focus:ring-primary/50 transition-all h-16 placeholder:text-slate-400 font-medium"
+                                            className="w-full border rounded-xl p-2.5 text-[11px] focus:outline-none focus:ring-2 focus:ring-primary/50 transition-all h-16 placeholder:text-slate-400 font-medium"
+                                            style={{ backgroundColor: 'var(--background)', borderColor: 'var(--border)', color: 'var(--text-primary)' }}
                                             placeholder="Add notes for this interaction..."
                                             value={actionNotes[visit.id] || ''}
                                             onFocus={() => {
@@ -401,23 +423,24 @@ export default function CRMVisits() {
                                     </div>
                                 )}
 
-                                <div className="flex items-center justify-between text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">
+                                <div className="flex items-center justify-between text-[10px] font-bold uppercase tracking-widest mb-1" style={{ color: 'var(--text-secondary)' }}>
                                     <div className="flex items-center gap-1.5"><FiCalendar /> {new Date(visit.visitDate || visit.createdAt).toLocaleDateString()}</div>
-                                    {visit.lastInteraction && <div className="flex items-center gap-1.5 text-blue-400 italic">Last {new Date(visit.lastInteraction).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</div>}
+                                    {visit.lastInteraction && <div className="flex items-center gap-1.5 italic" style={{ color: 'var(--info)' }}>Last {new Date(visit.lastInteraction).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</div>}
                                 </div>
                             </div>
 
                             {/* Direct Actions Footer */}
-                            <div className="px-4 py-3 bg-slate-50/50 border-t border-slate-100 flex items-center justify-between">
+                            <div className="px-4 py-3 border-t flex items-center justify-between" style={{ backgroundColor: 'var(--background)', borderColor: 'var(--border)' }}>
                                 <div className="flex gap-0.5">
-                                    <button onClick={() => fetchLogs(visit.id)} className="p-2 text-slate-400 hover:text-slate-600 rounded-xl transition" title="History"><FiRotateCcw size={14} /></button>
+                                    <button onClick={() => fetchLogs(visit.id)} className="p-2 transition" style={{ color: 'var(--text-secondary)' }} title="History"><FiRotateCcw size={14} /></button>
                                     {visit.customerId && (
-                                        <button onClick={() => window.open(`/crm/customer-360/${visit.customerId}`, '_blank')} className="p-2 text-blue-500 rounded-xl transition" title="Customer 360"><FiActivity size={14} /></button>
+                                        <button onClick={() => window.open(`/crm/customer-360/${visit.customerId}`, '_blank')} className="p-2 transition" style={{ color: 'var(--primary)' }} title="Customer 360"><FiActivity size={14} /></button>
                                     )}
                                     <button 
                                         onClick={() => handleEdit(visit)}
                                         disabled={['CONVERTED', 'COMPLETED', 'LOST'].includes(visit.status)}
-                                        className={`p-2 rounded-xl transition ${['CONVERTED', 'COMPLETED', 'LOST'].includes(visit.status) ? 'text-slate-200 cursor-not-allowed' : 'text-slate-400 hover:text-primary'}`}
+                                        className={`p-2 rounded-xl transition ${['CONVERTED', 'COMPLETED', 'LOST'].includes(visit.status) ? 'opacity-20 cursor-not-allowed' : 'hover:text-primary'}`}
+                                        style={{ color: 'var(--text-secondary)' }}
                                     >
                                         <FiCornerUpRight size={14} />
                                     </button>
@@ -429,7 +452,8 @@ export default function CRMVisits() {
                                             {visit.status === 'PENDING' && (
                                                 <button 
                                                     onClick={() => updateStatus(visit.id, 'IN_PROGRESS')} 
-                                                    className="btn btn-sm px-4 py-2 bg-slate-900 text-white rounded-xl text-[10px] font-black uppercase tracking-widest shadow-lg active:scale-95 transition-all flex items-center gap-2"
+                                                    className="btn btn-sm px-4 py-2 text-white rounded-xl text-[10px] font-black uppercase tracking-widest shadow-lg active:scale-95 transition-all flex items-center gap-2"
+                                                    style={{ backgroundColor: 'var(--primary)' }}
                                                 >
                                                     <FiPlay /> Accept
                                                 </button>
@@ -438,7 +462,8 @@ export default function CRMVisits() {
                                                 <div className="flex gap-1.5">
                                                     <button 
                                                         onClick={() => updateStatus(visit.id, 'CONVERTED')} 
-                                                        className="px-3 py-2 bg-emerald-600 text-white rounded-xl text-[10px] font-black uppercase tracking-widest shadow-lg active:scale-95 transition-all flex items-center gap-1.5"
+                                                        className="px-3 py-2 text-white rounded-xl text-[10px] font-black uppercase tracking-widest shadow-lg active:scale-95 transition-all flex items-center gap-1.5"
+                                                        style={{ backgroundColor: 'var(--success)' }}
                                                     >
                                                         <FiCheckCircle /> Won
                                                     </button>
@@ -447,7 +472,8 @@ export default function CRMVisits() {
                                                             setActiveVisitId(visit.id);
                                                             setShowLostModal(true);
                                                         }} 
-                                                        className="px-3 py-2 bg-rose-600 text-white rounded-xl text-[10px] font-black uppercase tracking-widest shadow-lg active:scale-95 transition-all flex items-center gap-1.5"
+                                                        className="px-3 py-2 text-white rounded-xl text-[10px] font-black uppercase tracking-widest shadow-lg active:scale-95 transition-all flex items-center gap-1.5"
+                                                        style={{ backgroundColor: 'var(--danger)' }}
                                                     >
                                                         <FiXCircle /> Lost
                                                     </button>
@@ -461,33 +487,33 @@ export default function CRMVisits() {
                     ))}
                 </div>
             ) : (
-                <div className="bg-white rounded-[2rem] border border-slate-100 shadow-xl overflow-hidden">
+                <div className="rounded-[2rem] border shadow-xl overflow-hidden" style={{ backgroundColor: 'var(--surface)', borderColor: 'var(--border)' }}>
                     <div className="overflow-x-auto">
                         <table className="w-full text-left border-collapse">
                             <thead>
-                                <tr className="bg-slate-50 border-b border-slate-100">
-                                    <th className="px-6 py-4 text-[10px] font-black text-slate-400 uppercase tracking-widest">Customer</th>
-                                    <th className="px-6 py-4 text-[10px] font-black text-slate-400 uppercase tracking-widest">Phone</th>
-                                    <th className="px-6 py-4 text-[10px] font-black text-slate-400 uppercase tracking-widest">Staff</th>
-                                    <th className="px-6 py-4 text-[10px] font-black text-slate-400 uppercase tracking-widest">Category</th>
-                                    <th className="px-6 py-4 text-[10px] font-black text-slate-400 uppercase tracking-widest">Date</th>
-                                    <th className="px-6 py-4 text-[10px] font-black text-slate-400 uppercase tracking-widest">Status</th>
-                                    <th className="px-6 py-4 text-[10px] font-black text-slate-400 uppercase tracking-widest text-right">Actions</th>
+                                <tr className="border-b" style={{ backgroundColor: 'var(--background)', borderColor: 'var(--border)' }}>
+                                    <th className="px-6 py-4 text-[10px] font-black uppercase tracking-widest" style={{ color: 'var(--text-secondary)' }}>Customer</th>
+                                    <th className="px-6 py-4 text-[10px] font-black uppercase tracking-widest" style={{ color: 'var(--text-secondary)' }}>Phone</th>
+                                    <th className="px-6 py-4 text-[10px] font-black uppercase tracking-widest" style={{ color: 'var(--text-secondary)' }}>Staff</th>
+                                    <th className="px-6 py-4 text-[10px] font-black uppercase tracking-widest" style={{ color: 'var(--text-secondary)' }}>Category</th>
+                                    <th className="px-6 py-4 text-[10px] font-black uppercase tracking-widest" style={{ color: 'var(--text-secondary)' }}>Date</th>
+                                    <th className="px-6 py-4 text-[10px] font-black uppercase tracking-widest" style={{ color: 'var(--text-secondary)' }}>Status</th>
+                                    <th className="px-6 py-4 text-[10px] font-black uppercase tracking-widest text-right" style={{ color: 'var(--text-secondary)' }}>Actions</th>
                                 </tr>
                             </thead>
-                            <tbody className="divide-y divide-slate-50">
+                            <tbody className="divide-y" style={{ divideColor: 'var(--border)' }}>
                                 {visits.map(visit => (
-                                    <tr key={visit.id} className="hover:bg-slate-50/50 transition-colors group">
+                                    <tr key={visit.id} className="transition-colors group" style={{ hoverBackgroundColor: 'var(--background)' }}>
                                         <td className="px-6 py-4">
-                                            <div className="font-bold text-slate-800">{visit.visitorName || visit.customer?.name}</div>
-                                            <div className="text-[10px] text-slate-400">{visit.counter?.name}</div>
+                                            <div className="font-bold" style={{ color: 'var(--text-primary)' }}>{visit.visitorName || visit.customer?.name}</div>
+                                            <div className="text-[10px]" style={{ color: 'var(--text-secondary)' }}>{visit.counter?.name}</div>
                                         </td>
-                                        <td className="px-6 py-4 text-sm font-bold text-slate-600">{visit.visitorPhone || visit.customer?.phone}</td>
-                                        <td className="px-6 py-4 text-sm font-bold text-slate-600">{visit.assignedUser?.name || 'Unassigned'}</td>
+                                        <td className="px-6 py-4 text-sm font-bold" style={{ color: 'var(--text-secondary)' }}>{visit.visitorPhone || visit.customer?.phone}</td>
+                                        <td className="px-6 py-4 text-sm font-bold" style={{ color: 'var(--text-secondary)' }}>{visit.assignedUser?.name || 'Unassigned'}</td>
                                         <td className="px-6 py-4">
-                                            <span className="text-[10px] font-black bg-slate-100 px-2 py-1 rounded text-slate-500 uppercase">{visit.category?.name || 'N/A'}</span>
+                                            <span className="text-[10px] font-black px-2 py-1 rounded uppercase" style={{ backgroundColor: 'var(--background)', color: 'var(--text-secondary)', border: '1px solid var(--border)' }}>{visit.category?.name || 'N/A'}</span>
                                         </td>
-                                        <td className="px-6 py-4 text-sm font-bold text-slate-600">{new Date(visit.visitDate || visit.createdAt).toLocaleDateString()}</td>
+                                        <td className="px-6 py-4 text-sm font-bold" style={{ color: 'var(--text-secondary)' }}>{new Date(visit.visitDate || visit.createdAt).toLocaleDateString()}</td>
                                         <td className="px-6 py-4"><StatusBadge status={visit.status} /></td>
                                         <td className="px-6 py-4 text-right">
                                             <div className="flex justify-end gap-1">
@@ -496,7 +522,8 @@ export default function CRMVisits() {
                                                         {visit.status === 'PENDING' && (
                                                             <button 
                                                                 onClick={() => updateStatus(visit.id, 'IN_PROGRESS')} 
-                                                                className="p-2 text-slate-800 hover:bg-slate-100 rounded-xl"
+                                                                className="p-2 rounded-xl transition"
+                                                                style={{ color: 'var(--text-primary)', hoverBackgroundColor: 'var(--background)' }}
                                                                 title="Accept Visit"
                                                             >
                                                                 <FiPlay size={14} />
@@ -506,7 +533,8 @@ export default function CRMVisits() {
                                                             <>
                                                                 <button 
                                                                     onClick={() => updateStatus(visit.id, 'CONVERTED')} 
-                                                                    className="p-2 text-emerald-600 hover:bg-emerald-50 rounded-xl"
+                                                                    className="p-2 rounded-xl transition"
+                                                                    style={{ color: 'var(--success)', hoverBackgroundColor: 'var(--success-light)' }}
                                                                     title="Mark Won"
                                                                 >
                                                                     <FiCheckCircle size={14} />
@@ -516,7 +544,8 @@ export default function CRMVisits() {
                                                                         setActiveVisitId(visit.id);
                                                                         setShowLostModal(true);
                                                                     }} 
-                                                                    className="p-2 text-rose-600 hover:bg-rose-50 rounded-xl"
+                                                                    className="p-2 rounded-xl transition"
+                                                                    style={{ color: 'var(--danger)', hoverBackgroundColor: 'var(--danger-light)' }}
                                                                     title="Mark Lost"
                                                                 >
                                                                     <FiXCircle size={14} />
@@ -525,9 +554,9 @@ export default function CRMVisits() {
                                                         )}
                                                     </div>
                                                 )}
-                                                <button onClick={() => fetchLogs(visit.id)} className="p-2 text-slate-400 hover:text-slate-600 rounded-xl" title="History"><FiRotateCcw size={14} /></button>
+                                                <button onClick={() => fetchLogs(visit.id)} className="p-2 transition" style={{ color: 'var(--text-secondary)' }} title="History"><FiRotateCcw size={14} /></button>
                                                 {visit.customerId && (
-                                                    <button onClick={() => window.open(`/crm/customer-360/${visit.customerId}`, '_blank')} className="p-2 text-blue-400 hover:text-blue-600 rounded-xl" title="View 360"><FiActivity size={14} /></button>
+                                                    <button onClick={() => window.open(`/crm/customer-360/${visit.customerId}`, '_blank')} className="p-2 transition" style={{ color: 'var(--info)' }} title="View 360"><FiActivity size={14} /></button>
                                                 )}
                                             </div>
                                         </td>
@@ -540,42 +569,42 @@ export default function CRMVisits() {
             )}
 
             {visits.length === 0 && !loading && (
-                <div className="py-32 bg-slate-50 rounded-[3rem] border-4 border-dashed border-slate-200 text-center flex flex-col items-center">
-                    <div className="w-20 h-20 bg-slate-100 rounded-full flex items-center justify-center text-slate-300 mb-4">
+                <div className="py-32 rounded-[3rem] border-4 border-dashed text-center flex flex-col items-center" style={{ backgroundColor: 'var(--background)', borderColor: 'var(--border)' }}>
+                    <div className="w-20 h-20 rounded-full flex items-center justify-center mb-4" style={{ backgroundColor: 'var(--surface)', color: 'var(--text-secondary)' }}>
                         <FiUser size={40} />
                     </div>
-                    <h3 className="text-xl font-black text-slate-400 italic">No Sales Prospects Yet</h3>
-                    <p className="text-slate-400 text-sm font-bold mt-2">Start by logging your first customer visit.</p>
+                    <h3 className="text-xl font-black italic" style={{ color: 'var(--text-secondary)' }}>No Sales Prospects Yet</h3>
+                    <p className="text-sm font-bold mt-2" style={{ color: 'var(--text-secondary)' }}>Start by logging your first customer visit.</p>
                 </div>
             )}
 
             {/* Entry/Edit Modal */}
             {showModal && (
                 <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm">
-                    <div className="bg-white rounded-2xl shadow-xl w-full max-w-2xl overflow-hidden border border-slate-100">
-                        <div className="px-6 py-4 border-b border-slate-100 bg-slate-50 flex justify-between items-center">
+                    <div className="rounded-2xl shadow-xl w-full max-w-2xl overflow-hidden border" style={{ backgroundColor: 'var(--surface)', borderColor: 'var(--border)' }}>
+                        <div className="px-6 py-4 border-b flex justify-between items-center" style={{ backgroundColor: 'var(--background)', borderColor: 'var(--border)' }}>
                             <div>
-                                <h2 className="text-xl font-bold text-slate-800 uppercase">
+                                <h2 className="text-xl font-bold uppercase" style={{ color: 'var(--text-primary)' }}>
                                     {editingId ? 'Reassign Visit' : 'New Visit Log'}
                                 </h2>
-                                <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mt-0.5">
+                                <p className="text-[10px] font-bold uppercase tracking-wider mt-0.5" style={{ color: 'var(--text-secondary)' }}>
                                     {editingId ? 'Change assigned staff' : 'Master Data Control'}
                                 </p>
                             </div>
-                            <button onClick={() => setShowModal(false)} className="w-8 h-8 rounded-lg bg-white border border-slate-200 shadow-sm flex items-center justify-center text-slate-400 hover:text-rose-600 transition-all">×</button>
+                            <button onClick={() => setShowModal(false)} className="w-8 h-8 rounded-lg border shadow-sm flex items-center justify-center transition-all" style={{ backgroundColor: 'var(--surface)', borderColor: 'var(--border)', color: 'var(--text-secondary)' }}>×</button>
                         </div>
                         <form onSubmit={handleSubmit} className="p-6 space-y-4 overflow-y-auto max-h-[80vh] custom-scrollbar">
                             {/* IF REASSIGNING: Show simple view */}
                             {editingId ? (
                                 <div className="space-y-4 animate-in fade-in duration-300">
-                                    <div className="bg-slate-50 p-4 rounded-xl border border-slate-200">
-                                        <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1 block">Selected Visit</label>
-                                        <h4 className="font-bold text-slate-800">{form.visitorName || 'Linked Customer'}</h4>
-                                        <p className="text-xs text-slate-500">{form.visitorPhone}</p>
+                                    <div className="p-4 rounded-xl border" style={{ backgroundColor: 'var(--background)', borderColor: 'var(--border)' }}>
+                                        <label className="text-[10px] font-bold uppercase tracking-wider mb-1 block" style={{ color: 'var(--text-secondary)' }}>Selected Visit</label>
+                                        <h4 className="font-bold" style={{ color: 'var(--text-primary)' }}>{form.visitorName || 'Linked Customer'}</h4>
+                                        <p className="text-xs" style={{ color: 'var(--text-secondary)' }}>{form.visitorPhone}</p>
                                     </div>
 
                                     <div className="space-y-1">
-                                        <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block mb-1">Reassign to Sales Staff</label>
+                                        <label className="text-[10px] font-bold uppercase tracking-wider block mb-1" style={{ color: 'var(--text-secondary)' }}>Reassign to Sales Staff</label>
                                         <SearchableSelect
                                             apiEndpoint="/hrms/employees/search"
                                             searchParam="q"
@@ -593,7 +622,7 @@ export default function CRMVisits() {
                                     {/* ROW 1: Existing Customer & Visit Date */}
                                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                         <div className="md:col-span-1">
-                                            <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block mb-1">Link Existing Customer</label>
+                                            <label className="text-[10px] font-bold uppercase tracking-wider block mb-1" style={{ color: 'var(--text-secondary)' }}>Link Existing Customer</label>
                                             <SearchableSelect
                                                 apiEndpoint="/crm/customers/search"
                                                 searchParam="q"
@@ -613,11 +642,12 @@ export default function CRMVisits() {
                                             />
                                         </div>
                                         <div className="md:col-span-1">
-                                            <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block mb-1">Visit Date</label>
+                                            <label className="text-[10px] font-bold uppercase tracking-wider block mb-1" style={{ color: 'var(--text-secondary)' }}>Visit Date</label>
                                             <input
                                                 type="date"
                                                 required
                                                 className="input"
+                                                style={{ backgroundColor: 'var(--background)', borderColor: 'var(--border)', color: 'var(--text-primary)' }}
                                                 value={form.visitDate}
                                                 onChange={e => setForm({ ...form, visitDate: e.target.value })}
                                             />
@@ -628,20 +658,22 @@ export default function CRMVisits() {
                                     {!form.customerId && (
                                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 animate-in fade-in duration-300">
                                             <div className="md:col-span-1">
-                                                <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block mb-1">New Visitor Name</label>
+                                                <label className="text-[10px] font-bold uppercase tracking-wider block mb-1" style={{ color: 'var(--text-secondary)' }}>New Visitor Name</label>
                                                 <input 
                                                     required 
                                                     className="input" 
+                                                    style={{ backgroundColor: 'var(--background)', borderColor: 'var(--border)', color: 'var(--text-primary)' }}
                                                     value={form.visitorName} 
                                                     onChange={e => setForm({ ...form, visitorName: e.target.value })} 
                                                     placeholder="Enter Full Name" 
                                                 />
                                             </div>
                                             <div className="md:col-span-1">
-                                                <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block mb-1">New Visitor Phone</label>
+                                                <label className="text-[10px] font-bold uppercase tracking-wider block mb-1" style={{ color: 'var(--text-secondary)' }}>New Visitor Phone</label>
                                                 <input 
                                                     required 
                                                     className="input" 
+                                                    style={{ backgroundColor: 'var(--background)', borderColor: 'var(--border)', color: 'var(--text-primary)' }}
                                                     value={form.visitorPhone} 
                                                     onChange={e => setForm({ ...form, visitorPhone: e.target.value })} 
                                                     placeholder="Contact Number" 
@@ -653,10 +685,11 @@ export default function CRMVisits() {
                                     {/* ROW 3: Counter & Category */}
                                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                         <div className="md:col-span-1">
-                                            <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block mb-1">Counter</label>
+                                            <label className="text-[10px] font-bold uppercase tracking-wider block mb-1" style={{ color: 'var(--text-secondary)' }}>Counter</label>
                                             <select
                                                 required
                                                 className="input"
+                                                style={{ backgroundColor: 'var(--background)', borderColor: 'var(--border)', color: 'var(--text-primary)' }}
                                                 value={form.counterId}
                                                 onChange={e => setForm({ ...form, counterId: e.target.value })}
                                             >
@@ -665,10 +698,11 @@ export default function CRMVisits() {
                                             </select>
                                         </div>
                                         <div className="md:col-span-1">
-                                            <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block mb-1">Requirement Category</label>
+                                            <label className="text-[10px] font-bold uppercase tracking-wider block mb-1" style={{ color: 'var(--text-secondary)' }}>Requirement Category</label>
                                             <select 
                                                 required
                                                 className="input" 
+                                                style={{ backgroundColor: 'var(--background)', borderColor: 'var(--border)', color: 'var(--text-primary)' }}
                                                 value={form.categoryId} 
                                                 onChange={e => setForm({ ...form, categoryId: e.target.value })}
                                             >
@@ -681,7 +715,7 @@ export default function CRMVisits() {
                                     {/* ROW 4: Staff & Purpose */}
                                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                         <div className="md:col-span-1">
-                                            <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block mb-1">Assign to Sales Staff</label>
+                                            <label className="text-[10px] font-bold uppercase tracking-wider block mb-1" style={{ color: 'var(--text-secondary)' }}>Assign to Sales Staff</label>
                                             <SearchableSelect
                                                 apiEndpoint="/hrms/employees/search"
                                                 searchParam="q"
@@ -694,10 +728,11 @@ export default function CRMVisits() {
                                             />
                                         </div>
                                         <div className="md:col-span-1">
-                                            <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block mb-1">Purpose / Details</label>
+                                            <label className="text-[10px] font-bold uppercase tracking-wider block mb-1" style={{ color: 'var(--text-secondary)' }}>Purpose / Details</label>
                                             <input 
                                                 required 
                                                 className="input" 
+                                                style={{ backgroundColor: 'var(--background)', borderColor: 'var(--border)', color: 'var(--text-primary)' }}
                                                 value={form.purpose} 
                                                 onChange={e => setForm({ ...form, purpose: e.target.value })} 
                                                 placeholder="e.g. Bangles Purchase" 
@@ -707,9 +742,10 @@ export default function CRMVisits() {
 
                                     {/* ROW 5: Notes */}
                                     <div>
-                                        <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block mb-1">Internal Notes</label>
+                                        <label className="text-[10px] font-bold uppercase tracking-wider block mb-1" style={{ color: 'var(--text-secondary)' }}>Internal Notes</label>
                                         <textarea 
                                             className="input h-24" 
+                                            style={{ backgroundColor: 'var(--background)', borderColor: 'var(--border)', color: 'var(--text-primary)' }}
                                             value={form.notes} 
                                             onChange={e => setForm({ ...form, notes: e.target.value })} 
                                             placeholder="Customer preferences..."
@@ -735,50 +771,50 @@ export default function CRMVisits() {
             {/* Logs Modal */}
             {showLogsModal && (
                 <div className="fixed inset-0 z-[110] flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
-                    <div className="bg-white rounded-[2.5rem] shadow-2xl w-full max-w-lg overflow-hidden border border-slate-100">
-                        <div className="p-8 bg-slate-50 flex justify-between items-center border-b border-slate-100">
-                            <h3 className="text-xl font-black italic uppercase text-slate-800 tracking-tight">Visit Life-Cycle History</h3>
-                            <button onClick={() => setShowLogsModal(false)} className="text-slate-400 hover:text-slate-600 transition">×</button>
+                    <div className="rounded-[2.5rem] shadow-2xl w-full max-w-lg overflow-hidden border" style={{ backgroundColor: 'var(--surface)', borderColor: 'var(--border)' }}>
+                        <div className="p-8 flex justify-between items-center border-b" style={{ backgroundColor: 'var(--background)', borderColor: 'var(--border)' }}>
+                            <h3 className="text-xl font-black italic uppercase tracking-tight" style={{ color: 'var(--text-primary)' }}>Visit Life-Cycle History</h3>
+                            <button onClick={() => setShowLogsModal(false)} style={{ color: 'var(--text-secondary)' }}>×</button>
                         </div>
                         <div className="p-8 space-y-6 max-h-[60vh] overflow-y-auto custom-scrollbar">
                             {selectedVisitLogs.map((log, idx) => (
                                 <div key={log.id} className="relative pl-8 flex flex-col gap-1">
                                     {idx !== selectedVisitLogs.length - 1 && (
-                                        <div className="absolute left-[11px] top-6 bottom-0 w-[2px] bg-slate-100" />
+                                        <div className="absolute left-[11px] top-6 bottom-0 w-[2px]" style={{ backgroundColor: 'var(--border)' }} />
                                     )}
-                                    <div className="absolute left-0 top-1 w-6 h-6 rounded-full bg-white border-4 border-slate-100 flex items-center justify-center z-10 shadow-sm" 
-                                         style={{ borderColor: log.actionType === 'CREATED' ? '#3b82f6' : log.toStatus === 'CONVERTED' ? '#10b981' : log.toStatus === 'LOST' ? '#f43f5e' : '#f1f5f9' }}>
+                                    <div className="absolute left-0 top-1 w-6 h-6 rounded-full border-4 flex items-center justify-center z-10 shadow-sm" 
+                                         style={{ backgroundColor: 'var(--surface)', borderColor: log.actionType === 'CREATED' ? 'var(--info)' : log.toStatus === 'CONVERTED' ? 'var(--success)' : log.toStatus === 'LOST' ? 'var(--danger)' : 'var(--border)' }}>
                                         <div className="w-1.5 h-1.5 rounded-full" 
-                                             style={{ backgroundColor: log.actionType === 'CREATED' ? '#3b82f6' : log.toStatus === 'CONVERTED' ? '#10b981' : log.toStatus === 'LOST' ? '#f43f5e' : '#94a3b8' }} />
+                                             style={{ backgroundColor: log.actionType === 'CREATED' ? 'var(--info)' : log.toStatus === 'CONVERTED' ? 'var(--success)' : log.toStatus === 'LOST' ? 'var(--danger)' : 'var(--text-secondary)' }} />
                                     </div>
-                                    <div className="bg-slate-50/50 p-4 rounded-2xl border border-slate-100 translate-x-1 group hover:border-slate-200 transition-all shadow-sm">
+                                    <div className="p-4 rounded-2xl border translate-x-1 group transition-all shadow-sm" style={{ backgroundColor: 'var(--background)', borderColor: 'var(--border)' }}>
                                         <div className="flex justify-between items-start mb-2">
                                             <div className="min-w-0 flex-1">
-                                                <p className="text-[10px] font-black text-slate-400 tracking-widest uppercase mb-0.5">{log.actionType?.replace('_', ' ') || 'ACTION'}</p>
-                                                <p className="text-sm font-bold text-slate-800 leading-snug">{log.action}</p>
+                                                <p className="text-[10px] font-black tracking-widest uppercase mb-0.5" style={{ color: 'var(--text-secondary)' }}>{log.actionType?.replace('_', ' ') || 'ACTION'}</p>
+                                                <p className="text-sm font-bold leading-snug" style={{ color: 'var(--text-primary)' }}>{log.action}</p>
                                             </div>
-                                            <div className="text-[9px] font-black text-slate-400 text-right whitespace-nowrap ml-4">
+                                            <div className="text-[9px] font-black text-right whitespace-nowrap ml-4" style={{ color: 'var(--text-secondary)' }}>
                                                 {new Date(log.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                                                 <span className="block opacity-60 font-medium">{new Date(log.timestamp).toLocaleDateString()}</span>
                                             </div>
                                         </div>
                                         
-                                        <div className="flex flex-wrap gap-3 mt-2 pt-2 border-t border-slate-100">
+                                        <div className="flex flex-wrap gap-3 mt-2 pt-2 border-t" style={{ borderColor: 'var(--border)' }}>
                                             {log.fromStatus && (
-                                                <div className="flex items-center gap-1 bg-slate-100 px-2 py-0.5 rounded-full border border-slate-200">
-                                                    <span className="text-[8px] font-black text-slate-400 uppercase">From</span>
-                                                    <span className="text-[10px] font-black text-slate-600">{log.fromStatus}</span>
+                                                <div className="flex items-center gap-1 px-2 py-0.5 rounded-full border" style={{ backgroundColor: 'var(--surface)', borderColor: 'var(--border)' }}>
+                                                    <span className="text-[8px] font-black uppercase" style={{ color: 'var(--text-secondary)' }}>From</span>
+                                                    <span className="text-[10px] font-black" style={{ color: 'var(--text-primary)' }}>{log.fromStatus}</span>
                                                 </div>
                                             )}
                                             {log.toStatus && (
-                                                <div className="flex items-center gap-1 bg-blue-50 px-2 py-0.5 rounded-full border border-blue-100">
-                                                    <span className="text-[8px] font-black text-blue-400 uppercase">To</span>
-                                                    <span className="text-[10px] font-black text-blue-700">{log.toStatus}</span>
+                                                <div className="flex items-center gap-1 px-2 py-0.5 rounded-full border" style={{ backgroundColor: 'var(--primary-light)', borderColor: 'var(--primary-border)' }}>
+                                                    <span className="text-[8px] font-black uppercase" style={{ color: 'var(--primary)' }}>To</span>
+                                                    <span className="text-[10px] font-black" style={{ color: 'var(--primary)' }}>{log.toStatus}</span>
                                                 </div>
                                             )}
                                             {log.notes && (
                                                 <div className="w-full mt-1">
-                                                    <p className="text-[11px] text-slate-500 italic bg-white/50 p-2 rounded-xl border border-slate-100/50">
+                                                    <p className="text-[11px] italic p-2 rounded-xl border" style={{ backgroundColor: 'var(--surface)', borderColor: 'var(--border)', color: 'var(--text-secondary)' }}>
                                                         "{log.notes}"
                                                     </p>
                                                 </div>
@@ -795,18 +831,19 @@ export default function CRMVisits() {
             {/* Lost Reason Modal */}
             {showLostModal && (
                 <div className="fixed inset-0 z-[120] flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
-                    <div className="bg-white rounded-[2rem] shadow-2xl w-full max-w-md p-8 border border-rose-100">
+                    <div className="rounded-[2rem] shadow-2xl w-full max-w-md p-8 border" style={{ backgroundColor: 'var(--surface)', borderColor: 'var(--danger-border)' }}>
                         <div className="flex items-center gap-3 mb-6">
-                            <div className="w-12 h-12 bg-rose-100 rounded-2xl flex items-center justify-center text-rose-600 shadow-inner">
+                            <div className="w-12 h-12 rounded-2xl flex items-center justify-center shadow-inner" style={{ backgroundColor: 'var(--danger-light)', color: 'var(--danger)' }}>
                                 <FiAlertCircle size={24} />
                             </div>
                             <div>
-                                <h3 className="text-xl font-black text-slate-800 italic uppercase">Mark as Lost Case</h3>
-                                <p className="text-xs font-bold text-rose-400 tracking-wide">Please provide a reason for closure</p>
+                                <h3 className="text-xl font-black italic uppercase" style={{ color: 'var(--text-primary)' }}>Mark as Lost Case</h3>
+                                <p className="text-xs font-bold tracking-wide" style={{ color: 'var(--danger)' }}>Please provide a reason for closure</p>
                             </div>
                         </div>
                         <textarea 
-                            className="w-full px-5 py-4 bg-rose-50/30 border border-rose-200 rounded-2xl focus:outline-none focus:ring-4 focus:ring-rose-500/10 transition-all font-bold text-slate-700 h-32 mb-6 shadow-inner" 
+                            className="w-full px-5 py-4 border rounded-2xl focus:outline-none focus:ring-4 focus:ring-rose-500/10 transition-all font-bold h-32 mb-6 shadow-inner" 
+                            style={{ backgroundColor: 'var(--background)', borderColor: 'var(--border)', color: 'var(--text-primary)' }}
                             placeholder="Why was the visit not converted? (e.g. Price mismatch, Out of stock...)"
                             value={lostReason}
                             onChange={(e) => setLostReason(e.target.value)}
@@ -814,14 +851,16 @@ export default function CRMVisits() {
                         <div className="flex gap-4">
                             <button 
                                 onClick={() => setShowLostModal(false)}
-                                className="flex-1 px-4 py-4 rounded-[1.5rem] bg-slate-100 text-slate-500 font-black text-[10px] uppercase tracking-widest hover:bg-slate-200 transition"
+                                className="flex-1 px-4 py-4 rounded-[1.5rem] font-black text-[10px] uppercase tracking-widest transition"
+                                style={{ backgroundColor: 'var(--background)', color: 'var(--text-secondary)' }}
                             >
                                 Back
                             </button>
                             <button 
                                 disabled={!lostReason.trim()}
                                 onClick={() => updateStatus(activeVisitId, 'LOST', lostReason)}
-                                className="flex-1 px-4 py-4 rounded-[1.5rem] bg-rose-600 text-white font-black text-[10px] uppercase tracking-widest hover:bg-rose-700 transition disabled:opacity-50 disabled:cursor-not-allowed shadow-xl shadow-rose-200"
+                                className="flex-1 px-4 py-4 rounded-[1.5rem] text-white font-black text-[10px] uppercase tracking-widest transition disabled:opacity-50 disabled:cursor-not-allowed shadow-xl shadow-rose-200"
+                                style={{ backgroundColor: 'var(--danger)' }}
                             >
                                 Confirm Loss
                             </button>

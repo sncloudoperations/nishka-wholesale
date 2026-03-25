@@ -61,9 +61,9 @@ export default function CampaignManager() {
 
     const getStatusStyle = (status) => {
         switch (status) {
-            case 'SENT': return 'bg-emerald-50 text-emerald-600 border-emerald-100';
-            case 'SCHEDULED': return 'bg-amber-50 text-amber-600 border-amber-100';
-            default: return 'bg-slate-50 text-slate-500 border-slate-100';
+            case 'SENT': return 'bg-[var(--success-light)] text-[var(--success)] border-[var(--success-border)]';
+            case 'SCHEDULED': return 'bg-[var(--warning-light)] text-[var(--warning)] border-[var(--warning-border)]';
+            default: return 'bg-[var(--surface-light)] text-[var(--text-secondary)] border-[var(--border)]';
         }
     };
 
@@ -77,24 +77,28 @@ export default function CampaignManager() {
     };
 
     return (
-        <div className="p-8 w-full max-w-[1920px] mx-auto min-h-screen bg-[#f8fafc]">
+        <div className="p-8 w-full max-w-[1920px] mx-auto min-h-screen" style={{ backgroundColor: 'var(--background)' }}>
             <header className="mb-12 flex flex-col md:flex-row md:items-end justify-between gap-6">
                 <div>
                     <div className="flex items-center gap-3 mb-2">
-                        <div className="w-10 h-10 rounded-2xl bg-rose-100 flex items-center justify-center text-rose-600">
+                        <div className="w-10 h-10 rounded-2xl flex items-center justify-center shadow-sm" style={{ backgroundColor: 'var(--danger-light)', color: 'var(--danger)' }}>
                             <FiPackage className="text-xl" />
                         </div>
-                        <span className="text-[10px] font-black text-rose-600 uppercase tracking-[0.4em]">Marketing Engine</span>
+                        <span className="text-[10px] font-black uppercase tracking-[0.4em]" style={{ color: 'var(--danger)' }}>Marketing Engine</span>
                     </div>
-                    <h1 className="text-5xl font-black text-slate-900 tracking-tightest mb-4">
-                        Campaign <span className="text-rose-500 italic font-light">Manager</span>
+                    <h1 className="text-5xl font-black tracking-tightest mb-4" style={{ color: 'var(--text-primary)' }}>
+                        Campaign <span className="italic font-light" style={{ color: 'var(--danger)' }}>Manager</span>
                     </h1>
-                    <p className="text-slate-400 font-bold text-xs uppercase tracking-widest max-w-2xl">
+                    <p className="font-bold text-xs uppercase tracking-widest max-w-2xl" style={{ color: 'var(--text-secondary)' }}>
                         Design, execute and track multi-channel marketing campaigns to drive footfall and repeat purchases.
                     </p>
                 </div>
                 
-                <button className="flex items-center gap-3 px-8 py-4 bg-rose-600 shadow-xl shadow-rose-200 text-white rounded-[1.5rem] font-black uppercase text-[10px] tracking-widest hover:bg-rose-700 transition-all hover:scale-105 active:scale-95">
+                <button 
+                    onClick={() => setShowModal(true)}
+                    className="flex items-center gap-3 px-8 py-4 text-white rounded-[1.5rem] font-black uppercase text-[10px] tracking-widest transition-all hover:scale-105 active:scale-95 shadow-xl"
+                    style={{ backgroundColor: 'var(--danger)', boxShadow: `0 10px 15px -3px var(--danger-light)` }}
+                >
                     <FiPlus /> New Campaign
                 </button>
             </header>
@@ -109,11 +113,12 @@ export default function CampaignManager() {
                             initial={{ opacity: 0, x: idx % 2 === 0 ? -20 : 20 }}
                             animate={{ opacity: 1, x: 0 }}
                             transition={{ delay: idx * 0.1 }}
-                            className="bg-white rounded-[2.5rem] p-8 border border-slate-100 shadow-xl shadow-slate-200/40 relative group overflow-hidden"
+                            className="rounded-[2.5rem] p-8 border shadow-xl relative group overflow-hidden"
+                            style={{ backgroundColor: 'var(--surface)', borderColor: 'var(--border)' }}
                         >
                             <div className="flex flex-col md:flex-row gap-8">
-                                <div className="w-full md:w-48 h-48 rounded-[2rem] bg-slate-900 flex items-center justify-center text-4xl text-white shadow-2xl relative overflow-hidden group-hover:bg-rose-600 transition-colors duration-500">
-                                    <div className="absolute top-0 right-0 w-24 h-24 bg-white/10 rounded-full -mr-12 -mt-12 blur-2xl"></div>
+                                <div className="w-full md:w-48 h-48 rounded-[2rem] flex items-center justify-center text-4xl text-white shadow-2xl relative overflow-hidden transition-colors duration-500" style={{ backgroundColor: 'var(--primary-dark)' }}>
+                                    <div className="absolute top-0 right-0 w-24 h-24 rounded-full -mr-12 -mt-12 blur-2xl opacity-10" style={{ backgroundColor: 'var(--surface)' }}></div>
                                     {getTypeIcon(campaign.type)}
                                 </div>
                                 
@@ -123,23 +128,23 @@ export default function CampaignManager() {
                                             <span className={`px-4 py-1 rounded-full text-[9px] font-black uppercase tracking-widest border ${getStatusStyle(campaign.status)}`}>
                                                 {campaign.status}
                                             </span>
-                                            <h3 className="text-2xl font-black text-slate-900 tracking-tight mt-2">{campaign.name}</h3>
+                                            <h3 className="text-2xl font-black tracking-tight mt-2" style={{ color: 'var(--text-primary)' }}>{campaign.name}</h3>
                                         </div>
-                                        <button className="p-3 text-slate-300 hover:text-rose-500 transition-colors">
-                                            <FiSettings />
+                                        <button className="p-3 transition-colors" style={{ color: 'var(--text-secondary)' }}>
+                                            <FiSettings className="hover:text-[var(--primary)]" />
                                         </button>
                                     </div>
                                     
-                                    <p className="text-slate-500 font-bold text-sm mb-6 leading-relaxed flex-1">{campaign.description || 'Targeted multi-channel engagement focused on customer retention.'}</p>
+                                    <p className="font-bold text-sm mb-6 leading-relaxed flex-1" style={{ color: 'var(--text-secondary)' }}>{campaign.description || 'Targeted multi-channel engagement focused on customer retention.'}</p>
                                     
-                                    <div className="flex flex-wrap items-center gap-6 pt-6 border-t border-slate-50">
+                                    <div className="flex flex-wrap items-center gap-6 pt-6 border-t" style={{ borderColor: 'var(--border)' }}>
                                         <div className="flex items-center gap-2">
-                                            <FiTrendingUp className="text-rose-500" />
-                                            <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Type: {campaign.type}</span>
+                                            <FiTrendingUp style={{ color: 'var(--danger)' }} />
+                                            <span className="text-[10px] font-black uppercase tracking-widest" style={{ color: 'var(--text-secondary)' }}>Type: {campaign.type}</span>
                                         </div>
                                         <div className="flex items-center gap-2">
-                                            <FiClock className="text-amber-500" />
-                                            <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">{campaign.scheduledAt ? new Date(campaign.scheduledAt).toLocaleDateString() : 'Draft Mode'}</span>
+                                            <FiClock style={{ color: 'var(--warning)' }} />
+                                            <span className="text-[10px] font-black uppercase tracking-widest" style={{ color: 'var(--text-secondary)' }}>{campaign.scheduledAt ? new Date(campaign.scheduledAt).toLocaleDateString() : 'Draft Mode'}</span>
                                         </div>
                                     </div>
                                 </div>
@@ -147,33 +152,33 @@ export default function CampaignManager() {
                         </motion.div>
                     ))}
                     {!loading && campaigns.length === 0 && (
-                        <div className="col-span-full py-40 text-center bg-white rounded-[3rem] border-2 border-dashed border-slate-100">
-                            <FiSend className="mx-auto text-7xl text-slate-100 mb-6" />
-                            <p className="font-black text-slate-300 uppercase tracking-[0.4em]">No active campaigns</p>
-                            <p className="text-slate-400 font-bold text-xs mt-2 uppercase">Your multi-channel engagement strategy starts here</p>
+                        <div className="col-span-full py-40 text-center rounded-[3rem] border-2 border-dashed" style={{ backgroundColor: 'var(--surface)', borderColor: 'var(--border)' }}>
+                            <FiSend className="mx-auto text-7xl mb-6 opacity-10" style={{ color: 'var(--text-primary)' }} />
+                            <p className="font-black uppercase tracking-[0.4em]" style={{ color: 'var(--text-secondary)', opacity: 0.5 }}>No active campaigns</p>
+                            <p className="font-bold text-xs mt-2 uppercase" style={{ color: 'var(--text-secondary)', opacity: 0.3 }}>Your multi-channel engagement strategy starts here</p>
                         </div>
                     )}
                 </div>
             )}
 
             {/* Performance Banner */}
-            <div className="mt-16 bg-gradient-to-r from-slate-900 to-rose-900 rounded-[3rem] p-12 text-white shadow-2xl relative overflow-hidden">
-                <div className="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/carbon-fibre.png')] opacity-10"></div>
+            <div className="mt-16 rounded-[3rem] p-12 text-white shadow-2xl relative overflow-hidden" style={{ backgroundColor: 'var(--primary-dark)' }}>
+                <div className="absolute inset-0 opacity-10" style={{ backgroundColor: 'var(--danger)' }}></div>
                 <div className="relative z-10 grid grid-cols-1 md:grid-cols-3 gap-12 text-center md:text-left">
                     <div>
-                        <p className="text-[10px] font-black text-rose-400 uppercase tracking-[0.3em] mb-2">Global Impact</p>
+                        <p className="text-[10px] font-black uppercase tracking-[0.3em] mb-2" style={{ color: 'var(--danger)' }}>Global Impact</p>
                         <h4 className="text-4xl font-black mb-1 tracking-tighter">1.2M</h4>
-                        <p className="text-slate-400 font-bold text-xs uppercase italic">Total Impressions</p>
+                        <p className="font-bold text-xs uppercase italic" style={{ color: 'var(--text-secondary)', opacity: 0.6 }}>Total Impressions</p>
                     </div>
                     <div>
-                        <p className="text-[10px] font-black text-emerald-400 uppercase tracking-[0.3em] mb-2">Conversion Lift</p>
+                        <p className="text-[10px] font-black uppercase tracking-[0.3em] mb-2" style={{ color: 'var(--success)' }}>Conversion Lift</p>
                         <h4 className="text-4xl font-black mb-1 tracking-tighter">+24%</h4>
-                        <p className="text-slate-400 font-bold text-xs uppercase italic">Campaign ROI avg.</p>
+                        <p className="font-bold text-xs uppercase italic" style={{ color: 'var(--text-secondary)', opacity: 0.6 }}>Campaign ROI avg.</p>
                     </div>
                     <div>
-                        <p className="text-[10px] font-black text-blue-400 uppercase tracking-[0.3em] mb-2">Reach Rate</p>
+                        <p className="text-[10px] font-black uppercase tracking-[0.3em] mb-2" style={{ color: 'var(--info)' }}>Reach Rate</p>
                         <h4 className="text-4xl font-black mb-1 tracking-tighter">98.2%</h4>
-                        <p className="text-slate-400 font-bold text-xs uppercase italic">Delivery Success</p>
+                        <p className="font-bold text-xs uppercase italic" style={{ color: 'var(--text-secondary)', opacity: 0.6 }}>Delivery Success</p>
                     </div>
                 </div>
             </div>
@@ -185,14 +190,15 @@ export default function CampaignManager() {
                         <motion.div 
                             initial={{ opacity: 0, scale: 0.9, y: 20 }}
                             animate={{ opacity: 1, scale: 1, y: 0 }}
-                            className="bg-white rounded-[3rem] shadow-2xl w-full max-w-xl overflow-hidden border border-slate-100"
+                            className="rounded-[3rem] shadow-2xl w-full max-w-xl overflow-hidden border"
+                            style={{ backgroundColor: 'var(--surface)', borderColor: 'var(--border)' }}
                         >
-                            <div className="p-10 border-b border-slate-100 bg-rose-50/30 flex justify-between items-center">
+                            <div className="p-10 border-b flex justify-between items-center" style={{ backgroundColor: 'var(--background)', borderColor: 'var(--border)' }}>
                                 <div>
-                                    <h2 className="text-3xl font-black text-slate-900 tracking-tight">New Campaign</h2>
-                                    <p className="text-[10px] font-black text-rose-600 uppercase tracking-widest mt-1">Design a new marketing engagement</p>
+                                    <h2 className="text-3xl font-black tracking-tight" style={{ color: 'var(--text-primary)' }}>New Campaign</h2>
+                                    <p className="text-[10px] font-black uppercase tracking-widest mt-1" style={{ color: 'var(--danger)' }}>Design a new marketing engagement</p>
                                 </div>
-                                <button onClick={() => setShowModal(false)} className="w-12 h-12 rounded-2xl bg-white border border-slate-100 flex items-center justify-center text-slate-400 hover:text-rose-500 transition-all shadow-sm font-black text-sm">
+                                <button onClick={() => setShowModal(false)} className="w-12 h-12 rounded-2xl flex items-center justify-center transition-all shadow-sm font-black text-sm border" style={{ backgroundColor: 'var(--surface)', borderColor: 'var(--border)', color: 'var(--text-secondary)' }}>
                                     X
                                 </button>
                             </div>
@@ -200,10 +206,11 @@ export default function CampaignManager() {
                             <form onSubmit={handleSubmit} className="p-10 space-y-8">
                                 <div className="space-y-6">
                                     <div>
-                                        <label className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] mb-2 block">Campaign Name</label>
+                                        <label className="text-[10px] font-black uppercase tracking-[0.2em] mb-2 block" style={{ color: 'var(--text-secondary)' }}>Campaign Name</label>
                                         <input 
                                             required 
-                                            className="w-full bg-slate-50 border border-slate-100 rounded-2xl p-4 font-bold text-slate-700 focus:outline-none focus:ring-4 focus:ring-rose-500/5 transition-all"
+                                            className="w-full border rounded-2xl p-4 font-bold focus:outline-none focus:ring-4 transition-all"
+                                            style={{ backgroundColor: 'var(--background)', borderColor: 'var(--border)', color: 'var(--text-primary)', '--tw-ring-color': 'var(--danger-light)' }}
                                             placeholder="e.g. Diwali Special Offers"
                                             value={form.name}
                                             onChange={e => setForm({ ...form, name: e.target.value })}
@@ -212,10 +219,11 @@ export default function CampaignManager() {
 
                                     <div className="grid grid-cols-2 gap-4">
                                         <div>
-                                            <label className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] mb-2 block">Channel</label>
+                                            <label className="text-[10px] font-black uppercase tracking-[0.2em] mb-2 block" style={{ color: 'var(--text-secondary)' }}>Channel</label>
                                             <select 
                                                 required 
-                                                className="w-full bg-slate-50 border border-slate-100 rounded-2xl p-4 font-bold text-slate-700"
+                                                className="w-full border rounded-2xl p-4 font-bold"
+                                                style={{ backgroundColor: 'var(--background)', borderColor: 'var(--border)', color: 'var(--text-primary)' }}
                                                 value={form.type}
                                                 onChange={e => setForm({ ...form, type: e.target.value })}
                                             >
@@ -225,10 +233,11 @@ export default function CampaignManager() {
                                             </select>
                                         </div>
                                         <div>
-                                            <label className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] mb-2 block">Target Segment</label>
+                                            <label className="text-[10px] font-black uppercase tracking-[0.2em] mb-2 block" style={{ color: 'var(--text-secondary)' }}>Target Segment</label>
                                             <select 
                                                 required 
-                                                className="w-full bg-slate-50 border border-slate-100 rounded-2xl p-4 font-bold text-slate-700 text-sm"
+                                                className="w-full border rounded-2xl p-4 font-bold text-sm"
+                                                style={{ backgroundColor: 'var(--background)', borderColor: 'var(--border)', color: 'var(--text-primary)' }}
                                                 value={form.segmentId}
                                                 onChange={e => setForm({ ...form, segmentId: e.target.value })}
                                             >
@@ -241,19 +250,21 @@ export default function CampaignManager() {
                                     </div>
 
                                     <div>
-                                        <label className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] mb-2 block">Schedule Date</label>
+                                        <label className="text-[10px] font-black uppercase tracking-[0.2em] mb-2 block" style={{ color: 'var(--text-secondary)' }}>Schedule Date</label>
                                         <input 
                                             type="date"
-                                            className="w-full bg-slate-50 border border-slate-100 rounded-2xl p-4 font-bold text-slate-700"
+                                            className="w-full border rounded-2xl p-4 font-bold"
+                                            style={{ backgroundColor: 'var(--background)', borderColor: 'var(--border)', color: 'var(--text-primary)' }}
                                             value={form.scheduledAt}
                                             onChange={e => setForm({ ...form, scheduledAt: e.target.value })}
                                         />
                                     </div>
 
                                     <div>
-                                        <label className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] mb-2 block">Content Description</label>
+                                        <label className="text-[10px] font-black uppercase tracking-[0.2em] mb-2 block" style={{ color: 'var(--text-secondary)' }}>Content Description</label>
                                         <textarea 
-                                            className="w-full bg-slate-50 border border-slate-100 rounded-2xl p-4 font-bold text-slate-700 h-24"
+                                            className="w-full border rounded-2xl p-4 font-bold h-24"
+                                            style={{ backgroundColor: 'var(--background)', borderColor: 'var(--border)', color: 'var(--text-primary)' }}
                                             placeholder="Outline the campaign message..."
                                             value={form.description}
                                             onChange={e => setForm({ ...form, description: e.target.value })}
@@ -263,7 +274,8 @@ export default function CampaignManager() {
 
                                 <button 
                                     type="submit" 
-                                    className="w-full py-6 bg-rose-600 text-white rounded-[1.5rem] font-black uppercase text-xs tracking-[0.3em] shadow-2xl shadow-rose-200 hover:bg-rose-700 transition-all active:scale-95"
+                                    className="w-full py-6 text-white rounded-[1.5rem] font-black uppercase text-xs tracking-[0.3em] shadow-2xl transition-all active:scale-95"
+                                    style={{ backgroundColor: 'var(--danger)', boxShadow: `0 10px 15px -3px var(--danger-light)` }}
                                 >
                                     Launch Campaign
                                 </button>

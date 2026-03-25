@@ -2,11 +2,12 @@ import { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/router';
 import { MENU_STRUCTURE } from '@/lib/menuStructure';
-import { useTabs } from '@/context/TabContext';
+import { useTheme } from '@/context/ThemeContext';
 import { FiChevronDown, FiGrid, FiSearch, FiSettings, FiChevronLeft, FiMoreHorizontal } from 'react-icons/fi';
 
 export default function TopNavigation({ isMobile = false, onClose = () => { } }) {
   const router = useRouter();
+  const { theme } = useTheme();
   const { addTab } = useTabs();
   const [user, setUser] = useState(null);
   const [activeDropdown, setActiveDropdown] = useState(null);
@@ -16,6 +17,13 @@ export default function TopNavigation({ isMobile = false, onClose = () => { } })
   const [expandedGroups, setExpandedGroups] = useState({}); // New state for sub-menu collapse
   const searchRef = useRef(null);
   const closeTimeoutRef = useRef(null);
+
+  const primaryColor = theme.primaryColor || '#0f172a';
+  const secondaryColor = theme.secondaryColor || '#334155';
+  const accentColor = theme.accent || '#6366f1';
+  const surfaceColor = theme.surface || '#ffffff';
+  const hoverColor = theme.hover || '#f8fafc';
+  const borderColor = theme.border || '#f1f5f9';
 
   // Dynamic visible count based on screen width
   const getVisibleCount = (width) => {
@@ -224,10 +232,11 @@ export default function TopNavigation({ isMobile = false, onClose = () => { } })
             <div key={idx} className="border border-gray-100 rounded-xl overflow-hidden mb-1">
               <button
                 onClick={() => toggleDropdown(group.title)}
-                className={`w-full flex items-center justify-between px-4 py-3 transition-colors ${isDropdownActive ? 'bg-primary text-white' : 'bg-white text-slate-700 hover:bg-gray-50'}`}
+                className={`w-full flex items-center justify-between px-4 py-3 transition-colors ${isDropdownActive ? 'text-white' : 'bg-white text-slate-700 hover:bg-gray-50'}`}
+                style={isDropdownActive ? { backgroundColor: primaryColor } : {}}
               >
                 <div className="flex items-center gap-3">
-                  {group.icon && <group.icon className={isDropdownActive ? 'text-white' : 'text-primary'} size={18} />}
+                  {group.icon && <group.icon className={isDropdownActive ? 'text-white' : ''} size={18} style={!isDropdownActive ? { color: primaryColor } : {}} />}
                   <span className="text-sm font-bold uppercase tracking-wide">{group.title}</span>
                 </div>
                 <FiChevronDown className={`transition-transform duration-300 ${isDropdownActive ? 'rotate-180' : ''}`} />
@@ -240,9 +249,10 @@ export default function TopNavigation({ isMobile = false, onClose = () => { } })
                     <div
                       key={item.path}
                       onClick={() => handleItemClick(item)}
-                      className={`flex items-center gap-3 px-6 py-3 text-sm cursor-pointer transition-colors ${router.pathname === item.path ? 'bg-primary-light text-primary-dark font-bold' : 'text-slate-600 hover:bg-white'}`}
+                      className={`flex items-center gap-3 px-6 py-3 text-sm cursor-pointer transition-colors ${router.pathname === item.path ? 'font-bold' : 'text-slate-600 hover:bg-white'}`}
+                      style={router.pathname === item.path ? { backgroundColor: `${primaryColor}15`, color: secondaryColor } : {}}
                     >
-                      <item.icon className={router.pathname === item.path ? 'text-primary' : 'text-slate-400'} />
+                      <item.icon className={router.pathname === item.path ? '' : 'text-slate-400'} style={router.pathname === item.path ? { color: primaryColor } : {}} />
                       <span>{item.name}</span>
                     </div>
                   ))}
@@ -266,9 +276,10 @@ export default function TopNavigation({ isMobile = false, onClose = () => { } })
                             <div
                               key={item.path}
                               onClick={() => handleItemClick(item)}
-                              className={`flex items-center gap-3 px-8 py-3 text-sm cursor-pointer transition-colors ${router.pathname === item.path ? 'bg-primary-light text-primary-dark font-bold' : 'text-slate-500 hover:bg-gray-50'}`}
+                              className={`flex items-center gap-3 px-8 py-3 text-sm cursor-pointer transition-colors ${router.pathname === item.path ? 'font-bold' : 'text-slate-500 hover:bg-gray-50'}`}
+                              style={router.pathname === item.path ? { backgroundColor: `${primaryColor}15`, color: secondaryColor } : {}}
                             >
-                              <item.icon className={router.pathname === item.path ? 'text-primary' : 'text-slate-300'} />
+                              <item.icon className={router.pathname === item.path ? '' : 'text-slate-300'} style={router.pathname === item.path ? { color: primaryColor } : {}} />
                               <span>{item.name}</span>
                             </div>
                           ))}
@@ -290,7 +301,7 @@ export default function TopNavigation({ isMobile = false, onClose = () => { } })
   const overflowGroups = filteredGroups.slice(visibleCount);
 
   return (
-    <nav className="bg-gradient-to-r from-primary-dark to-primary px-2 xl:px-4 h-12 flex items-center justify-between gap-2 shadow-md relative z-30 overflow-visible">
+    <nav className="px-2 xl:px-4 h-12 flex items-center justify-between gap-2 shadow-md relative z-30 overflow-visible" style={{ background: `linear-gradient(to right, ${secondaryColor}, ${primaryColor})` }}>
       <div className="flex items-center h-full flex-1 min-w-0 overflow-visible">
         <div className="flex items-center h-full gap-0.5 xl:gap-1">
           {primaryGroups.map((group, idx) => (
@@ -304,30 +315,32 @@ export default function TopNavigation({ isMobile = false, onClose = () => { } })
                 onClick={() => setActiveDropdown(activeDropdown === group.title ? null : group.title)}
                 className={`flex items-center gap-1 xl:gap-1.5 px-2 xl:px-3 py-1.5 rounded-full text-[11px] xl:text-[13px] font-semibold capitalize tracking-normal transition-all whitespace-nowrap
                         ${activeDropdown === group.title
-                    ? 'bg-white text-primary-dark shadow-sm transform scale-105'
+                    ? 'bg-white shadow-sm transform scale-105'
                     : 'text-white/90 hover:bg-white/20 hover:text-white'}
                     `}
+                style={activeDropdown === group.title ? { color: secondaryColor } : {}}
               >
                 {group.icon && <group.icon className="text-base xl:text-lg" />}
                 <span className="hidden sm:inline">{group.title.toLowerCase()}</span>
                 <FiChevronDown className={`transition-transform duration-200 ${activeDropdown === group.title ? 'rotate-180' : 'opacity-70'}`} />
               </button>
 
+
               {/* Dropdown Menu */}
               {activeDropdown === group.title && (
                 <div
                   className="absolute top-full left-0 w-64 pt-2 z-50 animate-in fade-in slide-in-from-top-2 duration-200"
                   onMouseEnter={() => handleMouseEnter(group.title)}
-                >
-                  <div className="bg-white border text-left border-gray-100 rounded-lg shadow-xl py-2 pb-12 max-h-[70vh] overflow-y-auto thin-scrollbar">
+                >                  <div className="border text-left rounded-lg shadow-xl py-2 pb-12 max-h-[70vh] overflow-y-auto thin-scrollbar" style={{ backgroundColor: surfaceColor, borderColor: borderColor }}>
                     {/* Menu Search Input */}
-                    <div className="px-3 pb-2 sticky top-0 bg-white z-10 border-b border-gray-50 mb-1">
+                    <div className="px-3 pb-2 sticky top-0 z-10 border-b mb-1" style={{ backgroundColor: surfaceColor, borderColor: borderColor }}>
                       <div className="relative">
                         <FiSearch className="absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs" />
                         <input
                           type="text"
                           placeholder={`Search ${group.title}...`}
-                          className="w-full pl-8 pr-3 py-1.5 text-xs bg-gray-50 border border-gray-200 rounded-md focus:outline-none focus:ring-1 focus:ring-primary/50 text-slate-700 placeholder-slate-400 transition-all message-search-input"
+                          className="w-full pl-8 pr-3 py-1.5 text-xs border rounded-md focus:outline-none focus:ring-1 text-slate-700 placeholder-slate-400 transition-all message-search-input"
+                          style={{ backgroundColor: hoverColor, borderColor: borderColor, '--tw-ring-color': `${primaryColor}50` } }
                           value={menuSearch}
                           onChange={(e) => setMenuSearch(e.target.value)}
                           onClick={(e) => e.stopPropagation()}
@@ -341,10 +354,18 @@ export default function TopNavigation({ isMobile = false, onClose = () => { } })
                         key={item.path}
                         onClick={() => handleItemClick(item)}
                         className={`flex items-center gap-3 px-4 py-2.5 text-sm cursor-pointer transition-colors
-                                            ${router.pathname === item.path ? 'bg-primary-light text-primary-dark font-bold border-l-4 border-primary' : 'text-slate-600 hover:bg-slate-50 hover:text-primary-dark'}
+                                            ${router.pathname === item.path ? 'font-bold border-l-4' : 'text-slate-600 hover:text-primary-dark'}
                                         `}
+                        style={{ 
+                          backgroundColor: router.pathname === item.path ? `${primaryColor}15` : 'transparent',
+                          color: router.pathname === item.path ? secondaryColor : 'inherit',
+                          borderLeftColor: router.pathname === item.path ? primaryColor : 'transparent',
+                          '--hover-bg': hoverColor
+                        }}
+                        onMouseEnter={(e) => e.currentTarget.style.backgroundColor = router.pathname === item.path ? `${primaryColor}15` : hoverColor}
+                        onMouseLeave={(e) => e.currentTarget.style.backgroundColor = router.pathname === item.path ? `${primaryColor}15` : 'transparent'}
                       >
-                        <item.icon className={router.pathname === item.path ? 'text-primary' : 'text-slate-400'} />
+                        <item.icon className={router.pathname === item.path ? '' : 'text-slate-400'} style={{ color: router.pathname === item.path ? primaryColor : 'inherit' }} />
                         {item.name}
                       </div>
                     ))}
@@ -357,37 +378,45 @@ export default function TopNavigation({ isMobile = false, onClose = () => { } })
                       const isExpanded = expandedGroups[sg.name];
 
                       return (
-                        <div key={sgIdx} className="border-b border-gray-50/50 last:border-0 overflow-hidden">
+                        <div key={sgIdx} className="border-b last:border-0 overflow-hidden" style={{ borderColor: `${borderColor}50` }}>
                           <div
                             onClick={(e) => { e.stopPropagation(); toggleGroup(sg.name); }}
-                            className={`flex items-center justify-between px-4 py-3 cursor-pointer transition-all duration-200 
-                                      ${isExpanded ? 'bg-primary-light/30' : 'hover:bg-slate-50'}`}
+                            className={`flex items-center justify-between px-4 py-3 cursor-pointer transition-all duration-200`}
+                            style={{ backgroundColor: isExpanded ? `${primaryColor}10` : 'transparent' }}
+                            onMouseEnter={(e) => !isExpanded && (e.currentTarget.style.backgroundColor = hoverColor)}
+                            onMouseLeave={(e) => !isExpanded && (e.currentTarget.style.backgroundColor = 'transparent')}
                           >
                             <div className="flex items-center gap-2">
-                              {sg.icon && <sg.icon className={`transition-colors duration-200 ${isExpanded ? 'text-primary-dark' : 'text-slate-400'}`} size={14} />}
-                              <span className={`text-[11px] font-bold uppercase tracking-wider transition-colors duration-200
-                                              ${isExpanded ? 'text-primary-dark' : 'text-slate-400'}`}>
+                              {sg.icon && <sg.icon className={`transition-colors duration-200 ${isExpanded ? '' : 'text-slate-400'}`} size={14} style={{ color: isExpanded ? primaryColor : 'inherit' }} />}
+                              <span className={`text-[11px] font-bold uppercase tracking-wider transition-colors duration-200`} style={{ color: isExpanded ? secondaryColor : '#94a3b8' }}>
                                 {sg.name}
                               </span>
                             </div>
-                            <FiChevronDown className={`text-slate-400 transition-transform duration-300 ease-in-out ${isExpanded ? 'rotate-180 text-primary' : ''}`} />
+                            <FiChevronDown className={`text-slate-400 transition-transform duration-300 ease-in-out ${isExpanded ? 'rotate-180' : ''}`} style={isExpanded ? { color: primaryColor } : {}} />
                           </div>
 
                           <div
                             className={`overflow-hidden transition-all duration-300 ease-in-out ${isExpanded ? 'max-h-[1200px] opacity-100' : 'max-h-0 opacity-0'}`}
                           >
-                            <div className="py-1 bg-white/50">
+                            <div className="py-1" style={{ backgroundColor: `${surfaceColor}80` }}>
                               {filteredItems.map((item) => (
                                 <div
                                   key={item.path}
                                   onClick={() => handleItemClick(item)}
                                   className={`flex items-center gap-3 px-6 py-2.5 text-sm cursor-pointer transition-all duration-200
                                                         ${router.pathname === item.path
-                                      ? 'bg-primary-light text-primary-dark font-bold border-l-4 border-primary'
-                                      : 'text-slate-600 hover:bg-slate-50 hover:text-primary-dark hover:pl-7'}
+                                      ? 'font-bold border-l-4'
+                                      : 'text-slate-600 hover:text-primary-dark hover:pl-7'}
                                                     `}
+                                  style={{ 
+                                    backgroundColor: router.pathname === item.path ? `${primaryColor}15` : 'transparent',
+                                    color: router.pathname === item.path ? secondaryColor : 'inherit',
+                                    borderLeftColor: router.pathname === item.path ? primaryColor : 'transparent'
+                                  }}
+                                  onMouseEnter={(e) => e.currentTarget.style.backgroundColor = router.pathname === item.path ? `${primaryColor}15` : hoverColor}
+                                  onMouseLeave={(e) => e.currentTarget.style.backgroundColor = router.pathname === item.path ? `${primaryColor}15` : 'transparent'}
                                 >
-                                  <item.icon className={`transition-colors duration-200 ${router.pathname === item.path ? 'text-primary' : 'text-slate-300 group-hover:text-primary'}`} />
+                                  <item.icon className={`transition-colors duration-200 ${router.pathname === item.path ? '' : 'text-slate-300 group-hover:text-primary'}`} style={{ color: router.pathname === item.path ? primaryColor : 'inherit' }} />
                                   <span>{item.name}</span>
                                 </div>
                               ))}
@@ -413,41 +442,52 @@ export default function TopNavigation({ isMobile = false, onClose = () => { } })
                 onClick={() => setActiveDropdown(activeDropdown === 'OVERFLOW_MORE' ? null : 'OVERFLOW_MORE')}
                 className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs xl:text-sm font-semibold capitalize tracking-normal transition-all
                         ${activeDropdown === 'OVERFLOW_MORE'
-                    ? 'bg-white text-primary-dark shadow-sm'
+                    ? 'bg-white shadow-sm'
                     : 'text-white/80 hover:bg-white/20 hover:text-white'}
                 `}
+                style={activeDropdown === 'OVERFLOW_MORE' ? { color: secondaryColor } : {}}
               >
                 <FiMoreHorizontal size={24} />
               </button>
 
               {activeDropdown === 'OVERFLOW_MORE' && (
                 <div className="absolute top-full right-0 w-64 pt-2 z-50 animate-in fade-in slide-in-from-top-2 duration-200">
-                  <div className="bg-white border border-gray-100 rounded-lg shadow-xl py-2 max-h-[70vh] overflow-y-auto thin-scrollbar">
+                  <div className="border rounded-lg shadow-xl py-2 max-h-[70vh] overflow-y-auto thin-scrollbar" style={{ backgroundColor: surfaceColor, borderColor: borderColor }}>
                     {overflowGroups.map((group, idx) => (
                       <div key={idx} className="relative">
                         <div
-                          className="px-4 py-2 hover:bg-slate-50 cursor-pointer flex items-center justify-between group/item"
+                          className="px-4 py-2 cursor-pointer flex items-center justify-between group/item"
+                          style={{ backgroundColor: 'transparent' }}
+                          onMouseEnter={(e) => e.currentTarget.style.backgroundColor = hoverColor}
+                          onMouseLeave={(e) => e.currentTarget.style.backgroundColor = 'transparent'}
                           onClick={() => toggleGroup(`more_${group.title}`)}
                         >
                           <div className="flex items-center gap-3">
-                            {group.icon && <group.icon className="text-primary" />}
+                            {group.icon && <group.icon style={{ color: primaryColor }} />}
                             <span className="text-sm font-bold text-slate-700 capitalize">{group.title.toLowerCase()}</span>
                           </div>
-                          <FiChevronDown className={`text-slate-400 transition-transform ${expandedGroups[`more_${group.title}`] ? 'rotate-180 text-primary' : ''}`} />
+                          <FiChevronDown className={`text-slate-400 transition-transform ${expandedGroups[`more_${group.title}`] ? 'rotate-180' : ''}`} style={expandedGroups[`more_${group.title}`] ? { color: primaryColor } : {}} />
                         </div>
 
                         {expandedGroups[`more_${group.title}`] && (
-                          <div className="bg-slate-50/50 py-1 border-y border-slate-100">
+                          <div className="py-1 border-y" style={{ backgroundColor: `${hoverColor}50`, borderColor: borderColor }}>
                             {/* Flat items */}
                             {group.items?.map((item) => (
                               <div
                                 key={item.path}
                                 onClick={() => handleItemClick(item)}
                                 className={`flex items-center gap-3 px-8 py-2.5 text-sm cursor-pointer transition-colors
-                                  ${router.pathname === item.path ? 'bg-primary-light text-primary-dark font-bold border-l-4 border-primary' : 'text-slate-600 hover:bg-white hover:text-primary-dark'}
+                                  ${router.pathname === item.path ? 'font-bold border-l-4' : 'text-slate-600 hover:text-primary-dark'}
                                 `}
+                                style={{ 
+                                  backgroundColor: router.pathname === item.path ? `${primaryColor}15` : 'transparent',
+                                  color: router.pathname === item.path ? secondaryColor : 'inherit',
+                                  borderLeftColor: router.pathname === item.path ? primaryColor : 'transparent'
+                                }}
+                                onMouseEnter={(e) => e.currentTarget.style.backgroundColor = router.pathname === item.path ? `${primaryColor}15` : hoverColor}
+                                onMouseLeave={(e) => e.currentTarget.style.backgroundColor = router.pathname === item.path ? `${primaryColor}15` : 'transparent'}
                               >
-                                <item.icon className={router.pathname === item.path ? 'text-primary' : 'text-slate-300'} />
+                                <item.icon className={router.pathname === item.path ? '' : 'text-slate-300'} style={{ color: router.pathname === item.path ? primaryColor : 'inherit' }} />
                                 <span>{item.name}</span>
                               </div>
                             ))}
@@ -457,19 +497,21 @@ export default function TopNavigation({ isMobile = false, onClose = () => { } })
                               const sgKey = `more_${group.title}_${sg.name}`;
                               const isExpanded = expandedGroups[sgKey];
                               return (
-                                <div key={sgIdx} className="border-t border-slate-100 first:border-0 overflow-hidden">
+                                <div key={sgIdx} className="border-t first:border-0 overflow-hidden" style={{ borderColor: borderColor }}>
                                   <div
                                     onClick={(e) => { e.stopPropagation(); toggleGroup(sgKey); }}
-                                    className={`flex items-center justify-between px-8 py-2.5 cursor-pointer transition-all duration-200 
-                                              ${isExpanded ? 'bg-white' : 'hover:bg-white'}`}
+                                    className={`flex items-center justify-between px-8 py-2.5 cursor-pointer transition-all duration-200`}
+                                    style={{ backgroundColor: isExpanded ? surfaceColor : 'transparent' }}
+                                    onMouseEnter={(e) => !isExpanded && (e.currentTarget.style.backgroundColor = hoverColor)}
+                                    onMouseLeave={(e) => !isExpanded && (e.currentTarget.style.backgroundColor = 'transparent')}
                                   >
                                     <div className="flex items-center gap-2">
-                                      {sg.icon && <sg.icon className={isExpanded ? 'text-primary' : 'text-slate-300'} size={14} />}
-                                      <span className={`text-[9px] font-black uppercase tracking-widest ${isExpanded ? 'text-primary' : 'text-slate-300'}`}>
+                                      {sg.icon && <sg.icon className={isExpanded ? '' : 'text-slate-300'} size={14} style={{ color: isExpanded ? primaryColor : 'inherit' }} />}
+                                      <span className={`text-[9px] font-black uppercase tracking-widest ${isExpanded ? '' : 'text-slate-300'}`} style={isExpanded ? { color: primaryColor } : {}}>
                                         {sg.name}
                                       </span>
                                     </div>
-                                    <FiChevronDown className={`text-slate-300 transform transition-transform duration-300 ${isExpanded ? 'rotate-180 text-primary' : ''}`} size={12} />
+                                    <FiChevronDown className={`text-slate-300 transform transition-transform duration-300 ${isExpanded ? 'rotate-180 font-bold' : ''}`} size={12} style={isExpanded ? { color: primaryColor } : {}} />
                                   </div>
 
                                   <div className={`overflow-hidden transition-all duration-300 ease-in-out ${isExpanded ? 'max-h-[800px] opacity-100' : 'max-h-0 opacity-0'}`}>
@@ -479,11 +521,18 @@ export default function TopNavigation({ isMobile = false, onClose = () => { } })
                                         onClick={() => handleItemClick(item)}
                                         className={`flex items-center gap-3 px-10 py-2.5 text-sm cursor-pointer transition-all duration-200
                                                     ${router.pathname === item.path
-                                                      ? 'bg-primary-light text-primary-dark font-bold border-l-4 border-primary'
-                                                      : 'text-slate-500 hover:bg-white hover:text-primary-dark hover:pl-11'}
+                                                      ? 'font-bold border-l-4'
+                                                      : 'text-slate-500 hover:text-primary-dark hover:pl-11'}
                                                 `}
+                                        style={{ 
+                                          backgroundColor: router.pathname === item.path ? `${primaryColor}15` : 'transparent',
+                                          color: router.pathname === item.path ? secondaryColor : 'inherit',
+                                          borderLeftColor: router.pathname === item.path ? primaryColor : 'transparent'
+                                        }}
+                                        onMouseEnter={(e) => e.currentTarget.style.backgroundColor = router.pathname === item.path ? `${primaryColor}15` : hoverColor}
+                                        onMouseLeave={(e) => e.currentTarget.style.backgroundColor = router.pathname === item.path ? `${primaryColor}15` : 'transparent'}
                                       >
-                                        <item.icon className={router.pathname === item.path ? 'text-primary' : 'text-slate-300'} />
+                                        <item.icon className={router.pathname === item.path ? '' : 'text-slate-300'} style={{ color: router.pathname === item.path ? primaryColor : 'inherit' }} />
                                         <span>{item.name}</span>
                                       </div>
                                     ))}
@@ -504,30 +553,47 @@ export default function TopNavigation({ isMobile = false, onClose = () => { } })
       </div>
 
 
+
       {/* Search Bar - Responsive width */}
       <div className="relative ml-2" ref={searchRef}>
         <div className="relative group">
-          <FiSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-primary-dark z-10" />
+          <FiSearch className="absolute left-3 top-1/2 -translate-y-1/2 z-10" style={{ color: primaryColor }} />
           <input
             type="text"
             placeholder="Search..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-12 sm:w-32 xl:w-48 pl-10 pr-3 py-1.5 text-sm bg-white border border-transparent rounded-full focus:outline-none focus:ring-2 focus:ring-white/50 text-slate-800 placeholder-transparent sm:placeholder-slate-400 shadow-sm transition-all duration-300 focus:w-48 sm:focus:w-56 xl:focus:w-64"
+            className="w-12 sm:w-32 xl:w-48 pl-10 pr-3 py-1.5 text-sm border border-transparent rounded-full focus:outline-none focus:ring-2 placeholder-transparent sm:placeholder-slate-400 shadow-sm transition-all duration-300 focus:w-48 sm:focus:w-56 xl:focus:w-64"
+            style={{ 
+              backgroundColor: surfaceColor, 
+              color: secondaryColor,
+              '--tw-ring-color': `${primaryColor}40`
+            }}
           />
         </div>
 
         {/* Search Results Dropdown */}
         {searchTerm && searchResults.length > 0 && (
-          <div className="absolute top-full right-0 mt-2 w-72 bg-white border border-gray-200 rounded-lg shadow-xl py-2 z-50 max-h-[400px] overflow-y-auto thin-scrollbar">
-            <div className="px-3 py-1.5 bg-slate-50 border-b border-gray-50 text-xs font-bold text-slate-400 uppercase mb-1">
+          <div className="absolute top-full right-0 mt-2 w-72 border rounded-lg shadow-xl py-2 z-50 max-h-[400px] overflow-y-auto thin-scrollbar"
+               style={{ backgroundColor: surfaceColor, borderColor: borderColor }}>
+            <div className="px-3 py-1.5 border-b text-xs font-bold uppercase mb-1"
+                 style={{ backgroundColor: hoverColor, borderColor: borderColor, color: '#94a3b8' }}>
               Search Results
             </div>
             {searchResults.map((item, idx) => (
               <div
                 key={idx}
                 onClick={() => handleItemClick(item)}
-                className="flex items-center gap-3 px-4 py-2 text-sm text-slate-700 hover:bg-slate-100 hover:text-primary-dark cursor-pointer transition-colors"
+                className="flex items-center gap-3 px-4 py-2 text-sm cursor-pointer transition-colors"
+                style={{ color: '#334155' }}
+                onMouseEnter={(e) => {
+                  e.currentTarget.style.backgroundColor = hoverColor;
+                  e.currentTarget.style.color = primaryColor;
+                }}
+                onMouseLeave={(e) => {
+                  e.currentTarget.style.backgroundColor = 'transparent';
+                  e.currentTarget.style.color = '#334155';
+                }}
               >
                 <item.icon className="text-slate-400" />
                 <div className="flex flex-col">
@@ -538,6 +604,7 @@ export default function TopNavigation({ isMobile = false, onClose = () => { } })
             ))}
           </div>
         )}
+
 
         {searchTerm && searchResults.length === 0 && (
           <div className="absolute top-full right-0 mt-2 w-48 bg-white border border-gray-200 rounded-lg shadow-xl p-4 text-center z-50">

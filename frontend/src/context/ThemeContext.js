@@ -5,8 +5,20 @@ const ThemeContext = createContext();
 
 export function ThemeProvider({ children }) {
   const [theme, setTheme] = useState({
-    primaryColor: '#0f172a', // Midnight Primary
-    secondaryColor: '#334155', // Midnight Secondary
+    primaryColor: '#0f172a',
+    secondaryColor: '#334155',
+    accent: '#6366f1',
+    success: '#10b981',
+    warning: '#f59e0b',
+    danger: '#ef4444',
+    info: '#3b82f6',
+    background: '#fafafa',
+    surface: '#ffffff',
+    textPrimary: '#0f172a',
+    textSecondary: '#64748b',
+    border: '#f1f5f9',
+    hover: '#f8fafc',
+    active: '#f1f5f9',
     gradientType: 'linear',
   });
   const [loading, setLoading] = useState(true);
@@ -14,13 +26,12 @@ export function ThemeProvider({ children }) {
   // 1. Initial Load from LocalStorage (Instant)
   useEffect(() => {
     const savedTheme = localStorage.getItem('app_theme');
-    const userRole = localStorage.getItem('role'); // Check if user is logged in
 
     if (savedTheme) {
       try {
         const parsed = JSON.parse(savedTheme);
-        setTheme(parsed);
-        applyTheme(parsed);
+        setTheme(prev => ({ ...prev, ...parsed }));
+        applyTheme({ ...theme, ...parsed });
       } catch (err) {
         console.error('Failed to parse cached theme');
       }
@@ -40,10 +51,11 @@ export function ThemeProvider({ children }) {
       const { data } = await api.get('/company');
       if (data) {
         const newTheme = {
+          ...theme,
           primaryColor: data.primaryColor || '#0f172a',
           secondaryColor: data.secondaryColor || '#334155',
           gradientType: data.gradientType || 'linear',
-          companyProfile: data // Store full profile
+          companyProfile: data 
         };
 
         // CHECK FOR USER THEME PREFERENCE
@@ -63,13 +75,10 @@ export function ThemeProvider({ children }) {
           }
         }
 
-        // If on Login Page (unauthenticated) OR if User has a preference, prioritize it from LocalStorage
         const savedTheme = localStorage.getItem('app_theme');
         if (savedTheme) {
           try {
             const parsed = JSON.parse(savedTheme);
-            // If it's a user theme, KEEP IT even if company settings load
-            // This ensures "Login Page" gets the last used theme
             if (parsed.isUserTheme) {
               newTheme.primaryColor = parsed.primaryColor;
               newTheme.secondaryColor = parsed.secondaryColor;
@@ -104,8 +113,6 @@ export function ThemeProvider({ children }) {
           }
         }
 
-        // Only overwrite app_theme if it's NOT a specific user theme, OR if we want to sync company updates
-        // But if user has a custom theme, we don't want to overwrite it with company defaults
         if (!newTheme.isUserTheme) {
           localStorage.setItem('app_theme', JSON.stringify(newTheme));
         }
@@ -121,21 +128,29 @@ export function ThemeProvider({ children }) {
     if (typeof window === 'undefined') return;
 
     const root = document.documentElement;
-    const primary = themeData.primaryColor || '#0f172a';
-    const secondary = themeData.secondaryColor || '#334155';
+    
+    // Core Colors
+    root.style.setProperty('--primary', themeData.primaryColor);
+    root.style.setProperty('--secondary', themeData.secondaryColor);
+    root.style.setProperty('--accent', themeData.accent || '#6366f1');
+    
+    // Status Colors
+    root.style.setProperty('--success', themeData.success || '#10b981');
+    root.style.setProperty('--warning', themeData.warning || '#f59e0b');
+    root.style.setProperty('--danger', themeData.danger || '#ef4444');
+    root.style.setProperty('--info', themeData.info || '#3b82f6');
+    
+    // UI Tokens
+    root.style.setProperty('--background', themeData.background || '#fafafa');
+    root.style.setProperty('--surface', themeData.surface || '#ffffff');
+    root.style.setProperty('--text-primary', themeData.textPrimary || '#0f172a');
+    root.style.setProperty('--text-secondary', themeData.textSecondary || '#64748b');
+    root.style.setProperty('--border', themeData.border || '#f1f5f9');
+    root.style.setProperty('--hover', themeData.hover || '#f8fafc');
+    root.style.setProperty('--active', themeData.active || '#f1f5f9');
 
-    root.style.setProperty('--primary', primary);
-    root.style.setProperty('--primary-dark', secondary);
-
-    // Calculate light variant (optional, simple opacity version)
-    root.style.setProperty('--primary-light', `${primary}20`); // 20% opacity hex
-  };
-
-  const updateTheme = async (newTheme) => {
-    // Optimistic update
-    setTheme(newTheme);
-    localStorage.setItem('app_theme', JSON.stringify(newTheme));
-    applyTheme(newTheme);
+    // Variants
+    root.style.setProperty('--primary-light', `${themeData.primaryColor}20`);
   };
 
   return (
@@ -148,3 +163,4 @@ export function ThemeProvider({ children }) {
 export function useTheme() {
   return useContext(ThemeContext);
 }
+

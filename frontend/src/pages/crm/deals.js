@@ -106,39 +106,39 @@ export default function Deals() {
     const formatCurrency = (val) => new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumSignificantDigits: 3 }).format(val);
 
     return (
-        <div className="p-8 w-full h-[calc(100vh-64px)] overflow-hidden flex flex-col bg-[#f8fafc] font-sans relative">
+        <div className="p-8 w-full h-[calc(100vh-64px)] overflow-hidden flex flex-col font-sans relative" style={{ backgroundColor: 'var(--background)' }}>
             {/* Mesh Gradient Background */}
-            <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-primary/5 rounded-full blur-[120px] -mr-64 -mt-64 pointer-events-none opacity-50"></div>
-            <div className="absolute bottom-0 left-0 w-[400px] h-[400px] bg-blue-500/5 rounded-full blur-[100px] -ml-48 -mb-48 pointer-events-none opacity-30"></div>
+            <div className="absolute top-0 right-0 w-[500px] h-[500px] rounded-full blur-[120px] -mr-64 -mt-64 pointer-events-none opacity-50" style={{ backgroundColor: 'var(--primary-light)' }}></div>
+            <div className="absolute bottom-0 left-0 w-[400px] h-[400px] rounded-full blur-[100px] -ml-48 -mb-48 pointer-events-none opacity-30" style={{ backgroundColor: 'var(--info-light)' }}></div>
 
             <header className="flex justify-between items-end mb-10 flex-shrink-0 animate-in fade-in slide-in-from-top-4 duration-1000 relative z-10">
                 <div className="space-y-1">
                     <div className="flex items-center gap-3 mb-1">
-                        <div className="w-8 h-8 rounded-xl bg-primary/10 flex items-center justify-center text-primary group transition-all cursor-default hover:bg-primary hover:text-white" style={{ transition: 'all 0.3s ease' }}>
+                        <div className="w-8 h-8 rounded-xl flex items-center justify-center group transition-all cursor-default hover:text-white" style={{ backgroundColor: 'var(--primary-light)', color: 'var(--primary)', hoverBackgroundColor: 'var(--primary)' }}>
                             <FiBriefcase className="text-sm" />
                         </div>
-                        <span className="text-[10px] font-black text-primary uppercase tracking-[0.3em]">Opportunity Hub</span>
+                        <span className="text-[10px] font-black uppercase tracking-[0.3em]" style={{ color: 'var(--primary)' }}>Opportunity Hub</span>
                     </div>
-                    <h1 className="text-5xl font-black text-slate-900 tracking-tightest leading-none">
-                        Deals <span className="text-primary font-light italic" style={{ color: theme.primaryColor }}>Pipeline</span>
+                    <h1 className="text-5xl font-black tracking-tightest leading-none" style={{ color: 'var(--text-primary)' }}>
+                        Deals <span className="font-light italic" style={{ color: 'var(--primary)' }}>Pipeline</span>
                     </h1>
-                    <p className="text-slate-400 font-bold text-xs uppercase tracking-widest mt-4 flex items-center gap-2">
-                        <span className="flex h-2 w-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                    <p className="font-bold text-xs uppercase tracking-widest mt-4 flex items-center gap-2" style={{ color: 'var(--text-secondary)' }}>
+                        <span className="flex h-2 w-2 rounded-full animate-pulse" style={{ backgroundColor: 'var(--success)' }}></span>
                         Tracking {deals.length} active opportunities across {stages.length} stages
                     </p>
                 </div>
 
-                <div className="flex items-center gap-6 bg-white/50 backdrop-blur-xl p-3 rounded-[2.5rem] border border-white shadow-2xl shadow-slate-200/50">
-                    <div className="flex items-center gap-8 px-6 border-r border-slate-100">
+                <div className="flex items-center gap-6 backdrop-blur-xl p-3 rounded-[2.5rem] border shadow-2xl" style={{ backgroundColor: 'var(--surface)', borderColor: 'var(--border)' }}>
+                    <div className="flex items-center gap-8 px-6 border-r" style={{ borderColor: 'var(--border)' }}>
                         <div className="flex flex-col">
-                            <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">Est. Revenue</span>
-                            <span className="text-2xl font-black text-slate-900 tracking-tighter tabular-nums leading-none">
+                            <span className="text-[10px] font-black uppercase tracking-widest mb-1" style={{ color: 'var(--text-secondary)' }}>Est. Revenue</span>
+                            <span className="text-2xl font-black tracking-tighter tabular-nums leading-none" style={{ color: 'var(--text-primary)' }}>
                                 {formatCurrency(deals.reduce((sum, d) => sum + Number(d.value), 0))}
                             </span>
                         </div>
                         <div className="flex flex-col">
-                            <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">Win Rate</span>
-                            <span className="text-2xl font-black text-emerald-600 tracking-tighter leading-none">
+                            <span className="text-[10px] font-black uppercase tracking-widest mb-1" style={{ color: 'var(--text-secondary)' }}>Win Rate</span>
+                            <span className="text-2xl font-black tracking-tighter leading-none" style={{ color: 'var(--success)' }}>
                                 {Math.round(deals.reduce((sum, d) => sum + d.probability, 0) / (deals.length || 1))}%
                             </span>
                         </div>
@@ -150,8 +150,8 @@ export default function Deals() {
                             setForm({ title: '', value: '', stage: stages[0]?.name || '', leadId: '', assignedTo: '', probability: 50, closeDate: '' });
                             setShowModal(true);
                         }}
-                        className="group relative flex items-center gap-3 text-white px-10 py-5 rounded-[2rem] font-black transition-all shadow-[0_20px_40px_-10px_rgba(0,0,0,0.1)] active:scale-95 overflow-hidden"
-                        style={{ backgroundColor: theme.primaryColor }}
+                        className="group relative flex items-center gap-3 text-white px-10 py-5 rounded-[2rem] font-black transition-all shadow-xl active:scale-95 overflow-hidden"
+                        style={{ backgroundColor: 'var(--primary)', boxShadow: `0 20px 40px -10px var(--primary-light)` }}
                     >
                         <div className="absolute inset-0 bg-gradient-to-tr from-white/20 to-transparent opacity-0 group-hover:opacity-100 transition-all duration-500"></div>
                         <div className="absolute -inset-1 opacity-0 group-hover:opacity-20 bg-white blur-xl transition-all duration-700"></div>
@@ -176,24 +176,24 @@ export default function Deals() {
                             };
 
                             return (
-                                <div key={stage.id} className="w-[340px] flex flex-col h-full rounded-[3rem] bg-[#edf2f7]/40 border border-white/40 flex-shrink-0 backdrop-blur-md animate-in fade-in slide-in-from-right-4 duration-700 shadow-[0_8px_32px_0_rgba(31,38,135,0.07)] transition-all hover:shadow-xl hover:bg-[#edf2f7]/60">
+                                <div key={stage.id} className="w-[340px] flex flex-col h-full rounded-[3rem] border flex-shrink-0 backdrop-blur-md animate-in fade-in slide-in-from-right-4 duration-700 shadow-[0_8px_32px_0_rgba(31,38,135,0.07)] transition-all hover:shadow-xl" style={{ backgroundColor: 'var(--surface-light)', borderColor: 'var(--border)' }}>
                                     {/* Header */}
                                     <div className="p-8 pb-4 rounded-t-[3rem] sticky top-0 z-20">
                                         <div className="flex justify-between items-center mb-6">
                                             <div className="flex items-center gap-2">
-                                                <div className={`h-3 w-3 rounded-full ${config.bar} shadow-[0_0_12px_rgba(0,0,0,0.1)] animate-pulse`}></div>
-                                                <h3 className="font-black text-[10px] uppercase tracking-[0.3em] text-slate-500/80">{config.label}</h3>
+                                                <div className={`h-3 w-3 rounded-full shadow-[0_0_12px_rgba(0,0,0,0.1)] animate-pulse`} style={{ backgroundColor: `var(--${colorBase === 'blue' ? 'info' : colorBase === 'indigo' ? 'primary' : colorBase === 'green' ? 'success' : 'text-secondary'})` }}></div>
+                                                <h3 className="font-black text-[10px] uppercase tracking-[0.3em]" style={{ color: 'var(--text-secondary)' }}>{config.label}</h3>
                                             </div>
-                                            <div className="flex items-center gap-1.5 px-3 py-1 bg-white/60 rounded-full border border-white/50 shadow-sm backdrop-blur-md">
-                                                <span className="text-[10px] font-black text-slate-600 tabular-nums">{stageDeals.length}</span>
+                                            <div className="flex items-center gap-1.5 px-3 py-1 rounded-full border shadow-sm backdrop-blur-md" style={{ backgroundColor: 'var(--surface)', borderColor: 'var(--border)' }}>
+                                                <span className="text-[10px] font-black tabular-nums" style={{ color: 'var(--text-primary)' }}>{stageDeals.length}</span>
                                             </div>
                                         </div>
                                         <div className="flex items-baseline justify-between">
                                             <div className="flex items-baseline gap-1">
-                                                <span className="text-2xl font-black text-slate-900 tracking-tighter tabular-nums">{formatCurrency(stageValue).split('.')[0]}</span>
-                                                <span className="text-[9px] font-black text-slate-400 uppercase tracking-widest pl-0.5">Vol.</span>
+                                                <span className="text-2xl font-black tracking-tighter tabular-nums" style={{ color: 'var(--text-primary)' }}>{formatCurrency(stageValue).split('.')[0]}</span>
+                                                <span className="text-[9px] font-black uppercase tracking-widest pl-0.5" style={{ color: 'var(--text-secondary)' }}>Vol.</span>
                                             </div>
-                                            <div className="flex items-center gap-1 text-[9px] font-black text-emerald-500 uppercase tracking-widest bg-emerald-50/50 px-2 py-0.5 rounded-full border border-emerald-100/50">
+                                            <div className="flex items-center gap-1 text-[9px] font-black uppercase tracking-widest px-2 py-0.5 rounded-full border" style={{ color: 'var(--success)', backgroundColor: 'var(--success-light)', borderColor: 'var(--success-border)' }}>
                                                 <FiTrendingUp size={10} />
                                                 High
                                             </div>
@@ -206,14 +206,14 @@ export default function Deals() {
                                             <div
                                                 {...provided.droppableProps}
                                                 ref={provided.innerRef}
-                                                className={`flex-1 overflow-y-auto px-5 pb-8 space-y-5 transition-all duration-500 scrollbar-hide ${snapshot.isDraggingOver ? 'bg-primary/5 rounded-b-[3rem]' : ''}`}
+                                                className={`flex-1 overflow-y-auto px-5 pb-8 space-y-5 transition-all duration-500 scrollbar-hide ${snapshot.isDraggingOver ? 'bg-[var(--primary-light)] rounded-b-[3rem]' : ''}`}
                                             >
                                                 {stageDeals.length === 0 && !snapshot.isDraggingOver && (
                                                     <div className="py-20 text-center space-y-4 opacity-20 select-none group/empty">
-                                                        <div className="w-16 h-16 rounded-[2rem] bg-white border-2 border-dashed border-slate-200 mx-auto flex items-center justify-center text-slate-300 group-hover/empty:scale-110 transition-transform duration-500">
+                                                        <div className="w-16 h-16 rounded-[2rem] border-2 border-dashed mx-auto flex items-center justify-center group-hover/empty:scale-110 transition-transform duration-500" style={{ backgroundColor: 'var(--surface)', borderColor: 'var(--border)', color: 'var(--text-secondary)' }}>
                                                             <FiLayout size={24} />
                                                         </div>
-                                                        <p className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400">Resting Phase</p>
+                                                        <p className="text-[10px] font-black uppercase tracking-[0.2em]" style={{ color: 'var(--text-secondary)' }}>Resting Phase</p>
                                                     </div>
                                                 )}
                                                 {stageDeals.map((deal, index) => (
@@ -228,76 +228,77 @@ export default function Deals() {
                                                                 initial={{ opacity: 0, scale: 0.95, y: 20 }}
                                                                 animate={{ opacity: 1, scale: 1, y: 0 }}
                                                                 whileHover={{ y: -5, scale: 1.02 }}
-                                                                className={`bg-white/80 p-6 rounded-[2.5rem] border border-white/60 cursor-grab active:cursor-grabbing group transition-all duration-500 backdrop-blur-sm ${snapshot.isDragging ? 'shadow-[0_40px_80px_-15px_rgba(0,0,0,0.2)] rotate-2 scale-105 z-50 ring-8 ring-primary/5 border-primary/20 bg-white' : 'shadow-[0_10px_30px_-10px_rgba(0,0,0,0.05)] hover:shadow-[0_25px_50px_-12px_rgba(0,0,0,0.1)]'}`}
+                                                                className={`p-6 rounded-[2.5rem] border cursor-grab active:cursor-grabbing group transition-all duration-500 backdrop-blur-sm ${snapshot.isDragging ? 'shadow-[0_40px_80px_-15px_rgba(0,0,0,0.2)] rotate-2 scale-105 z-50 ring-8 ring-[var(--primary-light)] border-[var(--primary-border)]' : 'shadow-sm hover:shadow-xl'}`}
+                                                                style={{ backgroundColor: 'var(--surface)', borderColor: 'var(--border)' }}
                                                             >
                                                                 <div className="flex justify-between items-start mb-5">
-                                                                    <div className={`text-[8px] font-black px-4 py-1.5 rounded-full uppercase tracking-[0.2em] border shadow-sm ${config.color.includes('blue') ? 'bg-blue-50/50 border-blue-100 text-blue-600' : config.color.includes('indigo') ? 'bg-indigo-50/50 border-indigo-100 text-indigo-600' : config.color.includes('green') ? 'bg-emerald-50/50 border-emerald-100 text-emerald-600' : 'bg-slate-50 border-slate-100 text-slate-500'}`}>
+                                                                    <div className={`text-[8px] font-black px-4 py-1.5 rounded-full uppercase tracking-[0.2em] border shadow-sm ${colorBase === 'blue' ? 'bg-[var(--info-light)] border-[var(--info-border)] text-[var(--info)]' : colorBase === 'indigo' ? 'bg-[var(--primary-light)] border-[var(--primary-border)] text-[var(--primary)]' : colorBase === 'green' ? 'bg-[var(--success-light)] border-[var(--success-border)] text-[var(--success)]' : 'bg-[var(--background)] border-[var(--border)] text-[var(--text-secondary)]'}`}>
                                                                         {config.label}
                                                                     </div>
-                                                                    <div className="w-9 h-9 rounded-2xl bg-slate-50/50 border border-slate-100 flex items-center justify-center text-slate-300 group-hover:text-primary transition-all cursor-pointer opacity-0 group-hover:opacity-100 hover:bg-white hover:shadow-md">
+                                                                    <div className="w-9 h-9 rounded-2xl border flex items-center justify-center transition-all cursor-pointer opacity-0 group-hover:opacity-100 hover:shadow-md" style={{ backgroundColor: 'var(--background)', borderColor: 'var(--border)', color: 'var(--text-secondary)', hoverColor: 'var(--primary)', hoverBackgroundColor: 'var(--surface)' }}>
                                                                         <FiMoreHorizontal size={14} />
                                                                     </div>
                                                                 </div>
 
-                                                                <h4 className="font-black text-slate-800 mb-2 leading-tight text-lg tracking-tighter group-hover:text-primary transition-colors cursor-pointer flex items-center gap-2" onClick={(e) => { e.stopPropagation(); deal.customerId && router.push(`/crm/customer-360/${deal.customerId}`); }}>
+                                                                <h4 className="font-black mb-2 leading-tight text-lg tracking-tighter transition-colors cursor-pointer flex items-center gap-2" style={{ color: 'var(--text-primary)', hoverColor: 'var(--primary)' }} onClick={(e) => { e.stopPropagation(); deal.customerId && router.push(`/crm/customer-360/${deal.customerId}`); }}>
                                                                     {deal.title}
-                                                                    {deal.customerId && <FiExternalLink size={14} className="opacity-0 group-hover:opacity-100 transition-opacity text-primary" />}
+                                                                    {deal.customerId && <FiExternalLink size={14} className="opacity-0 group-hover:opacity-100 transition-opacity" style={{ color: 'var(--primary)' }} />}
                                                                 </h4>
                                                                 
                                                                 <div className="flex items-center gap-2 mb-6">
-                                                                    <span className="text-xl font-black text-slate-900 tracking-tight tabular-nums">{formatCurrency(deal.value)}</span>
-                                                                    <div className="w-1.5 h-1.5 rounded-full bg-slate-200" />
-                                                                    <div className="flex items-center gap-1 text-[10px] font-bold text-slate-400 uppercase tracking-widest">
-                                                                        <FiActivity size={10} className="text-primary/50" />
+                                                                    <span className="text-xl font-black tracking-tight tabular-nums" style={{ color: 'var(--text-primary)' }}>{formatCurrency(deal.value)}</span>
+                                                                    <div className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: 'var(--border)' }} />
+                                                                    <div className="flex items-center gap-1 text-[10px] font-bold uppercase tracking-widest" style={{ color: 'var(--text-secondary)' }}>
+                                                                        <FiActivity size={10} style={{ color: 'var(--primary)' }} />
                                                                         {deal.probability}%
                                                                     </div>
                                                                 </div>
 
                                                                 {/* Interactive Probability Bar */}
-                                                                <div className="relative w-full h-1.5 bg-slate-100/50 rounded-full mb-7 overflow-hidden border border-slate-200/20">
+                                                                <div className="relative w-full h-1.5 rounded-full mb-7 overflow-hidden border" style={{ backgroundColor: 'var(--background)', borderColor: 'var(--border)' }}>
                                                                     <motion.div
                                                                         initial={{ width: 0 }}
                                                                         animate={{ width: `${deal.probability}%` }}
                                                                         transition={{ duration: 1.5, ease: 'circOut' }}
                                                                         className="absolute inset-y-0 left-0 rounded-full shadow-[0_0_15px_rgba(0,0,0,0.1)]"
                                                                         style={{ 
-                                                                            background: `linear-gradient(90deg, ${deal.probability > 75 ? theme.primaryColor : deal.probability > 40 ? '#f59e0b' : '#ef4444'} 0%, #fff 200%)`,
-                                                                            boxShadow: `0 0 10px ${deal.probability > 75 ? theme.primaryColor : deal.probability > 40 ? '#f59e0b' : '#ef4444'}66`
+                                                                            background: `linear-gradient(90deg, ${deal.probability > 75 ? 'var(--success)' : deal.probability > 40 ? 'var(--warning)' : 'var(--danger)'} 0%, #fff 200%)`,
+                                                                            boxShadow: `0 0 10px ${deal.probability > 75 ? 'var(--success)' : deal.probability > 40 ? 'var(--warning)' : 'var(--danger)'}66`
                                                                         }}
                                                                     ></motion.div>
                                                                 </div>
 
-                                                                <div className="grid grid-cols-2 gap-4 pt-5 border-t border-slate-100/50">
+                                                                <div className="grid grid-cols-2 gap-4 pt-5 border-t" style={{ borderColor: 'var(--border)' }}>
                                                                     {deal.assignedUser ? (
                                                                         <div className="flex items-center gap-2.5 group/user cursor-pointer overflow-hidden">
-                                                                            <div className="w-8 h-8 rounded-2xl bg-gradient-to-br from-slate-100 to-slate-200 border border-slate-200 flex items-center justify-center font-black text-slate-500 text-[10px] shadow-sm transform group-hover/user:scale-110 group-hover/user:rotate-3 transition-all duration-300">
+                                                                            <div className="w-8 h-8 rounded-2xl border flex items-center justify-center font-black text-[10px] shadow-sm transform group-hover/user:scale-110 group-hover/user:rotate-3 transition-all duration-300" style={{ backgroundColor: 'var(--background)', borderColor: 'var(--border)', color: 'var(--text-secondary)' }}>
                                                                                 {deal.assignedUser.name[0]}
                                                                             </div>
                                                                             <div className="flex flex-col">
-                                                                                <span className="text-[9px] font-black text-slate-400 uppercase tracking-widest leading-none mb-1">Owner</span>
-                                                                                <span className="text-[10px] font-black text-slate-600 truncate group-hover/user:text-primary transition-colors">{deal.assignedUser.name.split(' ')[0]}</span>
+                                                                                <span className="text-[9px] font-black uppercase tracking-widest leading-none mb-1" style={{ color: 'var(--text-secondary)' }}>Owner</span>
+                                                                                <span className="text-[10px] font-black truncate transition-colors" style={{ color: 'var(--text-primary)', hoverColor: 'var(--primary)' }}>{deal.assignedUser.name.split(' ')[0]}</span>
                                                                             </div>
                                                                         </div>
                                                                     ) : (
                                                                         <div className="flex items-center gap-3 grayscale group-hover:grayscale-0 transition-all opacity-30">
-                                                                            <div className="w-8 h-8 rounded-2xl bg-slate-50 border-2 border-dashed border-slate-200 flex items-center justify-center text-slate-300">
+                                                                            <div className="w-8 h-8 rounded-2xl border-2 border-dashed flex items-center justify-center" style={{ backgroundColor: 'var(--background)', borderColor: 'var(--border)', color: 'var(--text-secondary)' }}>
                                                                                 <FiUser size={12} />
                                                                             </div>
-                                                                            <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Open</span>
+                                                                            <span className="text-[10px] font-black uppercase tracking-widest" style={{ color: 'var(--text-secondary)' }}>Open</span>
                                                                         </div>
                                                                     )}
 
                                                                     <div className="flex flex-col items-end">
-                                                                        <span className="text-[9px] font-black text-slate-400 uppercase tracking-widest mb-1 leading-none">Created</span>
-                                                                        <div className="flex items-center gap-1.5 text-[10px] font-black text-slate-500 tabular-nums uppercase tracking-widest">
-                                                                            <FiCalendar size={10} className="mb-0.5 text-slate-300" />
+                                                                        <span className="text-[9px] font-black uppercase tracking-widest mb-1 leading-none" style={{ color: 'var(--text-secondary)' }}>Created</span>
+                                                                        <div className="flex items-center gap-1.5 text-[10px] font-black tabular-nums uppercase tracking-widest" style={{ color: 'var(--text-secondary)' }}>
+                                                                            <FiCalendar size={10} className="mb-0.5" style={{ color: 'var(--text-secondary)' }} />
                                                                             {new Date(deal.createdAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}
                                                                         </div>
                                                                     </div>
                                                                 </div>
 
                                                                 {deal.closeDate && (
-                                                                    <div className="mt-4 flex items-center justify-center gap-2 text-[10px] font-black text-rose-500 uppercase tracking-[0.1em] bg-rose-50/50 px-4 py-2 rounded-2xl border border-rose-100/50 shadow-inner">
+                                                                    <div className="mt-4 flex items-center justify-center gap-2 text-[10px] font-black uppercase tracking-[0.1em] px-4 py-2 rounded-2xl border shadow-inner" style={{ color: 'var(--danger)', backgroundColor: 'var(--danger-light)', borderColor: 'var(--danger-border)' }}>
                                                                         <FiCalendar size={12} className="animate-pulse" />
                                                                         Target Closure: {new Date(deal.closeDate).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}
                                                                     </div>
@@ -315,40 +316,39 @@ export default function Deals() {
                         })}
                     </div>
                 </div>
-            </DragDropContext>
-
-            {/* Modal */}
+            </DragDropContext>            {/* Modal */}
             {showModal && (
                 <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-md">
                     <motion.div
                         initial={{ opacity: 0, scale: 0.9, y: 20 }}
                         animate={{ opacity: 1, scale: 1, y: 0 }}
-                        className="bg-white rounded-[3rem] shadow-2xl w-full max-w-lg overflow-hidden border border-slate-100"
+                        className="rounded-[3rem] shadow-2xl w-full max-w-lg overflow-hidden border"
+                        style={{ backgroundColor: 'var(--surface)', borderColor: 'var(--border)' }}
                     >
-                        <div className="p-8 border-b border-slate-100 bg-slate-50/30 flex justify-between items-center">
+                        <div className="p-8 border-b flex justify-between items-center" style={{ backgroundColor: 'var(--background)', borderColor: 'var(--border)' }}>
                             <div>
-                                <h2 className="text-2xl font-black text-slate-900 tracking-tight">{editingId ? 'Edit Deal' : 'Create New Deal'}</h2>
-                                <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mt-1">Opportunity Management</p>
+                                <h2 className="text-2xl font-black tracking-tight" style={{ color: 'var(--text-primary)' }}>{editingId ? 'Edit Deal' : 'Create New Deal'}</h2>
+                                <p className="text-[10px] font-black uppercase tracking-widest mt-1" style={{ color: 'var(--text-secondary)' }}>Opportunity Management</p>
                             </div>
-                            <button onClick={() => setShowModal(false)} className="w-10 h-10 rounded-2xl bg-white border border-slate-100 flex items-center justify-center text-slate-400 hover:text-rose-500 transition-all shadow-sm hover:shadow-md active:scale-90 font-bold">✕</button>
+                            <button onClick={() => setShowModal(false)} className="w-10 h-10 rounded-2xl border flex items-center justify-center transition-all shadow-sm hover:shadow-md active:scale-90 font-bold" style={{ backgroundColor: 'var(--surface)', borderColor: 'var(--border)', color: 'var(--text-secondary)', hoverColor: 'var(--danger)' }}>✕</button>
                         </div>
                         <form onSubmit={handleSubmit} className="p-8 space-y-6">
                             <div className="space-y-2">
-                                <label className="block text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Deal Title</label>
-                                <input required className="w-full px-6 py-4 bg-slate-50 border border-slate-200 rounded-2xl focus:outline-none focus:ring-4 focus:ring-primary/10 transition-all font-bold text-slate-700 placeholder:text-slate-300" value={form.title} onChange={e => setForm({ ...form, title: e.target.value })} placeholder="e.g. Website Redesign" />
+                                <label className="block text-[10px] font-black uppercase tracking-widest ml-1" style={{ color: 'var(--text-secondary)' }}>Deal Title</label>
+                                <input required className="w-full px-6 py-4 border rounded-2xl focus:outline-none focus:ring-4 transition-all font-bold placeholder:text-[var(--text-secondary)]" style={{ backgroundColor: 'var(--background)', borderColor: 'var(--border)', color: 'var(--text-primary)', '--tw-ring-color': 'var(--primary-light)' }} value={form.title} onChange={e => setForm({ ...form, title: e.target.value })} placeholder="e.g. Website Redesign" />
                             </div>
 
                             <div className="grid grid-cols-2 gap-6">
                                 <div className="space-y-2">
-                                    <label className="block text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Deal Value (₹)</label>
+                                    <label className="block text-[10px] font-black uppercase tracking-widest ml-1" style={{ color: 'var(--text-secondary)' }}>Deal Value (₹)</label>
                                     <div className="relative group">
-                                        <span className="absolute left-6 top-1/2 -translate-y-1/2 text-slate-400 font-bold group-focus-within:text-primary transition-colors pr-2">₹</span>
-                                        <input type="number" required className="w-full pl-10 pr-6 py-4 bg-slate-50 border border-slate-200 rounded-2xl focus:outline-none focus:ring-4 focus:ring-primary/10 transition-all font-black text-slate-900" value={form.value} onChange={e => setForm({ ...form, value: e.target.value })} placeholder="0.00" />
+                                        <span className="absolute left-6 top-1/2 -translate-y-1/2 font-bold transition-colors pr-2" style={{ color: 'var(--text-secondary)', groupFocusWithinColor: 'var(--primary)' }}>₹</span>
+                                        <input type="number" required className="w-full pl-10 pr-6 py-4 border rounded-2xl focus:outline-none focus:ring-4 transition-all font-black" style={{ backgroundColor: 'var(--background)', borderColor: 'var(--border)', color: 'var(--text-primary)', '--tw-ring-color': 'var(--primary-light)' }} value={form.value} onChange={e => setForm({ ...form, value: e.target.value })} placeholder="0.00" />
                                     </div>
                                 </div>
                                 <div className="space-y-2">
-                                    <label className="block text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Pipeline Stage</label>
-                                    <select className="w-full px-6 py-4 bg-slate-50 border border-slate-200 rounded-2xl focus:outline-none focus:ring-4 focus:ring-primary/10 transition-all font-bold text-slate-700 h-[60px]" value={form.stage} onChange={e => setForm({ ...form, stage: e.target.value })}>
+                                    <label className="block text-[10px] font-black uppercase tracking-widest ml-1" style={{ color: 'var(--text-secondary)' }}>Pipeline Stage</label>
+                                    <select className="w-full px-6 py-4 border rounded-2xl focus:outline-none focus:ring-4 transition-all font-bold h-[60px]" style={{ backgroundColor: 'var(--background)', borderColor: 'var(--border)', color: 'var(--text-primary)', '--tw-ring-color': 'var(--primary-light)' }} value={form.stage} onChange={e => setForm({ ...form, stage: e.target.value })}>
                                         {stages.map((s) => (
                                             <option key={s.id} value={s.name}>{s.name}</option>
                                         ))}
@@ -357,8 +357,8 @@ export default function Deals() {
                             </div>
 
                             <div className="space-y-2">
-                                <label className="block text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Related Lead</label>
-                                <select className="w-full px-6 py-4 bg-slate-50 border border-slate-200 rounded-2xl focus:outline-none focus:ring-4 focus:ring-primary/10 transition-all font-bold text-slate-700 h-[60px]" value={form.leadId} onChange={e => setForm({ ...form, leadId: e.target.value })}>
+                                <label className="block text-[10px] font-black uppercase tracking-widest ml-1" style={{ color: 'var(--text-secondary)' }}>Related Lead</label>
+                                <select className="w-full px-6 py-4 border rounded-2xl focus:outline-none focus:ring-4 transition-all font-bold h-[60px]" style={{ backgroundColor: 'var(--background)', borderColor: 'var(--border)', color: 'var(--text-primary)', '--tw-ring-color': 'var(--primary-light)' }} value={form.leadId} onChange={e => setForm({ ...form, leadId: e.target.value })}>
                                     <option value="">Select a lead...</option>
                                     {leads.map(l => (
                                         <option key={l.id} value={l.id}>{l.name} {l.company ? `(${l.company})` : ''}</option>
@@ -367,8 +367,8 @@ export default function Deals() {
                             </div>
 
                             <div className="space-y-2">
-                                <label className="block text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Assign Opportunity To</label>
-                                <select className="w-full px-6 py-4 bg-slate-50 border border-slate-200 rounded-2xl focus:outline-none focus:ring-4 focus:ring-primary/10 transition-all font-bold text-slate-700 h-[60px]" value={form.assignedTo} onChange={e => setForm({ ...form, assignedTo: e.target.value })}>
+                                <label className="block text-[10px] font-black uppercase tracking-widest ml-1" style={{ color: 'var(--text-secondary)' }}>Assign Opportunity To</label>
+                                <select className="w-full px-6 py-4 border rounded-2xl focus:outline-none focus:ring-4 transition-all font-bold h-[60px]" style={{ backgroundColor: 'var(--background)', borderColor: 'var(--border)', color: 'var(--text-primary)', '--tw-ring-color': 'var(--primary-light)' }} value={form.assignedTo} onChange={e => setForm({ ...form, assignedTo: e.target.value })}>
                                     <option value="">Choose team member...</option>
                                     {users.map(u => (
                                         <option key={u.id} value={u.id}>{u.name || u.username}</option>
@@ -377,23 +377,23 @@ export default function Deals() {
                             </div>
 
                             <div className="space-y-2">
-                                <label className="block text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Expected Closure Date</label>
-                                <input type="date" className="w-full px-6 py-4 bg-slate-50 border border-slate-200 rounded-2xl focus:outline-none focus:ring-4 focus:ring-primary/10 transition-all font-bold text-slate-700 h-[60px]" value={form.closeDate} onChange={e => setForm({ ...form, closeDate: e.target.value })} />
+                                <label className="block text-[10px] font-black uppercase tracking-widest ml-1" style={{ color: 'var(--text-secondary)' }}>Expected Closure Date</label>
+                                <input type="date" className="w-full px-6 py-4 border rounded-2xl focus:outline-none focus:ring-4 transition-all font-bold h-[60px]" style={{ backgroundColor: 'var(--background)', borderColor: 'var(--border)', color: 'var(--text-primary)', '--tw-ring-color': 'var(--primary-light)' }} value={form.closeDate} onChange={e => setForm({ ...form, closeDate: e.target.value })} />
                             </div>
 
-                            <div className="p-6 bg-slate-50 rounded-[2rem] border border-slate-100">
+                            <div className="p-6 rounded-[2rem] border" style={{ backgroundColor: 'var(--background)', borderColor: 'var(--border)' }}>
                                 <div className="flex justify-between items-center mb-4">
-                                    <label className="block text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Win Probability</label>
-                                    <span className="text-sm font-black bg-white px-3 py-1 rounded-full border shadow-sm" style={{ color: theme.primaryColor, borderColor: `${theme.primaryColor}33` }}>{form.probability}%</span>
+                                    <label className="block text-[10px] font-black uppercase tracking-widest ml-1" style={{ color: 'var(--text-secondary)' }}>Win Probability</label>
+                                    <span className="text-sm font-black px-3 py-1 rounded-full border shadow-sm" style={{ backgroundColor: 'var(--surface)', color: 'var(--primary)', borderColor: 'var(--primary-border)' }}>{form.probability}%</span>
                                 </div>
-                                <input type="range" min="0" max="100" step="10" className="w-full h-2 bg-white border border-slate-200 rounded-lg appearance-none cursor-pointer" style={{ accentColor: theme.primaryColor }} value={form.probability} onChange={e => setForm({ ...form, probability: e.target.value })} />
+                                <input type="range" min="0" max="100" step="10" className="w-full h-2 rounded-lg appearance-none cursor-pointer border" style={{ accentColor: 'var(--primary)', backgroundColor: 'var(--surface)', borderColor: 'var(--border)' }} value={form.probability} onChange={e => setForm({ ...form, probability: e.target.value })} />
                                 <div className="flex justify-between mt-2 px-1">
-                                    <span className="text-[9px] font-black text-rose-400 uppercase tracking-widest">Low</span>
-                                    <span className="text-[9px] font-black text-emerald-400 uppercase tracking-widest">High</span>
+                                    <span className="text-[9px] font-black uppercase tracking-widest" style={{ color: 'var(--danger)' }}>Low</span>
+                                    <span className="text-[9px] font-black uppercase tracking-widest" style={{ color: 'var(--success)' }}>High</span>
                                 </div>
                             </div>
 
-                            <button type="submit" className="w-full text-white py-5 rounded-[1.5rem] font-black text-xs uppercase tracking-[0.2em] transition-all shadow-xl active:scale-[0.98] mt-2" style={{ backgroundColor: theme.primaryColor, boxShadow: `0 20px 25px -5px ${theme.primaryColor}33` }}>
+                            <button type="submit" className="w-full text-white py-5 rounded-[1.5rem] font-black text-xs uppercase tracking-[0.2em] transition-all shadow-xl active:scale-[0.98] mt-2" style={{ backgroundColor: 'var(--primary)', boxShadow: `0 20px 25px -5px var(--primary-light)` }}>
                                 {editingId ? 'Update Opportunity' : 'Launch Opportunity'}
                             </button>
                         </form>
