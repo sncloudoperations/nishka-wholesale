@@ -17,7 +17,11 @@ export default function Customers() {
   const [showModal, setShowModal] = useState(false);
   const [isEdit, setIsEdit] = useState(false);
   const [currentId, setCurrentId] = useState(null);
-  const [formData, setFormData] = useState({ name: '', phone: '', email: '', address: '', city: '', state: '', pincode: '', gstin: '', partyType: 'B2C', panNumber: '', birthday: '', weddingDate: '' });
+  const [formData, setFormData] = useState({ 
+    name: '', phone: '', email: '', address: '', city: '', state: '', pincode: '', 
+    gstin: '', partyType: 'B2C', panNumber: '', birthday: '', weddingDate: '',
+    notes: '', accountManagerId: '' 
+  });
   const [searchQuery, setSearchQuery] = useState('');
   const [verifyingGST, setVerifyingGST] = useState(false);
   const [gstVerified, setGstVerified] = useState(false);
@@ -99,7 +103,9 @@ export default function Customers() {
       partyType: customer.partyType || 'B2C',
       panNumber: customer.panNumber || '',
       birthday: customer.birthday ? new Date(customer.birthday).toISOString().split('T')[0] : '',
-      weddingDate: customer.weddingDate ? new Date(customer.weddingDate).toISOString().split('T')[0] : ''
+      weddingDate: customer.weddingDate ? new Date(customer.weddingDate).toISOString().split('T')[0] : '',
+      notes: customer.notes || '',
+      accountManagerId: customer.accountManagerId || ''
     });
     setCurrentId(customer.id);
     setIsEdit(true);
@@ -108,7 +114,11 @@ export default function Customers() {
   };
 
   const resetForm = () => {
-    setFormData({ name: '', phone: '', email: '', address: '', city: '', state: '', pincode: '', gstin: '', partyType: 'B2C', panNumber: '', birthday: '', weddingDate: '' });
+    setFormData({ 
+      name: '', phone: '', email: '', address: '', city: '', state: '', pincode: '', 
+      gstin: '', partyType: 'B2C', panNumber: '', birthday: '', weddingDate: '',
+      notes: '', accountManagerId: ''
+    });
     setIsEdit(false);
     setCurrentId(null);
     setGstVerified(false);
@@ -229,11 +239,17 @@ export default function Customers() {
                 <span className="text-[10px] text-slate-400 uppercase font-black">Orders</span>
                 <span className="font-bold text-slate-700">{customer._count?.sales || 0}</span>
               </div>
-              <button
+               <button
                 onClick={() => fetchTransactions(customer)}
-                className="flex items-center gap-1.5 text-primary hover:bg-primary-light px-3 py-1.5 rounded-lg text-xs font-bold transition-colors"
+                className="flex items-center gap-1.5 text-slate-500 hover:bg-slate-100 px-3 py-1.5 rounded-lg text-xs font-bold transition-colors"
               >
                 <FiClock /> History
+              </button>
+              <button
+                onClick={() => window.open(`/crm/customer-360/${customer.id}`, '_blank')}
+                className="flex items-center gap-1.5 text-primary hover:bg-primary-light px-3 py-1.5 rounded-lg text-xs font-bold transition-colors"
+              >
+                <FiActivity /> View 360
               </button>
             </div>
           </div>
@@ -280,6 +296,7 @@ export default function Customers() {
                 </td>
                 <td className="px-6 py-4 text-right">
                   <div className="flex justify-end gap-2">
+                    <button onClick={() => window.open(`/crm/customer-360/${customer.id}`, '_blank')} className="p-2 text-primary hover:bg-primary-light rounded-lg" title="View 360"><FiActivity /></button>
                     <button onClick={() => fetchTransactions(customer)} className="p-2 text-slate-400 hover:text-primary rounded-lg hover:bg-primary-light" title="History"><FiClock /></button>
                     <button onClick={() => openEdit(customer)} className="p-2 text-slate-400 hover:text-blue-600 rounded-lg hover:bg-blue-50" title="Edit"><FiEdit2 /></button>
                     <button onClick={() => handleDelete(customer.id)} className="p-2 text-slate-400 hover:text-red-600 rounded-lg hover:bg-red-50" title="Delete"><FiTrash2 /></button>
@@ -568,6 +585,28 @@ export default function Customers() {
                     value={formData.weddingDate}
                     onChange={e => setFormData({ ...formData, weddingDate: e.target.value })}
                   />
+                </div>
+                <div className="col-span-1">
+                  <label className="label">Account Manager</label>
+                  <SearchableSelect
+                    apiEndpoint="/hrms/employees/search"
+                    searchParam="q"
+                    placeholder="Search Staff"
+                    value={formData.accountManagerId}
+                    onChange={(val) => setFormData({ ...formData, accountManagerId: val })}
+                    labelField="label"
+                    valueField="id"
+                    className="w-full"
+                  />
+                </div>
+                <div className="col-span-2">
+                  <label className="label">CRM Notes / Interests</label>
+                  <textarea 
+                    className="input h-20" 
+                    value={formData.notes} 
+                    onChange={e => setFormData({ ...formData, notes: e.target.value })}
+                    placeholder="Keywords: Gold, Diamonds, Wedding, Regular..."
+                  ></textarea>
                 </div>
               </div>
               <div className="flex justify-end gap-3 mt-6">

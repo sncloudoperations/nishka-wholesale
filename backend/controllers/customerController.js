@@ -31,8 +31,11 @@ exports.getCustomers = async (req, res) => {
         branch: {
           select: { name: true }
         },
+        accountManager: {
+          select: { name: true }
+        },
         _count: {
-          select: { sales: true }
+          select: { sales: true, crmVisits: true }
         }
       }
     });
@@ -69,6 +72,8 @@ exports.createCustomer = async (req, res) => {
         whatsappNumber,
         customerType: customerType || 'regular',
         preferredCategory,
+        notes,
+        accountManagerId: req.body.accountManagerId ? parseInt(req.body.accountManagerId) : null,
         PanLink,
         branchId: branchId ? parseInt(branchId) : (req.user.branchId || null)
       }
@@ -129,6 +134,8 @@ exports.updateCustomer = async (req, res) => {
         whatsappNumber,
         customerType,
         preferredCategory,
+        notes,
+        accountManagerId: req.body.accountManagerId ? parseInt(req.body.accountManagerId) : null,
         PanLink,
         branchId: branchId ? parseInt(branchId) : null
       }

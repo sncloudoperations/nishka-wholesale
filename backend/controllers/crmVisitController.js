@@ -26,13 +26,36 @@ exports.createVisit = async (req, res) => {
             if (existingCustomer) {
                 finalCustomerId = existingCustomer.id;
             } else if (visitorName) {
+                // Determine initial customer type based on visit purpose or defaults
                 const newCustomer = await prisma.customer.create({
-                    data: { name: visitorName, phone: rawPhone, branchId: req.user.branchId }
+                    data: { 
+                        name: visitorName, 
+                        phone: rawPhone, 
+                        branchId: req.user.branchId,
+                        customerType: 'Lead', // Default for new visit
+                        notes: purpose || null,
+                        preferredCategory: categoryId ? (await prisma.category.findUnique({ where: { id: parseInt(categoryId) } }))?.name : null,
+                        accountManagerId: finalStaffId,
+                        lastInteraction: new Date()
+                    }
                 });
                 finalCustomerId = newCustomer.id;
             } else {
                 return res.status(400).json({ error: "Customer name is required for new registration" });
             }
+        } else if (finalCustomerId) {
+            // Update existing customer interaction data
+            await prisma.customer.update({
+                where: { id: finalCustomerId },
+                data: {
+                    lastInteraction: new Date(),
+                    accountManagerId: finalStaffId,
+                    // Only update notes if empty or append? The prompt says "mapped and stored consistently".
+                    // For now, let's update if purpose is provided.
+                    ...(purpose ? { notes: purpose } : {}),
+                    ...(categoryId ? { preferredCategory: (await prisma.category.findUnique({ where: { id: parseInt(categoryId) } }))?.name } : {})
+                }
+            });
         }
 
         const performer = await prisma.user.findUnique({ where: { id: req.user.id } });
@@ -163,6 +186,14 @@ exports.updateVisit = async (req, res) => {
                     notes: `Reassigned from user ID ${oldVisit.assignedTo} to ${finalStaffId}`
                 }
             });
+
+            // SYNC: Update Customer Account Manager
+            if (oldVisit.customerId) {
+                await prisma.customer.update({
+                    where: { id: oldVisit.customerId },
+                    data: { accountManagerId: parseInt(finalStaffId) }
+                });
+            }
         }
 
         // 2. STATUS TRANSITION VALIDATION & LOGGING
@@ -193,6 +224,19 @@ exports.updateVisit = async (req, res) => {
                     notes: remarks || `Status updated from ${oldVisit.status} to ${status}`
                 }
             });
+
+            // SYNC: Update Customer Status & Last Interaction
+            if (oldVisit.customerId) {
+                const customerUpdate = { lastInteraction: new Date() };
+                if (status === 'CONVERTED') customerUpdate.customerType = 'Converted';
+                if (status === 'LOST') customerUpdate.customerType = 'Dropped Lead';
+                if (status === 'IN_PROGRESS') customerUpdate.customerType = 'Active Lead';
+
+                await prisma.customer.update({
+                    where: { id: oldVisit.customerId },
+                    data: customerUpdate
+                });
+            }
         }
 
         const visit = await prisma.cRMVisit.update({

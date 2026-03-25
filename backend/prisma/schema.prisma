@@ -89,6 +89,7 @@ model User {
   crmVisitLogs                CRMVisitLog[]               @relation("LogPerformer")
   crmInteractions             CRMInteraction[]            @relation("InteractedStaff")
   crmReminders                CRMReminder[]               @relation("AssignedReminders")
+  managedCustomers             Customer[]                  @relation("CustomerAccountManager")
 }
 
 model Branch {
@@ -350,6 +351,10 @@ model Customer {
   whatsappNumber      String?
   customerType        String?              @default("regular")
   preferredCategory   String?
+  notes               String?
+  lastInteraction     DateTime?
+  accountManagerId    Int?
+  accountManager      User?                @relation("CustomerAccountManager", fields: [accountManagerId], references: [id])
   createdAt           DateTime             @default(now())
   updatedAt           DateTime             @updatedAt
   branchId            Int?

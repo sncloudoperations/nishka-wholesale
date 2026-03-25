@@ -82,10 +82,15 @@ export default function Customer360() {
                                 {customer.customerType || 'REGULAR'}
                             </span>
                         </div>
-                        <div className="flex flex-wrap justify-center md:justify-start gap-6 text-slate-500 font-bold">
+                        <div className="flex flex-wrap justify-center md:justify-start gap-6 text-slate-500 font-bold text-sm">
                             <div className="flex items-center gap-2"><FiPhone className="text-primary" /> {customer.phone}</div>
                             {customer.email && <div className="flex items-center gap-2"><FiMail className="text-primary" /> {customer.email}</div>}
-                            {customer.whatsappNumber && <div className="flex items-center gap-2 text-emerald-500"><FiMessageSquare /> WhatsApp: {customer.whatsappNumber}</div>}
+                            <div className="flex items-center gap-2 text-indigo-600 bg-indigo-50 px-3 py-1 rounded-full"><FiUser /> Staff: {customer.accountManager?.name || 'Unassigned'}</div>
+                            {customer.lastInteraction && (
+                                <div className="flex items-center gap-2 text-slate-400 font-medium italic">
+                                    <FiClock /> Last Interaction: {new Date(customer.lastInteraction).toLocaleDateString()}
+                                </div>
+                            )}
                         </div>
                     </div>
                     <div className="grid grid-cols-2 gap-4">
@@ -219,15 +224,39 @@ export default function Customer360() {
                             <FiMapPin className="text-blue-500" /> Visit Log
                         </h2>
                         <div className="space-y-4">
-                            {visits.slice(0, 3).map(visit => (
-                                <div key={visit.id} className="p-4 rounded-2xl border border-slate-50 bg-slate-50 group hover:bg-white hover:shadow-lg transition-all">
-                                    <div className="flex justify-between items-center mb-1">
-                                        <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">{new Date(visit.createdAt).toLocaleDateString()}</span>
-                                        <span className={`text-[8px] font-black px-1.5 py-0.5 rounded uppercase ${visit.status === 'COMPLETED' ? 'text-emerald-500' : 'text-amber-500'}`}>{visit.status}</span>
+                            {visits.map(visit => (
+                                <div key={visit.id} className="p-4 rounded-2xl border border-slate-100 bg-slate-50 transition-all hover:bg-white hover:shadow-md">
+                                    <div className="flex justify-between items-start mb-2">
+                                        <div className="min-w-0 flex-1">
+                                            <div className="flex items-center gap-2 mb-1">
+                                                <span className="text-[10px] font-black text-slate-400 tracking-widest uppercase">{new Date(visit.visitDate).toLocaleDateString()}</span>
+                                                <span className={`px-1.5 py-0.5 rounded text-[8px] font-black uppercase ${
+                                                    visit.status === 'CONVERTED' ? 'bg-emerald-100 text-emerald-600' : 
+                                                    visit.status === 'LOST' ? 'bg-rose-100 text-rose-600' : 'bg-blue-100 text-blue-600'
+                                                }`}>{visit.status}</span>
+                                            </div>
+                                            <h4 className="text-sm font-black text-slate-800 leading-tight truncate">{visit.purpose}</h4>
+                                        </div>
                                     </div>
-                                    <p className="text-xs font-bold text-slate-700">{visit.purpose}</p>
+                                    
+                                    {/* Action Timeline */}
+                                    <div className="mt-3 space-y-2 pl-3 border-l-2 border-slate-200">
+                                        {visit.logs?.map(log => (
+                                            <div key={log.id} className="text-[10px] text-slate-500 flex flex-col">
+                                                <div className="flex justify-between font-bold text-slate-600">
+                                                    <span>{log.action}</span>
+                                                    <span className="text-[8px] opacity-60 underline italic">{new Date(log.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
+                                                </div>
+                                                {log.notes && <p className="mt-0.5 opacity-80">"{log.notes}"</p>}
+                                            </div>
+                                        ))}
+                                    </div>
+                                    <div className="mt-3 pt-3 border-t border-slate-100 flex items-center gap-2 text-[9px] font-bold text-slate-400 italic">
+                                        <FiUser size={10} /> Handled by {visit.assignedUser?.name || 'Unknown'}
+                                    </div>
                                 </div>
                             ))}
+                            {visits.length === 0 && <p className="text-center py-6 text-slate-400 font-bold italic border border-dashed border-slate-100 rounded-3xl">No store activities found.</p>}
                         </div>
                     </div>
                 </div>

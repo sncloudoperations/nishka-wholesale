@@ -351,7 +351,10 @@ exports.getCustomer360Data = async (req, res) => {
         const [customer, deals, visits, interactions, tasks, feedback, reminders, campaigns, segments] = await Promise.all([
             prisma.customer.findUnique({
                 where: { id: parseInt(id) },
-                include: { branch: { select: { name: true } } }
+                include: { 
+                    branch: { select: { name: true } },
+                    accountManager: { select: { name: true, username: true } }
+                }
             }),
             prisma.deal.findMany({
                 where: { OR: [{ lead: { customerId: parseInt(id) } }, { customerId: parseInt(id) }] },
@@ -359,7 +362,14 @@ exports.getCustomer360Data = async (req, res) => {
             }),
             prisma.cRMVisit.findMany({
                 where: { customerId: parseInt(id) },
-                include: { assignedUser: { select: { name: true } } }
+                include: { 
+                    assignedUser: { select: { name: true } },
+                    logs: {
+                        orderBy: { timestamp: 'desc' },
+                        include: { performer: { select: { name: true } } }
+                    }
+                },
+                orderBy: { visitDate: 'desc' }
             }),
             prisma.cRMInteraction.findMany({
                 where: { customerId: parseInt(id) },

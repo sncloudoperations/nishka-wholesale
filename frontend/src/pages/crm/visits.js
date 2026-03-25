@@ -383,6 +383,15 @@ export default function CRMVisits() {
                                 >
                                     <FiRotateCcw size={14} />
                                 </button>
+                                {visit.customerId && (
+                                    <button 
+                                        onClick={() => window.open(`/crm/customer-360/${visit.customerId}`, '_blank')}
+                                        className="p-1.5 text-blue-400 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition" 
+                                        title="View Customer 360"
+                                    >
+                                        <FiActivity size={14} />
+                                    </button>
+                                )}
                                 <button 
                                     onClick={() => handleEdit(visit)}
                                     disabled={['CONVERTED', 'COMPLETED', 'LOST'].includes(visit.status)}
