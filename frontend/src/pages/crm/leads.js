@@ -6,7 +6,7 @@ import { showDeleteConfirm } from '@/utils/sweetAlert';
 import {
     FiPlus, FiBriefcase, FiPhone, FiEdit2, FiTrash2,
     FiClock, FiFileText, FiChevronRight, FiAlertCircle,
-    FiFilter, FiCalendar, FiUser, FiCheck, FiX
+    FiFilter, FiCalendar, FiUser, FiCheck, FiX, FiActivity
 } from 'react-icons/fi';
 import { useTheme } from '@/context/ThemeContext';
 
@@ -57,11 +57,34 @@ export default function Leads() {
     const [historyLead, setHistoryLead] = useState(null);
     const [leadHistory, setLeadHistory] = useState([]);
     const [historyLoading, setHistoryLoading] = useState(false);
+    const [phoneValidation, setPhoneValidation] = useState({ available: true, message: '', type: null });
+    const [phoneChecking, setPhoneChecking] = useState(false);
+
+    const checkPhoneAvailability = async (phone) => {
+        if (!phone || phone.length < 5) {
+            setPhoneValidation({ available: true, message: '', type: null });
+            return;
+        }
+        setPhoneChecking(true);
+        try {
+            const res = await api.get(`/crm/leads/validate-phone?phone=${encodeURIComponent(phone)}`);
+            setPhoneValidation({
+                available: res.data.available,
+                message: res.data.message || '',
+                type: res.data.type || null
+            });
+        } catch (err) {
+            console.error('Phone validation error', err);
+        } finally {
+            setPhoneChecking(false);
+        }
+    };
 
     // Filters
     const [filterStage, setFilterStage] = useState('');
     const [filterStatus, setFilterStatus] = useState('');
     const [filterStaff, setFilterStaff] = useState('');
+    const [filterPriority, setFilterPriority] = useState('');
     const [filterDueDateType, setFilterDueDateType] = useState(''); // TODAY, OVERDUE, UPCOMING
     const [showFilters, setShowFilters] = useState(false);
 
@@ -99,6 +122,7 @@ export default function Leads() {
         if (filterStage) params.stageId = filterStage;
         if (filterStatus) params.status = filterStatus;
         if (filterStaff) params.staffId = filterStaff;
+        if (filterPriority) params.priority = filterPriority;
         if (filterDueDateType) params.dueDateType = filterDueDateType;
         fetchLeads(params);
     };
@@ -116,6 +140,7 @@ export default function Leads() {
         setFilterStage('');
         setFilterStatus('');
         setFilterStaff('');
+        setFilterPriority('');
         setFilterDueDateType(type === filterDueDateType ? '' : type);
         const params = {};
         if (type && type !== filterDueDateType) params.dueDateType = type;
@@ -152,6 +177,7 @@ export default function Leads() {
             followUpDate: lead.followUpDate ? new Date(lead.followUpDate).toISOString().split('T')[0] : ''
         });
         setEditingId(lead.id);
+        setPhoneValidation({ available: true, message: '', type: null });
         setShowModal(true);
     };
 
@@ -245,7 +271,7 @@ export default function Leads() {
 
     const priorityColors = {
         'LOW': 'bg-[var(--background)] text-[var(--text-secondary)] border-[var(--border)]',
-        'MEDIUM': 'bg-[var(--info-light)] text-[var(--info)] border-[var(--info-border)]',
+        'MEDIUM': 'bg-[var(--warning-light)] text-[var(--warning)] border-[var(--warning-border)]',
         'HIGH': 'bg-[var(--danger-light)] text-[var(--danger)] border-[var(--danger-border)]'
     };
 
@@ -279,7 +305,12 @@ export default function Leads() {
                         <FiFilter size={15} /> Filters
                     </button>
                     <button
-                        onClick={() => { setEditingId(null); setForm(EMPTY_FORM); setShowModal(true); }}
+                        onClick={() => { 
+                            setEditingId(null); 
+                            setForm(EMPTY_FORM); 
+                            setPhoneValidation({ available: true, message: '', type: null });
+                            setShowModal(true); 
+                        }}
                         className="flex items-center gap-2 text-white px-5 py-2.5 rounded-xl font-bold transition shadow-lg active:scale-95"
                         style={{ backgroundColor: theme.primaryColor }}
                     >
@@ -320,7 +351,7 @@ export default function Leads() {
             {/* ADVANCED FILTER PANEL */}
             {showFilters && (
                 <div className="mb-5 p-4 rounded-2xl border" style={{ backgroundColor: 'var(--surface)', borderColor: 'var(--border)' }}>
-                    <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                    <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
                         <div>
                             <label className="block text-xs font-bold uppercase mb-1" style={{ color: 'var(--text-secondary)' }}>Stage</label>
                             <select className="input w-full" style={{ backgroundColor: 'var(--background)', color: 'var(--text-primary)' }}
@@ -347,7 +378,17 @@ export default function Leads() {
                                 {users.map(u => <option key={u.id} value={u.id}>{u.name || u.username}</option>)}
                             </select>
                         </div>
-                        <div className="flex items-end gap-2">
+                        <div>
+                            <label className="block text-xs font-bold uppercase mb-1" style={{ color: 'var(--text-secondary)' }}>Priority</label>
+                            <select className="input w-full" style={{ backgroundColor: 'var(--background)', color: 'var(--text-primary)' }}
+                                value={filterPriority} onChange={e => setFilterPriority(e.target.value)}>
+                                <option value="">All Priorities</option>
+                                <option value="HIGH">High</option>
+                                <option value="MEDIUM">Medium</option>
+                                <option value="LOW">Low</option>
+                            </select>
+                        </div>
+                        <div className="flex items-end gap-2 md:col-span-1 border-t md:border-t-0 pt-4 md:pt-0">
                             <button onClick={applyFilters} className="flex-1 py-2.5 rounded-xl font-bold text-white text-sm"
                                 style={{ backgroundColor: theme.primaryColor }}>Apply</button>
                             <button onClick={clearFilters} className="px-4 py-2.5 rounded-xl font-bold text-sm"
@@ -366,7 +407,8 @@ export default function Leads() {
                             <th className="px-5 py-4">Name / Date</th>
                             <th className="px-5 py-4">Contact / Area</th>
                             <th className="px-5 py-4">Stage</th>
-                            <th className="px-5 py-4">Status / Priority</th>
+                            <th className="px-5 py-4">Status</th>
+                            <th className="px-5 py-4">Priority</th>
                             <th className="px-5 py-4">Due Date</th>
                             <th className="px-5 py-4">Owner</th>
                             <th className="px-5 py-4 text-right">Actions</th>
@@ -404,10 +446,12 @@ export default function Leads() {
                                         )}
                                     </td>
                                     <td className="px-5 py-3">
-                                        <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold border uppercase ${statusColors[lead.status] || 'bg-[var(--background)] text-[var(--text-secondary)] border-[var(--border)]'}`}>
+                                        <span className={`px-2.5 py-1 rounded-full text-[10px] font-bold border uppercase ${statusColors[lead.status] || 'bg-[var(--background)] text-[var(--text-secondary)] border-[var(--border)]'}`}>
                                             {lead.status}
                                         </span>
-                                        <div className={`mt-1 px-1.5 py-0.5 rounded text-[9px] font-black border uppercase inline-block ${priorityColors[lead.priority] || ''}`}>
+                                    </td>
+                                    <td className="px-5 py-3">
+                                        <div className={`px-2.5 py-1 rounded-full text-[10px] font-bold border uppercase inline-block ${priorityColors[lead.priority] || ''}`}>
                                             {lead.priority}
                                         </div>
                                     </td>
@@ -443,7 +487,7 @@ export default function Leads() {
                                         )}
                                     </td>
                                     <td className="px-5 py-3 text-right">
-                                        <div className="flex justify-end gap-1.5 opacity-0 group-hover:opacity-100 transition-opacity">
+                                        <div className="flex justify-end gap-1.5 transition-opacity">
                                             {/* Update Stage Button */}
                                             {lead.status !== 'COMPLETED' && lead.status !== 'LOST' && (
                                                 <button
@@ -464,6 +508,12 @@ export default function Leads() {
                                             >
                                                 <FiFileText size={15} />
                                             </button>
+                                            {lead.customerId && (
+                                                <button onClick={() => window.open(`/crm/customer-360/${lead.customerId}`, '_blank')} 
+                                                    className="p-1.5 transition-colors rounded-lg" style={{ color: 'var(--primary)' }} title="Customer 360">
+                                                    <FiActivity size={15} />
+                                                </button>
+                                            )}
                                             <button onClick={() => handleEdit(lead)}
                                                 className="p-1.5 transition-colors rounded-lg" style={{ color: 'var(--text-secondary)' }}>
                                                 <FiEdit2 size={15} />
@@ -512,8 +562,28 @@ export default function Leads() {
                                     </div>
                                     <div>
                                         <label className="block text-xs font-bold uppercase mb-1" style={{ color: 'var(--text-secondary)' }}>Mobile Number *</label>
-                                        <input required className="input w-full" style={{ backgroundColor: 'var(--background)', color: 'var(--text-primary)' }}
-                                            value={form.phone} onChange={e => setForm({ ...form, phone: e.target.value })} placeholder="+91..." />
+                                        <div className="relative">
+                                            <input required className={`input w-full ${!phoneValidation.available && phoneValidation.type === 'LEAD' ? 'border-red-500' : ''}`} 
+                                                style={{ backgroundColor: 'var(--background)', color: 'var(--text-primary)' }}
+                                                value={form.phone} 
+                                                onChange={e => {
+                                                    const val = e.target.value;
+                                                    setForm({ ...form, phone: val });
+                                                    checkPhoneAvailability(val);
+                                                }} 
+                                                placeholder="+91..." />
+                                            {phoneChecking && (
+                                                <div className="absolute right-3 top-1/2 -translate-y-1/2">
+                                                    <div className="animate-spin h-4 w-4 border-2 border-primary border-t-transparent rounded-full" />
+                                                </div>
+                                            )}
+                                        </div>
+                                        {phoneValidation.message && (
+                                            <p className={`text-[10px] mt-1 font-bold ${phoneValidation.available ? 'text-blue-500' : (phoneValidation.type === 'LEAD' ? 'text-red-500' : 'text-yellow-500')}`}>
+                                                {phoneValidation.type === 'LEAD' ? <FiX className="inline mr-1" /> : (phoneValidation.type === 'CUSTOMER' ? <FiAlertCircle className="inline mr-1" /> : <FiCheck className="inline mr-1" />)}
+                                                {phoneValidation.message}
+                                            </p>
+                                        )}
                                     </div>
                                     <div>
                                         <label className="block text-xs font-bold uppercase mb-1" style={{ color: 'var(--text-secondary)' }}>Address</label>
@@ -619,8 +689,9 @@ export default function Leads() {
                                 </div>
                             </div>
                             <div className="mt-6 flex gap-3">
-                                <button type="submit" className="flex-1 text-white py-3.5 rounded-2xl font-black text-base transition active:scale-[0.98]"
-                                    style={{ backgroundColor: theme.primaryColor }}>
+                                <button type="submit" className="px-8 py-3 rounded-xl font-bold transition-all disabled:opacity-50"
+                                    disabled={!phoneValidation.available && phoneValidation.type === 'LEAD'}
+                                    style={{ backgroundColor: 'var(--primary)', color: 'white' }}>
                                     {editingId ? 'Update Lead' : 'Create Lead'}
                                 </button>
                                 <button type="button" onClick={() => setShowModal(false)}

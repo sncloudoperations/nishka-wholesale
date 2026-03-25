@@ -19,9 +19,43 @@ exports.createVisit = async (req, res) => {
         const normalizedPhone = rawPhone ? rawPhone.replace(/\D/g, '') : null;
 
         if (!finalCustomerId && rawPhone) {
-            const existingCustomer = await prisma.customer.findFirst({
+            // 1. Try finding in Customer first
+            let existingCustomer = await prisma.customer.findFirst({
                 where: { OR: [{ phone: rawPhone }, { phone: normalizedPhone }] }
             });
+
+            if (!existingCustomer) {
+                // 2. Try finding in Lead table
+                const existingLead = await prisma.lead.findFirst({
+                    where: { OR: [{ phone: rawPhone }, { phone: normalizedPhone }] },
+                    include: { customer: true }
+                });
+
+                if (existingLead) {
+                    if (existingLead.customerId) {
+                        existingCustomer = await prisma.customer.findUnique({ where: { id: existingLead.customerId } });
+                    } else {
+                        // Create customer from Lead data (legacy lead without linked customer)
+                        existingCustomer = await prisma.customer.create({
+                            data: {
+                                name: existingLead.name,
+                                phone: existingLead.phone,
+                                email: existingLead.email,
+                                address: existingLead.address,
+                                area: existingLead.areaName,
+                                branchId: req.user.branchId,
+                                accountManagerId: finalStaffId,
+                                customerType: 'Lead'
+                            }
+                        });
+                        // Link the lead now
+                        await prisma.lead.update({
+                            where: { id: existingLead.id },
+                            data: { customerId: existingCustomer.id }
+                        });
+                    }
+                }
+            }
 
             if (existingCustomer) {
                 finalCustomerId = existingCustomer.id;
@@ -43,7 +77,8 @@ exports.createVisit = async (req, res) => {
             } else {
                 return res.status(400).json({ error: "Customer name is required for new registration" });
             }
-        } else if (finalCustomerId) {
+        }
+ else if (finalCustomerId) {
             // Update existing customer interaction data
             await prisma.customer.update({
                 where: { id: finalCustomerId },

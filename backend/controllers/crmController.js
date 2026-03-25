@@ -7,7 +7,44 @@ exports.createLead = async (req, res) => {
         customerType, dateNotFixed, sourceOfAddress, areaName,
         locationName, response, address, priority, followUpDate } = req.body;
     try {
-        // Fetch the first stage from CRMStage Master
+        if (!phone) {
+            return res.status(400).json({ error: 'Phone number is required' });
+        }
+
+        // 1. Check if Lead already exists with this phone
+        const existingLead = await prisma.lead.findFirst({
+            where: { phone }
+        });
+        if (existingLead) {
+            return res.status(400).json({ error: 'A lead with this phone number already exists' });
+        }
+
+        // 2. Check if Customer exists or needs to be created
+        let targetCustomerId = null;
+        const existingCustomer = await prisma.customer.findUnique({
+            where: { phone }
+        });
+
+        if (existingCustomer) {
+            targetCustomerId = existingCustomer.id;
+        } else {
+            // Create new customer
+            const newCustomer = await prisma.customer.create({
+                data: {
+                    name,
+                    phone,
+                    email,
+                    address,
+                    area: areaName,
+                    branchId: req.user.branchId,
+                    accountManagerId: assignedTo ? parseInt(assignedTo) : null,
+                    customerType: customerType || 'regular'
+                }
+            });
+            targetCustomerId = newCustomer.id;
+        }
+
+        // 3. Fetch the first stage from CRMStage Master
         const firstStage = await prisma.cRMStage.findFirst({
             where: { isActive: true },
             orderBy: { order: 'asc' }
@@ -38,7 +75,8 @@ exports.createLead = async (req, res) => {
                 followUpDate: followUpDate ? new Date(followUpDate) : null,
                 status: 'PENDING',
                 stageId: firstStage ? firstStage.id : null,
-                branchId: req.user.branchId
+                branchId: req.user.branchId,
+                customerId: targetCustomerId
             }
         });
 
@@ -50,7 +88,7 @@ exports.createLead = async (req, res) => {
                 toStageId: lead.stageId,
                 toStatus: 'PENDING',
                 performedBy: req.user.id,
-                notes: 'Lead created'
+                notes: existingCustomer ? `Lead linked to existing customer (ID: ${targetCustomerId})` : `Lead created with new customer (ID: ${targetCustomerId})`
             }
         });
 
@@ -60,9 +98,48 @@ exports.createLead = async (req, res) => {
     }
 };
 
+exports.validateLeadPhone = async (req, res) => {
+    const { phone } = req.query;
+    if (!phone) return res.json({ available: true });
+
+    try {
+        const existingLead = await prisma.lead.findFirst({
+            where: { phone },
+            select: { id: true, name: true }
+        });
+
+        if (existingLead) {
+            return res.json({ 
+                available: false, 
+                type: 'LEAD', 
+                message: `Lead already exists: ${existingLead.name}`,
+                data: existingLead
+            });
+        }
+
+        const existingCustomer = await prisma.customer.findUnique({
+            where: { phone },
+            select: { id: true, name: true }
+        });
+
+        if (existingCustomer) {
+            return res.json({ 
+                available: false, 
+                type: 'CUSTOMER', 
+                message: `Existing customer found: ${existingCustomer.name}. Lead will be linked to this customer.`,
+                data: existingCustomer
+            });
+        }
+
+        res.json({ available: true });
+    } catch (error) {
+        res.status(500).json({ error: error.message });
+    }
+};
+
 exports.getLeads = async (req, res) => {
     try {
-        const { startDate, endDate, stageId, status, staffId, dueDateType } = req.query;
+        const { startDate, endDate, stageId, status, staffId, priority, dueDateType } = req.query;
         const where = {};
         if (req.user.role !== 'admin' && req.user.branchId) {
             where.branchId = req.user.branchId;
@@ -82,6 +159,7 @@ exports.getLeads = async (req, res) => {
         if (stageId) where.stageId = parseInt(stageId);
         if (status) where.status = status;
         if (staffId) where.assignedTo = parseInt(staffId);
+        if (priority) where.priority = priority;
 
         // Due Date Tracking Filters
         if (dueDateType) {
@@ -557,93 +635,136 @@ exports.getCustomer360Data = async (req, res) => {
     let customerId = parseInt(id);
 
     try {
-        let customer = await prisma.customer.findUnique({
-            where: { id: customerId },
-            include: { 
-                branch: { select: { name: true } },
-                accountManager: { select: { name: true, username: true } }
-            }
-        });
-
-        // FALLBACK: If customer not found by ID, try resolving via Visit or Phone
-        if (!customer) {
-            // Check if 'id' might be a phone number or if we can find a visit with this 'id' as a fallback search
-            const visitFallback = await prisma.cRMVisit.findFirst({
-                where: { 
-                    OR: [
-                        { id: customerId || -1 }, 
-                        { visitorPhone: id }, 
-                        { customerId: customerId || -1 }
-                    ] 
-                },
-                orderBy: { createdAt: 'desc' }
+        let customer = null;
+        if (customerId && !isNaN(customerId)) {
+            customer = await prisma.customer.findUnique({
+                where: { id: customerId },
+                include: { 
+                    branch: { select: { name: true } },
+                    accountManager: { select: { name: true, username: true } }
+                }
             });
-
-            if (visitFallback) {
-                const phone = visitFallback.visitorPhone;
-                // Try finding customer by phone if we have one
-                if (phone) {
-                    customer = await prisma.customer.findFirst({
-                        where: { phone: phone },
-                        include: { 
-                            branch: { select: { name: true } },
-                            accountManager: { select: { name: true, username: true } }
-                        }
-                    });
-                }
-
-                // If still not found, AUTO-CREATE from Visit Data
-                if (!customer) {
-                    customer = await prisma.customer.create({
-                        data: {
-                            name: visitFallback.visitorName || 'Unknown Customer',
-                            phone: phone || '0000000000',
-                            category: visitFallback.categoryId ? { connect: { id: visitFallback.categoryId } } : undefined,
-                            branch: visitFallback.branchId ? { connect: { id: visitFallback.branchId } } : undefined,
-                            accountManager: visitFallback.assignedTo ? { connect: { id: visitFallback.assignedTo } } : undefined,
-                            notes: visitFallback.purpose,
-                            status: 'Active'
-                        },
-                        include: { 
-                            branch: { select: { name: true } },
-                            accountManager: { select: { name: true, username: true } }
-                        }
-                    });
-
-                    // Link the visit (and any other visits with same phone) to the new customer
-                    await prisma.cRMVisit.updateMany({
-                        where: { OR: [{ id: visitFallback.id }, { visitorPhone: phone }] },
-                        data: { customerId: customer.id }
-                    });
-                }
-            }
         }
 
+        // FALLBACK: If customer not found by ID, try resolving via Phone, Lead, or Visit
         if (!customer) {
-            // Last resort: If still no customer, and no visit, but we have a phone-like ID, create a placeholder
-            if (id.length >= 10 && !isNaN(id)) {
+            let phoneToUse = null;
+            let nameToUse = 'New Customer';
+            let sourceData = null;
+
+            // 1. Is 'id' itself a phone number?
+            if (id.length >= 7 && !isNaN(id.replace(/\+/g, ''))) {
+                phoneToUse = id;
+            }
+
+            // 2. Try finding by phone in Customer table directly
+            if (phoneToUse) {
+                customer = await prisma.customer.findFirst({
+                    where: { OR: [{ phone: phoneToUse }, { phone: phoneToUse.replace(/\D/g, '') }] },
+                    include: { 
+                        branch: { select: { name: true } },
+                        accountManager: { select: { name: true, username: true } }
+                    }
+                });
+            }
+
+            // 3. Try finding in Lead table
+            if (!customer) {
+                    const leadFallback = await prisma.lead.findFirst({
+                        where: { OR: [
+                            ...((customerId && !isNaN(customerId)) ? [{ id: customerId }] : []), 
+                            { phone: id }
+                        ] },
+                        include: { customer: true }
+                    });
+                if (leadFallback) {
+                    if (leadFallback.customer) {
+                        customer = leadFallback.customer;
+                    } else {
+                        phoneToUse = leadFallback.phone;
+                        nameToUse = leadFallback.name;
+                        sourceData = {
+                            area: leadFallback.areaName,
+                            address: leadFallback.address,
+                            email: leadFallback.email,
+                            branchId: leadFallback.branchId,
+                            accountManagerId: leadFallback.assignedTo
+                        };
+                    }
+                }
+            }
+
+            // 4. Try finding in Visit table
+            if (!customer) {
+                    const visitFallback = await prisma.cRMVisit.findFirst({
+                        where: { OR: [
+                            ...((customerId && !isNaN(customerId)) ? [{ id: customerId }] : []), 
+                            { visitorPhone: id }
+                        ] },
+                        include: { customer: true }
+                    });
+                if (visitFallback) {
+                    if (visitFallback.customer) {
+                        customer = visitFallback.customer;
+                    } else {
+                        phoneToUse = visitFallback.visitorPhone;
+                        nameToUse = visitFallback.visitorName || 'New Customer';
+                        sourceData = {
+                            branchId: visitFallback.branchId,
+                            accountManagerId: visitFallback.assignedTo,
+                            notes: visitFallback.purpose
+                        };
+                    }
+                }
+            }
+
+            // 5. MANDATORY AUTO-CREATION if still not found but we have a phone
+            if (!customer && phoneToUse) {
                 customer = await prisma.customer.create({
                     data: {
-                        name: 'New Customer',
-                        phone: id,
-                        status: 'Active',
-                        branch: req.user.branchId ? { connect: { id: req.user.branchId } } : undefined
+                        name: nameToUse,
+                        phone: phoneToUse,
+                        branchId: sourceData?.branchId || req.user.branchId,
+                        accountManagerId: sourceData?.accountManagerId,
+                        area: sourceData?.area,
+                        address: sourceData?.address,
+                        email: sourceData?.email,
+                        notes: sourceData?.notes,
+                        customerType: 'Lead',
+                        status: 'Active'
                     },
                     include: { 
                         branch: { select: { name: true } },
                         accountManager: { select: { name: true, username: true } }
                     }
                 });
-            } else {
-                return res.status(404).json({ error: "Customer profile not found and could not be resolved." });
+
+                // Link back any orphan records
+                if (phoneToUse) {
+                    await Promise.all([
+                        prisma.lead.updateMany({
+                            where: { phone: phoneToUse, customerId: null },
+                            data: { customerId: customer.id }
+                        }),
+                        prisma.cRMVisit.updateMany({
+                            where: { visitorPhone: phoneToUse, customerId: null },
+                            data: { customerId: customer.id }
+                        })
+                    ]);
+                }
             }
+        }
+
+        if (!customer) {
+            return res.status(404).json({ error: "Customer profile not found and could not be resolved." });
         }
 
         const actualId = customer.id;
 
-        const [deals, visits, interactions, tasks, feedback, reminders, campaigns, segments] = await Promise.all([
+        const results = await Promise.allSettled([
+            prisma.lead.findMany({ where: { customerId: actualId } }),
             prisma.deal.findMany({
-                where: { OR: [{ lead: { customerId: actualId } }, { customerId: actualId }] },
+                where: { lead: { customerId: actualId } },
                 include: { assignedUser: { select: { name: true } } }
             }),
             prisma.cRMVisit.findMany({
@@ -681,9 +802,17 @@ exports.getCustomer360Data = async (req, res) => {
             })
         ]);
 
+        const [leads, deals, visits, interactions, tasks, feedback, reminders, campaigns, segments] = results.map((r, i) => {
+            if (r.status === 'rejected') {
+                console.error(`Query ${i} failed:`, r.reason);
+                return []; // Return empty array on failure to prevent 500
+            }
+            return r.value;
+        });
+
         res.json({
             customer,
-            leads: [], // leads are often converted to deals, keeping it for backward compatibility
+            leads,
             deals,
             visits,
             interactions,
@@ -694,6 +823,7 @@ exports.getCustomer360Data = async (req, res) => {
             segments
         });
     } catch (error) {
+        console.error('Customer 360 Error:', error);
         res.status(500).json({ error: error.message });
     }
 };

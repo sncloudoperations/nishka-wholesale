@@ -68,6 +68,8 @@ export default function CRMVisits() {
         visitDate: new Date().toISOString().split('T')[0]
     });
     const [editingId, setEditingId] = useState(null);
+    const [phoneValidation, setPhoneValidation] = useState({ available: true, message: '', type: null, data: null });
+    const [phoneChecking, setPhoneChecking] = useState(false);
 
     useEffect(() => {
         fetchVisits();
@@ -118,6 +120,35 @@ export default function CRMVisits() {
             toast.error("Failed to fetch logs");
         }
     }
+    const checkPhoneAvailability = async (phone) => {
+        if (!phone || phone.length < 5) {
+            setPhoneValidation({ available: true, message: '', type: null, data: null });
+            return;
+        }
+        setPhoneChecking(true);
+        try {
+            const res = await api.get(`/crm/leads/validate-phone?phone=${encodeURIComponent(phone)}`);
+            setPhoneValidation({
+                available: res.data.available,
+                message: res.data.message || '',
+                type: res.data.type || null,
+                data: res.data.data || null
+            });
+            
+            // AUTOFILL: If a match is found (either Lead or Customer)
+            if (res.data.data) {
+                setForm(prev => ({
+                    ...prev,
+                    visitorName: res.data.data.name || prev.visitorName,
+                    customerId: res.data.type === 'CUSTOMER' ? res.data.data.id : prev.customerId
+                }));
+            }
+        } catch (err) {
+            console.error('Phone validation error', err);
+        } finally {
+            setPhoneChecking(false);
+        }
+    };
 
     const handleSubmit = async (e) => {
         e.preventDefault();
@@ -139,6 +170,7 @@ export default function CRMVisits() {
 
     const resetForm = () => {
         setEditingId(null);
+        setPhoneValidation({ available: true, message: '', type: null, data: null });
         setForm({ 
             customerId: '', 
             visitorName: '', 

@@ -385,6 +385,8 @@ model Customer {
   crmReminders        CRMReminder[]
   crmSegments         CRMSegment[]         @relation("CustomerSegments")
 
+  leads               Lead[]
+
   @@index([branchId])
 }
 
@@ -1209,6 +1211,8 @@ model Lead {
   crmInteractions CRMInteraction[]
   stage           CRMStage? @relation(fields: [stageId], references: [id])
   history         LeadHistory[]
+  customerId      Int?
+  customer        Customer? @relation(fields: [customerId], references: [id])
 
   @@index([branchId])
 }

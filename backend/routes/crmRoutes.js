@@ -51,6 +51,7 @@ router.put('/stages/:id', crmStageController.updateStage);
 router.delete('/stages/:id', crmStageController.deleteStage);
 
 // Leads
+router.get('/leads/validate-phone', crmController.validateLeadPhone);
 router.post('/leads', crmController.createLead);
 router.get('/leads', crmController.getLeads);
 router.put('/leads/:id', crmController.updateLead);
