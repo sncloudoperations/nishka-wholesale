@@ -97,16 +97,16 @@ const PosCalculatorService = {
             currentFinalAmount = metalValue.plus(mcPerGramValue).plus(stoneCharge).plus(platinumValue);
         } else {
             // Manual Making Charge logic
-            if (item.makingChargeFixed && parseFloat(item.makingChargeFixed) > 0) {
-                // Piece Rate / Fixed
-                mcPerGramValue = new Decimal(item.makingChargeFixed);
-            } else if (item.makingChargePercent && parseFloat(item.makingChargePercent) > 0) {
-                // Percentage: Metal Amount * MC%
-                mcPerGramValue = metalValue.times(item.makingChargePercent).div(100);
-            } else {
-                // Per Gram
+            // Priority: 1. MC per gram, 2. Making %, 3. Fixed price (Only one active at a time)
+            if (parseFloat(item.makingChargePerGram || item.makingCharge || 0) > 0) {
                 const mcManual = new Decimal(item.makingChargePerGram || item.makingCharge || 0);
                 mcPerGramValue = mcManual.times(netWeight);
+            } else if (item.makingChargePercent && parseFloat(item.makingChargePercent) > 0) {
+                mcPerGramValue = metalValue.times(item.makingChargePercent).div(100);
+            } else if ((item.makingChargeFixed || item.pieceRate) && parseFloat(item.makingChargeFixed || item.pieceRate) > 0) {
+                mcPerGramValue = new Decimal(item.makingChargeFixed || item.pieceRate || 0);
+            } else {
+                mcPerGramValue = new Decimal(0);
             }
             currentFinalAmount = metalValue.plus(mcPerGramValue).plus(stoneCharge).plus(platinumValue);
         }

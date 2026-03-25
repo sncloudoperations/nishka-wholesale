@@ -103,21 +103,20 @@ export const calculateLineItem = (item, globalGstRate, isInterState = false, con
         mcPerGramValue = rate995.times(mcPure);
         currentFinalAmount = metalValue.plus(mcPerGramValue).plus(stoneCharge).plus(platinumValue);
     } else {
-        // Manual Making Charge logic - ADDITIVE (Standard industry behavior)
-        if ((item.makingChargeFixed || item.pieceRate) && parseFloat(item.makingChargeFixed || item.pieceRate) > 0) {
-            // Piece Rate / Fixed
-            mcPerGramValue = mcPerGramValue.plus(item.makingChargeFixed || item.pieceRate);
-        }
-        
-        if (item.makingChargePercent && parseFloat(item.makingChargePercent) > 0) {
-            // Percentage: Metal Amount * MC%
-            mcPerGramValue = mcPerGramValue.plus(metalValue.times(item.makingChargePercent).div(100));
-        }
-
+        // Manual Making Charge logic
+        // Priority: 1. MC per gram, 2. Making %, 3. Fixed price (Only one active at a time)
         if (parseFloat(item.makingChargePerGram || item.makingCharge || 0) > 0) {
-            // Per Gram
+            // Case 1: MC per gram
             const mcManual = parseDecimal(item.makingChargePerGram || item.makingCharge);
-            mcPerGramValue = mcPerGramValue.plus(mcManual.times(netWeight));
+            mcPerGramValue = mcManual.times(netWeight);
+        } else if (item.makingChargePercent && parseFloat(item.makingChargePercent) > 0) {
+            // Case 2: Making %
+            mcPerGramValue = metalValue.times(item.makingChargePercent).div(100);
+        } else if ((item.makingChargeFixed || item.pieceRate) && parseFloat(item.makingChargeFixed || item.pieceRate) > 0) {
+            // Case 3: Fixed price
+            mcPerGramValue = parseDecimal(item.makingChargeFixed || item.pieceRate);
+        } else {
+            mcPerGramValue = new Decimal(0);
         }
         currentFinalAmount = metalValue.plus(mcPerGramValue).plus(stoneCharge).plus(platinumValue);
     }

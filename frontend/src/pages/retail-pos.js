@@ -567,13 +567,19 @@ export default function NewPOS() {
         localStorage.setItem('pos_redeemed_vouchers_draft', JSON.stringify(redeemedVouchers));
     }, [redeemedVouchers, isRestored]);
 
+    const itemsRef = useRef(items);
+    useEffect(() => {
+        itemsRef.current = items;
+    }, [items]);
+
     // Handle session abandonment (unloading tab)
     useEffect(() => {
         const handleUnload = () => {
             // Use browser-level synchronous-ish cleanup for locks
             // navigator.sendBeacon is the best way for this
-            if (items.length > 0) {
-                const barcodes = items.filter(i => i.barcode).map(i => i.barcode);
+            const currentItems = itemsRef.current || [];
+            if (currentItems.length > 0) {
+                const barcodes = currentItems.filter(i => i.barcode).map(i => i.barcode);
                 if (barcodes.length > 0) {
                     const token = localStorage.getItem('token');
                     const url = `${getServerUrl()}/api/barcodes/unlock-batch`; // We'll create a batch unlock endpoint
@@ -603,7 +609,7 @@ export default function NewPOS() {
             // Also cleanup on component unmount
             handleUnload();
         };
-    }, [items]);
+    }, []);
     // Pre-fetch Voucher Data when customer changes
     useEffect(() => {
         if (!headerData.customerId || !headerData.branchId) {

@@ -410,13 +410,19 @@ export default function NewPOS() {
         localStorage.setItem('pos_other_charges_draft', JSON.stringify(otherCharges));
     }, [otherCharges, isRestored]);
 
+    const itemsRef = useRef(items);
+    useEffect(() => {
+        itemsRef.current = items;
+    }, [items]);
+
     // Handle session abandonment (unloading tab)
     useEffect(() => {
         const handleUnload = () => {
             // Use browser-level synchronous-ish cleanup for locks
             // navigator.sendBeacon is the best way for this
-            if (items.length > 0) {
-                const barcodes = items.filter(i => i.barcode).map(i => i.barcode);
+            const currentItems = itemsRef.current || [];
+            if (currentItems.length > 0) {
+                const barcodes = currentItems.filter(i => i.barcode).map(i => i.barcode);
                 if (barcodes.length > 0) {
                     const token = localStorage.getItem('token');
                     const url = `${getServerUrl()}/api/barcodes/unlock-batch`; // We'll create a batch unlock endpoint
@@ -446,7 +452,7 @@ export default function NewPOS() {
             // Also cleanup on component unmount
             handleUnload();
         };
-    }, [items]);
+    }, []);
 
     // --- Calculations ---
 
@@ -879,7 +885,20 @@ export default function NewPOS() {
 
         setItems(prevItems => {
             const newItems = [...prevItems];
-            const updatedItem = { ...newItems[index], [name]: val };
+            let updatedItemData = { ...newItems[index], [name]: val };
+
+            // MUTUAL EXCLUSIVITY FOR MAKING CHARGES
+            // Fields: makingChargePercent, makingCharge, makingChargeFixed, mrpRate
+            const makingFields = ['makingChargePercent', 'makingCharge', 'makingChargeFixed', 'mrpRate'];
+            if (makingFields.includes(name) && (parseFloat(val) || 0) !== 0) {
+                makingFields.forEach(field => {
+                    if (field !== name) {
+                        updatedItemData[field] = 0;
+                    }
+                });
+            }
+
+            const updatedItem = updatedItemData;
 
             // Trigger Recalculation for this specific row
             const branchState = branches.find(b => b.id === parseInt(headerData.branchId))?.state;
