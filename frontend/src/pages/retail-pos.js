@@ -14,6 +14,7 @@ import { useTheme } from '@/context/ThemeContext'; // Import Theme Hook
 import useFullScreen from '@/hooks/useFullScreen';
 import { useReactToPrint } from 'react-to-print';
 import EstimatePrint from '@/components/EstimatePrint';
+import RetailEstimationPrint from '@/components/RetailEstimationPrint';
 import ConfirmationModal from '@/components/ConfirmationModal';
 import OtherChargesModal from '@/components/OtherChargesModal';
 import OldGoldModal from '@/components/pos/OldGoldModal';
@@ -205,7 +206,7 @@ export default function NewPOS() {
     const [printData, setPrintData] = useState(null);
     const printRef = useRef();
     const handlePrint = useReactToPrint({
-        content: () => printRef.current,
+        contentRef: printRef,
     });
     const [approvedBarcodes, setApprovedBarcodes] = useState([]);
     const [isEditRequestModalOpen, setIsEditRequestModalOpen] = useState(false);
@@ -1371,6 +1372,7 @@ export default function NewPOS() {
                     : `Draft Saved! Ref: ${sale.invoiceNumber}`);
 
             toast.success(successMsg);
+            setConfirmModal(prev => ({ ...prev, isOpen: false }));
 
             // Trigger Print
             setPrintData({ sale: { ...sale, planetReference: planetRef }, company });
@@ -2457,7 +2459,7 @@ export default function NewPOS() {
                                     message: 'This will deduct stock, post accounts, and complete calculations.',
                                     variant: 'success',
                                     confirmLabel: 'Approve',
-                                    onConfirm: () => { handleSave('APPROVED'); setConfirmModal(prev => ({ ...prev, isOpen: false })); }
+                                    onConfirm: () => handleSave('APPROVED')
                                 });
                             }}
                             disabled={processing}
@@ -2603,20 +2605,20 @@ export default function NewPOS() {
             {/* Hidden Print Component */}
             <div className="hidden">
                 {printData && company && (
-                    <EstimatePrint
-                        ref={printRef}
-                        data={printData.sale ? printData : {
-                            sale: {
+                    headerData.isEstimate ? (
+                        <RetailEstimationPrint
+                            ref={printRef}
+                            estimate={{
                                 ...printData.headerData,
                                 items: (printData.items || []).map(i => ({
                                     ...i,
                                     name: i.productName,
-                                    total: i.finalAmount, // Taxable amount
+                                    total: i.finalAmount,
                                     taxAmount: i.gstAmount,
                                     purity: i.salesTouch
                                 })),
-                                totalAmount: printData.totals?.grandTotal || 0, // Net Payable
-                                subTotal: printData.totals?.totalAmount || 0, // Total Taxable
+                                totalAmount: printData.totals?.grandTotal || 0,
+                                subTotal: printData.totals?.totalAmount || 0,
                                 taxAmount: printData.totals?.totalTax || 0,
                                 discountAmount: printData.headerData?.discountAmount || 0,
                                 roundOffAmount: printData.headerData?.roundOffAmount || 0,
@@ -2625,10 +2627,37 @@ export default function NewPOS() {
                                 invoiceNumber: (printData.headerData?.billSeries || 'MAIN') + '-' + (printData.headerData?.id || 'DRAFT'),
                                 saleDate: printData.headerData?.billDate || new Date().toISOString(),
                                 salesman: { name: salesmen.find(s => s.id === parseInt(printData.headerData?.salesmanId))?.name || 'ADMIN' }
-                            },
-                            company
-                        }}
-                    />
+                            }}
+                            company={company}
+                        />
+                    ) : (
+                        <EstimatePrint
+                            ref={printRef}
+                            data={printData.sale ? printData : {
+                                sale: {
+                                    ...printData.headerData,
+                                    items: (printData.items || []).map(i => ({
+                                        ...i,
+                                        name: i.productName,
+                                        total: i.finalAmount, // Taxable amount
+                                        taxAmount: i.gstAmount,
+                                        purity: i.salesTouch
+                                    })),
+                                    totalAmount: printData.totals?.grandTotal || 0, // Net Payable
+                                    subTotal: printData.totals?.totalAmount || 0, // Total Taxable
+                                    taxAmount: printData.totals?.totalTax || 0,
+                                    discountAmount: printData.headerData?.discountAmount || 0,
+                                    roundOffAmount: printData.headerData?.roundOffAmount || 0,
+                                    paidAmount: printData.headerData?.paidAmount || 0,
+                                    balanceAmount: (printData.totals?.grandTotal || 0) - (printData.headerData?.paidAmount || 0),
+                                    invoiceNumber: (printData.headerData?.billSeries || 'MAIN') + '-' + (printData.headerData?.id || 'DRAFT'),
+                                    saleDate: printData.headerData?.billDate || new Date().toISOString(),
+                                    salesman: { name: salesmen.find(s => s.id === parseInt(printData.headerData?.salesmanId))?.name || 'ADMIN' }
+                                },
+                                company
+                            }}
+                        />
+                    )
                 )}
             </div>
             {/* Image Preview Modal with Lens Zoom */}
@@ -2709,6 +2738,7 @@ export default function NewPOS() {
                 variant={confirmModal.variant}
                 confirmLabel={confirmModal.confirmLabel}
                 cancelLabel="Cancel"
+                isLoading={processing}
             />
             {
                 showOtherChargesModal && (

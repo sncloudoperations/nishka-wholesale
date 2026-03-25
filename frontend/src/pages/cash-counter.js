@@ -48,11 +48,11 @@ export default function CashCounter() {
     const invoicePrintRef = useRef();
 
     const handlePrint = useReactToPrint({
-        content: () => printRef.current,
+        contentRef: printRef,
     });
 
     const handleInvoicePrint = useReactToPrint({
-        content: () => invoicePrintRef.current,
+        contentRef: invoicePrintRef,
     });
 
     const closeInvoicePreview = () => {

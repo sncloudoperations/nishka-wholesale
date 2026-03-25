@@ -63,7 +63,7 @@ export default function SalesReturn() {
     };
 
     const handlePrint = useReactToPrint({
-        content: () => componentRef.current,
+        contentRef: componentRef,
     });
 
     const handleSearch = async () => {

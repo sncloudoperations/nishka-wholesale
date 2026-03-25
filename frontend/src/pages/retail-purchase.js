@@ -120,7 +120,7 @@ export default function RetailPurchase() {
   const printRef = useRef();
 
   const handlePrint = useReactToPrint({
-    content: () => printRef.current,
+    contentRef: printRef,
   });
 
   useEffect(() => {
@@ -1834,6 +1834,7 @@ export default function RetailPurchase() {
                         <th className="p-4 text-right text-[10px]">Plt Wt</th>
                         <th className="p-4 text-right text-[10px]">Net Wt</th>
                         <th className="p-4 text-right text-[10px]">Purity</th>
+                        <th className="p-4 text-right text-[10px]">Metal Val</th>
                         <th className="p-4 text-right text-[10px]">Making</th>
                         <th className="p-4 text-right text-[10px]">Stone Val</th>
                         <th className="p-4 text-right text-[10px]">Other Chg</th>
@@ -1848,6 +1849,10 @@ export default function RetailPurchase() {
                         const lineTaxable = parseFloat(item.totalCost) || 0;
                         const lineTax = parseFloat(item.taxAmount) || 0;
                         const lineTotal = lineTaxable + lineTax;
+
+                        // Fallback calculations for legacy records
+                        const metalValue = parseFloat(item.metalValue) || (parseFloat(item.unitCost || 0) * (parseFloat(item.netWeight) || 0));
+                        const makingCharges = parseFloat(item.makingCharges) || (lineTaxable - metalValue - (parseFloat(item.stoneValue) || 0));
 
                         return (
                           <React.Fragment key={item.id}>
@@ -1880,7 +1885,8 @@ export default function RetailPurchase() {
                               <td className="p-4 text-right text-[11px] font-bold text-slate-600">{(parseFloat(item.platinumWeight) || 0).toFixed(3)}g</td>
                               <td className="p-4 text-right text-[11px] font-bold text-slate-800 bg-slate-50/50">{(parseFloat(item.netWeight) || 0).toFixed(3)}g</td>
                               <td className="p-4 text-right text-[11px] font-bold text-slate-600">{(parseFloat(item.purity) || 0).toFixed(3)}%</td>
-                              <td className="p-4 text-right text-[11px] font-bold text-slate-600">₹{(parseFloat(item.makingCharges) || 0).toLocaleString()}</td>
+                              <td className="p-4 text-right text-[11px] font-bold text-slate-600">₹{metalValue.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+                              <td className="p-4 text-right text-[11px] font-bold text-slate-600">₹{makingCharges.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
                               <td className="p-4 text-right text-[11px] font-bold text-slate-600">₹{(parseFloat(item.stoneValue) || 0).toLocaleString()}</td>
                               <td className="p-4 text-right text-[11px] font-bold text-slate-400">₹{(parseFloat(item.otherCharges) || 0).toLocaleString()}</td>
                               <td className="p-4 text-right text-[11px] font-black text-slate-900 leading-none">₹{lineTaxable.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
@@ -2050,8 +2056,18 @@ export default function RetailPurchase() {
                                      <div className="p-4 bg-slate-50 rounded-xl border border-slate-100">
                                        <span className="text-[9px] font-black text-slate-400 uppercase tracking-widest block mb-2">Cost Breakdown</span>
                                        <div className="space-y-1.5">
-                                         <div className="flex justify-between text-[11px] font-bold"><span className="text-slate-400 uppercase">Metal</span><span className="text-slate-700">₹{(parseFloat(barcode.metalCost || 0)).toLocaleString()}</span></div>
-                                         <div className="flex justify-between text-[11px] font-bold"><span className="text-slate-400 uppercase">Making</span><span className="text-slate-700">₹{(parseFloat(barcode.makingCost || 0)).toLocaleString()}</span></div>
+                                         {(() => {
+                                           const item = selectedPurchase.items?.find(i => i.id === barcode.retailPurchaseItemId);
+                                           const metalCost = parseFloat(barcode.metalCost) || (parseFloat(item?.unitCost || 0) * (parseFloat(barcode.netWeight) || 0));
+                                           const makingCost = parseFloat(barcode.makingCost) || (parseFloat(barcode.purchaseCost || 0) - metalCost - (parseFloat(barcode.stoneCost) || 0) - (parseFloat(barcode.platinumCost) || 0) - (parseFloat(barcode.otherCost) || 0));
+                                           
+                                           return (
+                                             <>
+                                               <div className="flex justify-between text-[11px] font-bold"><span className="text-slate-400 uppercase">Metal</span><span className="text-slate-700">₹{metalCost.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span></div>
+                                               <div className="flex justify-between text-[11px] font-bold"><span className="text-slate-400 uppercase">Making</span><span className="text-slate-700">₹{makingCost.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span></div>
+                                             </>
+                                           );
+                                         })()}
                                          {parseFloat(barcode.stoneCost || 0) > 0 && <div className="flex justify-between text-[11px] font-bold"><span className="text-slate-400 uppercase">Stone</span><span className="text-slate-700">₹{(parseFloat(barcode.stoneCost || 0)).toLocaleString()}</span></div>}
                                          {parseFloat(barcode.platinumCost || 0) > 0 && <div className="flex justify-between text-[11px] font-bold"><span className="text-slate-400 uppercase">Platinum</span><span className="text-slate-700">₹{(parseFloat(barcode.platinumCost || 0)).toLocaleString()}</span></div>}
                                          {parseFloat(barcode.otherCost || 0) > 0 && <div className="flex justify-between text-[11px] font-bold"><span className="text-slate-400 uppercase">Other</span><span className="text-slate-700">₹{(parseFloat(barcode.otherCost || 0)).toLocaleString()}</span></div>}

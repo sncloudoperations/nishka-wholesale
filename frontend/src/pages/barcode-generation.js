@@ -710,6 +710,11 @@ export default function BarcodeGeneration() {
                     netWeight: b.netWeight,
                     platinumWeight: b.platinumWeight,
                     purchaseCost: b.purchaseCost,
+                    metalCost: b.metalCost,
+                    makingCost: b.makingCost,
+                    stoneCost: b.stoneCost,
+                    platinumCost: b.platinumCost,
+                    otherCost: b.otherCost,
                     touch: b.touch,
                     touchCode: b.touchCode,
                     designId: b.designId,
@@ -1168,16 +1173,16 @@ export default function BarcodeGeneration() {
                                     </div>
                                 )}
 
-                                <div className="grid grid-cols-6 gap-3 items-end">
+                                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-4 gap-y-5 items-end">
                                     <div>
-                                        <label className="text-[10px] text-slate-400 font-bold uppercase tracking-widest block mb-1 pl-1">Gross Wt</label>
+                                        <label className="text-[10px] text-slate-500 font-bold uppercase tracking-widest block mb-1.5 pl-1">Gross WT</label>
                                         <div className="relative">
                                             <input
                                                 ref={grossWeightRef}
                                                 type="number"
                                                 step="0.001"
                                                 placeholder="0.000"
-                                                className={`w-full h-9 px-3 border rounded-lg text-xs font-bold focus:ring-2 focus:ring-primary/10 focus:border-primary outline-none shadow-sm transition-all ${scale.isConnected && scaleSettings?.autoFillField === 'grossWeight' ? 'border-emerald-300 bg-emerald-50/30' : 'border-slate-200'}`}
+                                                className={`w-full h-10 px-3 border rounded-xl text-sm font-black focus:ring-2 focus:ring-primary/10 focus:border-primary outline-none shadow-sm transition-all ${scale.isConnected && scaleSettings?.autoFillField === 'grossWeight' ? 'border-emerald-300 bg-emerald-50/30' : 'border-slate-200'}`}
                                                 value={entry.grossWeight}
                                                 onChange={e => setEntry({ ...entry, grossWeight: e.target.value })}
                                                 onKeyDown={e => e.key === 'Enter' && addBarcodeDraft()}
@@ -1188,13 +1193,13 @@ export default function BarcodeGeneration() {
                                         </div>
                                     </div>
                                     <div>
-                                        <label className="text-[10px] text-slate-400 font-bold uppercase tracking-widest block mb-1 pl-1">Stone Wt</label>
+                                        <label className="text-[10px] text-slate-500 font-bold uppercase tracking-widest block mb-1.5 pl-1">Stone WT</label>
                                         <div className="relative">
                                             <input
                                                 type="number"
                                                 step="0.001"
                                                 placeholder="0.000"
-                                                className="w-full h-9 px-3 border border-slate-200 rounded-lg text-xs font-bold focus:ring-2 focus:ring-primary/10 focus:border-primary outline-none shadow-sm transition-all"
+                                                className="w-full h-10 px-3 border border-slate-200 rounded-xl text-sm font-black focus:ring-2 focus:ring-primary/10 focus:border-primary outline-none shadow-sm transition-all"
                                                 value={entry.stoneWeight}
                                                 onChange={e => setEntry({ ...entry, stoneWeight: e.target.value })}
                                                 onKeyDown={e => e.key === 'Enter' && addBarcodeDraft()}
@@ -1205,25 +1210,28 @@ export default function BarcodeGeneration() {
                                         </div>
                                     </div>
                                     <div>
-                                        <label className="text-[10px] text-slate-400 font-bold uppercase tracking-widest block mb-1 pl-1">Stone Chg</label>
-                                        <input 
-                                            type="number" 
-                                            step="0.01" 
-                                            placeholder="0.00" 
-                                            className="w-full h-9 px-3 border border-slate-200 rounded-lg text-xs font-bold focus:ring-2 focus:ring-primary/10 focus:border-primary outline-none shadow-sm transition-all" 
-                                            value={entry.stoneCharge} 
-                                            onChange={e => setEntry({ ...entry, stoneCharge: e.target.value })} 
-                                            onKeyDown={e => e.key === 'Enter' && addBarcodeDraft()}
-                                        />
+                                        <label className="text-[10px] text-slate-500 font-bold uppercase tracking-widest block mb-1.5 pl-1">Stone CHG</label>
+                                        <div className="relative">
+                                            <input 
+                                                type="number" 
+                                                step="0.01" 
+                                                placeholder="0.00" 
+                                                className="w-full h-10 px-3 border border-slate-200 rounded-xl text-sm font-black focus:ring-2 focus:ring-primary/10 focus:border-primary outline-none shadow-sm transition-all" 
+                                                value={entry.stoneCharge} 
+                                                onChange={e => setEntry({ ...entry, stoneCharge: e.target.value })} 
+                                                onKeyDown={e => e.key === 'Enter' && addBarcodeDraft()}
+                                            />
+                                            <div className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-bold text-slate-300">₹</div>
+                                        </div>
                                     </div>
                                     <div>
-                                        <label className="text-[10px] text-slate-400 font-bold uppercase tracking-widest block mb-1 pl-1">Plt Wt</label>
+                                        <label className="text-[10px] text-slate-500 font-bold uppercase tracking-widest block mb-1.5 pl-1">PLT WT</label>
                                         <div className="relative">
                                             <input
                                                 type="number"
                                                 step="0.001"
                                                 placeholder="0.000"
-                                                className="w-full h-9 px-3 border border-slate-200 rounded-lg text-xs font-bold focus:ring-2 focus:ring-primary/10 focus:border-primary outline-none shadow-sm transition-all"
+                                                className="w-full h-10 px-3 border border-slate-200 rounded-xl text-sm font-black focus:ring-2 focus:ring-primary/10 focus:border-primary outline-none shadow-sm transition-all"
                                                 value={entry.platinumWeight}
                                                 onChange={e => setEntry({ ...entry, platinumWeight: e.target.value })}
                                                 onKeyDown={e => e.key === 'Enter' && addBarcodeDraft()}
@@ -1232,28 +1240,34 @@ export default function BarcodeGeneration() {
                                         </div>
                                     </div>
                                     <div>
-                                        <label className="text-[10px] text-slate-400 font-bold uppercase tracking-widest block mb-1 pl-1">HM Chg</label>
-                                        <input
-                                            type="number"
-                                            step="1"
-                                            placeholder="0"
-                                            className="w-full h-9 px-3 border border-slate-200 rounded-lg text-xs font-bold focus:ring-2 focus:ring-primary/10 focus:border-primary outline-none shadow-sm transition-all"
-                                            value={entry.hmCharge}
-                                            onChange={e => setEntry({ ...entry, hmCharge: e.target.value })}
-                                            onKeyDown={e => e.key === 'Enter' && addBarcodeDraft()}
-                                        />
+                                        <label className="text-[10px] text-slate-500 font-bold uppercase tracking-widest block mb-1.5 pl-1">HM CHG</label>
+                                        <div className="relative">
+                                            <input
+                                                type="number"
+                                                step="1"
+                                                placeholder="0"
+                                                className="w-full h-10 px-3 border border-slate-200 rounded-xl text-sm font-black focus:ring-2 focus:ring-primary/10 focus:border-primary outline-none shadow-sm transition-all"
+                                                value={entry.hmCharge}
+                                                onChange={e => setEntry({ ...entry, hmCharge: e.target.value })}
+                                                onKeyDown={e => e.key === 'Enter' && addBarcodeDraft()}
+                                            />
+                                            <div className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-bold text-slate-300">₹</div>
+                                        </div>
                                     </div>
                                     <div>
-                                        <label className="text-[10px] text-slate-400 font-bold uppercase tracking-widest block mb-1 pl-1">Cert Chg</label>
-                                        <input
-                                            type="number"
-                                            step="1"
-                                            placeholder="0"
-                                            className="w-full h-9 px-3 border border-slate-200 rounded-lg text-xs font-bold focus:ring-2 focus:ring-primary/10 focus:border-primary outline-none shadow-sm transition-all"
-                                            value={entry.certificationCharge}
-                                            onChange={e => setEntry({ ...entry, certificationCharge: e.target.value })}
-                                            onKeyDown={e => e.key === 'Enter' && addBarcodeDraft()}
-                                        />
+                                        <label className="text-[10px] text-slate-500 font-bold uppercase tracking-widest block mb-1.5 pl-1">CERT CHG</label>
+                                        <div className="relative">
+                                            <input
+                                                type="number"
+                                                step="1"
+                                                placeholder="0"
+                                                className="w-full h-10 px-3 border border-slate-200 rounded-xl text-sm font-black focus:ring-2 focus:ring-primary/10 focus:border-primary outline-none shadow-sm transition-all"
+                                                value={entry.certificationCharge}
+                                                onChange={e => setEntry({ ...entry, certificationCharge: e.target.value })}
+                                                onKeyDown={e => e.key === 'Enter' && addBarcodeDraft()}
+                                            />
+                                            <div className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-bold text-slate-300">₹</div>
+                                        </div>
                                     </div>
                                 </div>
                                 <div className="flex items-center gap-1.5 pt-1">

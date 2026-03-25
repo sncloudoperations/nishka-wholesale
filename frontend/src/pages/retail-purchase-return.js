@@ -104,7 +104,7 @@ export default function RetailPurchaseReturn() {
     const printRef = useRef();
 
     const handlePrint = useReactToPrint({
-        content: () => printRef.current,
+        contentRef: printRef,
     });
 
     const [histSearch, setHistSearch] = useState('');

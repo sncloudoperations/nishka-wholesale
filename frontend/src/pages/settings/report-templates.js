@@ -11,6 +11,7 @@ import DeliveryChallanPrint from '@/components/DeliveryChallanPrint';
 import VoucherPrint from '@/components/VoucherPrint';
 import TaxInvoicePrint from '@/components/TaxInvoicePrint';
 import RetailInvoicePrint from '@/components/RetailInvoicePrint';
+import RetailEstimationPrint from '@/components/RetailEstimationPrint';
 
 // ── Shared dummy company ──────────────────────────────────────────────────────
 const DUMMY_COMPANY = {
@@ -183,6 +184,16 @@ const TEMPLATES = [
             autoPrint: false,
             standalone: false
         }),
+    },
+    {
+        key: 'retail_estimation',
+        name: 'Retail Estimation (Thermal)',
+        description: 'Thermal printer optimized estimate format (80mm)',
+        icon: TbReceipt,
+        color: 'from-emerald-500 to-emerald-600',
+        Component: RetailEstimationPrint,
+        getProps: () => ({ estimate: DUMMY_SALE, company: DUMMY_COMPANY }),
+        isForwardRef: true,
     },
 ];
 

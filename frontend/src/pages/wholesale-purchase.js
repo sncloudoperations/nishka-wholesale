@@ -115,7 +115,7 @@ export default function WholesalePurchase() {
   const printRef = useRef();
 
   const handlePrint = useReactToPrint({
-    content: () => printRef.current,
+    contentRef: printRef,
   });
 
   useEffect(() => {

@@ -179,28 +179,31 @@ export default function StockBalanceReport() {
                 <div className="space-y-8">
                     {data.map(cat => (
                         <div key={cat.categoryId} className="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
-                            <div className="px-6 py-4 bg-slate-50/50 border-b border-slate-100 flex justify-between items-center">
-                                <h2 className="text-lg font-black text-blue-800 uppercase tracking-wide">{cat.categoryName}</h2>
-                                <span className="text-xs font-bold text-slate-400 bg-white px-2 py-1 rounded border border-slate-100 uppercase tracking-wider">Category Summary</span>
+                            <div className="px-6 py-5 bg-white border-b border-slate-100 flex justify-between items-center">
+                                <div className="flex items-center gap-3">
+                                    <div className="w-2 h-6 rounded-full" style={{ backgroundColor: 'rgb(97, 22, 61)' }}></div>
+                                    <h2 className="text-xl font-black text-slate-800 uppercase tracking-tight">{cat.categoryName}</h2>
+                                </div>
+                                <span className="text-[10px] font-black text-slate-400 bg-slate-50 px-3 py-1 rounded-full border border-slate-100 uppercase tracking-widest">Category Summary</span>
                             </div>
                             <div className="overflow-x-auto">
                                 <table className="w-full text-sm text-left">
-                                    <thead className="text-xs text-slate-500 uppercase bg-slate-50 border-b border-slate-100 font-bold tracking-wider">
+                                    <thead className="text-xs text-slate-500 uppercase bg-slate-50 border-b border-slate-100 font-bold tracking-wider sticky top-0 z-10 shadow-sm">
                                         <tr>
-                                            <th className="px-6 py-3 w-[25%]">Product</th>
-                                            <th className="px-6 py-3 text-right text-blue-600">Total Qty</th>
-                                            <th className="px-6 py-3 text-right">Tag Wt</th>
-                                            <th className="px-6 py-3 text-right">Gross Wt</th>
-                                            <th className="px-6 py-3 text-right">Stone Wt</th>
-                                            <th className="px-6 py-3 text-right">Plt Wt</th>
-                                            <th className="px-6 py-3 text-right text-purple-600">Total Wt</th>
-                                            <th className="px-6 py-3 text-right">Net Wt</th>
-                                            <th className="px-6 py-3 text-right font-black text-slate-700">Pure Wt</th>
+                                            <th className="px-6 py-4 w-[25%] bg-slate-50">Product</th>
+                                            <th className="px-6 py-4 text-right text-blue-600 bg-slate-50">Total Qty</th>
+                                            <th className="px-6 py-4 text-right bg-slate-50">Tag Wt</th>
+                                            <th className="px-6 py-4 text-right bg-slate-50">Gross Wt</th>
+                                            <th className="px-6 py-4 text-right bg-slate-50">Stone Wt</th>
+                                            <th className="px-6 py-4 text-right bg-slate-50">Plt Wt</th>
+                                            <th className="px-6 py-4 text-right text-purple-600 bg-slate-50">Total Wt</th>
+                                            <th className="px-6 py-4 text-right bg-slate-50">Net Wt</th>
+                                            <th className="px-6 py-4 text-right font-black text-slate-700 bg-slate-50">Pure Wt</th>
                                         </tr>
                                     </thead>
-                                    <tbody className="divide-y divide-slate-50">
+                                    <tbody className="divide-y divide-slate-100">
                                         {cat.products.map(p => (
-                                            <tr key={p.id} className="hover:bg-slate-50/50 transition-colors group">
+                                            <tr key={p.id} className="hover:bg-blue-50/30 even:bg-slate-50/50 transition-colors group">
                                                 <td className="px-6 py-3 font-bold text-slate-700">
                                                     {p.name}
                                                     <div className="text-[10px] font-medium text-slate-500 mt-1 flex flex-col gap-0.5">
@@ -245,35 +248,47 @@ export default function StockBalanceReport() {
                         </div>
                     ))}
 
-                    <div className="bg-slate-900 text-white p-6 rounded-xl shadow-lg mt-8 mb-8">
-                        <h2 className="text-sm font-black uppercase tracking-[0.2em] mb-4 text-slate-400">Grand Total Inventory</h2>
-                        <div className="grid grid-cols-2 md:grid-cols-5 gap-8">
-                            <div>
-                                <span className="block text-[10px] uppercase tracking-widest text-slate-500 mb-1">Total Pieces</span>
-                                <span className="text-2xl font-black">{grandTotal.qty.toFixed(3)}</span>
-                            </div>
-                            <div className="text-right">
-                                <span className="block text-[10px] uppercase tracking-widest text-slate-500 mb-1">Gross Weight</span>
-                                <span className="text-2xl font-black text-slate-300">{grandTotal.gw.toFixed(3)}</span>
-                            </div>
-                            <div className="text-right">
-                                <span className="block text-[10px] uppercase tracking-widest text-slate-500 mb-1">Stone Weight</span>
-                                <span className="text-2xl font-black text-slate-300">{grandTotal.sw.toFixed(3)}</span>
-                            </div>
-                            <div className="text-right">
-                                <span className="block text-[10px] uppercase tracking-widest text-slate-500 mb-1">Platinum Weight</span>
-                                <span className="text-2xl font-black text-slate-400">{(grandTotal.plt || 0).toFixed(3)}</span>
-                            </div>
-                            <div className="text-right">
-                                <span className="block text-[10px] uppercase tracking-widest text-slate-500 mb-1">Net Weight</span>
-                                <span className="text-3xl font-black text-white">{grandTotal.nw.toFixed(3)}</span>
-                            </div>
-                            <div className="text-right">
-                                <span className="block text-[10px] uppercase tracking-widest text-amber-500 mb-1">Pure Weight</span>
-                                <span className="text-3xl font-black text-amber-400">{grandTotal.pw.toFixed(3)}</span>
-                            </div>
-                        </div>
-                    </div>
+                    <div className="mt-12 mb-12">
+                                        <div className="flex items-center gap-3 mb-6">
+                                            <div className="h-8 w-1.5 rounded-full bg-primary" style={{ backgroundColor: 'rgb(97, 22, 61)' }}></div>
+                                            <h2 className="text-xl font-black text-slate-800 tracking-tight uppercase">Grand Total Inventory</h2>
+                                        </div>
+                                        
+                                        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
+                                            <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition-all">
+                                                <span className="block text-[11px] font-black uppercase tracking-widest text-slate-400 mb-2">Total Pieces</span>
+                                                <span className="text-2xl font-black text-slate-800">{grandTotal.qty.toFixed(3)}</span>
+                                            </div>
+
+                                            <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition-all">
+                                                <span className="block text-[11px] font-black uppercase tracking-widest text-slate-400 mb-2">Gross Weight</span>
+                                                <span className="text-2xl font-black text-slate-700">{grandTotal.gw.toFixed(3)}g</span>
+                                            </div>
+
+                                            <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition-all">
+                                                <span className="block text-[11px] font-black uppercase tracking-widest text-slate-400 mb-2">Stone Weight</span>
+                                                <span className="text-2xl font-black text-slate-700">{grandTotal.sw.toFixed(3)}g</span>
+                                            </div>
+
+                                            <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition-all">
+                                                <span className="block text-[11px] font-black uppercase tracking-widest text-slate-400 mb-2">Platinum Weight</span>
+                                                <span className="text-2xl font-black text-slate-600">{(grandTotal.plt || 0).toFixed(3)}g</span>
+                                            </div>
+
+                                            <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition-all border-b-4" style={{ borderBottomColor: 'rgb(97, 22, 61)' }}>
+                                                <span className="block text-[11px] font-black uppercase tracking-widest text-slate-400 mb-2">Net Weight</span>
+                                                <span className="text-2xl font-black" style={{ color: 'rgb(97, 22, 61)' }}>{grandTotal.nw.toFixed(3)}g</span>
+                                            </div>
+
+                                            <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition-all border-b-4 border-amber-500">
+                                                <span className="block text-[11px] font-black uppercase tracking-widest text-amber-600 mb-2">Pure Weight</span>
+                                                <div className="flex items-baseline gap-1">
+                                                    <span className="text-3xl font-black text-slate-900">{grandTotal.pw.toFixed(3)}</span>
+                                                    <span className="text-sm font-bold text-amber-500">g</span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
                 </div>
             )}
         </div>
