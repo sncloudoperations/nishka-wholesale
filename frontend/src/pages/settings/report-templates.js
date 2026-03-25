@@ -10,6 +10,7 @@ import SchemeEMIPrint from '@/components/SchemeEMIPrint';
 import DeliveryChallanPrint from '@/components/DeliveryChallanPrint';
 import VoucherPrint from '@/components/VoucherPrint';
 import TaxInvoicePrint from '@/components/TaxInvoicePrint';
+import RetailInvoicePrint from '@/components/RetailInvoicePrint';
 
 // ── Shared dummy company ──────────────────────────────────────────────────────
 const DUMMY_COMPANY = {
@@ -95,6 +96,16 @@ const TEMPLATES = [
         icon: FiFileText,
         color: 'from-slate-700 to-slate-800',
         Component: TaxInvoicePrint,
+        getProps: () => ({ data: { sale: DUMMY_SALE, company: DUMMY_COMPANY, settings: DUMMY_SETTINGS } }),
+        isForwardRef: true,
+    },
+    {
+        key: 'retail_invoice',
+        name: 'Retail Invoice',
+        description: 'Detailed retail invoice with tax breakdown and billing summary',
+        icon: FiFileText,
+        color: 'from-blue-500 to-blue-600',
+        Component: RetailInvoicePrint,
         getProps: () => ({ data: { sale: DUMMY_SALE, company: DUMMY_COMPANY, settings: DUMMY_SETTINGS } }),
         isForwardRef: true,
     },

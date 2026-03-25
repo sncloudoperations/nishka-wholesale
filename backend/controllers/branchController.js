@@ -59,7 +59,7 @@ exports.createBranch = async (req, res) => {
       name, address, phone, email, type, storeNumber, cashLimit, refundLimit, 
       state, country, currencySymbol, defaultBankId, gstin, billDate,
       ownGoldCashPercent, otherGoldCashPercent, finessDeductPercent,
-      insuranceLimit, barcodePrinter, planetTaxEnabled, oldAutoCalculation, settlementApproval
+      insuranceLimit, barcodePrinter, invoiceTemplate, planetTaxEnabled, oldAutoCalculation, settlementApproval
     } = req.body;
     
     // Handle file upload
@@ -88,6 +88,7 @@ exports.createBranch = async (req, res) => {
         finessDeductPercent: finessDeductPercent ? parseFloat(finessDeductPercent) : 0,
         insuranceLimit: insuranceLimit ? parseFloat(insuranceLimit) : 0,
         barcodePrinter: barcodePrinter || null,
+        invoiceTemplate: invoiceTemplate || 'sales_invoice',
         insuranceLogoUrl: insuranceLogoUrl,
         planetTaxEnabled: planetTaxEnabled === 'true' || planetTaxEnabled === true,
         oldAutoCalculation: oldAutoCalculation === 'true' || oldAutoCalculation === true,
@@ -110,7 +111,7 @@ exports.updateBranch = async (req, res) => {
     name, address, phone, email, isActive, type, storeNumber, cashLimit, refundLimit, 
     state, country, currencySymbol, defaultBankId, gstin, billDate,
     ownGoldCashPercent, otherGoldCashPercent, finessDeductPercent,
-    insuranceLimit, barcodePrinter, planetTaxEnabled, oldAutoCalculation, settlementApproval
+    insuranceLimit, barcodePrinter, invoiceTemplate, planetTaxEnabled, oldAutoCalculation, settlementApproval
   } = req.body;
 
   if (req.user.role !== 'admin') {
@@ -141,6 +142,7 @@ exports.updateBranch = async (req, res) => {
       finessDeductPercent: finessDeductPercent ? parseFloat(finessDeductPercent) : 0,
       insuranceLimit: insuranceLimit ? parseFloat(insuranceLimit) : 0,
       barcodePrinter: barcodePrinter || null,
+      invoiceTemplate: invoiceTemplate || 'sales_invoice',
       planetTaxEnabled: planetTaxEnabled === 'true' || planetTaxEnabled === true,
       oldAutoCalculation: oldAutoCalculation === 'true' || oldAutoCalculation === true,
       settlementApproval: settlementApproval === 'true' || settlementApproval === true

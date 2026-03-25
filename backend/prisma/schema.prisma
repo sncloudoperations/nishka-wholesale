@@ -113,6 +113,7 @@ model Branch {
   gstin                     String?
   currentFinancialYearId    Int?
   invoiceSettings           Json?
+  invoiceTemplate           String?               @default("sales_invoice")
   calculationProfileId      Int?
   billDate                  DateTime              @default(now())
   

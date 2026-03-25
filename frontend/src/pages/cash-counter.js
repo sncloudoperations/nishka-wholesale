@@ -14,6 +14,8 @@ import { showDeleteConfirm, showConfirm, showError, showSuccess } from '@/utils/
 import Swal from 'sweetalert2';
 import SalesInvoicePrint from '@/components/SalesInvoicePrint';
 import DynamicInvoice from '@/components/DynamicInvoice';
+import RetailInvoicePrint from '@/components/RetailInvoicePrint';
+import TaxInvoicePrint from '@/components/TaxInvoicePrint';
 
 export default function CashCounter() {
     const router = useRouter();
@@ -919,19 +921,19 @@ export default function CashCounter() {
                     {/* Invoice Scrollable Body */}
                     <div className="flex-1 overflow-auto py-8 px-4 flex justify-center">
                         <div className="shadow-2xl rounded-lg overflow-hidden">
-                            {invoiceSettings?.useDynamicLayout ? (
-                                <DynamicInvoice
-                                    ref={invoicePrintRef}
-                                    printData={printSaleData}
-                                    companyProfile={companyProfile}
-                                    invoiceSettings={invoiceSettings}
-                                />
-                            ) : (
-                                <SalesInvoicePrint
-                                    ref={invoicePrintRef}
-                                    data={{ sale: printSaleData, company: companyProfile, settings: invoiceSettings }}
-                                />
-                            )}
+                            {(() => {
+                                const selectedBranchRecord = branches.find(b => b.id.toString() === selectedBranch);
+                                const template = selectedBranchRecord?.invoiceTemplate || 'sales_invoice';
+                                if (template === 'dynamic_invoice') {
+                                    return <DynamicInvoice ref={invoicePrintRef} printData={printSaleData} companyProfile={companyProfile} invoiceSettings={invoiceSettings} />;
+                                } else if (template === 'retail_invoice') {
+                                    return <RetailInvoicePrint ref={invoicePrintRef} data={{ sale: printSaleData, company: companyProfile, settings: invoiceSettings }} />;
+                                } else if (template === 'tax_invoice') {
+                                    return <TaxInvoicePrint ref={invoicePrintRef} data={{ sale: printSaleData, company: companyProfile, settings: invoiceSettings }} />;
+                                } else {
+                                    return <SalesInvoicePrint ref={invoicePrintRef} data={{ sale: printSaleData, company: companyProfile, settings: invoiceSettings }} />;
+                                }
+                            })()}
                         </div>
                     </div>
 

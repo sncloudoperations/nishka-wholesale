@@ -298,7 +298,7 @@ export default function Branches() {
   const [formData, setFormData] = useState({
     cashLimit: '', refundLimit: '', state: '', country: 'India', currencySymbol: '₹', defaultBankId: '', gstin: '', currentFinancialYearId: '', calculationProfileId: '', billDate: new Date().toISOString().split('T')[0],
     ownGoldCashPercent: '', otherGoldCashPercent: '', finessDeductPercent: '',
-    insuranceLimit: '', barcodePrinter: '', insuranceLogo: null, insuranceLogoUrl: '',
+    insuranceLimit: '', barcodePrinter: '', invoiceTemplate: 'sales_invoice', insuranceLogo: null, insuranceLogoUrl: '',
     planetTaxEnabled: false,
     oldAutoCalculation: false
   });
@@ -413,7 +413,7 @@ export default function Branches() {
       name: '', address: '', phone: '', email: '', isActive: true, type: 'BRANCH', storeNumber: '',
       cashLimit: '', refundLimit: '', state: '', country: 'India', currencySymbol: '₹', defaultBankId: '', gstin: '', currentFinancialYearId: '', calculationProfileId: '', billDate: new Date().toISOString().split('T')[0],
       ownGoldCashPercent: '', otherGoldCashPercent: '', finessDeductPercent: '',
-      insuranceLimit: '', barcodePrinter: '', insuranceLogo: null, insuranceLogoUrl: '',
+      insuranceLimit: '', barcodePrinter: '', invoiceTemplate: 'sales_invoice', insuranceLogo: null, insuranceLogoUrl: '',
       planetTaxEnabled: false,
       oldAutoCalculation: false,
       settlementApproval: true
@@ -451,6 +451,7 @@ export default function Branches() {
       finessDeductPercent: branch.finessDeductPercent || '',
       insuranceLimit: branch.insuranceLimit || '',
       barcodePrinter: branch.barcodePrinter || '',
+      invoiceTemplate: branch.invoiceTemplate || 'sales_invoice',
       insuranceLogoUrl: branch.insuranceLogoUrl || '',
       insuranceLogo: null,
       planetTaxEnabled: branch.planetTaxEnabled || false,
@@ -1016,6 +1017,20 @@ export default function Branches() {
                       value={formData.insuranceLimit}
                       onChange={e => setFormData({ ...formData, insuranceLimit: e.target.value })}
                     />
+                  </div>
+
+                  <div className="col-span-2 md:col-span-1">
+                    <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1 block">Invoice Print Template</label>
+                    <select
+                      className="input w-full bg-slate-50 border-slate-200 focus:bg-white font-bold"
+                      value={formData.invoiceTemplate}
+                      onChange={e => setFormData({ ...formData, invoiceTemplate: e.target.value })}
+                    >
+                      <option value="sales_invoice">Sales Invoice (Premium)</option>
+                      <option value="retail_invoice">Retail Invoice</option>
+                      <option value="tax_invoice">Tax Invoice (Standard)</option>
+                      <option value="dynamic_invoice">Dynamic (Planet Tax)</option>
+                    </select>
                   </div>
 
                   <div className="col-span-2 md:col-span-1">
