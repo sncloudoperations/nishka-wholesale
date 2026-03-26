@@ -341,7 +341,7 @@ export default function Layout({ children }) {
       )}
 
       <main className={`flex-1 overflow-y-auto thin-scrollbar transition-all duration-300 relative ${isFullscreen ? 'bg-white' : ''}`}>
-        <div className={`${isFullscreen ? (isModuleFullscreen ? 'p-0 h-full' : 'p-0 pb-10 h-full') : (router.pathname === '/dashboard' && theme.companyProfile?.showOnlyLogoOnDashboard ? 'p-0 h-full flex-1 w-full max-w-none' : 'p-4 md:p-6 pb-12 max-w-[1920px]')} mx-auto min-h-full flex flex-col`}>
+        <div className={`${isFullscreen ? (isModuleFullscreen ? 'p-0 h-full' : 'p-0 pb-10 h-full') : (router.pathname === '/dashboard' && theme.companyProfile?.showOnlyLogoOnDashboard ? 'p-0 h-full flex-1 w-full max-w-none' : 'p-4 md:p-6 pb-12 w-full max-w-none')} mx-auto min-h-full flex flex-col`}>
           {children}
         </div>
       </main>

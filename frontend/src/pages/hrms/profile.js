@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import api, { getServerUrl } from '@/lib/api';
 import { useTheme } from '@/context/ThemeContext';
-import { FiUser, FiMail, FiPhone, FiMapPin, FiBriefcase, FiLayers, FiCalendar, FiDollarSign, FiCreditCard, FiHash, FiClock, FiFileText, FiAward, FiSettings, FiActivity, FiHeart, FiDownload, FiPaperclip } from 'react-icons/fi';
+import { FiUser, FiMail, FiPhone, FiMapPin, FiBriefcase, FiLayers, FiCalendar, FiDollarSign, FiCreditCard, FiHash, FiClock, FiFileText, FiAward, FiSettings, FiActivity, FiHeart, FiDownload, FiPaperclip, FiTrendingUp, FiChevronRight } from 'react-icons/fi';
 import { formatDate } from '@/utils/dateUtils';
 import { toast } from 'react-toastify';
 
@@ -42,7 +42,7 @@ export default function MyProfile() {
     const emp = profile.employeeProfile || {};
 
     return (
-        <div className="max-w-6xl mx-auto space-y-8 animate-in fade-in duration-500">
+        <div className="w-full px-4 sm:px-6 py-6 font-sans space-y-8 animate-in fade-in duration-500">
             {/* Header Profile Section */}
             <div className="relative overflow-hidden bg-white rounded-[2.5rem] shadow-xl border border-slate-100 group">
                 <div className="absolute top-0 left-0 w-full h-32" style={{ backgroundImage: `linear-gradient(to right, ${theme.primaryColor}15, ${theme.primaryColor}05, transparent)` }}></div>
@@ -50,7 +50,7 @@ export default function MyProfile() {
                 <div className="relative p-8 pt-16 flex flex-col md:flex-row items-center md:items-end gap-8">
                     {/* Avatar Section */}
                     <div className="relative">
-                        <div className="w-40 h-40 rounded-3xl overflow-hidden border-8 border-white shadow-2xl bg-slate-100 flex items-center justify-center transform group-hover:scale-[1.02] transition-transform duration-500">
+                        <div className="w-40 h-40 rounded-[2rem] overflow-hidden border-8 border-white shadow-2xl bg-slate-100 flex items-center justify-center transform group-hover:scale-[1.02] transition-transform duration-500">
                             {profile.profileImage ? (
                                 <img src={`${getServerUrl()}${profile.profileImage}`} alt={profile.name} className="w-full h-full object-cover" />
                             ) : (
@@ -81,8 +81,11 @@ export default function MyProfile() {
                     </div>
 
                     <div className="flex flex-col gap-3">
-                        <button className="px-6 py-3 bg-white border border-slate-200 rounded-2xl text-sm font-black text-slate-600 hover:bg-slate-50 transition-all shadow-sm flex items-center gap-2">
-                            <FiSettings /> Account Settings
+                        <button 
+                            className="px-8 h-12 rounded-2xl text-[10px] font-black uppercase tracking-widest text-white shadow-lg shadow-slate-200 transition-all hover:-translate-y-0.5 active:scale-95 flex items-center gap-2"
+                            style={{ backgroundColor: theme.primaryColor }}
+                        >
+                            <FiSettings /> Security & Keys
                         </button>
                     </div>
                 </div>
@@ -120,42 +123,57 @@ export default function MyProfile() {
                             <div className="w-10 h-10 rounded-xl bg-emerald-50 flex items-center justify-center text-emerald-500">
                                 <FiDollarSign size={20} />
                             </div>
-                            Financial & Bank Info
+                            Earnings & Settlement
                         </h3>
 
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                            <div className="p-6 bg-slate-50 rounded-3xl border border-slate-100 flex items-center gap-6">
-                                <div className="w-14 h-14 rounded-2xl bg-white shadow-sm flex items-center justify-center text-emerald-500">
-                                    <FiDollarSign size={24} />
+                            <div className="p-8 bg-slate-50 rounded-[2rem] border border-slate-100 flex items-center gap-6 relative overflow-hidden group">
+                                <div className="absolute top-0 right-0 p-4 text-emerald-500/10 group-hover:scale-125 transition-transform">
+                                    <FiDollarSign size={64} />
                                 </div>
-                                <div>
-                                    <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest leading-none mb-1">Basic Salary</p>
-                                    <p className="text-2xl font-black text-slate-800">₹{emp.basicSalary?.toLocaleString() || '0'}</p>
+                                <div className="w-16 h-16 rounded-2xl bg-white shadow-sm flex items-center justify-center text-emerald-500 relative z-10">
+                                    <FiDollarSign size={28} />
                                 </div>
-                            </div>
-
-                            <div className="p-6 bg-slate-50 rounded-3xl border border-slate-100 flex items-center gap-6">
-                                <div className="w-14 h-14 rounded-2xl bg-white shadow-sm flex items-center justify-center text-primary" style={{ color: theme.primaryColor }}>
-                                    <FiBriefcase size={24} />
-                                </div>
-                                <div>
-                                    <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest leading-none mb-1">Incentive</p>
-                                    <p className="text-2xl font-black text-slate-800">{profile.incentivePercentage || 0}%</p>
+                                <div className="relative z-10">
+                                    <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">Guaranteed Basic</p>
+                                    <p className="text-3xl font-black text-slate-800 tracking-tight">₹{emp.basicSalary?.toLocaleString() || '0'}</p>
                                 </div>
                             </div>
 
-                            <div className="md:col-span-2 grid grid-cols-1 md:grid-cols-3 gap-6 pt-4">
-                                <div className="space-y-1">
-                                    <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest leading-none">Bank Name</p>
-                                    <p className="text-sm font-bold text-slate-700">{emp.bankName || 'N/A'}</p>
+                            <div className="p-8 bg-slate-50 rounded-[2rem] border border-slate-100 flex items-center gap-6 relative overflow-hidden group">
+                                <div className="absolute top-0 right-0 p-4 text-primary/10 group-hover:scale-125 transition-transform" style={{ color: `${theme.primaryColor}15` }}>
+                                    <FiTrendingUp size={64} />
                                 </div>
-                                <div className="space-y-1">
-                                    <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest leading-none">Account Number</p>
-                                    <p className="text-sm font-bold text-slate-700 font-mono">{emp.accountNumber || 'N/A'}</p>
+                                <div className="w-16 h-16 rounded-2xl bg-white shadow-sm flex items-center justify-center text-primary relative z-10" style={{ color: theme.primaryColor }}>
+                                    <FiActivity size={28} />
                                 </div>
-                                <div className="space-y-1">
-                                    <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest leading-none">IFSC Code</p>
-                                    <p className="text-sm font-bold text-slate-700 font-mono">{emp.ifscCode || 'N/A'}</p>
+                                <div className="relative z-10">
+                                    <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">Performance Bonus</p>
+                                    <p className="text-3xl font-black text-slate-800 tracking-tight">{profile.incentivePercentage || 0}%</p>
+                                </div>
+                            </div>
+
+                            <div className="md:col-span-2 grid grid-cols-1 md:grid-cols-3 gap-8 pt-4 px-4 font-sans">
+                                <div className="space-y-2">
+                                    <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Disbursement Bank</p>
+                                    <div className="flex items-center gap-3">
+                                        <div className="w-2 h-2 rounded-full bg-slate-300"></div>
+                                        <p className="text-sm font-black text-slate-800 uppercase tracking-tight">{emp.bankName || 'NOT LINKED'}</p>
+                                    </div>
+                                </div>
+                                <div className="space-y-2">
+                                    <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Settlement Account</p>
+                                    <div className="flex items-center gap-3">
+                                        <div className="w-2 h-2 rounded-full bg-slate-300"></div>
+                                        <p className="text-sm font-black font-mono text-slate-800 tracking-tighter">{emp.accountNumber || '0000 0000 0000'}</p>
+                                    </div>
+                                </div>
+                                <div className="space-y-2">
+                                    <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">IFSC Protocol</p>
+                                    <div className="flex items-center gap-3">
+                                        <div className="w-2 h-2 rounded-full bg-slate-300"></div>
+                                        <p className="text-sm font-black font-mono text-slate-800 uppercase">{emp.ifscCode || 'N/A'}</p>
+                                    </div>
                                 </div>
                             </div>
                         </div>

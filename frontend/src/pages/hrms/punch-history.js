@@ -99,24 +99,41 @@ export default function PunchingHistory() {
     };
 
     return (
-        <div className="p-6 max-w-7xl mx-auto space-y-6 animate-in fade-in duration-500">
-            <header className="flex justify-between items-end">
+        <div className="w-full px-4 sm:px-6 py-6 font-sans space-y-6 animate-in fade-in duration-500">
+            <header className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
                 <div>
-                    <h1 className="text-2xl font-bold text-slate-800 flex items-center gap-2">
+                    <h1 className="text-2xl font-black text-slate-800 tracking-tight flex items-center gap-2">
                         <FiClock className="text-primary" /> Punching History
                     </h1>
-                    <p className="text-slate-500">View raw logs and punches from biometric machines</p>
+                    <p className="text-slate-500 font-medium text-sm mt-0.5">View raw logs and punches from biometric machines</p>
                 </div>
-                <div className="text-right">
-                    <span className="text-xs font-bold text-slate-400 uppercase tracking-widest">Total Records</span>
-                    <p className="text-2xl font-black text-primary">{logs.length}</p>
+                <div className="flex items-center gap-3 ml-auto">
+                    <div className="bg-white px-5 py-3 rounded-2xl border border-slate-100 shadow-sm flex flex-col items-center justify-center min-w-[120px]">
+                        <span className="text-xl font-black text-primary">{logs.length}</span>
+                        <span className="text-[9px] font-black text-slate-400 uppercase tracking-widest mt-0.5">Total Records</span>
+                    </div>
                 </div>
             </header>
 
             {/* Filter Bar */}
-            <div className="bg-white p-4 rounded-xl shadow-sm border border-slate-200 grid grid-cols-1 md:grid-cols-5 gap-4 items-end">
-                <div>
-                    <label className="text-xs font-bold text-slate-500 uppercase mb-1 block">Start Date</label>
+            <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex flex-wrap items-end gap-4 overflow-visible">
+                <div className="flex-1 min-w-[200px] space-y-1.5">
+                    <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Search</label>
+                    <div className="relative">
+                        <FiSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+                        <input
+                            type="text"
+                            name="search"
+                            placeholder="Employee or Device ID..."
+                            value={filters.search}
+                            onChange={handleFilterChange}
+                            onKeyPress={(e) => e.key === 'Enter' && applyFilters()}
+                            className="w-full pl-10 pr-4 h-10 border border-slate-200 rounded-lg text-sm focus:ring-2 focus:ring-primary/20 outline-none transition-all"
+                        />
+                    </div>
+                </div>
+                <div className="w-40 space-y-1.5">
+                    <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Start Date</label>
                     <div className="relative">
                         <FiCalendar className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
                         <input
@@ -124,12 +141,12 @@ export default function PunchingHistory() {
                             name="startDate"
                             value={filters.startDate}
                             onChange={handleFilterChange}
-                            className="w-full pl-10 pr-3 py-2 border border-slate-200 rounded-lg text-sm focus:ring-2 focus:ring-primary/20 outline-none transition-all"
+                            className="w-full pl-10 pr-3 h-10 border border-slate-200 rounded-lg text-sm focus:ring-2 focus:ring-primary/20 outline-none transition-all"
                         />
                     </div>
                 </div>
-                <div>
-                    <label className="text-xs font-bold text-slate-500 uppercase mb-1 block">End Date</label>
+                <div className="w-40 space-y-1.5">
+                    <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">End Date</label>
                     <div className="relative">
                         <FiCalendar className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
                         <input
@@ -137,82 +154,68 @@ export default function PunchingHistory() {
                             name="endDate"
                             value={filters.endDate}
                             onChange={handleFilterChange}
-                            className="w-full pl-10 pr-3 py-2 border border-slate-200 rounded-lg text-sm focus:ring-2 focus:ring-primary/20 outline-none transition-all"
+                            className="w-full pl-10 pr-3 h-10 border border-slate-200 rounded-lg text-sm focus:ring-2 focus:ring-primary/20 outline-none transition-all"
                         />
                     </div>
                 </div>
-                <div>
-                    <label className="text-xs font-bold text-slate-500 uppercase mb-1 block">Branch</label>
+                <div className="w-44 space-y-1.5">
+                    <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Branch</label>
                     <div className="relative">
                         <FiMapPin className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
                         <select
                             name="branchId"
                             value={filters.branchId}
                             onChange={handleFilterChange}
-                            className="w-full pl-10 pr-3 py-2 border border-slate-200 rounded-lg text-sm focus:ring-2 focus:ring-primary/20 outline-none appearance-none"
+                            className="w-full pl-10 pr-3 h-10 border border-slate-200 rounded-lg text-sm focus:ring-2 focus:ring-primary/20 outline-none appearance-none font-medium"
                         >
                             <option value="">All Branches</option>
                             {branches.map(b => <option key={b.id} value={b.id}>{b.name}</option>)}
                         </select>
                     </div>
                 </div>
-                <div>
-                    <label className="text-xs font-bold text-slate-500 uppercase mb-1 block">Machine</label>
+                <div className="w-44 space-y-1.5">
+                    <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Machine</label>
                     <div className="relative">
                         <FiServer className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
                         <select
                             name="biometricId"
                             value={filters.biometricId}
                             onChange={handleFilterChange}
-                            className="w-full pl-10 pr-3 py-2 border border-slate-200 rounded-lg text-sm focus:ring-2 focus:ring-primary/20 outline-none appearance-none"
+                            className="w-full pl-10 pr-3 h-10 border border-slate-200 rounded-lg text-sm focus:ring-2 focus:ring-primary/20 outline-none appearance-none font-medium"
                         >
                             <option value="">All Machines</option>
                             {machines.map(m => <option key={m.id} value={m.id}>{m.name}</option>)}
                         </select>
                     </div>
                 </div>
-                <div className="flex gap-2">
+                <div className="flex gap-2 ml-auto">
                     <button
                         onClick={applyFilters}
-                        className="flex-1 bg-primary text-white py-2 rounded-lg font-bold text-sm hover:shadow-lg hover:shadow-primary/20 transition-all active:scale-95"
+                        className="h-10 px-6 bg-primary text-white rounded-lg font-black text-[10px] uppercase tracking-widest shadow-lg shadow-primary/20 active:scale-95 transition-all"
                     >
                         Apply
                     </button>
                     <button
                         onClick={resetFilters}
-                        className="px-3 bg-slate-100 text-slate-600 py-2 rounded-lg font-bold text-sm hover:bg-slate-200 transition-all active:scale-95"
+                        className="h-10 px-4 bg-slate-100 text-slate-500 rounded-lg font-black text-[10px] uppercase tracking-widest hover:bg-slate-200 active:scale-95 transition-all"
                     >
                         Reset
                     </button>
                 </div>
             </div>
 
-            {/* Search Bar */}
-            <div className="relative max-w-md">
-                <FiSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
-                <input
-                    type="text"
-                    name="search"
-                    placeholder="Search by Employee Name or Device ID..."
-                    value={filters.search}
-                    onChange={handleFilterChange}
-                    onKeyPress={(e) => e.key === 'Enter' && applyFilters()}
-                    className="w-full pl-10 pr-4 py-3 border border-slate-200 rounded-xl text-sm shadow-sm focus:ring-2 focus:ring-primary/20 outline-none transition-all"
-                />
-            </div>
-
             {/* Table */}
-            <div className="bg-white rounded-2xl shadow-xl border border-slate-200 overflow-hidden">
+            <div className="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
                 <div className="overflow-x-auto">
                     <table className="w-full text-left">
-                        <thead>
-                            <tr className="bg-slate-50 border-b border-slate-200">
-                                <th className="px-6 py-4 text-xs font-black text-slate-500 uppercase tracking-widest">Date & Time</th>
-                                <th className="px-6 py-4 text-xs font-black text-slate-500 uppercase tracking-widest">Employee</th>
-                                <th className="px-6 py-4 text-xs font-black text-slate-500 uppercase tracking-widest">Machine User ID</th>
-                                <th className="px-6 py-4 text-xs font-black text-slate-500 uppercase tracking-widest">Machine Name</th>
-                                <th className="px-6 py-4 text-xs font-black text-slate-500 uppercase tracking-widest">Type</th>
-                                <th className="px-6 py-4 text-xs font-black text-slate-500 uppercase tracking-widest text-center">Status</th>
+                        <thead className="sticky top-0 z-10 bg-slate-50 border-b border-slate-200">
+                            <tr>
+                                <th className="px-6 py-4 text-[10px] font-black text-slate-400 uppercase tracking-widest">Date & Time</th>
+                                <th className="px-6 py-4 text-[10px] font-black text-slate-400 uppercase tracking-widest">Employee</th>
+                                <th className="px-6 py-4 text-[10px] font-black text-slate-400 uppercase tracking-widest">Machine User ID</th>
+                                <th className="px-6 py-4 text-[10px] font-black text-slate-400 uppercase tracking-widest">Machine Name</th>
+                                <th className="px-6 py-4 text-[10px] font-black text-slate-400 uppercase tracking-widest">Type</th>
+                                <th className="px-6 py-4 text-[10px] font-black text-slate-400 uppercase tracking-widest text-center">Status</th>
                             </tr>
                         </thead>
                         <tbody className="divide-y divide-slate-100">

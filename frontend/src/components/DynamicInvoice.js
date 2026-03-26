@@ -296,6 +296,19 @@ const DynamicInvoice = forwardRef(({ printData, companyProfile, invoiceSettings 
                 <span>Grand Total:</span>
                 <span>{companyProfile?.currencySymbol || '₹'}{parseFloat(printData.totalAmount).toFixed(2)}</span>
               </div>
+
+              {(parseFloat(printData.paidAmount) > 0 || parseFloat(printData.balanceAmount) > 0) && (
+                 <div style={{ marginTop: '8px', border: '1px solid #ddd', borderRadius: '4px', width: '200px', overflow: 'hidden' }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', padding: '4px 8px', fontSize: '10px', borderBottom: '1px solid #eee' }}>
+                        <span>Paid:</span>
+                        <span>{companyProfile?.currencySymbol || '₹'}{parseFloat(printData.paidAmount || 0).toFixed(2)}</span>
+                    </div>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', padding: '4px 8px', fontSize: '11px', fontWeight: 'bold', background: '#f3f4f6' }}>
+                        <span>Balance:</span>
+                        <span style={{ color: '#dc2626' }}>{companyProfile?.currencySymbol || '₹'}{parseFloat(printData.balanceAmount || 0).toFixed(2)}</span>
+                    </div>
+                 </div>
+              )}
             </div>
           </div>
         );

@@ -881,82 +881,96 @@ export default function CashCounter() {
 
             {/* Invoice Print Preview Modal */}
             {showInvoicePreview && printSaleData && (
-                <div className="fixed inset-0 z-[70] flex flex-col bg-black/70 backdrop-blur-sm animate-in fade-in duration-200">
-                    {/* Modal Header */}
-                    <div className="flex-none flex items-center justify-between px-6 py-4 bg-white border-b shadow-sm">
-                        <div className="flex items-center gap-3">
-                            <div className="w-9 h-9 rounded-xl flex items-center justify-center" style={{ backgroundColor: theme.primaryColor + '15' }}>
-                                <FaFileInvoice style={{ color: theme.primaryColor }} size={16} />
+                <div className="fixed inset-0 z-[70] flex flex-col bg-black/80 backdrop-blur-md animate-in fade-in duration-300">
+                    <style type="text/css">
+                        {`
+                            @media print {
+                                .modal-header, .modal-footer { display: none !important; }
+                                .flex-1 { overflow: visible !important; height: auto !important; }
+                                body { background: white !important; }
+                            }
+                        `}
+                    </style>
+
+                    {/* Modal Header - Clean Title Only */}
+                    <div className="modal-header flex-none flex items-center justify-between px-8 py-5 bg-white border-b shadow-sm">
+                        <div className="flex items-center gap-4">
+                            <div className="w-10 h-10 rounded-2xl flex items-center justify-center shadow-inner" style={{ backgroundColor: theme.primaryColor + '10' }}>
+                                <FaFileInvoice style={{ color: theme.primaryColor }} size={18} />
                             </div>
                             <div>
-                                <h2 className="text-base font-black text-gray-800 leading-none">Invoice Preview</h2>
-                                <p className="text-[10px] text-gray-400 font-bold uppercase tracking-widest mt-0.5">
-                                    {printSaleData?.invoiceNumber}
+                                <h2 className="text-lg font-black text-gray-800 leading-none tracking-tight">Invoice Preview</h2>
+                                <p className="text-[10px] text-gray-400 font-bold uppercase tracking-[0.2em] mt-1.5 flex items-center gap-2">
+                                    <span style={{ color: theme.primaryColor }}>●</span> {printSaleData?.invoiceNumber || 'GENERATING...'}
                                 </p>
                             </div>
                         </div>
-                        <div className="flex items-center gap-3">
-                            <button
-                                onClick={handleInvoicePrint}
-                                className="flex items-center gap-2 px-5 py-2.5 text-white text-[11px] font-black uppercase tracking-widest rounded-xl shadow-lg transition hover:scale-105 active:scale-95"
-                                style={{ backgroundColor: theme.primaryColor }}
-                            >
-                                <FaPrint size={13} /> Print
-                            </button>
-                            <button
-                                onClick={handleInvoicePrint}
-                                className="flex items-center gap-2 px-5 py-2.5 bg-emerald-600 text-white text-[11px] font-black uppercase tracking-widest rounded-xl shadow-lg transition hover:scale-105 active:scale-95 hover:bg-emerald-700"
-                            >
-                                <FaDownload size={13} /> Download PDF
-                            </button>
-                            <button
-                                onClick={closeInvoicePreview}
-                                className="flex items-center gap-2 px-5 py-2.5 bg-gray-100 text-gray-600 text-[11px] font-black uppercase tracking-widest rounded-xl transition hover:bg-gray-200 active:scale-95"
-                            >
-                                <FaTimes size={13} /> Close
-                            </button>
-                        </div>
+                        <button
+                            onClick={closeInvoicePreview}
+                            className="p-2.5 bg-gray-50 text-gray-400 hover:text-red-500 hover:bg-red-50 rounded-full transition-all border border-gray-100"
+                            title="Close Preview"
+                        >
+                            <FaTimes size={18} />
+                        </button>
                     </div>
 
                     {/* Invoice Scrollable Body */}
-                    <div className="flex-1 overflow-auto py-8 px-4 flex justify-center">
-                        <div className="shadow-2xl rounded-lg overflow-hidden">
+                    <div className="flex-1 overflow-y-auto py-12 px-6 flex justify-center bg-gray-900/10 custom-scrollbar">
+                        <div className="shadow-[0_20px_50px_rgba(0,0,0,0.3)] rounded-lg overflow-hidden bg-white h-fit ring-1 ring-black/5">
                             {(() => {
                                 const selectedBranchRecord = branches.find(b => b.id.toString() === selectedBranch);
                                 const template = selectedBranchRecord?.invoiceTemplate || 'sales_invoice';
+                                const commonProps = { 
+                                    ref: invoicePrintRef, 
+                                    data: { 
+                                        sale: {
+                                            ...printSaleData,
+                                            // Ensure balance exists for display
+                                            paidAmount: printSaleData.paidAmount ?? printSaleData.totalAmount,
+                                            balanceAmount: printSaleData.balanceAmount ?? 0
+                                        }, 
+                                        company: companyProfile, 
+                                        settings: invoiceSettings 
+                                    } 
+                                };
+
                                 if (template === 'dynamic_invoice') {
-                                    return <DynamicInvoice ref={invoicePrintRef} printData={printSaleData} companyProfile={companyProfile} invoiceSettings={invoiceSettings} />;
+                                    return <DynamicInvoice {...commonProps} printData={commonProps.data.sale} companyProfile={companyProfile} invoiceSettings={invoiceSettings} />;
                                 } else if (template === 'retail_invoice') {
-                                    return <RetailInvoicePrint ref={invoicePrintRef} data={{ sale: printSaleData, company: companyProfile, settings: invoiceSettings }} />;
+                                    return <RetailInvoicePrint {...commonProps} />;
                                 } else if (template === 'tax_invoice') {
-                                    return <TaxInvoicePrint ref={invoicePrintRef} data={{ sale: printSaleData, company: companyProfile, settings: invoiceSettings }} />;
+                                    return <TaxInvoicePrint {...commonProps} />;
                                 } else {
-                                    return <SalesInvoicePrint ref={invoicePrintRef} data={{ sale: printSaleData, company: companyProfile, settings: invoiceSettings }} />;
+                                    return <SalesInvoicePrint {...commonProps} />;
                                 }
                             })()}
                         </div>
                     </div>
 
-                    {/* Modal Footer */}
-                    <div className="flex-none flex items-center justify-center gap-4 px-6 py-4 bg-white border-t shadow-sm">
+                    {/* Sticky Modal Footer - Consolidated Actions */}
+                    <div className="modal-footer flex-none flex items-center justify-center gap-5 px-8 py-5 bg-white border-t border-gray-100 shadow-[0_-10px_25px_rgba(0,0,0,0.05)]">
                         <button
                             onClick={handleInvoicePrint}
-                            className="flex items-center gap-2 px-8 py-3 text-white text-[11px] font-black uppercase tracking-widest rounded-xl shadow-lg transition hover:scale-105 active:scale-95"
+                            className="group flex items-center gap-3 px-10 py-3.5 text-white text-[11px] font-black uppercase tracking-[0.2em] rounded-2xl shadow-xl transition-all hover:scale-105 active:scale-95 hover:shadow-primary/30"
                             style={{ backgroundColor: theme.primaryColor }}
                         >
-                            <FaPrint size={13} /> 🖨️ Print Invoice
+                            <FaPrint size={14} className="group-hover:animate-bounce" /> Print Invoice
                         </button>
+                        
                         <button
-                            onClick={handleInvoicePrint}
-                            className="flex items-center gap-2 px-8 py-3 bg-emerald-600 text-white text-[11px] font-black uppercase tracking-widest rounded-xl shadow-lg transition hover:scale-105 active:scale-95 hover:bg-emerald-700"
+                            onClick={handleInvoicePrint} // PDF logic is typically built into print dialog or separate hook
+                            className="group flex items-center gap-3 px-8 py-3.5 bg-emerald-500 text-white text-[11px] font-black uppercase tracking-[0.2em] rounded-2xl shadow-xl transition-all hover:scale-105 active:scale-95 hover:bg-emerald-600 hover:shadow-emerald-200"
                         >
-                            <FaDownload size={13} /> 📄 Download PDF
+                            <FaDownload size={14} className="group-hover:translate-y-0.5" /> Download PDF
                         </button>
+
+                        <div className="w-[1px] h-8 bg-gray-100 mx-2"></div>
+
                         <button
                             onClick={closeInvoicePreview}
-                            className="flex items-center gap-2 px-8 py-3 bg-gray-100 text-gray-600 text-[11px] font-black uppercase tracking-widest rounded-xl transition hover:bg-red-50 hover:text-red-500 active:scale-95"
+                            className="px-8 py-3.5 bg-gray-50 text-gray-500 text-[11px] font-black uppercase tracking-[0.2em] rounded-2xl border border-gray-200 transition-all hover:bg-red-50 hover:text-red-500 hover:border-red-100 active:scale-95"
                         >
-                            <FaTimes size={13} /> ❌ Close
+                            Close Preview
                         </button>
                     </div>
                 </div>

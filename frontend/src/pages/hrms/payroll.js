@@ -90,36 +90,39 @@ export default function PayrollPage() {
     };
 
     return (
-        <div className="p-6 max-w-[1600px] mx-auto space-y-4">
-            <header className="flex justify-between items-end">
+        <div className="w-full px-4 sm:px-6 py-6 font-sans space-y-6 animate-in fade-in duration-500">
+            <header className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
                 <div>
-                    <h1 className="text-2xl font-bold text-slate-800 tracking-tight flex items-center gap-2">
-                        <FiFileText className="text-primary" />
-                        Payroll Management
+                    <h1 className="text-2xl font-black text-slate-800 tracking-tight flex items-center gap-2">
+                        <FiFileText className="text-primary" /> Payroll Management
                     </h1>
-                    <p className="text-slate-500 text-sm mt-1">Manage and view salary history</p>
+                    <p className="text-slate-500 font-medium text-sm mt-0.5">Manage and view salary history</p>
                 </div>
-                <div className="flex gap-3">
+                <div className="flex items-center gap-3 ml-auto">
                     {payrolls.length > 0 && filters.month && filters.year && (
                         <button
                             onClick={() => setShowBankStatement(true)}
-                            className="bg-white text-slate-700 border border-slate-200 px-5 py-2 rounded-xl font-bold text-xs flex items-center gap-2 hover:bg-slate-50 transition-all shadow-sm"
+                            className="bg-white text-slate-700 border border-slate-200 h-10 px-5 rounded-xl font-bold text-xs flex items-center gap-2 hover:bg-slate-50 transition-all shadow-sm active:scale-95"
                         >
                             <FiCreditCard className="text-primary" /> Bank Statement
                         </button>
                     )}
+                    <div className="bg-white px-5 py-2.5 rounded-2xl border border-slate-100 shadow-sm flex flex-col items-center justify-center min-w-[120px]">
+                        <span className="text-xl font-black text-primary">{payrolls.length}</span>
+                        <span className="text-[9px] font-black text-slate-400 uppercase tracking-widest mt-0.5">Records</span>
+                    </div>
                 </div>
             </header>
 
             {/* Filters Bar */}
-            <div className="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 grid grid-cols-1 md:grid-cols-4 lg:grid-cols-5 gap-4 items-end">
+            <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex flex-wrap items-end gap-4">
                 {currentUser?.role === 'admin' && (
-                    <div className="space-y-1.5">
-                        <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest flex items-center gap-1.5">
+                    <div className="flex-1 min-w-[200px] space-y-1.5">
+                        <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1 flex items-center gap-1.5">
                             <FiUser size={10} /> Employee
                         </label>
                         <select
-                            className="input-select w-full bg-slate-50 border-slate-200 text-xs font-bold"
+                            className="w-full h-10 px-3 bg-slate-50 border border-slate-200 rounded-lg text-sm font-bold focus:ring-2 focus:ring-primary/20 outline-none transition-all appearance-none"
                             value={filters.userId}
                             onChange={e => setFilters({ ...filters, userId: e.target.value })}
                         >
@@ -128,12 +131,12 @@ export default function PayrollPage() {
                         </select>
                     </div>
                 )}
-                <div className="space-y-1.5">
-                    <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest flex items-center gap-1.5">
+                <div className="w-40 space-y-1.5">
+                    <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1 flex items-center gap-1.5">
                         <FiCalendar size={10} /> Month
                     </label>
                     <select
-                        className="input-select w-full bg-slate-50 border-slate-200 text-xs font-bold"
+                        className="w-full h-10 px-3 bg-slate-50 border border-slate-200 rounded-lg text-sm font-bold focus:ring-2 focus:ring-primary/20 outline-none transition-all appearance-none"
                         value={filters.month}
                         onChange={e => setFilters({ ...filters, month: e.target.value })}
                     >
@@ -143,23 +146,23 @@ export default function PayrollPage() {
                         ))}
                     </select>
                 </div>
-                <div className="space-y-1.5">
-                    <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest flex items-center gap-1.5">
+                <div className="w-28 space-y-1.5">
+                    <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1 flex items-center gap-1.5">
                         <FiCalendar size={10} /> Year
                     </label>
                     <input
                         type="number"
-                        className="input w-full bg-slate-50 border-slate-200 text-xs font-bold"
+                        className="w-full h-10 px-3 bg-slate-50 border border-slate-200 rounded-lg text-sm font-bold focus:ring-2 focus:ring-primary/20 outline-none transition-all"
                         value={filters.year}
                         onChange={e => setFilters({ ...filters, year: e.target.value })}
                     />
                 </div>
-                <div className="space-y-1.5">
-                    <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest flex items-center gap-1.5">
+                <div className="w-40 space-y-1.5">
+                    <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1 flex items-center gap-1.5">
                         <FiFilter size={10} /> Status
                     </label>
                     <select
-                        className="input-select w-full bg-slate-50 border-slate-200 text-xs font-bold"
+                        className="w-full h-10 px-3 bg-slate-50 border border-slate-200 rounded-lg text-sm font-bold focus:ring-2 focus:ring-primary/20 outline-none transition-all appearance-none"
                         value={filters.status}
                         onChange={e => setFilters({ ...filters, status: e.target.value })}
                     >
@@ -169,75 +172,96 @@ export default function PayrollPage() {
                         <option value="PAID">Paid</option>
                     </select>
                 </div>
-                <button
-                    onClick={fetchPayroll}
-                    className="h-10 bg-slate-100 text-slate-600 rounded-xl px-4 flex items-center justify-center gap-2 hover:bg-slate-200 transition-all text-xs font-black uppercase tracking-widest"
-                >
-                    Refresh
-                </button>
+                <div className="flex gap-2 ml-auto">
+                    <button
+                        onClick={fetchPayroll}
+                        className="h-10 px-6 bg-primary text-white rounded-lg font-black text-[10px] uppercase tracking-widest shadow-lg shadow-primary/20 active:scale-95 transition-all"
+                    >
+                        Apply
+                    </button>
+                    <button
+                        onClick={() => setFilters({userId: currentUser?.role === 'admin' ? '' : currentUser?.id.toString(), month: '', year: new Date().getFullYear().toString(), status: ''})}
+                        className="h-10 px-4 bg-slate-100 text-slate-500 rounded-lg font-black text-[10px] uppercase tracking-widest hover:bg-slate-200 active:scale-95 transition-all"
+                    >
+                        Reset
+                    </button>
+                </div>
             </div>
 
-            <div className="card shadow-md border border-slate-200">
-                <div className="table-container">
-                    <table className="table-modern">
-                        <thead>
+            <div className="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                <div className="overflow-x-auto">
+                    <table className="w-full text-left">
+                        <thead className="sticky top-0 z-10 bg-slate-50 border-b border-slate-200">
                             <tr>
-                                <th style={{ width: '4%' }}>#</th>
-                                <th style={{ width: '18%' }}>Employee</th>
-                                <th style={{ width: '15%' }}>Period</th>
-                                <th className="text-right" style={{ width: '10%' }}>Basic</th>
-                                <th className="text-right" style={{ width: '10%' }}>Allowances</th>
-                                <th className="text-right" style={{ width: '10%' }}>Deductions</th>
-                                <th className="text-right" style={{ width: '12%' }}>Net Salary</th>
-                                <th className="text-center" style={{ width: '10%' }}>Status</th>
-                                <th className="text-center" style={{ width: '11%' }}>Actions</th>
+                                <th className="px-6 py-4 text-[10px] font-black text-slate-400 uppercase tracking-widest" style={{ width: '50px' }}>#</th>
+                                <th className="px-6 py-4 text-[10px] font-black text-slate-400 uppercase tracking-widest">Employee</th>
+                                <th className="px-6 py-4 text-[10px] font-black text-slate-400 uppercase tracking-widest">Period</th>
+                                <th className="px-6 py-4 text-[10px] font-black text-slate-400 uppercase tracking-widest text-right">Basic</th>
+                                <th className="px-6 py-4 text-[10px] font-black text-slate-400 uppercase tracking-widest text-right">Allowances</th>
+                                <th className="px-6 py-4 text-[10px] font-black text-slate-400 uppercase tracking-widest text-right">Deductions</th>
+                                <th className="px-6 py-4 text-[10px] font-black text-slate-400 uppercase tracking-widest text-right">Net Salary</th>
+                                <th className="px-6 py-4 text-[10px] font-black text-slate-400 uppercase tracking-widest text-center">Status</th>
+                                <th className="px-6 py-4 text-[10px] font-black text-slate-400 uppercase tracking-widest text-center">Actions</th>
                             </tr>
                         </thead>
-                        <tbody>
+                        <tbody className="divide-y divide-slate-100">
                             {loading ? (
-                                <tr><td colSpan="9" className="p-12 text-center text-slate-400 font-medium italic">
-                                    Loading history...
-                                </td></tr>
+                                <tr>
+                                    <td colSpan="9" className="px-6 py-20 text-center">
+                                        <div className="flex flex-col items-center gap-2">
+                                            <div className="w-8 h-8 border-4 border-primary border-t-transparent rounded-full animate-spin"></div>
+                                            <p className="text-slate-400 font-medium italic">Fetching payroll records...</p>
+                                        </div>
+                                    </td>
+                                </tr>
                             ) : payrolls.length === 0 ? (
-                                <tr><td colSpan="9" className="p-12 text-center text-slate-400 italic">No payroll records match your criteria</td></tr>
+                                <tr>
+                                    <td colSpan="9" className="px-6 py-20 text-center">
+                                        <div className="max-w-xs mx-auto space-y-2 opacity-50">
+                                            <FiFileText size={48} className="mx-auto text-slate-300" />
+                                            <p className="text-slate-500 font-bold">No records found</p>
+                                            <p className="text-xs text-slate-400">Try adjusting your filters or search criteria</p>
+                                        </div>
+                                    </td>
+                                </tr>
                             ) : (
                                 payrolls.map((p, index) => (
-                                    <tr key={p.id}>
-                                        <td className="text-slate-500">{index + 1}</td>
-                                        <td>
-                                            <div className="font-bold text-slate-800">{p.user?.name}</div>
-                                            <div className="text-[10px] text-slate-400">@{p.user?.username}</div>
+                                    <tr key={p.id} className="hover:bg-slate-50 transition-colors">
+                                        <td className="px-6 py-4 text-slate-500 text-xs">{index + 1}</td>
+                                        <td className="px-6 py-4">
+                                            <div className="font-bold text-slate-800 text-sm">{p.user?.name}</div>
+                                            <div className="text-[10px] text-slate-400 font-medium">@{p.user?.username}</div>
                                         </td>
-                                        <td>
-                                            <div className="font-bold text-slate-700">{p.month} {p.year}</div>
+                                        <td className="px-6 py-4">
+                                            <div className="font-bold text-slate-700 text-sm">{p.month} {p.year}</div>
                                             <div className="text-[10px] text-slate-400 uppercase tracking-tighter italic">
                                                 {p.fromDate ? new Date(p.fromDate).toLocaleDateString() : '?'} - {p.toDate ? new Date(p.toDate).toLocaleDateString() : '?'}
                                             </div>
                                         </td>
-                                        <td className="text-right font-mono text-slate-600">
-                                            {companyProfile?.currencySymbol || '₹'}{Number(p.basicSalary).toLocaleString()}
+                                        <td className="px-6 py-4 text-right font-mono text-slate-600 text-xs">
+                                            {companyProfile?.currencySymbol || '₹'}{Number(p.basicSalary || 0).toLocaleString()}
                                         </td>
-                                        <td className="text-right font-mono text-primary">
-                                            +{Number(p.allowances).toLocaleString()}
+                                        <td className="px-6 py-4 text-right font-mono text-emerald-600 text-xs">
+                                            +{Number(p.allowances || 0).toLocaleString()}
                                         </td>
-                                        <td className="text-right font-mono text-red-400">
-                                            -{Number(p.deductions).toLocaleString()}
+                                        <td className="px-6 py-4 text-right font-mono text-rose-500 text-xs">
+                                            -{Number(p.deductions || 0).toLocaleString()}
                                         </td>
-                                        <td className="text-right font-mono font-black text-slate-900 text-sm">
-                                            {companyProfile?.currencySymbol || '₹'}{Number(p.netSalary).toLocaleString()}
+                                        <td className="px-6 py-4 text-right font-mono font-black text-slate-900 text-sm">
+                                            {companyProfile?.currencySymbol || '₹'}{Number(p.netSalary || 0).toLocaleString()}
                                         </td>
-                                        <td className="text-center">
-                                            <span className={`px-2.5 py-1 rounded-full text-[9px] font-black uppercase tracking-widest border ${p.status === 'PAID' ? 'bg-primary-light/10 text-primary border-primary-light/20' :
+                                        <td className="px-6 py-4 text-center">
+                                            <span className={`px-2.5 py-1 rounded-full text-[9px] font-black uppercase tracking-widest border ${p.status === 'PAID' ? 'bg-emerald-50 text-emerald-600 border-emerald-100' :
                                                 p.status === 'APPROVED' ? 'bg-blue-50 text-blue-600 border-blue-100' :
                                                     'bg-amber-50 text-amber-600 border-amber-100'
                                                 }`}>
                                                 {p.status}
                                             </span>
                                         </td>
-                                        <td className="text-center">
+                                        <td className="px-6 py-4 text-center">
                                             <button
                                                 onClick={() => setSelectedPayroll(p)}
-                                                className="p-1.5 text-slate-400 hover:text-primary hover:bg-primary-light/10 rounded transition-colors"
+                                                className="p-2 text-slate-400 hover:text-primary hover:bg-primary/10 rounded-lg transition-colors"
                                                 title="View Pay Slip"
                                             >
                                                 <FiPrinter size={16} />

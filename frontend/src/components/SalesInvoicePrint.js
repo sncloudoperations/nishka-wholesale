@@ -367,6 +367,20 @@ const SalesInvoicePrint = React.forwardRef(({ data, pageSize = 'A4' }, ref) => {
                             <span className="text-xl font-bold">{Math.round(sale.totalAmount).toLocaleString()}</span>
                         </div>
 
+                        {/* Cash Counter Specific: Payment Details */}
+                        {(parseFloat(sale.paidAmount) > 0 || parseFloat(sale.balanceAmount) > 0) && (
+                            <div className="mt-1 border-t-2 border-slate-400">
+                                <div className="flex justify-between p-1.5 border-b border-slate-200">
+                                    <span className="font-bold uppercase text-[9px]">Receipt Amount</span>
+                                    <span className="font-bold">₹{parseFloat(sale.paidAmount || 0).toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
+                                </div>
+                                <div className="flex justify-between p-1.5 bg-slate-200">
+                                    <span className="font-black uppercase text-[10px]">Total Balance Due</span>
+                                    <span className="font-black text-red-600">₹{parseFloat(sale.balanceAmount || 0).toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
+                                </div>
+                            </div>
+                        )}
+
                         <p className="text-[10px] font-black uppercase leading-tight italic text-right border-t border-black pt-2">
                             {amountInWords}
                         </p>

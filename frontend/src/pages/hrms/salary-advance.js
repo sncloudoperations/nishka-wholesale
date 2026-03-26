@@ -70,19 +70,19 @@ export default function SalaryAdvance() {
     const getStatusBadge = (advance) => {
         if (advance.deductedInPayroll) {
             return (
-                <span className="px-3 py-1 rounded-full text-xs font-bold border bg-slate-50 text-slate-700 border-slate-200">
+                <span className="px-2.5 py-1 rounded-full text-[9px] font-black uppercase tracking-widest border bg-slate-100 text-slate-500 border-slate-200">
                     DEDUCTED
                 </span>
             );
         }
 
         const styles = {
-            PENDING: 'bg-amber-50 text-amber-700 border-amber-200',
-            APPROVED: 'bg-primary-light/10 text-primary border-primary-light/20',
-            REJECTED: 'bg-red-50 text-red-700 border-red-200'
+            'PENDING': 'bg-amber-50 text-amber-600 border-amber-100',
+            'APPROVED': 'bg-emerald-50 text-emerald-600 border-emerald-100',
+            'REJECTED': 'bg-red-50 text-red-600 border-red-100'
         };
         return (
-            <span className={`px-3 py-1 rounded-full text-xs font-bold border ${styles[advance.status] || styles.PENDING}`}>
+            <span className={`px-2.5 py-1 rounded-full text-[9px] font-black uppercase tracking-widest border ${styles[advance.status] || 'bg-slate-100 text-slate-500 border-slate-200'}`}>
                 {advance.status}
             </span>
         );
@@ -97,18 +97,17 @@ export default function SalaryAdvance() {
         .reduce((sum, a) => sum + parseFloat(a.amount), 0);
 
     return (
-        <div className="p-6 max-w-7xl mx-auto">
-            <header className="flex justify-between items-center mb-8">
+        <div className="w-full px-4 sm:px-6 py-6 font-sans space-y-6 animate-in fade-in duration-500">
+            <header className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
                 <div>
-                    <h1 className="text-2xl font-bold text-slate-800 flex items-center gap-2">
-                        <FiDollarSign className="text-primary" />
-                        Salary Advance
+                    <h1 className="text-2xl font-black text-slate-800 tracking-tight flex items-center gap-2">
+                        <FiDollarSign className="text-primary" /> Salary Advance
                     </h1>
-                    <p className="text-slate-500 text-sm mt-1">Request and manage salary advances</p>
+                    <p className="text-slate-500 font-medium text-sm mt-0.5">Request and manage salary advances</p>
                 </div>
                 <button
                     onClick={() => setIsModalOpen(true)}
-                    className="bg-slate-900 text-white px-6 py-3 rounded-xl font-bold text-sm flex items-center gap-2 hover:bg-black transition-all shadow-sm hover:shadow-lg"
+                    className="h-11 px-6 bg-primary text-white rounded-xl font-black text-xs uppercase tracking-widest shadow-lg shadow-primary/20 transition-all active:scale-95 flex items-center gap-2"
                 >
                     <FiPlus /> Request Advance
                 </button>
@@ -116,32 +115,32 @@ export default function SalaryAdvance() {
 
             {/* Pending Advances Alert */}
             {!isAdmin && pendingTotal > 0 && (
-                <div className="mb-6 bg-amber-50 border border-amber-200 rounded-xl p-4">
-                    <div className="flex items-start gap-3">
-                        <FiCheckCircle className="text-amber-600 mt-0.5 flex-shrink-0" size={20} />
-                        <div>
-                            <p className="text-sm font-bold text-amber-900">Pending Deduction</p>
-                            <p className="text-xs text-amber-700 mt-1">
-                                You have {currencySymbol}{pendingTotal.toFixed(2)} in approved advances that will be deducted from your next salary.
-                            </p>
-                        </div>
+                <div className="bg-amber-50 border border-amber-200/50 rounded-2xl p-5 flex items-start gap-4 animate-in slide-in-from-left-4 duration-500">
+                    <div className="w-10 h-10 rounded-full bg-amber-100 flex items-center justify-center flex-shrink-0 text-amber-600">
+                        <FiCheckCircle size={20} />
+                    </div>
+                    <div>
+                        <p className="text-xs font-black text-amber-900 uppercase tracking-widest mb-1">Pending Deduction</p>
+                        <p className="text-sm text-amber-700 font-medium">
+                            You have <span className="font-black">{currencySymbol}{pendingTotal.toFixed(2)}</span> in approved advances that will be deducted from your next salary.
+                        </p>
                     </div>
                 </div>
             )}
 
             <div className="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
                 <div className="overflow-x-auto">
-                    <table className="w-full text-sm">
-                        <thead className="bg-slate-50 text-slate-500 font-bold border-b border-slate-100 uppercase text-[10px] tracking-wider">
+                    <table className="w-full text-left">
+                        <thead className="sticky top-0 z-10 bg-slate-50 border-b border-slate-200">
                             <tr>
-                                <th className="px-6 py-4 text-left">Employee</th>
-                                <th className="px-6 py-4 text-right">Amount</th>
-                                <th className="px-6 py-4 text-left">Reason</th>
-                                <th className="px-6 py-4 text-left">Request Date</th>
-                                <th className="px-6 py-4 text-left">Status</th>
-                                <th className="px-6 py-4 text-left">Approved By</th>
-                                <th className="px-6 py-4 text-left">Deducted In</th>
-                                {isAdmin && <th className="px-6 py-4 text-right">Actions</th>}
+                                <th className="px-6 py-4 text-[10px] font-black text-slate-400 uppercase tracking-widest text-left">Employee</th>
+                                <th className="px-6 py-4 text-[10px] font-black text-slate-400 uppercase tracking-widest text-right">Amount</th>
+                                <th className="px-6 py-4 text-[10px] font-black text-slate-400 uppercase tracking-widest text-left">Reason</th>
+                                <th className="px-6 py-4 text-[10px] font-black text-slate-400 uppercase tracking-widest text-left">Request Date</th>
+                                <th className="px-6 py-4 text-[10px] font-black text-slate-400 uppercase tracking-widest text-center">Status</th>
+                                <th className="px-6 py-4 text-[10px] font-black text-slate-400 uppercase tracking-widest text-left">Approved By</th>
+                                <th className="px-6 py-4 text-[10px] font-black text-slate-400 uppercase tracking-widest text-left">Deducted In</th>
+                                {isAdmin && <th className="px-6 py-4 text-[10px] font-black text-slate-400 uppercase tracking-widest text-right">Actions</th>}
                             </tr>
                         </thead>
                         <tbody className="divide-y divide-slate-100">
@@ -153,37 +152,39 @@ export default function SalaryAdvance() {
                                 advances.map(adv => (
                                     <tr key={adv.id} className="hover:bg-slate-50 transition-colors">
                                         <td className="px-6 py-4">
-                                            <div className="font-bold text-slate-800">{adv.user?.name}</div>
-                                            <div className="text-xs text-slate-400">@{adv.user?.username}</div>
+                                            <div className="font-bold text-slate-800 text-sm">{adv.user?.name}</div>
+                                            <div className="text-[10px] text-slate-400 font-medium italic">@{adv.user?.username}</div>
                                             {adv.user?.employeeProfile?.basicSalary && (
-                                                <div className="text-xs text-slate-500 mt-0.5">
-                                                    Salary: {currencySymbol}{parseFloat(adv.user.employeeProfile.basicSalary).toFixed(2)}
+                                                <div className="text-[10px] font-black text-slate-400 uppercase tracking-tighter mt-1 bg-slate-50 px-1.5 py-0.5 rounded border border-slate-100 inline-block">
+                                                    Sal: {currencySymbol}{parseFloat(adv.user.employeeProfile.basicSalary).toFixed(2)}
                                                 </div>
                                             )}
                                         </td>
                                         <td className="px-6 py-4 text-right">
-                                            <span className="font-bold text-primary text-base">
-                                                {currencySymbol}{parseFloat(adv.amount).toFixed(2)}
+                                            <span className="font-bold text-primary text-sm">
+                                                {currencySymbol}{parseFloat(adv.amount).toLocaleString(undefined, { minimumFractionDigits: 2 })}
                                             </span>
                                         </td>
-                                        <td className="px-6 py-4 text-slate-600 max-w-xs truncate">
-                                            {adv.reason}
-                                        </td>
-                                        <td className="px-6 py-4 text-slate-600">
-                                            {new Date(adv.requestDate).toLocaleDateString()}
+                                        <td className="px-6 py-4">
+                                            <p className="text-sm text-slate-600 max-w-xs">{adv.reason}</p>
                                         </td>
                                         <td className="px-6 py-4">
+                                            <div className="text-sm font-bold text-slate-700">{new Date(adv.requestDate).toLocaleDateString()}</div>
+                                        </td>
+                                        <td className="px-6 py-4 text-center">
                                             {getStatusBadge(adv)}
                                         </td>
-                                        <td className="px-6 py-4 text-slate-600">
+                                        <td className="px-6 py-4">
                                             {adv.approver ? (
                                                 <div>
-                                                    <div className="font-medium">{adv.approver.name}</div>
-                                                    <div className="text-xs text-slate-400">
+                                                    <div className="font-bold text-slate-800 text-xs">{adv.approver.name}</div>
+                                                    <div className="text-[10px] text-slate-400 font-medium italic">
                                                         {adv.approvedAt ? new Date(adv.approvedAt).toLocaleDateString() : ''}
                                                     </div>
                                                 </div>
-                                            ) : '-'}
+                                            ) : (
+                                                <span className="text-[10px] font-black text-slate-300 uppercase italic tracking-widest">Pending Review</span>
+                                            )}
                                         </td>
                                         <td className="px-6 py-4 text-slate-600">
                                             {adv.payroll ? (
@@ -201,17 +202,17 @@ export default function SalaryAdvance() {
                                                     <div className="flex justify-end gap-2">
                                                         <button
                                                             onClick={() => handleStatusUpdate(adv.id, 'APPROVED')}
-                                                            className="p-2 text-primary hover:bg-primary-light/10 rounded-lg transition-colors"
+                                                            className="flex items-center gap-1.5 px-3 py-1.5 bg-emerald-50 text-emerald-600 rounded-lg text-[10px] font-black uppercase tracking-widest hover:bg-emerald-100 transition-colors"
                                                             title="Approve"
                                                         >
-                                                            <FiCheck size={18} />
+                                                            <FiCheck size={14} /> Approve
                                                         </button>
                                                         <button
                                                             onClick={() => handleStatusUpdate(adv.id, 'REJECTED')}
-                                                            className="p-2 text-red-600 hover:bg-red-50 rounded-lg transition-colors"
+                                                            className="flex items-center gap-1.5 px-3 py-1.5 bg-red-50 text-red-600 rounded-lg text-[10px] font-black uppercase tracking-widest hover:bg-red-100 transition-colors"
                                                             title="Reject"
                                                         >
-                                                            <FiX size={18} />
+                                                            <FiX size={14} /> Reject
                                                         </button>
                                                     </div>
                                                 )}
@@ -227,15 +228,17 @@ export default function SalaryAdvance() {
 
             {/* Request Modal */}
             {isModalOpen && (
-                <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-[100] p-4">
-                    <div className="bg-white rounded-2xl shadow-2xl max-w-md w-full">
-                        <div className="p-6 border-b border-slate-100">
-                            <h2 className="text-xl font-bold text-slate-800">Request Salary Advance</h2>
-                            <p className="text-sm text-slate-500 mt-1">Submit a request for salary advance</p>
+                <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center z-[100] p-4 animate-in fade-in duration-300">
+                    <div className="bg-white rounded-3xl shadow-2xl max-w-lg w-full overflow-hidden border border-white/20 animate-in zoom-in-95 duration-300">
+                        <div className="p-8 border-b border-slate-100 bg-slate-50/50">
+                            <h2 className="text-xl font-black text-slate-800 tracking-tight flex items-center gap-2">
+                                <FiDollarSign className="text-primary" /> Request Salary Advance
+                            </h2>
+                            <p className="text-sm text-slate-500 font-medium mt-1">Submit a request for salary advance</p>
                         </div>
-                        <form onSubmit={handleSubmit} className="p-6 space-y-4">
-                            <div>
-                                <label className="block text-xs font-black text-slate-400 uppercase tracking-widest mb-2">
+                        <form onSubmit={handleSubmit} className="p-8 space-y-6">
+                            <div className="space-y-1.5">
+                                <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">
                                     Amount ({currencySymbol})
                                 </label>
                                 <input
@@ -243,36 +246,36 @@ export default function SalaryAdvance() {
                                     type="number"
                                     step="0.01"
                                     min="0.01"
-                                    className="input w-full bg-slate-50 border-transparent focus:bg-white transition-all font-bold text-lg"
+                                    className="w-full h-12 px-5 bg-slate-50 border border-slate-200 rounded-xl text-xl font-black focus:ring-2 focus:ring-primary/20 outline-none transition-all placeholder:text-slate-300"
                                     value={formData.amount}
                                     onChange={e => setFormData({ ...formData, amount: e.target.value })}
                                     placeholder="0.00"
                                 />
                             </div>
-                            <div>
-                                <label className="block text-xs font-black text-slate-400 uppercase tracking-widest mb-2">
+                            <div className="space-y-1.5">
+                                <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">
                                     Reason
                                 </label>
                                 <textarea
                                     required
                                     rows="4"
-                                    className="input w-full bg-slate-50 border-transparent focus:bg-white transition-all resize-none"
+                                    className="w-full p-5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium focus:ring-2 focus:ring-primary/20 outline-none transition-all resize-none"
                                     value={formData.reason}
                                     onChange={e => setFormData({ ...formData, reason: e.target.value })}
                                     placeholder="Explain why you need the advance..."
                                 />
                             </div>
-                            <div className="flex gap-3 pt-4">
+                            <div className="flex gap-4 pt-4">
                                 <button
                                     type="button"
                                     onClick={() => setIsModalOpen(false)}
-                                    className="flex-1 px-4 py-3 border border-slate-200 rounded-xl font-bold text-sm text-slate-600 hover:bg-slate-50 transition-all"
+                                    className="flex-1 h-12 border border-slate-200 rounded-xl font-black text-xs uppercase tracking-widest text-slate-500 hover:bg-slate-50 transition-all active:scale-95"
                                 >
                                     Cancel
                                 </button>
                                 <button
                                     type="submit"
-                                    className="flex-1 px-4 py-3 bg-slate-900 text-white rounded-xl font-bold text-sm hover:bg-black transition-all"
+                                    className="flex-1 h-12 bg-primary text-white rounded-xl font-black text-xs uppercase tracking-widest hover:shadow-lg shadow-primary/20 transition-all active:scale-95"
                                 >
                                     Submit Request
                                 </button>

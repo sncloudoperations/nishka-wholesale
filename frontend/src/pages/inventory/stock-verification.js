@@ -204,276 +204,363 @@ export default function StockVerification() {
         return products.filter(p => p.categoryId == selectedCategory || p.category?.id == selectedCategory);
     }, [products, selectedCategory]);
 
+    const primaryColor = theme.primaryColor || '#0f172a';
+    const secondaryColor = theme.secondaryColor || '#334155';
+    const surfaceColor = theme.surface || '#ffffff';
+    const borderColor = theme.border || '#e2e8f0';
+
     // Placeholder for scanned item display (Top Bar)
     const lastScanned = session?.items?.[0];
 
     return (
-        <div className="flex flex-col h-screen bg-slate-100 overflow-hidden font-sans">
+        <div className="flex flex-col h-screen bg-slate-50 overflow-hidden font-sans">
             <Head>
-                <title>Stock Verification</title>
+                <title>Stock Verification | {theme.companyProfile?.companyName}</title>
             </Head>
 
-            {/* 1. Header Bar */}
-            <header className="bg-[var(--primary)] text-white px-4 py-2 flex justify-between items-center shadow-md z-10">
-                <div className="flex items-center gap-4">
-                    <h1 className="text-xl font-bold tracking-tight">Stock Verification</h1>
+            {/* 1. Clean Toolbar Header */}
+            <header className="px-6 py-3 flex justify-between items-center bg-white border-b shadow-sm z-30" style={{ borderColor }}>
+                <div className="flex items-center gap-6">
+                    <div className="flex flex-col">
+                        <h1 className="text-xl font-black text-slate-800 tracking-tight flex items-center gap-2">
+                            <FiCheckCircle style={{ color: primaryColor }} />
+                            Stock Verification
+                        </h1>
+                        {session && (
+                            <div className="flex items-center gap-2 mt-0.5">
+                                <span className="inline-block w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">
+                                    Session Active • Started {new Date(session.startDate).toLocaleTimeString()}
+                                </span>
+                            </div>
+                        )}
+                    </div>
+
                     {session && (
-                        <span className="text-xs bg-[var(--primary-dark)] px-2 py-1 rounded border border-[var(--primary-dark)]">
-                            {session.status} | Started: {new Date(session.startDate).toLocaleTimeString()}
-                        </span>
+                        <div className="hidden md:flex items-center gap-3 px-4 py-1.5 bg-slate-50 rounded-2xl border" style={{ borderColor }}>
+                            <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Machine</span>
+                            <span className="text-xs font-bold text-slate-700 font-mono">PCSN-0002-BLR</span>
+                        </div>
                     )}
                 </div>
 
-                <div className="flex items-center gap-6">
+                <div className="flex items-center gap-4">
                     {/* Toggle Switch */}
-                    <label className="flex items-center cursor-pointer gap-2 select-none">
-                        <div className="relative">
+                    <div className="flex items-center gap-3 px-4 py-2 bg-slate-50 rounded-2xl border" style={{ borderColor }}>
+                        <span className={`text-[10px] font-black uppercase tracking-widest ${isEditMode ? 'text-slate-800' : 'text-slate-400'}`}>
+                            Auto-Edit Mode
+                        </span>
+                        <label className="relative inline-flex items-center cursor-pointer">
                             <input
                                 type="checkbox"
-                                className="sr-only"
+                                className="sr-only peer"
                                 checked={isEditMode}
                                 onChange={e => setIsEditMode(e.target.checked)}
                             />
-                            <div className={`block w-10 h-6 rounded-full transition-colors ${isEditMode ? 'bg-yellow-400' : 'bg-slate-600'}`}></div>
-                            <div className={`dot absolute left-1 top-1 bg-white w-4 h-4 rounded-full transition-transform ${isEditMode ? 'translate-x-4' : ''}`}></div>
-                        </div>
-                        <span className={`font-semibold text-sm ${isEditMode ? 'text-yellow-400' : 'text-slate-300'}`}>
-                            Verify With Data Edit
-                        </span>
-                    </label>
+                            <div className="w-9 h-5 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-emerald-500"></div>
+                        </label>
+                    </div>
 
-                    <span className="text-sm font-mono opacity-80">Machine ID: PCSN0002</span>
-
-                    <button onClick={() => fetchSessionData(session?.id)} className="p-2 hover:bg-[var(--primary-dark)] rounded-full" title="Refresh">
-                        <FiRefreshCw className={loading ? "animate-spin" : ""} />
+                    <button 
+                        onClick={() => session ? fetchSessionData(session.id) : startSession()} 
+                        className={`px-6 py-2 rounded-2xl text-xs font-black uppercase tracking-widest transition-all shadow-sm active:scale-95 flex items-center gap-2`}
+                        style={{ 
+                            backgroundColor: session ? 'transparent' : primaryColor,
+                            color: session ? primaryColor : '#ffffff',
+                            border: session ? `1px solid ${primaryColor}` : 'none'
+                        }}
+                    >
+                        {session ? <><FiRefreshCw className={loading ? 'animate-spin' : ''} /> Sync Data</> : 'Start New Session'}
                     </button>
-                    {!session && (
-                        <button onClick={startSession} className="bg-yellow-500 hover:bg-yellow-600 text-black px-4 py-1.5 rounded-md text-sm font-bold">
-                            Start New Session
-                        </button>
-                    )}
                 </div>
             </header>
 
             {/* 2. Top Input & Stats Panel */}
-            <div className="bg-white p-3 border-b border-slate-200 shadow-sm flex flex-wrap gap-4 items-end">
+            <div className={`p-6 border-b bg-white flex flex-col lg:flex-row gap-8 items-end transition-all duration-300 ${!session ? 'opacity-50 pointer-events-none grayscale' : ''}`} style={{ borderColor }}>
                 {/* Filters */}
-                <div className="flex gap-2">
-                    <select
-                        className="input h-10 text-sm w-32 bg-slate-50 border-slate-300 focus:border-[var(--primary)]"
-                        value={selectedCategory}
-                        onChange={(e) => {
-                            setSelectedCategory(e.target.value);
-                            setSelectedProduct(''); // Reset product when category changes
-                        }}
-                    >
-                        <option value="">All Categories</option>
-                        {categories.map(c => (
-                            <option key={c.id} value={c.id}>{c.name}</option>
-                        ))}
-                    </select>
-                    <select
-                        className="input h-10 text-sm w-40 bg-slate-50 border-slate-300 focus:border-[var(--primary)]"
-                        value={selectedProduct}
-                        onChange={(e) => setSelectedProduct(e.target.value)}
-                    >
-                        <option value="">All Products</option>
-                        {filteredProducts.map(p => (
-                            <option key={p.id} value={p.id}>{p.name}</option>
-                        ))}
-                    </select>
+                <div className="flex flex-col gap-2">
+                    <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Filter Inventory</span>
+                    <div className="flex gap-3">
+                        <select
+                            className="h-12 w-48 rounded-2xl bg-slate-50 border border-slate-200 px-4 text-xs font-bold text-slate-700 focus:outline-none focus:ring-2 transition-all"
+                            style={{ '--tw-ring-color': `${primaryColor}20` }}
+                            value={selectedCategory}
+                            onChange={(e) => {
+                                setSelectedCategory(e.target.value);
+                                setSelectedProduct('');
+                            }}
+                        >
+                            <option value="">All Categories</option>
+                            {categories.map(c => (
+                                <option key={c.id} value={c.id}>{c.name}</option>
+                            ))}
+                        </select>
+                        <select
+                            className="h-12 w-56 rounded-2xl bg-slate-50 border border-slate-200 px-4 text-xs font-bold text-slate-700 focus:outline-none focus:ring-2 transition-all"
+                            style={{ '--tw-ring-color': `${primaryColor}20` }}
+                            value={selectedProduct}
+                            onChange={(e) => setSelectedProduct(e.target.value)}
+                        >
+                            <option value="">All Products</option>
+                            {filteredProducts.map(p => (
+                                <option key={p.id} value={p.id}>{p.name}</option>
+                            ))}
+                        </select>
+                    </div>
                 </div>
 
                 {/* Barcode Input */}
-                <div className="flex-1 max-w-md relative">
-                    <label className="text-[10px] font-bold text-slate-500 uppercase">Scan Barcode</label>
-                    <form onSubmit={handleScan} className="flex gap-2">
+                <div className="flex-1 w-full max-w-xl group">
+                    <div className="flex justify-between items-center mb-2 px-1">
+                        <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Active Scan Area</span>
+                        {error && <span className="text-[10px] font-bold text-red-500 animate-bounce">{error}</span>}
+                    </div>
+                    <form onSubmit={handleScan} className="relative">
+                        <div className="absolute left-5 top-1/2 -translate-y-1/2 z-10">
+                            <FiRefreshCw className={`text-xl ${verifying ? 'animate-spin text-primary' : 'text-slate-300'}`} style={verifying ? { color: primaryColor } : {}} />
+                        </div>
                         <input
                             ref={inputRef}
                             value={barcode}
                             onChange={e => setBarcode(e.target.value)}
                             disabled={verifying || !session}
-                            className="input h-10 w-full font-mono text-lg font-bold border-2 focus:border-[var(--primary)]"
-                            placeholder="Scan..."
+                            className="w-full h-14 pl-14 pr-6 rounded-2xl bg-slate-50 border-2 font-mono text-xl font-black text-slate-800 focus:outline-none focus:bg-white transition-all placeholder:text-slate-300 uppercase tracking-widest"
+                            style={{ borderColor: barcode ? primaryColor : borderColor }}
+                            placeholder="SCAN OR TYPE BARCODE..."
                             autoFocus
                         />
+                        <div className="absolute right-4 top-1/2 -translate-y-1/2 flex items-center gap-2">
+                             <kbd className="hidden sm:inline-block px-2 py-1 bg-white border rounded text-[10px] font-black text-slate-400 shadow-sm">ENTER</kbd>
+                        </div>
                     </form>
-                    {error && <p className="absolute text-xs text-red-600 font-bold mt-1">{error}</p>}
                 </div>
 
-                {/* Active Item Stats */}
-                <div className="flex gap-6 bg-slate-50 px-4 py-1.5 rounded-lg border border-slate-200 ml-auto">
-                    <div>
-                        <span className="text-[10px] text-slate-400 block uppercase font-bold">Gross Weight</span>
-                        <span className="text-lg font-bold text-slate-800">{Number(lastScanned?.scannedGrossWt || 0).toFixed(3)}</span>
-                    </div>
-                    <div>
-                        <span className="text-[10px] text-slate-400 block uppercase font-bold">Tag Weight</span>
-                        <span className="text-lg font-bold text-slate-800">{Number(lastScanned?.systemGrossWt || 0).toFixed(3)}</span>
-                    </div>
-                    <div>
-                        <span className="text-[10px] text-slate-400 block uppercase font-bold">Total Weight</span>
-                        <span className="text-lg font-bold text-[var(--primary)]">{Number(lastScanned?.scannedNetWt || 0).toFixed(3)}</span>
-                    </div>
+                {/* Summary Cards */}
+                <div className="grid grid-cols-3 gap-3 w-full lg:w-auto">
+                    {[
+                        { label: 'Gross Weight', value: Number(lastScanned?.scannedGrossWt || 0).toFixed(3), color: 'text-slate-500' },
+                        { label: 'Tag Weight', value: Number(lastScanned?.systemGrossWt || 0).toFixed(3), color: 'text-slate-500' },
+                        { label: 'Total Weight', value: Number(lastScanned?.scannedNetWt || 0).toFixed(3), color: 'text-white', bg: primaryColor, highlight: true }
+                    ].map((stat, i) => (
+                        <div key={i} className={`px-6 py-3 rounded-2xl border flex flex-col items-center justify-center min-w-[130px] transition-all ${stat.highlight ? 'shadow-lg' : 'bg-white'}`} 
+                             style={{ 
+                                 borderColor: stat.highlight ? primaryColor : borderColor,
+                                 backgroundColor: stat.bg || '#ffffff',
+                                 boxShadow: stat.highlight ? `0 10px 15px -3px ${primaryColor}40` : 'none'
+                             }}>
+                            <span className={`text-lg font-black leading-none ${stat.color}`}>{stat.value}</span>
+                            <span className={`text-[8px] font-black uppercase tracking-widest mt-1.5 ${stat.highlight ? 'text-white/60' : 'text-slate-400'}`}>{stat.label}</span>
+                        </div>
+                    ))}
                 </div>
             </div>
 
             {/* 3. Main Split View */}
-            <div className="flex-1 flex overflow-hidden">
-
-                {/* Left: Non Verified */}
-                <div className="flex-1 flex flex-col border-r border-slate-300 bg-white">
-                    <div className="px-4 py-2 bg-slate-100 border-b border-slate-200 flex justify-between items-center">
-                        <div className="flex items-center gap-2">
-                            <h2 className="font-bold text-slate-700 text-lg">Non Verified</h2>
-                            <span className="text-xs font-mono bg-slate-200 text-slate-600 px-1.5 rounded">{nonVerifiedItems.length}</span>
+            <div className="flex-1 flex flex-col lg:flex-row overflow-hidden p-6 gap-6 bg-slate-50">
+                
+                {/* Left: Non Verified Card */}
+                <div className="flex-1 flex flex-col bg-white rounded-[2rem] border shadow-sm overflow-hidden transition-all" style={{ borderColor }}>
+                    <div className="px-6 py-4 bg-slate-50 border-b flex justify-between items-center" style={{ borderColor }}>
+                        <div className="flex items-center gap-3">
+                            <div className="w-8 h-8 rounded-xl bg-red-50 flex items-center justify-center border border-red-100">
+                                <FiAlertTriangle className="text-red-500" />
+                            </div>
+                            <h2 className="font-black text-slate-800 tracking-tight">Non Verified</h2>
+                            <span className="px-2 py-0.5 rounded-lg bg-red-100 text-red-600 text-[10px] font-black font-mono">
+                                {nonVerifiedItems.length} ITEMS
+                            </span>
                         </div>
-                        <FiPrinter className="text-slate-400" />
+                        <button className="p-2 hover:bg-white rounded-xl transition-all border border-transparent hover:border-slate-200">
+                            <FiPrinter className="text-slate-400" />
+                        </button>
                     </div>
 
-                    <div className="flex-1 overflow-auto">
-                        <table className="w-full text-sm text-left">
-                            <thead className="bg-slate-800 text-white sticky top-0 z-1 text-xs uppercase">
-                                <tr>
-                                    <th className="px-2 py-2">Barcode</th>
-                                    <th className="px-2 py-2">Product</th>
-                                    <th className="px-2 py-2 text-right">Qty</th>
-                                    <th className="px-2 py-2 text-right">G.Wt</th>
-                                    <th className="px-2 py-2 text-right">St.Wt</th>
-                                    <th className="px-2 py-2 text-right">N.Wt</th>
-                                </tr>
-                            </thead>
-                            <tbody className="divide-y divide-slate-100">
-                                {nonVerifiedItems.map(item => (
-                                    <tr key={item.id} className="hover:bg-red-50 group">
-                                        <td className="px-2 py-1.5 font-mono text-xs">{item.barcodeNo}</td>
-                                        <td className="px-2 py-1.5 text-xs text-slate-600">{item.product?.name || item.productId}</td>
-                                        <td className="px-2 py-1.5 text-right font-medium">1</td>
-                                        <td className="px-2 py-1.5 text-right">{Number(item.grossWeight).toFixed(3)}</td>
-                                        <td className="px-2 py-1.5 text-right text-slate-400">{Number(item.stoneWeight).toFixed(3)}</td>
-                                        <td className="px-2 py-1.5 text-right font-bold text-slate-700">{Number(item.netWeight).toFixed(3)}</td>
+                    <div className="flex-1 overflow-auto thin-scrollbar">
+                        {nonVerifiedItems.length === 0 ? (
+                            <div className="h-full flex flex-col items-center justify-center p-12 text-center opacity-40">
+                                <div className="w-20 h-20 rounded-full bg-slate-100 flex items-center justify-center mb-4">
+                                    <FiCheckCircle className="text-3xl text-slate-400" />
+                                </div>
+                                <p className="text-sm font-bold text-slate-500 uppercase tracking-widest">All Items Verified</p>
+                                <p className="text-xs text-slate-400 mt-1">Great job! No items left to scan.</p>
+                            </div>
+                        ) : (
+                            <table className="w-full text-left border-separate border-spacing-0">
+                                <thead className="bg-white sticky top-0 z-10">
+                                    <tr>
+                                        {['Barcode', 'Product', 'Qty', 'G.Wt', 'St.Wt', 'N.Wt'].map((h, i) => (
+                                            <th key={i} className={`px-4 py-3 text-[10px] font-black text-slate-400 uppercase tracking-widest border-b ${i >= 2 ? 'text-right' : ''}`} style={{ borderColor }}>{h}</th>
+                                        ))}
                                     </tr>
-                                ))}
-                            </tbody>
-                        </table>
+                                </thead>
+                                <tbody className="divide-y divide-slate-100">
+                                    {nonVerifiedItems.map((item, idx) => (
+                                        <tr key={item.id} className={`hover:bg-slate-50 transition-colors group ${idx % 2 === 0 ? 'bg-white' : 'bg-slate-50/30'}`}>
+                                            <td className="px-4 py-3 font-mono text-[11px] font-bold text-slate-700">{item.barcodeNo}</td>
+                                            <td className="px-4 py-3">
+                                                <div className="text-xs font-bold text-slate-800">{item.product?.name || item.productId}</div>
+                                                <div className="text-[10px] text-slate-400 uppercase">{item.category?.name}</div>
+                                            </td>
+                                            <td className="px-4 py-3 text-right text-xs font-black text-slate-600">1</td>
+                                            <td className="px-4 py-3 text-right text-xs font-bold text-slate-700">{Number(item.grossWeight).toFixed(3)}</td>
+                                            <td className="px-4 py-3 text-right text-xs text-slate-400">{Number(item.stoneWeight).toFixed(3)}</td>
+                                            <td className="px-4 py-3 text-right text-xs font-black text-slate-900">{Number(item.netWeight).toFixed(3)}</td>
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </table>
+                        )}
                     </div>
 
                     {/* Footer Left */}
-                    <div className="bg-slate-50 p-2 border-t border-slate-300 flex justify-between items-center text-xs font-bold text-slate-700 shadow-inner">
-                        <div className="flex flex-col items-center px-4">
-                            <span className="text-slate-400 font-normal">Total Quantity</span>
-                            <span className="text-lg">{nonVerifiedStats.qty}</span>
-                        </div>
-                        <div className="flex flex-col items-center px-4 border-l border-slate-200">
-                            <span className="text-slate-400 font-normal">Total Gross Weight</span>
-                            <span className="text-lg text-red-600">{Number(nonVerifiedStats.grossWt).toFixed(3)}</span>
-                        </div>
-                        <div className="flex flex-col items-center px-4 border-l border-slate-200">
-                            <span className="text-slate-400 font-normal">Total Stone Wt</span>
-                            <span className="text-lg">{Number(nonVerifiedStats.stoneWt).toFixed(3)}</span>
-                        </div>
-                        <div className="flex flex-col items-center px-4 border-l border-slate-200">
-                            <span className="text-slate-400 font-normal">Total Net Weight</span>
-                            <span className="text-lg">{Number(nonVerifiedStats.netWt).toFixed(3)}</span>
-                        </div>
+                    <div className="bg-slate-50 p-4 border-t grid grid-cols-4 gap-4 shadow-inner" style={{ borderColor }}>
+                        {[
+                            { label: 'Total Qty', value: nonVerifiedStats.qty },
+                            { label: 'G.Wt', value: Number(nonVerifiedStats.grossWt).toFixed(3), color: 'text-red-500' },
+                            { label: 'St.Wt', value: Number(nonVerifiedStats.stoneWt).toFixed(3) },
+                            { label: 'N.Wt', value: Number(nonVerifiedStats.netWt).toFixed(3) }
+                        ].map((s, i) => (
+                            <div key={i} className="flex flex-col items-center">
+                                <span className="text-[8px] font-black text-slate-400 uppercase tracking-widest mb-1">{s.label}</span>
+                                <span className={`text-sm font-black ${s.color || 'text-slate-800'}`}>{s.value}</span>
+                            </div>
+                        ))}
                     </div>
                 </div>
 
-                {/* Right: Verified */}
-                <div className="flex-1 flex flex-col bg-white">
-                    <div className="px-4 py-2 bg-slate-100 border-b border-slate-200 flex justify-between items-center">
-                        <div className="flex items-center gap-2">
-                            <h2 className="font-bold text-[var(--primary)] text-lg">Verified</h2>
-                            <span className="text-xs font-mono bg-[var(--primary-light)] text-[var(--primary-dark)] px-1.5 rounded">{session?.items?.length || 0}</span>
+                {/* Right: Verified Card */}
+                <div className="flex-1 flex flex-col bg-white rounded-[2rem] border shadow-sm overflow-hidden transition-all" style={{ borderColor }}>
+                    <div className="px-6 py-4 bg-slate-50 border-b flex justify-between items-center" style={{ borderColor }}>
+                        <div className="flex items-center gap-3">
+                            <div className="w-8 h-8 rounded-xl flex items-center justify-center border" style={{ backgroundColor: `${primaryColor}10`, borderColor: `${primaryColor}20` }}>
+                                <FiCheckCircle style={{ color: primaryColor }} />
+                            </div>
+                            <h2 className="font-black text-slate-800 tracking-tight">Verified</h2>
+                            <span className="px-2 py-0.5 rounded-lg text-[10px] font-black font-mono" style={{ backgroundColor: `${primaryColor}15`, color: primaryColor }}>
+                                {session?.items?.length || 0} ITEMS
+                            </span>
                         </div>
-                        <FiRefreshCw className="text-slate-400" />
+                        <button onClick={() => fetchSessionData(session?.id)} className="p-2 hover:bg-white rounded-xl transition-all border border-transparent hover:border-slate-200">
+                            <FiRefreshCw className={`text-slate-400 ${loading ? 'animate-spin' : ''}`} />
+                        </button>
                     </div>
 
-                    <div className="flex-1 overflow-auto">
-                        <table className="w-full text-sm text-left">
-                            <thead className="bg-[var(--primary-dark)] text-white sticky top-0 z-1 text-xs uppercase">
-                                <tr>
-                                    <th className="px-2 py-2">Barcode</th>
-                                    <th className="px-2 py-2">Product</th>
-                                    <th className="px-2 py-2 text-right">Qty</th>
-                                    <th className="px-2 py-2 text-right">G.Wt</th>
-                                    <th className="px-2 py-2 text-right">St.Wt</th>
-                                    <th className="px-2 py-2 text-right">N.Wt</th>
-                                </tr>
-                            </thead>
-                            <tbody className="divide-y divide-slate-100">
-                                {session?.items?.map(item => (
-                                    <tr key={item.id} className="hover:bg-[var(--primary-light)] group">
-                                        <td className="px-2 py-1.5 font-mono text-xs font-bold text-[var(--primary-dark)] flex items-center gap-2">
-                                            {item.barcode}
-                                            {item.isEdited && <FiEdit2 className="text-[10px] text-yellow-600" />}
-                                        </td>
-                                        <td className="px-2 py-1.5 text-xs text-slate-600">{item.product?.name}</td>
-                                        <td className="px-2 py-1.5 text-right font-medium">1</td>
-                                        <td className="px-2 py-1.5 text-right">{Number(item.scannedGrossWt).toFixed(3)}</td>
-                                        <td className="px-2 py-1.5 text-right text-slate-400">{Number(item.scannedStoneWt).toFixed(3)}</td>
-                                        <td className="px-2 py-1.5 text-right font-bold text-slate-700">{Number(item.scannedNetWt).toFixed(3)}</td>
+                    <div className="flex-1 overflow-auto thin-scrollbar">
+                        {!session?.items?.length ? (
+                            <div className="h-full flex flex-col items-center justify-center p-12 text-center opacity-40">
+                                <div className="w-20 h-20 rounded-full bg-slate-100 flex items-center justify-center mb-4">
+                                    <FiRefreshCw className="text-3xl text-slate-400" />
+                                </div>
+                                <p className="text-sm font-bold text-slate-500 uppercase tracking-widest">Ready to Scan</p>
+                                <p className="text-xs text-slate-400 mt-1">Items you verify will appear here.</p>
+                            </div>
+                        ) : (
+                            <table className="w-full text-left border-separate border-spacing-0">
+                                <thead className="bg-white sticky top-0 z-10">
+                                    <tr>
+                                        {['Barcode', 'Product', 'Qty', 'G.Wt', 'St.Wt', 'N.Wt'].map((h, i) => (
+                                            <th key={i} className={`px-4 py-3 text-[10px] font-black text-slate-400 uppercase tracking-widest border-b ${i >= 2 ? 'text-right' : ''}`} style={{ borderColor }}>{h}</th>
+                                        ))}
                                     </tr>
-                                ))}
-                            </tbody>
-                        </table>
+                                </thead>
+                                <tbody className="divide-y divide-slate-100">
+                                    {session.items.map((item, idx) => (
+                                        <tr key={item.id} className={`hover:bg-slate-50 transition-colors group ${idx % 2 === 0 ? 'bg-white' : 'bg-slate-50/30'}`}>
+                                            <td className="px-4 py-3 font-mono text-[11px] font-black" style={{ color: primaryColor }}>
+                                                <div className="flex items-center gap-2">
+                                                    {item.barcode}
+                                                    {item.isEdited && <FiEdit2 className="text-[10px] text-amber-500" />}
+                                                </div>
+                                            </td>
+                                            <td className="px-4 py-3">
+                                                <div className="text-xs font-bold text-slate-800">{item.product?.name}</div>
+                                                <div className="text-[10px] text-slate-400 uppercase">{item.product?.category?.name}</div>
+                                            </td>
+                                            <td className="px-4 py-3 text-right text-xs font-black text-slate-600">1</td>
+                                            <td className="px-4 py-3 text-right text-xs font-bold text-slate-700">{Number(item.scannedGrossWt).toFixed(3)}</td>
+                                            <td className="px-4 py-3 text-right text-xs text-slate-400">{Number(item.scannedStoneWt).toFixed(3)}</td>
+                                            <td className="px-4 py-3 text-right text-xs font-black text-slate-900">{Number(item.scannedNetWt).toFixed(3)}</td>
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </table>
+                        )}
                     </div>
 
                     {/* Footer Right */}
-                    <div className="bg-slate-50 p-2 border-t border-slate-300 flex justify-between items-center text-xs font-bold text-slate-700 shadow-inner">
-                        <div className="flex flex-col items-center px-4">
-                            <span className="text-slate-400 font-normal">Total Quantity</span>
-                            <span className="text-lg">{verifiedStats.qty}</span>
-                        </div>
-                        <div className="flex flex-col items-center px-4 border-l border-slate-200">
-                            <span className="text-slate-400 font-normal">Total Gross Weight</span>
-                            <span className="text-lg text-[var(--primary)]">{Number(verifiedStats.grossWt).toFixed(3)}</span>
-                        </div>
-                        <div className="flex flex-col items-center px-4 border-l border-slate-200">
-                            <span className="text-slate-400 font-normal">Total Stone Wt</span>
-                            <span className="text-lg">{Number(verifiedStats.stoneWt).toFixed(3)}</span>
-                        </div>
-                        <div className="flex flex-col items-center px-4 border-l border-slate-200">
-                            <span className="text-slate-400 font-normal">Total Net Weight</span>
-                            <span className="text-lg">{Number(verifiedStats.netWt).toFixed(3)}</span>
-                        </div>
+                    <div className="bg-slate-50 p-4 border-t grid grid-cols-4 gap-4 shadow-inner" style={{ borderColor }}>
+                        {[
+                            { label: 'Total Qty', value: verifiedStats.qty },
+                            { label: 'G.Wt', value: Number(verifiedStats.grossWt).toFixed(3), color: primaryColor },
+                            { label: 'St.Wt', value: Number(verifiedStats.stoneWt).toFixed(3) },
+                            { label: 'N.Wt', value: Number(verifiedStats.netWt).toFixed(3) }
+                        ].map((s, i) => (
+                            <div key={i} className="flex flex-col items-center">
+                                <span className="text-[8px] font-black text-slate-400 uppercase tracking-widest mb-1">{s.label}</span>
+                                <span className={`text-sm font-black ${s.color || 'text-slate-800'}`} style={s.color === primaryColor ? { color: primaryColor } : {}}>{s.value}</span>
+                            </div>
+                        ))}
                     </div>
                 </div>
             </div>
 
             {/* Edit Modal */}
             {editItem && (
-                <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center backdrop-blur-sm">
-                    <div className="bg-white rounded-xl shadow-2xl p-6 w-96 animate-in fade-in zoom-in duration-200">
-                        <h3 className="text-lg font-bold mb-4 flex justify-between items-center">
-                            Edit Item Details
-                            <span className="text-xs bg-slate-100 px-2 py-1 rounded font-mono">{editItem.barcode}</span>
-                        </h3>
-
-                        <form onSubmit={handleUpdateItem} className="space-y-4">
-                            <div>
-                                <label className="block text-xs font-bold text-slate-500 uppercase mb-1">Gross Weight</label>
-                                <input
-                                    type="number" step="0.001"
-                                    className="input w-full text-lg font-bold"
-                                    value={editItem.scannedGrossWt}
-                                    onChange={e => setEditItem({ ...editItem, scannedGrossWt: e.target.value })}
-                                    autoFocus
-                                />
+                <div className="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-[100] flex items-center justify-center p-4">
+                    <div className="bg-white rounded-[2rem] shadow-2xl w-full max-w-md overflow-hidden border border-slate-100 animate-in fade-in zoom-in duration-200">
+                        <div className="px-8 py-6 border-b flex justify-between items-center" style={{ borderColor }}>
+                            <div className="flex items-center gap-3">
+                                <div className="w-10 h-10 rounded-2xl bg-slate-100 flex items-center justify-center">
+                                    <FiEdit2 className="text-slate-600" />
+                                </div>
+                                <div>
+                                    <h3 className="font-black text-slate-800 tracking-tight text-lg">Edit Scanned Data</h3>
+                                    <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">{editItem.barcode}</p>
+                                </div>
                             </div>
-                            <div>
-                                <label className="block text-xs font-bold text-slate-500 uppercase mb-1">Stone Weight</label>
-                                <input
-                                    type="number" step="0.001"
-                                    className="input w-full text-lg font-bold"
-                                    value={editItem.scannedStoneWt}
-                                    onChange={e => setEditItem({ ...editItem, scannedStoneWt: e.target.value })}
-                                />
+                            <button onClick={() => setEditItem(null)} className="p-2 hover:bg-slate-50 rounded-xl transition-all">
+                                <FiX className="text-slate-400" />
+                            </button>
+                        </div>
+
+                        <form onSubmit={handleUpdateItem} className="p-8 space-y-6">
+                            <div className="grid grid-cols-2 gap-6">
+                                <div className="space-y-2">
+                                    <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Gross Weight</label>
+                                    <input
+                                        type="number" step="0.001"
+                                        className="w-full h-14 px-5 rounded-2xl bg-slate-50 border-2 font-black text-lg text-slate-800 focus:outline-none focus:bg-white transition-all"
+                                        style={{ borderColor }}
+                                        value={editItem.scannedGrossWt}
+                                        onChange={e => setEditItem({ ...editItem, scannedGrossWt: e.target.value })}
+                                        onFocus={e => (e.target.style.borderColor = primaryColor)}
+                                        onBlur={e => (e.target.style.borderColor = borderColor)}
+                                        autoFocus
+                                    />
+                                </div>
+                                <div className="space-y-2">
+                                    <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Stone Weight</label>
+                                    <input
+                                        type="number" step="0.001"
+                                        className="w-full h-14 px-5 rounded-2xl bg-slate-50 border-2 font-black text-lg text-slate-800 focus:outline-none focus:bg-white transition-all"
+                                        style={{ borderColor }}
+                                        value={editItem.scannedStoneWt}
+                                        onChange={e => setEditItem({ ...editItem, scannedStoneWt: e.target.value })}
+                                        onFocus={e => (e.target.style.borderColor = primaryColor)}
+                                        onBlur={e => (e.target.style.borderColor = borderColor)}
+                                    />
+                                </div>
                             </div>
 
-                            <div className="pt-2 flex gap-3">
-                                <button type="button" onClick={() => setEditItem(null)} className="flex-1 py-3 rounded-lg border border-slate-200 font-bold text-slate-600 hover:bg-slate-50">Cancel</button>
-                                <button type="submit" className="flex-1 py-3 rounded-lg bg-[var(--primary)] text-white font-bold hover:bg-[var(--primary-dark)] shadow-lg shadow-[var(--primary-light)]">Update</button>
+                            <div className="flex gap-3 pt-2">
+                                <button type="button" onClick={() => setEditItem(null)} className="flex-1 h-14 rounded-2xl font-black text-xs uppercase tracking-widest text-slate-400 hover:bg-slate-50 transition-all">Cancel</button>
+                                <button type="submit" className="flex-1 h-14 rounded-2xl font-black text-xs uppercase tracking-widest text-white shadow-lg transition-all active:scale-95" 
+                                        style={{ 
+                                            backgroundColor: primaryColor,
+                                            boxShadow: `0 8px 15px -3px ${primaryColor}40`
+                                        }}>
+                                    Update Item
+                                </button>
                             </div>
                         </form>
                     </div>
@@ -482,3 +569,8 @@ export default function StockVerification() {
         </div>
     );
 }
+
+const FiX = ({ className }) => (
+    <svg className={className} stroke="currentColor" fill="none" strokeWidth="2" viewBox="0 0 24 24" strokeLinecap="round" strokeLinejoin="round" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+);
+

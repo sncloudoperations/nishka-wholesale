@@ -330,7 +330,7 @@ export default function TopNavigation({ isMobile = false, onClose = () => { } })
               {/* Dropdown Menu */}
               {activeDropdown === group.title && (
                 <div
-                  className="absolute top-full left-0 w-64 pt-2 z-50 animate-in fade-in slide-in-from-top-2 duration-200"
+                  className="absolute top-full left-0 w-80 pt-2 z-50 animate-in fade-in slide-in-from-top-2 duration-200"
                   onMouseEnter={() => handleMouseEnter(group.title)}
                 >                  <div className="border text-left rounded-lg shadow-xl py-2 pb-12 max-h-[70vh] overflow-y-auto thin-scrollbar" style={{ backgroundColor: surfaceColor, borderColor: borderColor }}>
                     {/* Menu Search Input */}

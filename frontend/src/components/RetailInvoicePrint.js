@@ -254,6 +254,20 @@ const RetailInvoicePrint = React.forwardRef(({ data }, ref) => {
                         <span className="font-black">Grand Total</span>
                         <span className="font-black">₹{parseFloat(sale.totalAmount).toFixed(2)}</span>
                     </div>
+
+                    {/* Cash Counter Specific: Payment Details */}
+                    {(parseFloat(sale.paidAmount) > 0 || parseFloat(sale.balanceAmount) > 0) && (
+                        <div className="mt-1 border-t-2 border-slate-800">
+                            <div className="flex justify-between p-2 border-b border-slate-200 bg-slate-50/50">
+                                <span className="font-bold uppercase text-[9px]">Amount Paid</span>
+                                <span className="font-bold">₹{parseFloat(sale.paidAmount || 0).toFixed(2)}</span>
+                            </div>
+                            <div className="flex justify-between p-2 bg-slate-200">
+                                <span className="font-black uppercase text-[10px]">Balance Due</span>
+                                <span className="font-black text-red-600">₹{parseFloat(sale.balanceAmount || 0).toFixed(2)}</span>
+                            </div>
+                        </div>
+                    )}
                 </div>
             </div>
 

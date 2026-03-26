@@ -188,28 +188,33 @@ export default function AttendanceCalendar() {
     };
 
     return (
-        <div className="p-6 max-w-6xl mx-auto font-sans">
-            <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 gap-4">
+        <div className="w-full px-4 sm:px-6 py-6 font-sans space-y-8 animate-in fade-in duration-500">
+            <header className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-6">
                 <div>
-                    <h1 className="text-2xl font-bold text-slate-800">My Attendance</h1>
-                    <p className="text-slate-500 text-sm mt-1">Track your daily check-ins and work hours</p>
+                    <h1 className="text-2xl font-black text-slate-800 tracking-tight flex items-center gap-2">
+                        <FiCalendar className="text-primary" /> My Attendance
+                    </h1>
+                    <p className="text-slate-500 font-medium text-sm mt-1">Track your daily check-ins and work hours</p>
                 </div>
 
-                {/* Legend/Stats */}
-                <div className="flex gap-4 text-sm">
-                    <div className="flex flex-col items-center bg-white border border-slate-100 p-3 rounded-lg shadow-sm min-w-[100px]">
-                        <span className="text-2xl font-bold text-primary">{stats.present}</span>
-                        <span className="text-slate-400 text-xs font-medium uppercase">Present</span>
-                    </div>
-                    <div className="flex flex-col items-center bg-white border border-slate-100 p-3 rounded-lg shadow-sm min-w-[100px]">
-                        <span className="text-2xl font-bold text-slate-700">{stats.totalHours}</span>
-                        <span className="text-slate-400 text-xs font-medium uppercase">Total Hrs</span>
-                    </div>
+                {/* Summary Stats Cards */}
+                <div className="flex flex-wrap items-center gap-3 ml-auto">
+                    {[
+                        { label: 'Present', value: stats.present, color: 'text-emerald-500', bg: 'bg-emerald-50' },
+                        { label: 'Half Day', value: stats.halfDay, color: 'text-amber-500', bg: 'bg-amber-50' },
+                        { label: 'Total Hours', value: stats.totalHours, color: 'text-blue-500', bg: 'bg-blue-50' },
+                        { label: 'This Month', value: date.toLocaleDateString('en-US', { month: 'short' }), color: 'text-purple-500', bg: 'bg-purple-50' }
+                    ].map((stat, i) => (
+                        <div key={i} className="bg-white px-5 py-3 rounded-2xl border border-slate-100 shadow-sm flex flex-col items-center justify-center min-w-[100px] hover:shadow-md transition-all">
+                            <span className={`text-xl font-black ${stat.color}`}>{stat.value}</span>
+                            <span className="text-[9px] font-black text-slate-400 uppercase tracking-widest mt-0.5">{stat.label}</span>
+                        </div>
+                    ))}
                 </div>
-            </div>
+            </header>
 
             {/* Calendar Controls */}
-            <div className="bg-white rounded-xl shadow-lg border border-slate-200 overflow-hidden">
+            <div className="bg-white rounded-3xl shadow-sm border border-slate-200 overflow-hidden">
                 <div className="p-4 border-b border-slate-100 flex justify-between items-center bg-slate-50/50 backdrop-blur-sm">
                     <button onClick={handlePrevMonth} className="p-2 hover:bg-white rounded-lg transition-colors border border-transparent hover:border-slate-200 hover:shadow-sm text-slate-600">
                         <FiChevronLeft size={20} />

@@ -188,81 +188,83 @@ export default function BiometricConfig() {
     };
 
     return (
-        <div className="p-6 max-w-5xl mx-auto">
-            <div className="flex justify-between items-center mb-8">
+        <div className="w-full px-4 sm:px-6 py-6 font-sans space-y-6 animate-in fade-in duration-500">
+            <header className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
                 <div>
-                    <h1 className="text-2xl font-bold text-slate-800">Biometric Machines</h1>
-                    <p className="text-slate-500 text-sm mt-1">Configure and sync your attendance devices</p>
+                    <h1 className="text-2xl font-black text-slate-800 tracking-tight flex items-center gap-2">
+                        <MdFingerprint className="text-primary" /> Biometric Machines
+                    </h1>
+                    <p className="text-slate-500 font-medium text-sm mt-0.5">Configure and sync your attendance devices</p>
                 </div>
                 <button
-                    className="btn btn-primary flex items-center gap-2"
                     onClick={() => { setEditingId(null); setFormData({ name: '', ip: '', port: 4370, branchId: '', isActive: true }); setShowModal(true); }}
+                    className="h-11 px-6 bg-primary text-white rounded-xl font-black text-xs uppercase tracking-widest shadow-lg shadow-primary/20 transition-all active:scale-95 flex items-center gap-2"
                 >
                     <FiPlus /> Add Machine
                 </button>
-            </div>
+            </header>
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 {machines.length === 0 ? (
-                    <div className="col-span-full py-20 bg-white rounded-3xl border border-slate-100 border-dashed flex flex-col items-center justify-center text-center">
-                        <div className="w-20 h-20 bg-slate-50 rounded-full flex items-center justify-center text-slate-300 mb-4 border border-slate-100">
+                    <div className="col-span-full py-20 bg-white rounded-3xl border-2 border-slate-100 border-dashed flex flex-col items-center justify-center text-center">
+                        <div className="w-20 h-20 bg-slate-50 rounded-full flex items-center justify-center text-slate-300 mb-6 border border-slate-100 shadow-inner">
                             <FiServer size={32} />
                         </div>
-                        <h3 className="text-lg font-bold text-slate-700">No Machines Configured</h3>
-                        <p className="text-slate-400 text-sm mt-1 max-w-xs mx-auto">Click the Add Machine button to start configuring your attendance devices.</p>
+                        <h3 className="text-lg font-black text-slate-700 uppercase tracking-tight">No Machines Configured</h3>
+                        <p className="text-slate-400 text-sm mt-2 max-w-xs mx-auto font-medium">Click the Add Machine button to start configuring your attendance devices.</p>
                     </div>
                 ) : (
                     machines.map(m => (
-                        <div key={m.id} className="card p-5 border border-slate-200 shadow-sm hover:shadow-md transition-shadow">
-                            <div className="flex justify-between items-start mb-4">
-                                <div className="flex items-center gap-3">
-                                    <div className={`w-12 h-12 rounded-2xl flex items-center justify-center transition-all ${m.isActive ? 'bg-primary/10 text-primary shadow-sm' : 'bg-slate-100 text-slate-400'}`}>
-                                        <MdFingerprint size={28} />
+                        <div key={m.id} className="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm hover:shadow-xl hover:border-primary/20 transition-all duration-300 group">
+                            <div className="flex justify-between items-start mb-6">
+                                <div className="flex items-center gap-4">
+                                    <div className={`w-14 h-14 rounded-2xl flex items-center justify-center transition-all duration-500 ${m.isActive ? 'bg-primary/10 text-primary shadow-inner' : 'bg-slate-100 text-slate-400'}`}>
+                                        <MdFingerprint size={32} />
                                     </div>
                                     <div>
-                                        <h3 className="font-bold text-slate-800 text-lg leading-tight">{m.name}</h3>
-                                        <div className="flex items-center gap-2 mt-0.5">
-                                            <div className={`w-2 h-2 rounded-full ${m.isOnline === true ? 'bg-green-500 animate-pulse' : m.isOnline === false ? 'bg-red-500' : 'bg-slate-300'}`} />
-                                            <span className={`text-[10px] font-bold uppercase tracking-widest ${m.isOnline === true ? 'text-green-500' : m.isOnline === false ? 'text-red-500' : 'text-slate-400'}`}>
-                                                {m.isOnline === true ? 'Online' : m.isOnline === false ? 'Offline' : 'Unknown (Test it)'}
+                                        <h3 className="font-black text-slate-800 text-lg leading-tight tracking-tight">{m.name}</h3>
+                                        <div className="flex items-center gap-2 mt-1">
+                                            <div className={`w-2 h-2 rounded-full ${m.isOnline === true ? 'bg-emerald-500 animate-pulse' : m.isOnline === false ? 'bg-red-500' : 'bg-slate-300'}`} />
+                                            <span className={`text-[10px] font-black uppercase tracking-widest ${m.isOnline === true ? 'text-emerald-500' : m.isOnline === false ? 'text-red-500' : 'text-slate-400'}`}>
+                                                {m.isOnline === true ? 'Online' : m.isOnline === false ? 'Offline' : 'Unknown'}
                                             </span>
                                         </div>
-                                        <p className="text-[10px] text-slate-400 font-mono mt-1 px-1.5 py-0.5 bg-slate-50 rounded border border-slate-100 inline-block">{m.ip}:{m.port}</p>
+                                        <p className="text-[10px] font-black text-slate-400 font-mono mt-1.5 px-2 py-0.5 bg-slate-50 rounded-lg border border-slate-100 inline-block uppercase tracking-widest">{m.ip}:{m.port}</p>
                                     </div>
                                 </div>
-                                <div className="flex gap-0.5 bg-slate-50 rounded-lg p-1 border border-slate-100">
-                                    <button className="p-1.5 text-slate-400 hover:text-primary hover:bg-white rounded-md transition-all shadow-none hover:shadow-sm" title="View History" onClick={() => handleViewHistory(m)}>
+                                <div className="flex gap-1">
+                                    <button className="w-8 h-8 flex items-center justify-center text-slate-400 hover:text-primary hover:bg-primary/5 rounded-xl transition-all" title="View History" onClick={() => handleViewHistory(m)}>
                                         <FiEye size={16} />
                                     </button>
-                                    <button className="p-1.5 text-slate-400 hover:text-primary hover:bg-white rounded-md transition-all shadow-none hover:shadow-sm" title="Edit Machine" onClick={() => { setEditingId(m.id); setFormData(m); setShowModal(true); }}>
+                                    <button className="w-8 h-8 flex items-center justify-center text-slate-400 hover:text-primary hover:bg-primary/5 rounded-xl transition-all" title="Edit Machine" onClick={() => { setEditingId(m.id); setFormData(m); setShowModal(true); }}>
                                         <FiEdit2 size={16} />
                                     </button>
-                                    <button className="p-1.5 text-slate-400 hover:text-red-500 hover:bg-white rounded-md transition-all shadow-none hover:shadow-sm" title="Delete Machine" onClick={() => handleDelete(m)}>
+                                    <button className="w-8 h-8 flex items-center justify-center text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-xl transition-all" title="Delete Machine" onClick={() => handleDelete(m)}>
                                         <FiTrash2 size={16} />
                                     </button>
                                 </div>
                             </div>
 
-                            <div className="space-y-3 mb-5">
-                                <div className="flex justify-between text-xs">
-                                    <span className="text-slate-400">Branch:</span>
-                                    <span className="text-slate-700 font-medium">{m.branch?.name || 'Global'}</span>
+                            <div className="space-y-3 mb-6">
+                                <div className="flex justify-between items-center text-xs">
+                                    <span className="text-slate-400 font-medium uppercase tracking-widest text-[10px]">Branch:</span>
+                                    <span className="text-slate-700 font-black">{m.branch?.name || 'Global'}</span>
                                 </div>
-                                <div className="flex justify-between text-xs">
-                                    <span className="text-slate-400">Last Sync:</span>
-                                    <span className="text-slate-700 font-medium">{m.lastSync ? formatDateTime(m.lastSync) : 'Never'}</span>
+                                <div className="flex justify-between items-center text-xs">
+                                    <span className="text-slate-400 font-medium uppercase tracking-widest text-[10px]">Last Sync:</span>
+                                    <span className="text-slate-700 font-black">{m.lastSync ? formatDateTime(m.lastSync) : 'Never'}</span>
                                 </div>
                             </div>
 
-                            <div className="grid grid-cols-1 gap-2 mt-4 pt-4 border-t border-slate-50">
+                            <div className="grid grid-cols-1 gap-2 mt-4 pt-6 border-t border-slate-50">
                                 <button
-                                    className="h-12 bg-primary hover:bg-primary-dark text-white rounded-xl flex items-center justify-center gap-3 transition-all shadow-lg shadow-primary/20 hover:shadow-primary/30 active:scale-95 group"
+                                    className="h-12 bg-primary text-white rounded-xl flex items-center justify-center gap-3 transition-all shadow-lg shadow-primary/20 active:scale-95 group overflow-hidden relative"
                                     onClick={() => handleFullSync(m.id)}
                                     disabled={syncingId === m.id}
-                                    title="Perform complete sync (Users & Logs)"
                                 >
-                                    <FiRefreshCw className={`${syncingId === m.id ? 'animate-spin' : ''} text-white`} size={18} />
-                                    <span className="font-bold text-xs uppercase tracking-widest">Full Professional Sync</span>
+                                    <div className="absolute inset-0 bg-white/10 translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-700 skew-x-12"></div>
+                                    <FiRefreshCw className={`${syncingId === m.id ? 'animate-spin' : ''}`} size={18} />
+                                    <span className="font-black text-[10px] uppercase tracking-widest">Perform Full Sync</span>
                                 </button>
                             </div>
 
@@ -306,67 +308,74 @@ export default function BiometricConfig() {
             </div>
 
             {showModal && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 backdrop-blur-sm p-4">
-                    <div className="bg-white rounded-2xl shadow-xl w-full max-w-md animate-in fade-in zoom-in duration-200">
-                        <div className="p-6 border-b border-slate-100 flex justify-between items-center">
-                            <h2 className="text-xl font-bold text-slate-800">{editingId ? 'Edit Machine' : 'Add Machine'}</h2>
-                            <button onClick={() => setShowModal(false)} className="text-slate-400 hover:text-slate-600"><FiPlus size={24} className="rotate-45" /></button>
+                <div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4 animate-in fade-in duration-300">
+                    <div className="bg-white rounded-3xl shadow-2xl w-full max-w-md animate-in zoom-in-95 duration-300 overflow-hidden border border-white/20">
+                        <div className="p-8 border-b border-slate-100 bg-slate-50/50">
+                            <div className="flex justify-between items-center">
+                                <h2 className="text-xl font-black text-slate-800 tracking-tight flex items-center gap-2">
+                                    <MdFingerprint className="text-primary" /> {editingId ? 'Edit Machine' : 'Add Machine'}
+                                </h2>
+                                <button onClick={() => setShowModal(false)} className="text-slate-400 hover:text-red-500 transition-colors">
+                                    <FiXCircle size={24} />
+                                </button>
+                            </div>
+                            <p className="text-sm text-slate-500 font-medium mt-1">Attendance device network configuration</p>
                         </div>
-                        <form onSubmit={handleSubmit} className="p-6 space-y-4">
-                            <div>
-                                <label className="block text-xs font-bold text-slate-400 uppercase tracking-widest mb-1.5">Machine Name</label>
+                        <form onSubmit={handleSubmit} className="p-8 space-y-6">
+                            <div className="space-y-1.5">
+                                <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Machine Name</label>
                                 <input
                                     required
-                                    className="input w-full bg-slate-50"
+                                    className="w-full h-11 px-4 bg-slate-50 border border-slate-200 rounded-xl text-sm font-bold focus:ring-2 focus:ring-primary/20 outline-none transition-all"
                                     placeholder="e.g. Front Office"
                                     value={formData.name}
                                     onChange={e => setFormData({ ...formData, name: e.target.value })}
                                 />
                             </div>
-                            <div className="grid grid-cols-2 gap-4">
-                                <div>
-                                    <label className="block text-xs font-bold text-slate-400 uppercase tracking-widest mb-1.5">IP Address</label>
+                            <div className="grid grid-cols-2 gap-6">
+                                <div className="space-y-1.5">
+                                    <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">IP Address</label>
                                     <input
                                         required
-                                        className="input w-full bg-slate-50"
+                                        className="w-full h-11 px-4 bg-slate-50 border border-slate-200 rounded-xl text-sm font-bold focus:ring-2 focus:ring-primary/20 outline-none transition-all"
                                         placeholder="192.168.1.201"
                                         value={formData.ip}
                                         onChange={e => setFormData({ ...formData, ip: e.target.value })}
                                     />
                                 </div>
-                                <div>
-                                    <label className="block text-xs font-bold text-slate-400 uppercase tracking-widest mb-1.5">Port</label>
+                                <div className="space-y-1.5">
+                                    <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Port</label>
                                     <input
                                         required
                                         type="number"
-                                        className="input w-full bg-slate-50"
+                                        className="w-full h-11 px-4 bg-slate-50 border border-slate-200 rounded-xl text-sm font-bold focus:ring-2 focus:ring-primary/20 outline-none transition-all"
                                         placeholder="4370"
                                         value={formData.port}
                                         onChange={e => setFormData({ ...formData, port: parseInt(e.target.value) })}
                                     />
                                 </div>
                             </div>
-                            <div>
-                                <label className="block text-xs font-bold text-slate-400 uppercase tracking-widest mb-1.5">Branch</label>
+                            <div className="space-y-1.5">
+                                <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Branch</label>
                                 <select
-                                    className="input w-full bg-slate-50"
-                                    value={formData.branchId}
+                                    className="w-full h-11 px-4 bg-slate-50 border border-slate-200 rounded-xl text-sm font-bold focus:ring-2 focus:ring-primary/20 outline-none transition-all appearance-none"
+                                    value={formData.branchId || ''}
                                     onChange={e => setFormData({ ...formData, branchId: e.target.value ? parseInt(e.target.value) : null })}
                                 >
                                     <option value="">Global / Head Office</option>
                                     {branches.map(b => <option key={b.id} value={b.id}>{b.name}</option>)}
                                 </select>
                             </div>
-                            <div className="flex items-center gap-3 py-2">
+                            <div className="flex items-center gap-3 p-4 bg-slate-50 rounded-xl border border-slate-100">
                                 <label className="relative inline-flex items-center cursor-pointer">
                                     <input type="checkbox" checked={formData.isActive} onChange={() => setFormData({ ...formData, isActive: !formData.isActive })} className="sr-only peer" />
-                                    <div className="w-11 h-6 bg-slate-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-primary/20 rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary"></div>
-                                    <span className="ml-3 text-xs font-bold text-slate-500 uppercase tracking-widest">Active Status</span>
+                                    <div className="w-11 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all after:shadow-sm peer-checked:bg-primary"></div>
+                                    <span className="ml-3 text-xs font-black text-slate-600 uppercase tracking-widest">Active Status</span>
                                 </label>
                             </div>
                             <div className="pt-4">
-                                <button type="submit" className="btn btn-primary w-full py-3 font-bold uppercase tracking-widest text-xs">
-                                    {editingId ? 'Save Changes' : 'Add Device'}
+                                <button type="submit" className="w-full h-12 bg-primary text-white rounded-xl font-black text-xs uppercase tracking-widest shadow-xl shadow-primary/20 active:scale-95 transition-all">
+                                    {editingId ? 'Save Changes' : 'Register Machine'}
                                 </button>
                             </div>
                         </form>
@@ -375,36 +384,36 @@ export default function BiometricConfig() {
             )}
 
             {showDeleteModal && (
-                <div className="fixed inset-0 z-[60] flex items-center justify-center p-4">
+                <div className="fixed inset-0 z-[110] flex items-center justify-center p-4 animate-in fade-in duration-300">
                     <div className="absolute inset-0 bg-slate-900/60 backdrop-blur-md" onClick={() => !isDeleting && setShowDeleteModal(false)}></div>
-                    <div className="bg-white rounded-3xl shadow-2xl w-full max-w-sm relative overflow-hidden animate-in fade-in zoom-in duration-200 border border-white/20">
-                        <div className="p-8 text-center">
+                    <div className="bg-white rounded-3xl shadow-2xl w-full max-w-sm relative overflow-hidden animate-in zoom-in-95 duration-300 border border-white/20">
+                        <div className="p-8 text-center border-b border-slate-50">
                             <div className="w-20 h-20 bg-red-50 rounded-full flex items-center justify-center text-red-500 mx-auto mb-6 ring-8 ring-red-50/50">
                                 <FiAlertTriangle size={40} />
                             </div>
-                            <h3 className="text-xl font-bold text-slate-800 mb-2">Delete Machine?</h3>
-                            <p className="text-slate-500 text-sm leading-relaxed">
-                                Are you sure you want to delete <span className="font-bold text-slate-700">"{machineToDelete?.name}"</span>?
-                                <br />This action cannot be undone.
+                            <h2 className="text-xl font-black text-slate-800 tracking-tight leading-tight">Remove Machine?</h2>
+                            <p className="text-slate-500 text-sm font-medium mt-2 leading-relaxed px-4">
+                                Are you sure you want to delete <span className="font-bold text-red-600">"{machineToDelete?.name}"</span>?
+                                <br />This action will stop all automated syncs.
                             </p>
                         </div>
-                        <div className="p-6 bg-slate-50 border-t border-slate-100 flex gap-3">
+                        <div className="p-6 bg-slate-50/50 flex gap-3">
                             <button
-                                className="flex-1 h-12 rounded-2xl font-bold text-sm text-slate-500 hover:bg-slate-100 transition-all active:scale-95"
+                                className="flex-1 h-12 rounded-2xl font-black text-xs uppercase tracking-widest text-slate-400 hover:bg-slate-100 transition-all active:scale-95"
                                 onClick={() => setShowDeleteModal(false)}
                                 disabled={isDeleting}
                             >
                                 Cancel
                             </button>
                             <button
-                                className="flex-1 h-12 bg-red-600 hover:bg-red-700 text-white rounded-2xl font-bold text-sm shadow-lg shadow-red-200 transition-all active:scale-95 flex items-center justify-center gap-2 disabled:opacity-50"
+                                className="flex-1 h-12 bg-red-600 text-white rounded-2xl font-black text-xs uppercase tracking-widest shadow-lg shadow-red-200 transition-all active:scale-95 flex items-center justify-center gap-2 disabled:opacity-50"
                                 onClick={confirmDelete}
                                 disabled={isDeleting}
                             >
                                 {isDeleting ? (
-                                    <FiRefreshCw className="animate-spin" size={18} />
+                                    <FiRefreshCw className="animate-spin" size={14} />
                                 ) : (
-                                    <>Delete Machine</>
+                                    <>Delete Now</>
                                 )}
                             </button>
                         </div>
@@ -412,34 +421,40 @@ export default function BiometricConfig() {
                 </div>
             )}
             {showHistoryModal && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 backdrop-blur-sm p-4">
-                    <div className="bg-white rounded-2xl shadow-xl w-full max-w-2xl animate-in fade-in zoom-in duration-200 overflow-hidden max-h-[90vh] flex flex-col">
-                        <div className="p-6 border-b border-slate-100 flex justify-between items-center bg-slate-50">
+                <div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4 animate-in fade-in duration-300">
+                    <div className="bg-white rounded-3xl shadow-2xl w-full max-w-2xl animate-in zoom-in-95 duration-300 overflow-hidden border border-white/20 max-h-[90vh] flex flex-col">
+                        <div className="p-8 border-b border-slate-100 bg-slate-50/50 flex justify-between items-center">
                             <div>
-                                <h2 className="text-xl font-bold text-slate-800">Machine History</h2>
-                                <p className="text-xs text-slate-500 mt-0.5">{selectedMachine?.name} ({selectedMachine?.ip})</p>
+                                <h2 className="text-xl font-black text-slate-800 tracking-tight flex items-center gap-2">
+                                    <FiRefreshCw className="text-primary" /> Machine Info
+                                </h2>
+                                <p className="text-xs text-slate-500 font-bold uppercase tracking-widest mt-1.5 px-2 py-0.5 bg-white rounded border border-slate-200 inline-block">{selectedMachine?.name} &bull; {selectedMachine?.ip}</p>
                             </div>
-                            <button onClick={() => setShowHistoryModal(false)} className="text-slate-400 hover:text-slate-600">
-                                <FiPlus size={24} className="rotate-45" />
+                            <button onClick={() => setShowHistoryModal(false)} className="text-slate-400 hover:text-red-500 transition-colors">
+                                <FiXCircle size={24} />
                             </button>
                         </div>
 
-                        <div className="flex border-b border-slate-100 px-6 bg-slate-50">
-                            <button
-                                className={`px-4 py-3 text-xs font-bold uppercase tracking-widest transition-colors border-b-2 ${activeTab === 'logs' ? 'border-primary text-primary' : 'border-transparent text-slate-400 hover:text-slate-600'}`}
-                                onClick={() => { setActiveTab('logs'); fetchHistoryData(selectedMachine.id, 'logs'); }}
-                            >
-                                Sync History
-                            </button>
-                            <button
-                                className={`px-4 py-3 text-xs font-bold uppercase tracking-widest transition-colors border-b-2 ${activeTab === 'users' ? 'border-primary text-primary' : 'border-transparent text-slate-400 hover:text-slate-600'}`}
-                                onClick={() => { setActiveTab('users'); fetchHistoryData(selectedMachine.id, 'users'); }}
-                            >
-                                Users on Device
-                            </button>
+                        <div className="flex bg-slate-50/50 p-1 m-4 rounded-xl border border-slate-200 self-start">
+                            {[
+                                { id: 'logs', label: 'Sync History' },
+                                { id: 'users', label: 'Users on Device' }
+                            ].map(tab => (
+                                <button
+                                    key={tab.id}
+                                    onClick={() => { setActiveTab(tab.id); fetchHistoryData(selectedMachine.id, tab.id); }}
+                                    className={`px-6 py-2 rounded-lg text-[10px] font-black uppercase tracking-widest transition-all ${
+                                        activeTab === tab.id 
+                                        ? 'bg-white shadow-sm text-primary' 
+                                        : 'text-slate-400 hover:text-slate-600'
+                                    }`}
+                                >
+                                    {tab.label}
+                                </button>
+                            ))}
                         </div>
 
-                        <div className="flex-1 overflow-y-auto p-0">
+                        <div className="flex-1 overflow-y-auto px-6 pb-6">
                             {historyLoading ? (
                                 <div className="p-20 text-center">
                                     <div className="animate-spin text-primary mx-auto mb-4 tracking-normal"><FiRefreshCw size={32} /></div>
@@ -452,13 +467,13 @@ export default function BiometricConfig() {
                                         <p className="text-xs text-slate-400 mt-1">Manual sync or automated task will create logs here.</p>
                                     </div>
                                 ) : (
-                                    <div className="min-w-full inline-block align-middle">
-                                        <table className="min-w-full">
-                                            <thead className="bg-slate-50 border-b border-slate-100 sticky top-0">
+                                    <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden">
+                                        <table className="w-full text-left">
+                                            <thead className="bg-slate-50 border-b border-slate-200">
                                                 <tr>
-                                                    <th className="px-6 py-3 text-left text-xs font-bold text-slate-400 uppercase tracking-widest">Employee</th>
-                                                    <th className="px-6 py-3 text-left text-xs font-bold text-slate-400 uppercase tracking-widest">Time</th>
-                                                    <th className="px-6 py-3 text-left text-xs font-bold text-slate-400 uppercase tracking-widest">Status / Synced</th>
+                                                    <th className="px-6 py-4 text-[10px] font-black text-slate-400 uppercase tracking-widest">Employee</th>
+                                                    <th className="px-6 py-4 text-[10px] font-black text-slate-400 uppercase tracking-widest">Time</th>
+                                                    <th className="px-6 py-4 text-[10px] font-black text-slate-400 uppercase tracking-widest">Status / Synced</th>
                                                 </tr>
                                             </thead>
                                             <tbody className="divide-y divide-slate-100">
@@ -492,14 +507,14 @@ export default function BiometricConfig() {
                                         <p className="text-slate-500 font-medium">No users found on this machine.</p>
                                     </div>
                                 ) : (
-                                    <div className="min-w-full inline-block align-middle">
-                                        <table className="min-w-full">
-                                            <thead className="bg-slate-50 border-b border-slate-100 sticky top-0">
+                                    <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden">
+                                        <table className="w-full text-left">
+                                            <thead className="bg-slate-50 border-b border-slate-200">
                                                 <tr>
-                                                    <th className="px-6 py-3 text-left text-xs font-bold text-slate-400 uppercase tracking-widest">Machine User</th>
-                                                    <th className="px-6 py-3 text-left text-xs font-bold text-slate-400 uppercase tracking-widest">Device ID</th>
-                                                    <th className="px-6 py-3 text-left text-xs font-bold text-slate-400 uppercase tracking-widest">Emp Code</th>
-                                                    <th className="px-6 py-3 text-left text-xs font-bold text-slate-400 uppercase tracking-widest">Mapping Status</th>
+                                                    <th className="px-6 py-4 text-[10px] font-black text-slate-400 uppercase tracking-widest">Machine User</th>
+                                                    <th className="px-6 py-4 text-[10px] font-black text-slate-400 uppercase tracking-widest">Device ID</th>
+                                                    <th className="px-6 py-4 text-[10px] font-black text-slate-400 uppercase tracking-widest">Emp Code</th>
+                                                    <th className="px-6 py-4 text-[10px] font-black text-slate-400 uppercase tracking-widest">Mapping Status</th>
                                                 </tr>
                                             </thead>
                                             <tbody className="divide-y divide-slate-100">
@@ -532,8 +547,8 @@ export default function BiometricConfig() {
                             )}
                         </div>
 
-                        <div className="p-4 bg-slate-50 border-t border-slate-100 flex justify-end">
-                            <button className="btn btn-secondary px-6" onClick={() => setShowHistoryModal(false)}>Close</button>
+                        <div className="p-6 bg-slate-50/50 border-t border-slate-100 flex justify-end">
+                            <button className="h-11 px-8 rounded-xl font-black text-xs uppercase tracking-widest text-slate-500 hover:bg-slate-200 transition-all active:scale-95 border border-slate-200 bg-white" onClick={() => setShowHistoryModal(false)}>Close Window</button>
                         </div>
                     </div>
                 </div>

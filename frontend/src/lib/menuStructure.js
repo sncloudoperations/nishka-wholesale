@@ -117,7 +117,19 @@ export const MENU_STRUCTURE = [
     icon: FiUserGroup,
     subGroups: [
       {
-        name: 'Transactions', icon: FiActivity,
+        name: 'DASHBOARD', icon: FiGrid,
+        items: [
+          { name: 'HRMS Dashboard', icon: FiGrid, path: '/hrms' },
+        ]
+      },
+      {
+        name: 'PROFILE', icon: FiUser,
+        items: [
+          { name: 'My Profile', icon: FiUser, path: '/hrms/profile' },
+        ]
+      },
+      {
+        name: 'TRANSACTIONS', icon: FiActivity,
         items: [
           { name: 'Attendance', icon: FiCheckCircle, path: '/hrms/attendance' },
           { name: 'Leaves', icon: FiCalendar, path: '/hrms/leaves' },
@@ -126,7 +138,7 @@ export const MENU_STRUCTURE = [
         ]
       },
       {
-        name: 'Reports', icon: FiPieChart,
+        name: 'REPORTS', icon: FiPieChart,
         items: [
           { name: 'Attendance Sheet', icon: FiList, path: '/hrms/attendance-sheet' },
           { name: 'Bank Statement', icon: FiCreditCard, path: '/hrms/bank-statement' },
@@ -135,7 +147,7 @@ export const MENU_STRUCTURE = [
         ]
       },
       {
-        name: 'Master', icon: FiDatabase,
+        name: 'MASTER', icon: FiDatabase,
         items: [
           { name: 'Biometric Machines', icon: FiServer, path: '/hrms/biometric-config' },
           { name: 'Departments', icon: FiLayers, path: '/hrms/departments' },
@@ -145,10 +157,6 @@ export const MENU_STRUCTURE = [
           { name: 'Salary Advance', icon: FiDollarSign, path: '/hrms/salary-advance' },
         ]
       }
-    ],
-    items: [
-      { name: 'HRMS Dashboard', icon: FiGrid, path: '/hrms' },
-      { name: 'My Profile', icon: FiUser, path: '/hrms/profile' },
     ]
   },
   {

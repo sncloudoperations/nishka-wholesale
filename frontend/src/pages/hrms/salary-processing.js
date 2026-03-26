@@ -1,11 +1,13 @@
 import { useState, useEffect } from 'react';
 import api from '@/lib/api';
 import { toast } from 'react-toastify';
-import { FiPlus, FiCalendar, FiDollarSign, FiUsers, FiCheckCircle, FiLoader, FiTrash2, FiFileText } from 'react-icons/fi';
+import { FiPlus, FiCalendar, FiDollarSign, FiUsers, FiCheckCircle, FiLoader, FiTrash2, FiFileText, FiTrendingUp, FiArrowRight } from 'react-icons/fi';
 import ProfessionalModal from '@/components/ProfessionalModal';
 import SearchableSelect from '@/components/SearchableSelect';
+import { useTheme } from '@/context/ThemeContext';
 
 export default function SalaryProcessing() {
+    const { theme } = useTheme();
     const [users, setUsers] = useState([]);
     const [companyProfile, setCompanyProfile] = useState(null);
     const [processingMode, setProcessingMode] = useState('individual'); // 'individual' or 'bulk'
@@ -229,69 +231,80 @@ export default function SalaryProcessing() {
     const progressPercentage = bulkProgress.total > 0 ? (bulkProgress.current / bulkProgress.total) * 100 : 0;
 
     return (
-        <div className="p-6 max-w-7xl mx-auto">
-            <header className="mb-8">
-                <h1 className="text-2xl font-bold text-slate-800 flex items-center gap-2">
-                    <FiDollarSign className="text-primary" />
-                    Salary Processing
-                </h1>
-                <p className="text-slate-500 text-sm mt-1">Process employee salaries with custom date ranges</p>
-            </header>
+        <div className="w-full px-4 sm:px-6 py-6 font-sans space-y-6 animate-in fade-in duration-500">
+            <header className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
+                <div>
+                    <h1 className="text-2xl font-black text-slate-800 tracking-tight">Salary Processing</h1>
+                    <p className="text-slate-500 font-medium text-sm mt-0.5">Automated payroll generation and bulk processing</p>
+                </div>
 
-            {/* Processing Mode Selector */}
-            <div className="mb-6 flex bg-slate-100 p-1 rounded-xl gap-1 w-fit">
-                <button
-                    onClick={() => setProcessingMode('individual')}
-                    className={`px-6 py-2.5 rounded-lg text-sm font-bold transition-all ${processingMode === 'individual' ? 'bg-white shadow-sm text-primary' : 'text-slate-500 hover:text-slate-700'}`}
-                >
-                    Individual Processing
-                </button>
-                <button
-                    onClick={() => setProcessingMode('bulk')}
-                    className={`px-6 py-2.5 rounded-lg text-sm font-bold transition-all ${processingMode === 'bulk' ? 'bg-white shadow-sm text-primary' : 'text-slate-500 hover:text-slate-700'}`}
-                >
-                    Bulk Processing (All Employees)
-                </button>
-            </div>
+                <div className="flex bg-slate-100 p-1 rounded-2xl gap-1 shadow-inner border border-slate-200">
+                    <button
+                        onClick={() => setProcessingMode('individual')}
+                        className={`px-6 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all ${processingMode === 'individual' ? 'bg-white shadow-md text-primary' : 'text-slate-500 hover:text-slate-700'}`}
+                        style={processingMode === 'individual' ? { color: theme.primaryColor } : {}}
+                    >
+                        Individual
+                    </button>
+                    <button
+                        onClick={() => setProcessingMode('bulk')}
+                        className={`px-6 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all ${processingMode === 'bulk' ? 'bg-white shadow-md text-primary' : 'text-slate-500 hover:text-slate-700'}`}
+                        style={processingMode === 'bulk' ? { color: theme.primaryColor } : {}}
+                    >
+                        Bulk Batch
+                    </button>
+                </div>
+            </header>
 
             {/* Bulk Progress Bar */}
             {bulkProgress.processing && (
-                <div className="mb-6 bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
-                    <div className="flex items-center justify-between mb-3">
-                        <div className="flex items-center gap-2">
-                            <FiLoader className="text-primary animate-spin" size={20} />
-                            <span className="font-bold text-slate-800">Processing Salaries...</span>
+                <div className="bg-white rounded-[2rem] shadow-xl shadow-slate-200/50 border border-slate-200 p-8 animate-in slide-in-from-top-5 duration-500 overflow-hidden relative">
+                    <div className="absolute top-0 left-0 w-1 h-full bg-primary" style={{ backgroundColor: theme.primaryColor }}></div>
+                    <div className="flex items-center justify-between mb-4">
+                        <div className="flex items-center gap-3">
+                            <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center text-primary animate-pulse" style={{ color: theme.primaryColor, backgroundColor: `${theme.primaryColor}10` }}>
+                                <FiLoader className="animate-spin" size={20} />
+                            </div>
+                            <div>
+                                <h3 className="text-sm font-black text-slate-800 uppercase tracking-widest">Processing Payroll Batch</h3>
+                                <p className="text-xs text-slate-500 font-medium">Please do not refresh the page while batch is running</p>
+                            </div>
                         </div>
-                        <span className="text-sm font-medium text-slate-600">
-                            {bulkProgress.current} / {bulkProgress.total}
-                        </span>
+                        <div className="text-right">
+                            <span className="text-lg font-black text-slate-800">{bulkProgress.current}</span>
+                            <span className="text-slate-400 font-bold mx-1 text-sm">/</span>
+                            <span className="text-sm font-bold text-slate-400">{bulkProgress.total} records</span>
+                        </div>
                     </div>
-                    <div className="relative w-full h-3 bg-slate-100 rounded-full overflow-hidden">
+                    
+                    <div className="relative w-full h-4 bg-slate-100 rounded-full overflow-hidden border border-slate-200/50 shadow-inner">
                         <div
-                            className="absolute top-0 left-0 h-full bg-gradient-to-r from-primary to-primary-dark transition-all duration-300 ease-out rounded-full shadow-sm"
-                            style={{ width: `${progressPercentage}%` }}
+                            className="absolute top-0 left-0 h-full bg-gradient-to-r from-primary to-primary-dark transition-all duration-700 ease-out shadow-lg shadow-primary/20"
+                            style={{ width: `${progressPercentage}%`, backgroundColor: theme.primaryColor }}
                         >
-                            <div className="absolute inset-0 bg-white/20 animate-pulse"></div>
+                            <div className="absolute inset-0 bg-white/20 animate-[pulse_1.5s_infinite]"></div>
                         </div>
                     </div>
-                    <p className="text-xs text-slate-500 mt-2">Please wait while we process all employee salaries...</p>
                 </div>
             )}
 
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
                 {/* Process Salary Form */}
-                <div className="lg:col-span-1">
-                    <div className="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
-                        <div className="p-6 border-b border-slate-100 bg-slate-50/50">
-                            <h2 className="text-sm font-black text-slate-800 uppercase tracking-widest flex items-center gap-2">
-                                <FiPlus className="text-primary" />
-                                {processingMode === 'individual' ? 'Process Individual' : 'Process All Employees'}
+                <div className="lg:col-span-1 space-y-6">
+                    <div className="bg-white rounded-[2rem] shadow-xl shadow-slate-200/50 border border-slate-200 overflow-hidden">
+                        <div className="p-6 border-b border-slate-100 bg-slate-50/50 flex items-center justify-between">
+                            <h2 className="text-[10px] font-black text-slate-400 uppercase tracking-widest">
+                                Transaction Setup
                             </h2>
+                            <FiDollarSign className="text-slate-300" />
                         </div>
-                        <form onSubmit={processingMode === 'individual' ? handleProcessSalary : handleBulkProcess} className="p-6 space-y-5">
+                        
+                        <form onSubmit={processingMode === 'individual' ? handleProcessSalary : handleBulkProcess} className="p-6 space-y-6">
                             {processingMode === 'individual' && (
-                                <div>
-                                    <label className="block text-xs font-black text-slate-400 uppercase tracking-widest mb-2">Employee</label>
+                                <div className="space-y-2">
+                                    <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest flex items-center gap-2">
+                                        <FiUsers size={12} /> Target Employee
+                                    </label>
                                     <SearchableSelect
                                         options={users.map(u => ({
                                             value: u.id,
@@ -299,205 +312,241 @@ export default function SalaryProcessing() {
                                         }))}
                                         value={processingData.userId}
                                         onChange={val => setProcessingData({ ...processingData, userId: val })}
-                                        placeholder="Select Employee"
+                                        placeholder="Select Employee Profile"
+                                        className="premium-select"
                                     />
                                 </div>
                             )}
 
                             {processingMode === 'bulk' && (
-                                <div className="bg-blue-50 border border-blue-200 rounded-xl p-4">
-                                    <div className="flex items-start gap-3">
-                                        <FiUsers className="text-blue-600 mt-0.5 flex-shrink-0" size={20} />
-                                        <div>
-                                            <p className="text-sm font-bold text-blue-900">Bulk Processing</p>
-                                            <p className="text-xs text-blue-700 mt-1">
-                                                This will process salaries for all employees with configured basic salary ({users.filter(u => u.employeeProfile?.basicSalary > 0).length} employees)
-                                            </p>
-                                        </div>
+                                <div className="bg-primary/5 border border-primary/10 rounded-2xl p-5 relative overflow-hidden" 
+                                     style={{ borderColor: `${theme.primaryColor}20`, backgroundColor: `${theme.primaryColor}10` }}>
+                                    <div className="absolute top-0 right-0 p-4 opacity-10">
+                                        <FiTrendingUp size={48} />
                                     </div>
+                                    <h3 className="text-sm font-black text-slate-800 uppercase tracking-tight mb-2">Omnibus Batch Mode</h3>
+                                    <p className="text-xs text-slate-600 font-medium leading-relaxed">
+                                        This engine will sequentially process payroll for <span className="text-primary font-bold" style={{ color: theme.primaryColor }}>{users.filter(u => u.employeeProfile?.basicSalary > 0).length} employees</span> with active basic salary configurations.
+                                    </p>
                                 </div>
                             )}
 
                             <div className="grid grid-cols-2 gap-4">
-                                <div>
-                                    <label className="block text-xs font-black text-slate-400 uppercase tracking-widest mb-2">From Date</label>
+                                <div className="space-y-2">
+                                    <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest flex items-center gap-2">
+                                        <FiCalendar size={12} /> Start Date
+                                    </label>
                                     <input
                                         required
                                         type="date"
-                                        className="input w-full bg-slate-50 border-transparent focus:bg-white transition-all font-semibold"
+                                        className="w-full h-12 bg-slate-50 border-slate-200 rounded-xl px-4 text-sm font-bold text-slate-700 focus:ring-2 focus:ring-primary/20 focus:bg-white transition-all outline-none"
                                         value={processingData.fromDate}
                                         onChange={e => setProcessingData({ ...processingData, fromDate: e.target.value })}
+                                        style={{ '--tw-ring-color': theme.primaryColor }}
                                     />
                                 </div>
-                                <div>
-                                    <label className="block text-xs font-black text-slate-400 uppercase tracking-widest mb-2">To Date</label>
+                                <div className="space-y-2">
+                                    <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest flex items-center gap-2">
+                                        <FiArrowRight size={12} /> End Date
+                                    </label>
                                     <input
                                         required
                                         type="date"
-                                        className="input w-full bg-slate-50 border-transparent focus:bg-white transition-all font-semibold"
+                                        className="w-full h-12 bg-slate-50 border-slate-200 rounded-xl px-4 text-sm font-bold text-slate-700 focus:ring-2 focus:ring-primary/20 focus:bg-white transition-all outline-none"
                                         value={processingData.toDate}
                                         onChange={e => setProcessingData({ ...processingData, toDate: e.target.value })}
+                                        style={{ '--tw-ring-color': theme.primaryColor }}
                                     />
                                 </div>
                             </div>
 
-                            {/* Preview Section */}
+                             {/* Preview Section */}
                             {processingMode === 'individual' && preview && (
-                                <div className="bg-slate-50 rounded-2xl border border-slate-200 p-4 space-y-3 animate-in fade-in slide-in-from-top-2">
-                                    <div className="flex justify-between items-center pb-2 border-b border-slate-200">
-                                        <h3 className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Calculation Summary</h3>
-                                        <span className="text-[10px] font-bold text-primary bg-primary-light/10 px-2 py-0.5 rounded-full">Attendance Driven</span>
-                                    </div>
-
-                                    <div className="grid grid-cols-2 gap-3">
-                                        <div className="bg-white p-3 rounded-xl border border-slate-100 shadow-sm">
-                                            <p className="text-[10px] text-slate-400 font-bold uppercase mb-1">Total Days</p>
-                                            <p className="text-lg font-black text-slate-800">{preview.calculation.totalDays}</p>
-                                        </div>
-                                        <div className="bg-white p-3 rounded-xl border border-slate-100 shadow-sm">
-                                            <p className="text-[10px] text-primary font-bold uppercase mb-1">Payable Days</p>
-                                            <p className="text-lg font-black text-primary">{preview.calculation.payableDays}</p>
+                                <div className="bg-slate-50 rounded-3xl border-2 border-dashed border-slate-200 p-6 space-y-5 animate-in fade-in zoom-in-95 duration-500">
+                                    <div className="flex justify-between items-center bg-white px-4 py-2 rounded-2xl border border-slate-100 shadow-sm">
+                                        <h3 className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Real-time Calculation</h3>
+                                        <div className="flex items-center gap-2">
+                                            <span className="w-1.5 h-1.5 rounded-full animate-ping" style={{ backgroundColor: theme.primaryColor }}></span>
+                                            <span className="text-[10px] font-black uppercase text-primary tracking-widest" style={{ color: theme.primaryColor }}>Live Sync</span>
                                         </div>
                                     </div>
 
-                                    <div className="space-y-2 px-1">
+                                    <div className="grid grid-cols-2 gap-4">
+                                        <div className="bg-white p-4 rounded-2xl border border-slate-100 shadow-sm transition-transform hover:-translate-y-1">
+                                            <p className="text-[10px] text-slate-400 font-bold uppercase mb-1">Calendar Days</p>
+                                            <p className="text-2xl font-black text-slate-800 tracking-tight">{preview.calculation.totalDays}</p>
+                                        </div>
+                                        <div className="bg-white p-4 rounded-2xl border border-slate-100 shadow-sm transition-transform hover:-translate-y-1 group">
+                                            <div className="flex items-center justify-between">
+                                                <p className="text-[10px] font-bold uppercase mb-1 text-primary" style={{ color: theme.primaryColor }}>Payable</p>
+                                                <FiTrendingUp className="text-primary opacity-0 group-hover:opacity-100 transition-opacity" style={{ color: theme.primaryColor }} />
+                                            </div>
+                                            <p className="text-2xl font-black text-primary tracking-tight" style={{ color: theme.primaryColor }}>{preview.calculation.payableDays}</p>
+                                        </div>
+                                    </div>
+
+                                    <div className="space-y-4 px-1">
                                         <div className="flex justify-between text-xs font-bold text-slate-600">
-                                            <span>Monthly Basic</span>
-                                            <span>{companyProfile?.currencySymbol || '₹'}{parseFloat(preview.basicSalary).toLocaleString()}</span>
+                                            <span className="flex items-center gap-2 font-black uppercase tracking-widest text-[10px] text-slate-400">Basic Configuration</span>
+                                            <span className="font-black text-slate-800">{companyProfile?.currencySymbol || '₹'}{parseFloat(preview.basicSalary).toLocaleString()}</span>
                                         </div>
-                                        <div className="flex justify-between text-xs font-bold text-red-500">
-                                            <span className="flex items-center gap-1">
-                                                Deductions ({preview.calculation.totalDays - preview.calculation.payableDays} days)
-                                            </span>
-                                            <span>-{companyProfile?.currencySymbol || '₹'}{(parseFloat(preview.basicSalary) - parseFloat(preview.calculation.calculatedBasic)).toLocaleString()}</span>
+                                        <div className="flex justify-between text-xs font-black text-red-500 bg-red-50 py-2 px-3 rounded-xl border border-red-100">
+                                            <span className="uppercase tracking-widest text-[9px]">Attendance Docking ({preview.calculation.totalDays - preview.calculation.payableDays} Days)</span>
+                                            <span className="tracking-tighter">-{companyProfile?.currencySymbol || '₹'}{(parseFloat(preview.basicSalary) - parseFloat(preview.calculation.calculatedBasic)).toLocaleString()}</span>
                                         </div>
                                         {preview.pendingAdvances > 0 && (
-                                            <div className="flex justify-between text-xs font-bold text-amber-600 bg-amber-50 p-2 rounded-lg border border-amber-100 mt-2">
-                                                <span>Salary Advances</span>
-                                                <span>-{companyProfile?.currencySymbol || '₹'}{parseFloat(preview.pendingAdvances).toLocaleString()}</span>
+                                            <div className="flex justify-between text-xs font-black text-amber-600 bg-amber-50 p-3 rounded-xl border border-amber-100">
+                                                <span className="uppercase tracking-widest text-[9px]">Outstanding Advances</span>
+                                                <span className="tracking-tighter">-{companyProfile?.currencySymbol || '₹'}{parseFloat(preview.pendingAdvances).toLocaleString()}</span>
                                             </div>
                                         )}
-                                        <div className="border-t border-slate-200 pt-2 flex justify-between items-center">
-                                            <span className="text-xs font-black text-slate-800 uppercase tracking-wider">Est. Basic Pay</span>
-                                            <span className="text-lg font-black text-slate-900 leading-none">
-                                                {companyProfile?.currencySymbol || '₹'}{parseFloat(preview.calculation.calculatedBasic).toLocaleString()}
-                                            </span>
+                                        <div className="bg-slate-800 rounded-2xl p-5 text-white flex justify-between items-center shadow-lg shadow-slate-200">
+                                            <div>
+                                                <span className="block text-[9px] font-black uppercase tracking-[0.2em] text-slate-400 mb-0.5">Estimated Basic Pay</span>
+                                                <span className="text-2xl font-black tracking-tight">{companyProfile?.currencySymbol || '₹'}{parseFloat(preview.calculation.calculatedBasic).toLocaleString()}</span>
+                                            </div>
+                                            <FiChevronRight className="text-slate-500" />
                                         </div>
                                     </div>
                                 </div>
                             )}
 
                             {processingMode === 'individual' && loadingPreview && (
-                                <div className="p-8 text-center bg-slate-50 rounded-2xl border border-dashed border-slate-200">
-                                    <FiLoader className="mx-auto text-primary animate-spin mb-2" size={24} />
-                                    <p className="text-xs font-bold text-slate-400 uppercase tracking-widest">Calculating...</p>
+                                <div className="p-20 text-center bg-slate-50 rounded-[2.5rem] border-2 border-dashed border-slate-200 animate-pulse">
+                                    <div className="w-12 h-12 bg-white rounded-2xl shadow-sm flex items-center justify-center mx-auto mb-4 border border-slate-100">
+                                        <FiLoader className="text-primary animate-spin" size={24} style={{ color: theme.primaryColor }} />
+                                    </div>
+                                    <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest leading-relaxed">Cross-referencing<br/>Biometric Data...</p>
                                 </div>
                             )}
 
-                            <div>
-                                <label className="block text-xs font-black text-slate-400 uppercase tracking-widest mb-2">
-                                    Allowances ({companyProfile?.currencySymbol || '₹'})
-                                </label>
-                                <input
-                                    type="number"
-                                    step="0.01"
-                                    className="input w-full bg-slate-50 border-transparent focus:bg-white transition-all font-semibold"
-                                    value={processingData.allowances}
-                                    onChange={e => setProcessingData({ ...processingData, allowances: e.target.value })}
-                                />
-                            </div>
+                            <div className="space-y-4 pt-2">
+                                <div className="space-y-2">
+                                    <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest flex items-center gap-2">
+                                        <FiPlus size={12} className="text-emerald-500" /> Statutory Allowances
+                                    </label>
+                                    <input
+                                        type="number"
+                                        step="0.01"
+                                        className="w-full h-12 bg-slate-50 border-slate-200 rounded-xl px-4 text-sm font-bold text-slate-700 focus:ring-2 focus:ring-emerald-200 focus:bg-white transition-all outline-none"
+                                        value={processingData.allowances}
+                                        onChange={e => setProcessingData({ ...processingData, allowances: e.target.value })}
+                                        placeholder="0.00"
+                                    />
+                                </div>
 
-                            <div>
-                                <label className="block text-xs font-black text-slate-400 uppercase tracking-widest mb-2">
-                                    Deductions ({companyProfile?.currencySymbol || '₹'})
-                                </label>
-                                <input
-                                    type="number"
-                                    step="0.01"
-                                    className="input w-full bg-slate-50 border-transparent focus:bg-white transition-all font-semibold"
-                                    value={processingData.deductions}
-                                    onChange={e => setProcessingData({ ...processingData, deductions: e.target.value })}
-                                />
+                                <div className="space-y-2">
+                                    <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest flex items-center gap-2">
+                                        <FiPlus size={12} className="text-red-500 rotate-45" /> Additional Deductions
+                                    </label>
+                                    <input
+                                        type="number"
+                                        step="0.01"
+                                        className="w-full h-12 bg-slate-50 border-slate-200 rounded-xl px-4 text-sm font-bold text-slate-700 focus:ring-2 focus:ring-red-100 focus:bg-white transition-all outline-none"
+                                        value={processingData.deductions}
+                                        onChange={e => setProcessingData({ ...processingData, deductions: e.target.value })}
+                                        placeholder="0.00"
+                                    />
+                                </div>
                             </div>
 
                             <button
                                 type="submit"
                                 disabled={isSubmitting || bulkProgress.processing}
-                                className="w-full bg-slate-900 text-white py-4 rounded-2xl font-black text-xs uppercase tracking-widest hover:bg-black hover:shadow-xl hover:shadow-slate-200 transition-all active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed"
+                                className="w-full h-14 rounded-2xl font-black text-xs uppercase tracking-[0.2em] shadow-lg transition-all active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 group"
+                                style={{ 
+                                    backgroundColor: isSubmitting || bulkProgress.processing ? '#f1f5f9' : theme.primaryColor,
+                                    color: isSubmitting || bulkProgress.processing ? '#94a3b8' : 'white'
+                                }}
                             >
                                 {isSubmitting || bulkProgress.processing ? (
-                                    <span className="flex items-center justify-center gap-2">
-                                        <FiLoader className="animate-spin" />
-                                        Processing...
-                                    </span>
+                                    <>
+                                        <FiLoader className="animate-spin" size={18} />
+                                        Processing Workflow...
+                                    </>
                                 ) : (
-                                    processingMode === 'individual' ? 'Generate Payroll' : `Process All ${users.filter(u => u.employeeProfile?.basicSalary > 0).length} Employees`
+                                    <>
+                                        {processingMode === 'individual' ? 'Commit Payroll' : `Batch Process ${users.filter(u => u.employeeProfile?.basicSalary > 0).length} Files`}
+                                        <FiArrowRight className="group-hover:translate-x-1 transition-transform" />
+                                    </>
                                 )}
                             </button>
                         </form>
                     </div>
                 </div>
 
-                {/* Recent Processed & Stats */}
+                 {/* Recent Processed & Stats */}
                 <div className="lg:col-span-2 space-y-6">
-                    <div className="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
-                        <div className="p-6 border-b border-slate-100 bg-slate-50/50">
-                            <h2 className="text-sm font-black text-slate-800 uppercase tracking-widest">Recently Processed</h2>
+                    <div className="bg-white rounded-[2rem] shadow-xl shadow-slate-200/50 border border-slate-200 overflow-hidden">
+                        <div className="p-6 border-b border-slate-100 bg-slate-50/50 flex items-center justify-between">
+                            <h2 className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Transaction History</h2>
+                            <FiFileText className="text-slate-300" />
                         </div>
-                        <div className="p-6">
+                        <div className="p-4 sm:p-6">
                             {recentProcessed.length === 0 ? (
-                                <div className="text-center py-8 text-slate-400">
-                                    <FiCalendar className="mx-auto text-4xl mb-2" />
-                                    <p>No salaries processed yet</p>
+                                <div className="text-center py-20 bg-slate-50/50 rounded-[2rem] border-2 border-dashed border-slate-200">
+                                    <div className="w-16 h-16 bg-white rounded-2xl shadow-sm flex items-center justify-center mx-auto mb-4 border border-slate-100">
+                                        <FiCalendar className="text-slate-200" size={32} />
+                                    </div>
+                                    <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">No salaries recorded in this cycle</p>
                                 </div>
                             ) : (
-                                <div className="space-y-3">
+                                <div className="space-y-4">
                                     {recentProcessed.map(p => (
-                                        <div key={p.id} className="flex items-center justify-between p-4 bg-slate-50 rounded-xl border border-slate-100 hover:border-primary/30 transition-colors group">
-                                            <div className="flex items-center gap-3">
-                                                <div className="w-10 h-10 rounded-full bg-primary-light/10 flex items-center justify-center">
-                                                    <FiCheckCircle className="text-primary" />
+                                        <div key={p.id} className="flex flex-col sm:flex-row sm:items-center justify-between p-5 bg-white rounded-3xl border border-slate-100 hover:border-primary/20 hover:shadow-lg transition-all group relative overflow-hidden">
+                                            <div className="absolute top-0 left-0 w-1 h-full bg-slate-100 group-hover:bg-primary transition-colors" style={{ backgroundColor: p.status === 'GENERATED' ? '#f8fafc' : theme.primaryColor }}></div>
+                                            
+                                            <div className="flex items-center gap-4 mb-4 sm:mb-0">
+                                                <div className="w-12 h-12 rounded-2xl bg-slate-50 flex items-center justify-center text-slate-300 group-hover:bg-primary/10 group-hover:text-primary transition-all">
+                                                    <FiCheckCircle size={22} style={p.status !== 'GENERATED' ? { color: theme.primaryColor } : {}} />
                                                 </div>
                                                 <div>
-                                                    <div className="font-bold text-slate-800">{p.user?.name || 'Unknown'}</div>
-                                                    <div className="text-xs text-slate-500 uppercase font-bold tracking-tighter">
-                                                        {p.fromDate && p.toDate ? (
-                                                            `${new Date(p.fromDate).toLocaleDateString()} - ${new Date(p.toDate).toLocaleDateString()}`
-                                                        ) : (
-                                                            `${p.month} ${p.year}`
-                                                        )}
+                                                    <div className="font-black text-slate-800 uppercase tracking-tight">{p.user?.name || 'Unknown Staff'}</div>
+                                                    <div className="flex items-center gap-2 mt-1">
+                                                        <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Cycle:</span>
+                                                        <span className="text-[10px] font-bold text-slate-500 bg-slate-100 px-2 py-0.5 rounded-lg">
+                                                            {p.fromDate && p.toDate ? (
+                                                                `${new Date(p.fromDate).toLocaleDateString()} - ${new Date(p.toDate).toLocaleDateString()}`
+                                                            ) : (
+                                                                `${p.month} ${p.year}`
+                                                            )}
+                                                        </span>
                                                     </div>
                                                 </div>
                                             </div>
-                                            <div className="flex items-center gap-4">
+                                            
+                                            <div className="flex items-center gap-6 justify-between sm:justify-end">
                                                 <div className="text-right">
-                                                    <div className="font-bold text-primary">
-                                                        {companyProfile?.currencySymbol || '₹'}{parseFloat(p.netSalary).toFixed(2)}
+                                                    <div className="text-lg font-black text-slate-900 tracking-tight">
+                                                        {companyProfile?.currencySymbol || '₹'}{parseFloat(p.netSalary).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                                                     </div>
-                                                    <div className={`text-[10px] font-black uppercase tracking-widest ${p.status === 'GENERATED' ? 'text-amber-500' : 'text-primary'}`}>
+                                                    <div className={`text-[9px] font-black uppercase tracking-widest mt-0.5 px-2 py-0.5 rounded-lg inline-block ${p.status === 'GENERATED' ? 'bg-amber-50 text-amber-600 border border-amber-100' : 'bg-emerald-50 text-emerald-600 border border-emerald-100'}`}>
                                                         {p.status}
                                                     </div>
                                                 </div>
 
-                                                {/* Actions */}
-                                                <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
-                                                    {p.status === 'GENERATED' && (
+                                                <div className="flex items-center gap-2">
+                                                    {p.status === 'GENERATED' ? (
                                                         <>
                                                             <button
                                                                 onClick={() => handleApprovePayroll(p)}
-                                                                className="p-2 bg-primary-light/10 text-primary rounded-lg hover:bg-primary hover:text-white transition-all shadow-sm"
-                                                                title="Approve for Payment"
+                                                                className="w-10 h-10 flex items-center justify-center bg-slate-100 text-slate-400 rounded-xl hover:bg-emerald-500 hover:text-white transition-all shadow-sm hover:shadow-emerald-200"
+                                                                title="Verify & Finalize"
                                                             >
-                                                                <FiCheckCircle size={14} />
+                                                                <FiCheckCircle size={18} />
                                                             </button>
                                                             <button
                                                                 onClick={() => handleDeletePayroll(p)}
-                                                                className="p-2 bg-red-50 text-red-500 rounded-lg hover:bg-red-500 hover:text-white transition-all shadow-sm"
-                                                                title="Delete Payroll"
+                                                                className="w-10 h-10 flex items-center justify-center bg-slate-100 text-slate-400 rounded-xl hover:bg-red-500 hover:text-white transition-all shadow-sm hover:shadow-red-200"
+                                                                title="Delete Entry"
                                                             >
-                                                                <FiTrash2 size={14} />
+                                                                <FiTrash2 size={18} />
                                                             </button>
                                                         </>
+                                                    ) : (
+                                                        <div className="w-10 h-10 flex items-center justify-center bg-emerald-50 text-emerald-500 rounded-xl cursor-default" title="Verified & Locked">
+                                                            <FiCheckCircle size={18} />
+                                                        </div>
                                                     )}
                                                 </div>
                                             </div>

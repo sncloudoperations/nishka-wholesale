@@ -389,52 +389,55 @@ export default function Employees() {
     };
 
     return (
-        <div className="flex flex-col h-[calc(100vh-245px)] bg-slate-50 overflow-hidden rounded-lg shadow-sm border border-gray-200 p-4 sm:p-6">
-            <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-4 flex-shrink-0">
+        <div className="w-full px-4 sm:px-6 py-6 font-sans space-y-6 animate-in fade-in duration-500 text-slate-800">
+            <header className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
                 <div>
-                    <h1 className="text-2xl font-black text-slate-800 tracking-tight italic">Employee Master</h1>
-                    <p className="text-slate-500 text-sm mt-1 font-medium">Manage employee profiles, designations, departments and HR details</p>
+                    <h1 className="text-2xl font-black text-slate-800 tracking-tight flex items-center gap-2">
+                        <FiUsers className="text-primary" /> Employee Directory
+                    </h1>
+                    <p className="text-slate-500 font-medium text-sm mt-0.5">Manage employee profiles, designations and departments</p>
                 </div>
-                <div className="flex items-center gap-3 w-full md:w-auto">
+                <div className="flex items-center gap-3 w-full sm:w-auto">
                     <div className="flex bg-slate-100 p-1 rounded-xl border border-slate-200">
                         <button
                             onClick={() => setViewMode('card')}
-                            className={`p-2 rounded-lg transition-all ${viewMode === 'card' ? 'bg-white shadow-sm text-primary font-bold' : 'text-slate-400 hover:text-slate-600'}`}
-                            style={viewMode === 'card' ? { color: theme.primaryColor } : {}}
+                            className={`p-2 rounded-lg transition-all ${viewMode === 'card' ? 'bg-white shadow-sm text-primary' : 'text-slate-400 hover:text-slate-600'}`}
                         >
                             <FiGrid size={18} />
                         </button>
                         <button
                             onClick={() => setViewMode('list')}
-                            className={`p-2 rounded-lg transition-all ${viewMode === 'list' ? 'bg-white shadow-sm text-primary font-bold' : 'text-slate-400 hover:text-slate-600'}`}
-                            style={viewMode === 'list' ? { color: theme.primaryColor } : {}}
+                            className={`p-2 rounded-lg transition-all ${viewMode === 'list' ? 'bg-white shadow-sm text-primary' : 'text-slate-400 hover:text-slate-600'}`}
                         >
                             <FiList size={18} />
                         </button>
                     </div>
-                    <button className="btn text-white shadow-lg transition-transform active:scale-95 flex items-center gap-2 flex-1 md:flex-initial" style={{ backgroundColor: theme.primaryColor }} onClick={() => { resetForm(); setShowModal(true); }}>
-                        <FiPlus className="text-lg" /> Add Employee
+                    <button 
+                        className="h-11 px-6 bg-primary text-white rounded-xl font-black text-xs uppercase tracking-widest shadow-lg shadow-primary/20 transition-all active:scale-95 flex items-center gap-2 flex-1 sm:flex-initial"
+                        onClick={() => { resetForm(); setShowModal(true); }}
+                    >
+                        <FiPlus /> Add Employee
                     </button>
                 </div>
-            </div>
+            </header>
 
             {/* Main Content Area with Scroll */}
             <div className="flex-1 overflow-y-auto pr-2 custom-scrollbar space-y-6">
                 {/* Filter Bar */}
-                <div className="bg-white/60 backdrop-blur-md p-4 rounded-2xl border border-slate-100 shadow-sm flex flex-wrap items-center gap-4 sticky top-0 z-20">
-                    <div className="flex-1 min-w-[300px] relative">
-                        <FiSearch className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
-                        <input
-                            type="text"
-                            placeholder="Search by name, username or employee code..."
-                            className="w-full pl-10 pr-4 h-11 bg-white border border-slate-200 rounded-xl text-sm font-medium focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all shadow-sm"
-                            style={{ '--tw-ring-color': `${theme.primaryColor}20`, '--tw-border-opacity': '1' }}
-                            value={searchQuery}
-                            onChange={e => setSearchQuery(e.target.value)}
-                        />
-                    </div>
+            <div className="bg-white/60 backdrop-blur-md p-4 rounded-3xl border border-slate-200 shadow-sm flex flex-wrap items-center gap-4">
+                <div className="flex-1 min-w-[300px] relative">
+                    <FiSearch className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" />
+                    <input
+                        type="text"
+                        placeholder="Search by name, username or employee code..."
+                        className="w-full pl-12 pr-4 h-12 bg-white border border-slate-200 rounded-2xl text-sm font-bold focus:outline-none focus:ring-4 focus:ring-primary/10 transition-all placeholder:text-slate-400"
+                        value={searchQuery}
+                        onChange={e => setSearchQuery(e.target.value)}
+                    />
+                </div>
 
-                    <div className="w-64">
+                <div className="flex gap-4">
+                    <div className="w-48">
                         <SearchableSelect
                             options={[
                                 { label: 'All Roles', value: 'all' },
@@ -443,179 +446,146 @@ export default function Employees() {
                             ]}
                             value={filterRole}
                             onChange={(val) => setFilterRole(val)}
-                            placeholder="Search Role..."
-                            className="!h-11 shadow-sm"
+                            placeholder="Filter Role"
+                            className="!h-12 !rounded-2xl shadow-sm border-slate-200"
                             variant="standard"
                         />
                     </div>
 
-                    <div className="w-64">
+                    <div className="w-48">
                         <SearchableSelect
                             options={[
                                 { label: 'All Branches', value: 'all' },
-                                { label: 'Global (Head Office)', value: 'global' },
+                                { label: 'Global (HO)', value: 'global' },
                                 ...branches.map(b => ({ label: b.name, value: b.id }))
                             ]}
                             value={filterBranch}
                             onChange={(val) => setFilterBranch(val)}
-                            placeholder="Search Branch..."
-                            className="!h-11 shadow-sm"
+                            placeholder="Filter Branch"
+                            className="!h-12 !rounded-2xl shadow-sm border-slate-200"
                             variant="standard"
                         />
                     </div>
                 </div>
+            </div>
 
                 {viewMode === 'card' ? (
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-6">
                         {filteredUsers.map(user => {
-                            const branchName = branches.find(b => b.id === user.branchId)?.name || 'Global / Head Office';
-                            const designation = user.employeeProfile?.designation?.name;
-                            const department = user.employeeProfile?.department?.name;
-                            const biometricId = user.employeeProfile?.biometricId;
+                            const branchName = branches.find(b => b.id === user.branchId)?.name || 'Global (HO)';
                             const isExpanded = expandedCards.includes(user.id);
 
                             return (
-                                <div key={user.id} className="bg-white rounded-[1.5rem] shadow-md border border-slate-100 hover:shadow-xl transition-all duration-300 group relative flex flex-col h-fit overflow-hidden">
-                                    {/* Top Branding Stripe */}
-                                    <div className="h-16 w-full relative -z-0" style={{ backgroundColor: theme.primaryColor }}>
-                                        <div className="absolute inset-0 opacity-10 bg-[radial-gradient(circle_at_top_right,_var(--tw-gradient-stops))] from-white via-transparent to-transparent"></div>
-                                    </div>
-
-                                    {/* Status Indicators */}
-                                    <div className="absolute top-3 right-3 flex flex-col items-end gap-1.5 z-10">
-                                        <div className={`px-2 py-0.5 rounded-full text-[8px] font-black uppercase tracking-widest shadow-sm ${user.isActive ? 'bg-white/20 text-white backdrop-blur-md' : 'bg-slate-200 text-slate-500'}`}>
-                                            {user.isActive ? 'Active' : 'Inactive'}
-                                        </div>
-                                        <div className={`px-2 py-0.5 rounded-full text-[8px] font-black uppercase tracking-widest shadow-sm ${user.role === 'admin' ? 'bg-purple-500 text-white' : 'bg-blue-500 text-white'}`}>
-                                            {user.role}
+                                <div key={user.id} className="bg-white rounded-[2rem] shadow-sm border border-slate-200 hover:shadow-xl hover:-translate-y-1 transition-all duration-300 group flex flex-col overflow-hidden">
+                                    <div className="h-20 w-full relative" style={{ backgroundColor: `${theme.primaryColor}10` }}>
+                                        <div className="absolute top-4 right-4 flex gap-2">
+                                            <div className={`px-2.5 py-1 rounded-full text-[8px] font-black uppercase tracking-widest ${user.isActive ? 'bg-emerald-500 text-white shadow-lg shadow-emerald-200' : 'bg-slate-200 text-slate-500'}`}>
+                                                {user.isActive ? 'Active' : 'Inactive'}
+                                            </div>
+                                            <div className="px-2.5 py-1 rounded-full text-[8px] font-black uppercase tracking-widest bg-white/80 backdrop-blur-sm text-slate-500 shadow-sm border border-slate-100">
+                                                {user.role}
+                                            </div>
                                         </div>
                                     </div>
 
-                                    {/* Profile Section */}
-                                    <div className="relative z-10 flex flex-col items-center -mt-10 mb-4 px-4">
-                                        <div className="relative">
-                                            <div className="w-32 h-32 rounded-3xl border-[6px] border-white shadow-xl group-hover:scale-105 transition-all duration-500 overflow-hidden bg-slate-100 flex items-center justify-center ring-1 ring-slate-100 group-hover:rotate-3">
+                                    <div className="flex flex-col items-center -mt-10 px-6 pb-6">
+                                        <div className="relative group/avatar">
+                                            <div className="w-24 h-24 rounded-3xl border-4 border-white shadow-xl overflow-hidden bg-slate-100 flex items-center justify-center transition-transform group-hover/avatar:scale-105">
                                                 {user.profileImage ? (
-                                                    <img
-                                                        src={`${getServerUrl()}${user.profileImage}`}
-                                                        alt={user.name}
-                                                        className="w-full h-full object-cover"
-                                                    />
+                                                    <img src={`${getServerUrl()}${user.profileImage}`} alt={user.name} className="w-full h-full object-cover" />
                                                 ) : (
-                                                    <FiUser size={48} className="text-slate-300" />
+                                                    <FiUser size={40} className="text-slate-300" />
                                                 )}
                                             </div>
-                                            {biometricId && (
-                                                <div className="absolute bottom-0 right-0 w-8 h-8 bg-white rounded-full flex items-center justify-center shadow-lg border border-slate-100" title={`Biometric ID: ${biometricId}`}>
-                                                    <FiKey size={14} style={{ color: theme.primaryColor }} />
+                                            {user.employeeProfile?.biometricId && (
+                                                <div className="absolute -bottom-1 -right-1 w-8 h-8 bg-white rounded-full flex items-center justify-center shadow-lg border border-slate-100 text-primary">
+                                                    <FiKey size={14} />
                                                 </div>
                                             )}
                                         </div>
 
-                                        <div className="mt-3 text-center">
-                                            <h3 className="font-black text-slate-800 text-base tracking-tight leading-tight uppercase">{user.name || 'No Name'}</h3>
-                                            <div className="flex items-center justify-center gap-2 mt-1">
+                                        <div className="mt-4 text-center w-full">
+                                            <h3 className="text-lg font-black text-slate-800 tracking-tight leading-tight uppercase truncate">{user.name || 'Set Name'}</h3>
+                                            <div className="flex items-center justify-center gap-2 mt-1.5">
                                                 <span className="text-[10px] font-bold text-slate-400 font-mono">@{user.username}</span>
-                                                {user.employeeProfile?.employeeCode && (
-                                                    <>
-                                                        <div className="w-1 h-1 bg-slate-300 rounded-full"></div>
-                                                        <span className="text-[10px] font-black tracking-widest text-primary uppercase" style={{ color: theme.primaryColor }}>{user.employeeProfile.employeeCode}</span>
-                                                    </>
-                                                )}
-                                            </div>
-                                        </div>
-                                    </div>
-
-                                    {/* Info Grid */}
-                                    <div className="px-5 pb-5 space-y-2">
-                                        <div className="grid grid-cols-2 gap-2">
-                                            <div className="p-2 bg-slate-50 rounded-xl border border-slate-100 shadow-sm">
-                                                <p className="text-[8px] font-black text-slate-400 uppercase tracking-widest mb-0.5">Branch</p>
-                                                <p className="text-[10px] font-bold text-slate-700 truncate">{branchName}</p>
-                                            </div>
-                                            <div className="p-2 bg-slate-50 rounded-xl border border-slate-100 shadow-sm">
-                                                <p className="text-[8px] font-black text-slate-400 uppercase tracking-widest mb-0.5">Designation</p>
-                                                <p className="text-[10px] font-bold text-slate-700 truncate">{designation || '-'}</p>
+                                                <div className="w-1 h-1 bg-slate-200 rounded-full"></div>
+                                                <span className="text-[10px] font-black tracking-widest text-primary uppercase">{user.employeeProfile?.employeeCode || 'NO-CODE'}</span>
                                             </div>
                                         </div>
 
-                                        <div className="p-2 bg-slate-50 rounded-xl border border-slate-100 shadow-sm">
-                                            <p className="text-[8px] font-black text-slate-400 uppercase tracking-widest mb-0.5">Department</p>
-                                            <p className="text-[10px] font-bold text-slate-700 truncate">{department || '-'}</p>
-                                        </div>
-
-                                        {/* Expandable Section */}
-                                        {isExpanded && (
-                                            <div className="space-y-2 animate-in fade-in slide-in-from-top-2 duration-300">
-                                                <div className="flex items-center gap-3 p-2 bg-white rounded-xl border border-slate-100 shadow-sm">
-                                                    <div className="w-8 h-8 rounded-lg bg-slate-50 flex items-center justify-center text-slate-400">
-                                                        <FiFileText size={14} style={{ color: theme.primaryColor }} />
-                                                    </div>
-                                                    <div className="min-w-0">
-                                                        <p className="text-[8px] font-black text-slate-400 uppercase tracking-widest mb-0.5">Contact</p>
-                                                        <p className="text-[10px] font-bold text-slate-700 truncate">{user.employeeProfile?.email || 'No Email'}</p>
-                                                    </div>
+                                        <div className="mt-6 w-full space-y-3">
+                                            <div className="grid grid-cols-2 gap-3">
+                                                <div className="p-3 bg-slate-50 rounded-2xl border border-slate-100">
+                                                    <p className="text-[8px] font-black text-slate-400 uppercase tracking-widest mb-1">Designation</p>
+                                                    <p className="text-[10px] font-bold text-slate-700 truncate">{user.employeeProfile?.designation?.name || 'Not Set'}</p>
                                                 </div>
-                                                <div className="flex items-center gap-3 p-2 bg-white rounded-xl border border-slate-100 shadow-sm">
-                                                    <div className="w-8 h-8 rounded-lg bg-slate-50 flex items-center justify-center text-slate-400">
-                                                        <FiCalendar size={14} style={{ color: theme.primaryColor }} />
-                                                    </div>
-                                                    <div className="min-w-0">
-                                                        <p className="text-[8px] font-black text-slate-400 uppercase tracking-widest mb-0.5">Joined</p>
-                                                        <p className="text-[10px] font-bold text-slate-700 truncate">
-                                                            {user.employeeProfile?.joiningDate ? formatDate(user.employeeProfile.joiningDate) : '-'}
-                                                        </p>
-                                                    </div>
+                                                <div className="p-3 bg-slate-50 rounded-2xl border border-slate-100">
+                                                    <p className="text-[8px] font-black text-slate-400 uppercase tracking-widest mb-1">Department</p>
+                                                    <p className="text-[10px] font-bold text-slate-700 truncate">{user.employeeProfile?.department?.name || 'Not Set'}</p>
                                                 </div>
                                             </div>
-                                        )}
 
-                                        {/* Expand Toggle */}
-                                        <button
-                                            onClick={() => toggleCardExpand(user.id)}
-                                            className="w-full py-1.5 flex items-center justify-center gap-2 text-[10px] font-black uppercase tracking-widest text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-lg transition-all"
-                                        >
-                                            {isExpanded ? 'Show Less' : 'More Details'}
-                                            <FiChevronDown className={`transition-transform duration-300 ${isExpanded ? 'rotate-180' : ''}`} />
-                                        </button>
+                                            <div className="p-3 bg-slate-50 rounded-2xl border border-slate-100 flex items-center justify-between">
+                                                <div>
+                                                    <p className="text-[8px] font-black text-slate-400 uppercase tracking-widest mb-1">Branch Location</p>
+                                                    <p className="text-[10px] font-bold text-slate-700">{branchName}</p>
+                                                </div>
+                                                <FiMapPin className="text-slate-300" size={14} />
+                                            </div>
 
-                                        {/* Card Actions Footer */}
-                                        <div className="pt-3 border-t border-slate-100 flex items-center justify-between">
+                                            {isExpanded && (
+                                                <div className="space-y-3 pt-1 animate-in slide-in-from-top-2 duration-300">
+                                                    <div className="p-3 bg-white rounded-2xl border border-slate-100 shadow-sm flex items-center gap-3">
+                                                        <FiCalendar className="text-primary" size={14} />
+                                                        <div>
+                                                            <p className="text-[8px] font-black text-slate-400 uppercase tracking-widest">Joining Date</p>
+                                                            <p className="text-[10px] font-bold text-slate-700">{user.employeeProfile?.joiningDate ? formatDate(user.employeeProfile.joiningDate) : 'Not recorded'}</p>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            )}
+
+                                            <button
+                                                onClick={() => toggleCardExpand(user.id)}
+                                                className="w-full py-2 flex items-center justify-center gap-2 text-[9px] font-black uppercase tracking-widest text-slate-400 hover:text-slate-600 transition-colors"
+                                            >
+                                                {isExpanded ? 'View Less' : 'More Details'}
+                                                <FiChevronDown className={`transition-transform ${isExpanded ? 'rotate-180' : ''}`} />
+                                            </button>
+                                        </div>
+
+                                        <div className="mt-4 pt-4 border-t border-slate-100 w-full flex items-center justify-between">
                                             <div className="flex gap-2">
                                                 <button
-                                                    onClick={() => handlePushToDevice(user.id, user.name)}
-                                                    className={`w-9 h-9 rounded-xl flex items-center justify-center transition-all ${user.employeeProfile?.employeeCode
-                                                        ? "bg-slate-50 text-slate-400 hover:bg-emerald-500 hover:text-white shadow-sm"
-                                                        : "bg-slate-50 text-slate-200 cursor-not-allowed"
-                                                        }`}
-                                                    title="Push to Biometric"
-                                                    disabled={!user.employeeProfile?.employeeCode}
-                                                >
-                                                    <FiUpload size={16} />
-                                                </button>
-                                                <button
                                                     onClick={() => openEditModal(user)}
-                                                    className="w-9 h-9 rounded-xl bg-slate-50 text-slate-400 flex items-center justify-center hover:bg-white hover:shadow-md transition-all border border-transparent hover:border-slate-100"
+                                                    className="w-9 h-9 flex items-center justify-center rounded-xl bg-slate-50 text-slate-400 hover:bg-slate-100 hover:text-slate-800 transition-all active:scale-95"
+                                                    title="Edit Profile"
                                                 >
                                                     <FiEdit2 size={16} />
                                                 </button>
                                                 <button
+                                                    onClick={() => handlePushToDevice(user.id, user.name)}
+                                                    className="w-9 h-9 flex items-center justify-center rounded-xl bg-slate-50 text-slate-400 hover:bg-emerald-500 hover:text-white transition-all active:scale-95 disabled:opacity-30"
+                                                    disabled={!user.employeeProfile?.employeeCode}
+                                                    title="Sync Biometric"
+                                                >
+                                                    <FiUpload size={16} />
+                                                </button>
+                                                <button
                                                     onClick={() => setSelectedCardUser(user)}
-                                                    className="p-2 aspect-square rounded-xl bg-slate-50 text-slate-400 hover:text-white flex items-center justify-center transition-all border border-transparent hover:border-slate-100"
-                                                    style={{ '--hover-bg': theme.primaryColor }}
-                                                    onMouseEnter={e => e.currentTarget.style.backgroundColor = theme.primaryColor}
-                                                    onMouseLeave={e => e.currentTarget.style.backgroundColor = ''}
-                                                    title="Professional ID Card"
+                                                    className="w-9 h-9 flex items-center justify-center rounded-xl bg-slate-50 text-slate-400 hover:bg-primary hover:text-white transition-all active:scale-95"
+                                                    title="ID Card"
                                                 >
                                                     <FiExternalLink size={16} />
                                                 </button>
                                             </div>
                                             <button
                                                 onClick={() => handleToggleStatus(user)}
-                                                className={`px-4 py-2 rounded-xl text-[10px] font-black tracking-widest uppercase transition-all border ${user.isActive
-                                                    ? 'bg-red-50 text-red-500 border-red-100 hover:bg-red-500 hover:text-white'
-                                                    : 'bg-emerald-50 text-emerald-600 border-emerald-100 hover:bg-emerald-500 hover:text-white'
-                                                    }`}
+                                                className={`h-9 px-4 rounded-xl text-[9px] font-black uppercase tracking-widest transition-all active:scale-95 ${
+                                                    user.isActive 
+                                                        ? 'bg-red-50 text-red-500 hover:bg-red-500 hover:text-white border border-red-100' 
+                                                        : 'bg-emerald-50 text-emerald-600 hover:bg-emerald-500 hover:text-white border border-emerald-100'
+                                                }`}
                                             >
                                                 {user.isActive ? 'Suspend' : 'Resume'}
                                             </button>
@@ -626,142 +596,72 @@ export default function Employees() {
                         })}
                     </div>
                 ) : (
-                <div className="card border-0 shadow-lg overflow-hidden rounded-[2rem]">
-                    <div className="table-container">
-                        <table className="table-modern">
-                            <thead>
-                                <tr>
-                                    <th>Employee</th>
-                                    <th>EMP CODE</th>
-                                    <th>Branch</th>
-                                    <th>Role</th>
-                                    <th>Designation</th>
-                                    <th>Department</th>
-                                    <th>Email</th>
-                                    <th>Terminals</th>
-                                    <th>Joined Date</th>
-                                    <th>DOB</th>
-                                    <th>Wedding Date</th>
-                                    <th className="text-right">Actions</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {filteredUsers.map(user => (
-                                    <tr key={user.id}>
-                                        <td className="font-medium text-slate-700">
-                                            <div className="flex items-center gap-3">
-                                                <div className="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-500 overflow-hidden border border-slate-200">
-                                                    {user.profileImage ? (
-                                                        <img
-                                                            src={user.profileImage ? `${getServerUrl()}${user.profileImage}` : '/default-avatar.png'}
-                                                            alt={user.username}
-                                                            className="w-full h-full object-cover"
-                                                        />
-                                                    ) : (
-                                                        <FiUser />
-                                                    )}
-                                                </div>
-                                                <div>
-                                                    <div className="font-bold text-slate-800">{user.name || 'No Name'}</div>
-                                                    <div className="text-[10px] text-slate-400 font-mono tracking-tighter">@{user.username}</div>
-                                                </div>
-                                            </div>
-                                        </td>
-                                        <td>
-                                            <span className="font-mono text-xs font-bold text-slate-500 bg-slate-50 px-2 py-0.5 rounded border border-slate-100">
-                                                {user.employeeProfile?.employeeCode || '-'}
-                                            </span>
-                                        </td>
-                                        <td>
-                                            <span className="text-sm text-slate-600">
-                                                {branches.find(b => b.id === user.branchId)?.name || 'Global'}
-                                            </span>
-                                        </td>
-                                        <td>
-                                            <span className={`px-2 py-1 rounded text-xs font-medium uppercase ${user.role === 'admin' ? 'bg-purple-50 text-purple-600' : 'bg-slate-100 text-slate-600'}`}>
-                                                {user.role}
-                                            </span>
-                                        </td>
-                                        <td className="text-slate-600">
-                                            {user.employeeProfile?.designation?.name ? (
-                                                <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-50 text-blue-700 border border-blue-100">
-                                                    {user.employeeProfile.designation.name}
-                                                </span>
-                                            ) : (
-                                                <span className="text-slate-400 text-xs">-</span>
-                                            )}
-                                        </td>
-                                        <td className="text-slate-600">
-                                            {user.employeeProfile?.department?.name ? (
-                                                <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-purple-50 text-purple-700 border border-purple-100">
-                                                    {user.employeeProfile.department.name}
-                                                </span>
-                                            ) : (
-                                                <span className="text-slate-400 text-xs">-</span>
-                                            )}
-                                        </td>
-                                        <td className="text-slate-600">
-                                            {user.employeeProfile?.email ? (
-                                                <span className="text-xs">{user.employeeProfile.email}</span>
-                                            ) : (
-                                                <span className="text-slate-400 text-xs">-</span>
-                                            )}
-                                        </td>
-                                        <td>
-                                            <div className="flex flex-wrap gap-1">
-                                                {user.terminals && user.terminals.map(t => (
-                                                    <span key={t.id} className="px-2 py-0.5 bg-green-50 text-green-600 text-[10px] rounded border border-green-100 font-bold">{t.name}</span>
-                                                ))}
-                                                {(!user.terminals || user.terminals.length === 0) && <span className="text-slate-400 text-xs">-</span>}
-                                            </div>
-                                        </td>
-                                        <td className="text-slate-500">
-                                            {formatDate(user.employeeProfile?.joiningDate)}
-                                        </td>
-                                        <td className="text-slate-500">
-                                            {formatDate(user.employeeProfile?.dob)}
-                                        </td>
-                                        <td className="text-slate-500">
-                                            {formatDate(user.employeeProfile?.weddingDate)}
-                                        </td>
-                                        <td className="text-right">
-                                            <div className="flex justify-end gap-2">
-                                                <button
-                                                    onClick={() => handlePushToDevice(user.id, user.name)}
-                                                    className={`p-2 rounded-lg transition-colors ${user.employeeProfile?.employeeCode
-                                                        ? "text-emerald-500 hover:bg-emerald-50"
-                                                        : "text-slate-300 cursor-not-allowed"
-                                                        }`}
-                                                    title={user.employeeProfile?.employeeCode ? "Push to Biometric Machine" : "Employee Code Required"}
-                                                    disabled={!user.employeeProfile?.employeeCode}
-                                                >
-                                                    <FiUpload />
-                                                </button>
-                                                <button
-                                                    onClick={() => openEditModal(user)}
-                                                    className="p-2 text-slate-400 hover:bg-slate-50 rounded-lg transition-colors"
-                                                    onMouseEnter={e => e.currentTarget.style.color = theme.primaryColor}
-                                                    onMouseLeave={e => e.currentTarget.style.color = ''}
-                                                    title="Edit Employee"
-                                                >
-                                                    <FiEdit2 />
-                                                </button>
-                                                <button
-                                                    onClick={() => handleToggleStatus(user)}
-                                                    className={`p-2 rounded-lg transition-colors ${user.isActive ? 'text-slate-400 hover:text-red-500 hover:bg-red-50' : 'text-emerald-500 hover:bg-emerald-50'}`}
-                                                    title={user.isActive ? "Deactivate Employee" : "Activate Employee"}
-                                                >
-                                                    {user.isActive ? <FiTrash2 /> : <FiCheckCircle />}
-                                                </button>
-                                            </div>
-                                        </td>
+                    <div className="bg-white rounded-[2rem] shadow-sm border border-slate-200 overflow-hidden">
+                        <div className="overflow-x-auto">
+                            <table className="w-full text-left">
+                                <thead className="bg-slate-50 border-b border-slate-200 sticky top-0 z-10">
+                                    <tr>
+                                        <th className="px-6 py-4 text-[10px] font-black text-slate-400 uppercase tracking-widest">Employee</th>
+                                        <th className="px-6 py-4 text-[10px] font-black text-slate-400 uppercase tracking-widest">Code</th>
+                                        <th className="px-6 py-4 text-[10px] font-black text-slate-400 uppercase tracking-widest text-center">Status</th>
+                                        <th className="px-6 py-4 text-[10px] font-black text-slate-400 uppercase tracking-widest">Department / Role</th>
+                                        <th className="px-6 py-4 text-[10px] font-black text-slate-400 uppercase tracking-widest">Branch</th>
+                                        <th className="px-6 py-4 text-[10px] font-black text-slate-400 uppercase tracking-widest text-right">Actions</th>
                                     </tr>
-                                ))}
-                            </tbody>
-                        </table>
+                                </thead>
+                                <tbody className="divide-y divide-slate-100">
+                                    {filteredUsers.map(user => (
+                                        <tr key={user.id} className="hover:bg-slate-50/50 transition-colors group">
+                                            <td className="px-6 py-4">
+                                                <div className="flex items-center gap-3">
+                                                    <div className="w-10 h-10 rounded-xl bg-slate-100 flex items-center justify-center text-slate-300 overflow-hidden border border-slate-200 shrink-0">
+                                                        {user.profileImage ? (
+                                                            <img
+                                                                src={`${getServerUrl()}${user.profileImage}`}
+                                                                alt=""
+                                                                className="w-full h-full object-cover"
+                                                            />
+                                                        ) : (
+                                                            <FiUser size={18} />
+                                                        )}
+                                                    </div>
+                                                    <div className="min-w-0">
+                                                        <div className="text-sm font-black text-slate-800 truncate uppercase">{user.name || 'Set Name'}</div>
+                                                        <div className="text-[10px] text-slate-400 font-mono italic">@{user.username}</div>
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            <td className="px-6 py-4">
+                                                <span className="text-[10px] font-black tracking-widest text-slate-400 uppercase bg-slate-50 px-2 py-1 rounded border border-slate-200">{user.employeeProfile?.employeeCode || '—'}</span>
+                                            </td>
+                                            <td className="px-6 py-4 text-center">
+                                                <div className={`inline-flex px-2.5 py-1 rounded-full text-[9px] font-black uppercase tracking-widest ${user.isActive ? 'bg-emerald-50 text-emerald-600 border border-emerald-100' : 'bg-red-50 text-red-500 border border-red-100'}`}>
+                                                    {user.isActive ? 'Active' : 'Offline'}
+                                                </div>
+                                            </td>
+                                            <td className="px-6 py-4">
+                                                <div className="space-y-1">
+                                                    <div className="text-[10px] font-black text-slate-800 uppercase tracking-tight italic">{user.employeeProfile?.designation?.name || 'No Title'}</div>
+                                                    <div className="text-[9px] font-black text-primary uppercase tracking-widest bg-primary/5 px-2 py-0.5 rounded inline-block">{user.role}</div>
+                                                </div>
+                                            </td>
+                                            <td className="px-6 py-4">
+                                                <span className="text-xs font-bold text-slate-600">{branches.find(b => b.id === user.branchId)?.name || 'Global'}</span>
+                                            </td>
+                                            <td className="px-6 py-4 text-right">
+                                                <div className="flex justify-end items-center gap-1 opacity-0 group-hover:opacity-100 transition-all">
+                                                    <button onClick={() => openEditModal(user)} className="w-9 h-9 flex items-center justify-center rounded-xl hover:bg-white hover:shadow-md text-slate-400 hover:text-slate-800 transition-all"><FiEdit2 size={16} /></button>
+                                                    <button onClick={() => setSelectedCardUser(user)} className="w-9 h-9 flex items-center justify-center rounded-xl hover:bg-white hover:shadow-md text-slate-400 hover:text-primary transition-all"><FiExternalLink size={16} /></button>
+                                                    <button onClick={() => handleToggleStatus(user)} className={`w-9 h-9 flex items-center justify-center rounded-xl hover:bg-white hover:shadow-md transition-all ${user.isActive ? 'text-slate-400 hover:text-red-500' : 'text-emerald-500'}`}>{user.isActive ? <FiTrash2 size={16} /> : <FiCheckCircle size={16} />}</button>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </table>
+                        </div>
                     </div>
-                </div>
-            )}
+                )}
         </div>
 
         {showModal && (
@@ -783,19 +683,18 @@ export default function Employees() {
                                     {wizardSteps.map((step, index) => (
                                         <div key={step} className="flex flex-col items-center relative z-10 flex-1">
                                             <div
-                                                className={`w-10 h-10 rounded-full flex items-center justify-center border-2 transition-all duration-300 ${index <= currentStepIndex
-                                                    ? 'text-white shadow-lg'
+                                                className={`w-12 h-12 rounded-2xl flex items-center justify-center border-2 transition-all duration-300 ${index <= currentStepIndex
+                                                    ? 'text-white shadow-xl shadow-primary/20 scale-110'
                                                     : 'bg-white border-slate-200 text-slate-400'
                                                     }`}
                                                 style={index <= currentStepIndex ? { backgroundColor: theme.primaryColor, borderColor: theme.primaryColor } : {}}
                                             >
-                                                {index < currentStepIndex ? <FiCheckCircle size={20} /> : <span className="font-black text-sm">{index + 1}</span>}
+                                                {index < currentStepIndex ? <FiCheckCircle size={24} /> : <span className="font-black text-sm">{index + 1}</span>}
                                             </div>
                                             <span
-                                                className={`mt-2 text-[10px] font-black uppercase tracking-widest transition-colors ${index <= currentStepIndex ? '' : 'text-slate-400'}`}
-                                                style={index <= currentStepIndex ? { color: theme.primaryColor } : {}}
+                                                className={`mt-3 text-[9px] font-black uppercase tracking-widest transition-colors ${index <= currentStepIndex ? 'text-slate-800' : 'text-slate-400'}`}
                                             >
-                                                {step === 'access' ? 'Access' : step === 'salary' ? 'HRMS' : step}
+                                                {step === 'access' ? 'Security' : step === 'salary' ? 'HR / Pay' : step}
                                             </span>
                                         </div>
                                     ))}
@@ -898,9 +797,9 @@ export default function Employees() {
                                             />
                                         </div>
                                         <div className="md:col-span-2">
-                                            <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1.5">Residential Address</label>
+                                            <label className="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2">Residential Address</label>
                                             <textarea
-                                                className="input w-full bg-slate-50 border-slate-100 focus:bg-white transition-all font-normal py-2.5 text-sm min-h-[80px]"
+                                                className="w-full bg-slate-50 border border-slate-200 rounded-2xl focus:bg-white focus:ring-4 focus:ring-primary/10 transition-all font-bold p-4 text-sm min-h-[100px] outline-none"
                                                 placeholder="Enter full address"
                                                 value={formData.address}
                                                 onChange={e => setFormData({ ...formData, address: e.target.value })}
@@ -910,37 +809,37 @@ export default function Employees() {
 
                                     <div className="space-y-4">
                                         <div>
-                                            <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1.5">Assigned Branch</label>
+                                            <label className="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2">Assigned Branch</label>
                                             <SearchableSelect
-                                                options={[{ value: '', label: 'Global / No Branch' }, ...branches.map(b => ({ value: b.id, label: b.name }))]}
+                                                options={[{ value: '', label: 'Global / Head Office' }, ...branches.map(b => ({ value: b.id, label: b.name }))]}
                                                 value={formData.branchId}
                                                 onChange={val => setFormData({ ...formData, branchId: val })}
                                                 placeholder="Select Branch"
                                                 disabled={!isAdmin}
+                                                className="!h-12 !rounded-2xl border-slate-200"
                                             />
                                         </div>
                                         <div>
-                                            <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1.5">Incentive (%)</label>
+                                            <label className="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2">Incentive Commission (%)</label>
                                             <input
                                                 type="number"
                                                 max="100"
                                                 step="0.1"
-                                                className="input w-full bg-slate-50 border-slate-100 focus:bg-white transition-all font-normal py-2.5 text-sm"
-                                                placeholder="e.g. 5"
+                                                className="w-full bg-slate-50 border border-slate-200 rounded-2xl focus:bg-white focus:ring-4 focus:ring-primary/10 transition-all font-bold px-4 h-12 text-sm outline-none"
+                                                placeholder="0.0"
                                                 value={formData.incentivePercentage}
                                                 onChange={e => setFormData({ ...formData, incentivePercentage: e.target.value })}
                                             />
                                         </div>
                                         <div>
-                                            <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1.5">System Role</label>
-                                            <div className="flex gap-2">
+                                            <label className="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2">System Access Role</label>
+                                            <div className="flex gap-3">
                                                 {['staff', 'admin'].map(r => (
                                                     <button
                                                         key={r}
                                                         type="button"
                                                         onClick={() => setFormData({ ...formData, role: r })}
-                                                        className={`flex-1 py-2 px-3 rounded-lg border transition-all font-bold uppercase text-[9px] tracking-widest ${formData.role === r ? 'border-transparent' : 'border-slate-100 text-slate-400 hover:border-slate-200'}`}
-                                                        style={formData.role === r ? { backgroundColor: `${theme.primaryColor}15`, color: theme.primaryColor, borderColor: theme.primaryColor } : {}}
+                                                        className={`flex-1 h-12 rounded-2xl border-2 transition-all font-black uppercase text-[10px] tracking-widest ${formData.role === r ? 'bg-primary text-white border-primary shadow-lg shadow-primary/20 scale-[1.02]' : 'bg-white border-slate-100 text-slate-400 hover:border-slate-200'}`}
                                                     >
                                                         {r}
                                                     </button>
@@ -1392,11 +1291,11 @@ export default function Employees() {
                                 </div>
                             </div>
 
-                            <div className="p-6 border-t border-slate-100 bg-slate-50/30 flex items-center gap-3 mt-auto flex-shrink-0">
+                            <div className="p-8 border-t border-slate-100 bg-slate-50/50 flex items-center gap-4 mt-auto">
                                 <button
                                     type="button"
                                     onClick={() => { setShowModal(false); resetForm(); }}
-                                    className="px-6 py-3 rounded-xl font-bold text-xs uppercase tracking-wider text-slate-400 hover:bg-white hover:text-slate-600 transition-all border border-transparent hover:border-slate-200"
+                                    className="h-14 px-8 rounded-2xl font-black text-[11px] uppercase tracking-widest text-slate-400 hover:bg-white hover:text-slate-600 transition-all border border-transparent hover:border-slate-200"
                                 >
                                     Cancel
                                 </button>
@@ -1405,8 +1304,7 @@ export default function Employees() {
                                     <button
                                         type="button"
                                         onClick={handleBack}
-                                        className="px-6 py-3 border-2 rounded-xl font-black transition-all uppercase tracking-widest text-[11px] flex items-center gap-2"
-                                        style={{ borderColor: theme.primaryColor, color: theme.primaryColor }}
+                                        className="h-14 px-8 border-2 border-primary text-primary rounded-2xl font-black transition-all hover:bg-primary/5 uppercase tracking-widest text-[11px] flex items-center gap-2"
                                     >
                                         Back
                                     </button>
@@ -1415,18 +1313,16 @@ export default function Employees() {
                                     <button
                                         type="button"
                                         onClick={handleNext}
-                                        className="px-8 py-3 text-white rounded-xl font-black transition-all shadow-lg hover:-translate-y-0.5 active:scale-95 uppercase tracking-widest text-[11px] flex items-center gap-2"
-                                        style={{ backgroundColor: theme.primaryColor }}
+                                        className="h-14 px-10 bg-primary text-white rounded-2xl font-black transition-all shadow-xl shadow-primary/20 hover:-translate-y-0.5 active:scale-95 uppercase tracking-widest text-[11px] flex items-center gap-2"
                                     >
-                                        Next Step
+                                        Continue <FiChevronRight />
                                     </button>
                                 ) : (
                                     <button
                                         type="submit"
-                                        className="px-8 py-3 text-white font-bold rounded-xl shadow-lg hover:shadow-xl transition-all active:scale-95 flex items-center gap-2 text-xs uppercase tracking-wider"
-                                        style={{ backgroundColor: theme.primaryColor }}
+                                        className="h-14 px-10 bg-emerald-500 text-white font-black rounded-2xl shadow-xl shadow-emerald-200 hover:-translate-y-0.5 active:scale-95 flex items-center gap-2 text-[11px] uppercase tracking-widest transition-all"
                                     >
-                                        <FiCheckCircle size={16} /> {editingId ? 'Update Employee' : 'Create Account'}
+                                        <FiCheckCircle size={18} /> {editingId ? 'Update Profile' : 'Complete Setup'}
                                     </button>
                                 )}
                             </div>
