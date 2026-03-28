@@ -10,19 +10,34 @@ const StockService = {
      * Fetch synchronized stock balance for a branch.
      * Consolidates Barcoded Inventory minus Production/Melting adjustments.
      */
-    getBranchStockBalance: async (branchId) => {
+    getBranchStockBalance: async (branchId, categoryId, productId) => {
         const bId = branchId ? parseInt(branchId) : null;
         if (branchId && isNaN(bId)) throw new Error("Invalid Branch ID");
 
-        const whereCondition = bId ? { branchId: bId } : {};
-        const whereStatusCondition = bId ? { branchId: bId, status: 'Approved' } : { status: 'Approved' };
-        const whereNonBarcodedCondition = bId ? {
-            branchId: bId,
-            product: { hasBarcode: false },
-            quantity: { gt: 0 }
-        } : {
-            product: { hasBarcode: false },
-            quantity: { gt: 0 }
+        const whereParentCondition = {
+            ...(bId && { branchId: bId })
+        };
+
+        const whereStatusCondition = {
+            status: 'Approved',
+            ...whereParentCondition,
+            ...(categoryId && { product: { categoryId: parseInt(categoryId) } }),
+            ...(productId && { productId: parseInt(productId) })
+        };
+
+        const whereNonBarcodedCondition = {
+            quantity: { gt: 0 },
+            product: {
+                hasBarcode: false,
+                ...(categoryId && { categoryId: parseInt(categoryId) })
+            },
+            ...whereParentCondition,
+            ...(productId && { productId: parseInt(productId) })
+        };
+
+        const whereItemCondition = {
+            ...(categoryId && { product: { categoryId: parseInt(categoryId) } }),
+            ...(productId && { productId: parseInt(productId) })
         };
 
         // 1. Fetch Barcodes Status 'Approved' (In Stock)
@@ -55,17 +70,26 @@ const StockService = {
         const [issuesAgg, receiptsAgg, meltingAgg] = await Promise.all([
             prisma.productionIssueItem.groupBy({
                 by: ['productId', 'purity'],
-                where: { issue: { ...whereCondition, status: { not: 'CANCELLED' } } },
+                where: { 
+                    ...whereItemCondition,
+                    issue: { ...whereParentCondition, status: { not: 'CANCELLED' } } 
+                },
                 _sum: { weight: true }
             }),
             prisma.productionReceiptItem.groupBy({
                 by: ['productId', 'purity'],
-                where: { receipt: { ...whereCondition, status: { not: 'CANCELLED' } } },
+                where: { 
+                    ...whereItemCondition,
+                    receipt: { ...whereParentCondition, status: { not: 'CANCELLED' } } 
+                },
                 _sum: { weight: true }
             }),
             prisma.meltingVoucherItem.groupBy({
                 by: ['productId', 'purity'],
-                where: { melting: whereCondition },
+                where: { 
+                    ...whereItemCondition,
+                    melting: whereParentCondition 
+                },
                 _sum: { weight: true }
             })
         ]);
@@ -212,8 +236,9 @@ const StockService = {
         // For non-barcoded items (where barcodeId is null in SaleItem), we MUST subtract here.
         const pendingSaleItems = await prisma.saleItem.findMany({
             where: {
+                ...whereItemCondition,
                 sale: {
-                    ...whereCondition,
+                    ...whereParentCondition,
                     status: { in: ['DRAFT', 'ESTIMATE'] }
                 },
                 product: { hasBarcode: false } // Only non-barcoded products need manual deduction from bulk stock

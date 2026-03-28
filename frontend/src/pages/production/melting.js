@@ -241,16 +241,22 @@ export default function Melting() {
         }
     };
 
+    // Rebuilt to fix phantom JSX error
     return (
-        <div className="space-y-6">
-            <div className="bg-primary p-6 rounded-xl text-white flex justify-between items-center shadow-lg">
+        <div className="p-6 w-full mx-auto max-w-full min-h-screen" style={{ backgroundColor: 'var(--background)' }}>
+            <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-6">
                 <div>
-                    <h1 className="text-2xl font-bold text-white mb-0.5">Melting Voucher</h1>
-                    <p className="text-blue-100 text-sm opacity-90">Track gold melting process and wastage</p>
+                    <h1 className="text-2xl font-black tracking-tight" style={{ color: 'var(--text-primary)' }}>Melting Voucher</h1>
+                    <p className="text-sm font-medium" style={{ color: 'var(--text-secondary)' }}>Track gold melting process and wastage</p>
                 </div>
-                <button onClick={() => setShowModal(true)} className="flex items-center gap-2 bg-white text-primary hover:bg-blue-50 px-6 py-2.5 rounded-lg transition-all font-bold shadow-md transform hover:scale-105 active:scale-95">
-                    <FiPlus /> New Melting Entry
-                </button>
+                <div className="flex items-center gap-3">
+                    <button
+                        onClick={() => setShowModal(true)}
+                        className="flex items-center gap-2 bg-primary text-white hover:opacity-90 px-6 py-2.5 rounded-xl transition-all font-bold shadow-sm"
+                    >
+                        <FiPlus /> New Melting Entry
+                    </button>
+                </div>
             </div>
 
             {loading ? (
@@ -258,24 +264,32 @@ export default function Melting() {
                     <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary"></div>
                 </div>
             ) : vouchers.length === 0 ? (
-                <div className="bg-white p-20 text-center rounded-xl border border-dashed border-gray-200">
-                    <FiDroplet className="mx-auto text-4xl text-yellow-200 mb-4" />
-                    <p className="text-gray-400">Melting logs will appear here after creation</p>
+                <div className="py-32 rounded-[3.5rem] border-4 border-dashed text-center flex flex-col items-center justify-center animate-in fade-in zoom-in duration-700" style={{ borderColor: 'var(--border)', backgroundColor: 'var(--surface)' }}>
+                    <div className="w-24 h-24 rounded-full bg-yellow-50 flex items-center justify-center mb-6 shadow-sm border border-yellow-100">
+                        <FiDroplet className="text-4xl text-yellow-400" />
+                    </div>
+                    <h3 className="text-xl font-black italic tracking-tight" style={{ color: 'var(--text-primary)' }}>No Melting Logs Found</h3>
+                    <p className="text-sm font-bold mt-2 opacity-60" style={{ color: 'var(--text-secondary)' }}>Melting logs will appear here after creation</p>
+                    <button
+                        onClick={() => setShowModal(true)}
+                        className="mt-8 px-8 py-3 bg-primary text-white rounded-2xl font-bold shadow-lg shadow-primary/20 hover:scale-105 active:scale-95 transition-all"
+                    >
+                        Start First Melting Entry
+                    </button>
                 </div>
             ) : (
-                <div className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
-                    <div className="overflow-x-auto">
-                        <table className="w-full text-left">
-                            <thead className="bg-gray-50 border-b border-gray-100 text-xs font-bold text-gray-500 uppercase tracking-wider">
+                <div className="rounded-[2rem] border shadow-xl overflow-hidden mb-8" style={{ backgroundColor: 'var(--surface)', borderColor: 'var(--border)' }}>
+                    <div className="overflow-x-auto text-[13px]">
+                        <table className="w-full text-left border-collapse">
+                            <thead className="border-b" style={{ backgroundColor: 'var(--background)', borderColor: 'var(--border)' }}>
                                 <tr>
-                                    <th className="px-6 py-4">Voucher</th>
-                                    <th className="px-6 py-4">Date</th>
-                                    <th className="px-6 py-4">Worker / Branch</th>
-                                    <th className="px-6 py-4 text-right">Input (g)</th>
-                                    <th className="px-6 py-4 text-right">Output (g)</th>
-                                    <th className="px-6 py-4 text-right">Wastage (g)</th>
-                                    <th className="px-6 py-4">Remarks</th>
-                                    <th className="px-6 py-4 text-center">Actions</th>
+                                    <th className="px-6 py-4 text-[11px] font-black uppercase tracking-widest" style={{ color: 'var(--text-secondary)' }}>Voucher ID</th>
+                                    <th className="px-6 py-4 text-[11px] font-black uppercase tracking-widest" style={{ color: 'var(--text-secondary)' }}>Date</th>
+                                    <th className="px-6 py-4 text-[11px] font-black uppercase tracking-widest" style={{ color: 'var(--text-secondary)' }}>Branch</th>
+                                    <th className="px-6 py-4 text-[11px] font-black uppercase tracking-widest text-right" style={{ color: 'var(--text-secondary)' }}>Total Weight</th>
+                                    <th className="px-6 py-4 text-[11px] font-black uppercase tracking-widest text-right" style={{ color: 'var(--text-secondary)' }}>Final Weight</th>
+                                    <th className="px-6 py-4 text-[11px] font-black uppercase tracking-widest text-center" style={{ color: 'var(--text-secondary)' }}>Status</th>
+                                    <th className="px-6 py-4 text-[11px] font-black uppercase tracking-widest text-center" style={{ color: 'var(--text-secondary)' }}>Actions</th>
                                 </tr>
                             </thead>
                             <tbody className="divide-y divide-gray-50">
@@ -329,197 +343,206 @@ export default function Melting() {
             )}
 
             {showModal && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4 overflow-y-auto">
-                    <div className="bg-white rounded-2xl shadow-2xl w-full max-w-2xl my-8 overflow-hidden">
-                        <div className="bg-[#1e293b] p-4 flex justify-between items-center text-white border-b border-white/10">
-                            <h2 className="text-xl font-bold flex items-center gap-3 text-white">
-                                <FiActivity className="text-blue-400" />
-                                {editingId ? 'Edit Melting Voucher' : 'Gold Melting Process'}
-                            </h2>
-                            <button
-                                onClick={() => { setShowModal(false); setEditingId(null); }}
-                                className="text-white hover:bg-white/10 p-2 rounded-full transition-colors"
-                            >
-                                <FiPlus className="rotate-45" size={24} />
-                            </button>
-                        </div>
+                <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm">
+                    <div className="bg-white rounded-2xl shadow-xl w-full max-w-4xl max-h-[90vh] overflow-hidden border flex flex-col animate-in fade-in zoom-in duration-200" style={{ backgroundColor: 'var(--surface)', borderColor: 'var(--border)' }}>
+                        <form onSubmit={handleSubmit} className="flex flex-col h-full">
+                            <div className="px-6 py-4 border-b flex justify-between items-center" style={{ borderColor: 'var(--border)' }}>
+                                <div>
+                                    <h2 className="text-xl font-black tracking-tight" style={{ color: 'var(--text-primary)' }}>
+                                        {editingId ? 'Edit Melting Voucher' : 'New Melting Voucher'}
+                                    </h2>
+                                    <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">
+                                        {formData.voucherNumber}
+                                    </p>
+                                </div>
+                                <button
+                                    type="button"
+                                    onClick={() => { setShowModal(false); setEditingId(null); }}
+                                    className="p-2 hover:bg-slate-100 rounded-full transition-colors"
+                                >
+                                    <FiPlus className="rotate-45" size={24} style={{ color: 'var(--text-secondary)' }} />
+                                </button>
+                            </div>
 
-                        <form onSubmit={handleSubmit} className="p-6 space-y-4">
-                            <div className="grid grid-cols-2 gap-4">
-                                <div className="space-y-1">
-                                    <label className="text-xs font-bold text-gray-500 uppercase">Voucher No</label>
-                                    <input readOnly className="w-full px-3 py-2 bg-gray-50 border rounded-lg outline-none" value={formData.voucherNumber} />
-                                </div>
-                                <div className="space-y-1">
-                                    <label className="text-xs font-bold text-gray-500 uppercase">Worker</label>
-                                    <select required className="w-full px-3 py-2 border rounded-lg outline-none font-bold" value={formData.workerId} onChange={e => setFormData({ ...formData, workerId: e.target.value })}>
-                                        <option value="">Select Worker</option>
-                                        {workers.map(w => <option key={w.id} value={w.id}>{w.name}</option>)}
-                                    </select>
-                                </div>
-                                {user?.role === 'admin' && (
+                            <div className="p-6 overflow-y-auto custom-scrollbar flex-1 whitespace-normal">
+                                <div className="grid grid-cols-2 gap-4 mb-4">
                                     <div className="space-y-1">
-                                        <label className="text-xs font-bold text-gray-500 uppercase text-primary">Target Branch</label>
-                                        <select required className="w-full px-3 py-2 border border-primary/30 rounded-lg outline-none" value={formData.branchId} onChange={e => setFormData({ ...formData, branchId: e.target.value })}>
-                                            <option value="">Select Branch</option>
-                                            {branches.map(b => <option key={b.id} value={b.id}>{b.name}</option>)}
+                                        <label className="text-xs font-bold text-gray-500 uppercase">Voucher No</label>
+                                        <input readOnly className="w-full px-3 py-2 bg-gray-50 border rounded-lg outline-none" value={formData.voucherNumber} />
+                                    </div>
+                                    <div className="space-y-1">
+                                        <label className="text-xs font-bold text-gray-500 uppercase font-bold">Voucher Date</label>
+                                        <input type="date" required className="w-full px-3 py-2 border rounded-lg outline-none focus:ring-1 focus:ring-primary h-[38px]" value={formData.date} onChange={e => setFormData({ ...formData, date: e.target.value })} />
+                                    </div>
+                                    <div className="space-y-1">
+                                        <label className="text-xs font-bold text-gray-500 uppercase">Worker</label>
+                                        <select required className="w-full px-3 py-2 border rounded-lg outline-none font-bold h-[38px]" value={formData.workerId} onChange={e => setFormData({ ...formData, workerId: e.target.value })}>
+                                            <option value="">Select Worker</option>
+                                            {workers.map(w => <option key={w.id} value={w.id}>{w.name}</option>)}
                                         </select>
                                     </div>
-                                )}
-                            </div>
-
-                            {/* Items Grid for Stock Selection */}
-                            <div className="space-y-4 border-t pt-4">
-                                <div className="flex justify-between items-center">
-                                    <label className="text-xs font-bold text-gray-500 uppercase tracking-wider">Input Stock Items</label>
-                                    <button type="button" onClick={addItem} className="text-primary hover:text-primary/70 flex items-center gap-1 text-xs font-bold underline">
-                                        <FiPlus strokeWidth={3} /> Add Item
-                                    </button>
+                                    {user?.role === 'admin' && (
+                                        <div className="space-y-1">
+                                            <label className="text-xs font-bold text-gray-500 uppercase text-primary">Target Branch</label>
+                                            <select required className="w-full px-3 py-2 border border-primary/30 rounded-lg outline-none h-[38px]" value={formData.branchId} onChange={e => setFormData({ ...formData, branchId: e.target.value })}>
+                                                <option value="">Select Branch</option>
+                                                {branches.map(b => <option key={b.id} value={b.id}>{b.name}</option>)}
+                                            </select>
+                                        </div>
+                                    )}
                                 </div>
-                                <div className="border rounded-xl overflow-hidden shadow-sm">
-                                    <table className="w-full text-left text-sm">
-                                        <thead className="bg-slate-50 border-b border-slate-100 text-[10px] font-bold text-slate-500 uppercase">
-                                            <tr>
-                                                <th className="px-3 py-2">Stock Item (Purity)</th>
-                                                <th className="px-3 py-2 text-right">Weight (g)</th>
-                                                <th className="px-3 py-2 text-right">Pure Wt</th>
-                                                <th className="px-3 py-2 text-center text-red-500"><FiTrash2 size={12} className="mx-auto" /></th>
-                                            </tr>
-                                        </thead>
-                                        <tbody className="divide-y divide-slate-50 font-bold">
-                                            {formData.items.map((item, idx) => {
-                                                const productTotals = bulkStock.metals.reduce((acc, m) => {
-                                                    acc[m.id] = (acc[m.id] || 0) + Number(m.availableWeight);
-                                                    return acc;
-                                                }, {});
 
-                                                const metalOptions = bulkStock.metals.map(m => ({
-                                                    label: `${m.name} (${m.purity} - ${Number(m.availableWeight).toFixed(3)}g)`,
-                                                    value: `${m.id}-${m.purity}`,
-                                                    productId: m.id,
-                                                    purity: m.purity,
-                                                    groupName: `${m.name} (Total: ${productTotals[m.id].toFixed(3)}g)`
-                                                }));
+                                {/* Items Grid for Stock Selection */}
+                                <div className="space-y-4 border-t pt-4">
+                                    <div className="flex justify-between items-center">
+                                        <label className="text-xs font-bold text-gray-500 uppercase tracking-wider">Input Stock Items</label>
+                                        <button type="button" onClick={addItem} className="text-primary hover:text-primary/70 flex items-center gap-1 text-xs font-bold underline">
+                                            <FiPlus strokeWidth={3} /> Add Item
+                                        </button>
+                                    </div>
+                                    <div className="border rounded-xl overflow-hidden shadow-sm">
+                                        <table className="w-full text-left text-sm">
+                                            <thead className="bg-slate-50 border-b border-slate-100 text-[10px] font-bold text-slate-500 uppercase">
+                                                <tr>
+                                                    <th className="px-3 py-2">Stock Item (Purity)</th>
+                                                    <th className="px-3 py-2 text-right">Weight (g)</th>
+                                                    <th className="px-3 py-2 text-right">Pure Wt</th>
+                                                    <th className="px-3 py-2 text-center text-red-500"><FiTrash2 size={12} className="mx-auto" /></th>
+                                                </tr>
+                                            </thead>
+                                            <tbody className="divide-y divide-slate-50 font-bold">
+                                                {formData.items.map((item, idx) => {
+                                                    const productTotals = bulkStock.metals.reduce((acc, m) => {
+                                                        acc[m.id] = (acc[m.id] || 0) + Number(m.availableWeight);
+                                                        return acc;
+                                                    }, {});
 
-                                                return (
-                                                    <tr key={idx} className="hover:bg-slate-50/50">
-                                                        <td className="px-2 py-2 min-w-[200px]">
-                                                            <SearchableSelect
-                                                                options={metalOptions}
-                                                                value={item.productId ? `${item.productId}-${item.purity}` : ''}
-                                                                onChange={(val, opt) => {
-                                                                    if (opt) {
-                                                                        updateItem(idx, { productId: opt.productId, purity: opt.purity });
-                                                                    }
-                                                                }}
-                                                                placeholder="Select Stock..."
-                                                                variant="grid"
-                                                            />
-                                                        </td>
-                                                        <td className="px-2 py-2">
-                                                            <input
-                                                                required
-                                                                type="number"
-                                                                step="0.001"
-                                                                className="w-full text-right bg-transparent outline-none"
-                                                                value={item.weight}
-                                                                onChange={e => updateItem(idx, { weight: e.target.value })}
-                                                                placeholder="0.000"
-                                                            />
-                                                        </td>
-                                                        <td className="px-2 py-2 text-right font-mono text-xs text-slate-400">
-                                                            {item.pureWeight}
-                                                        </td>
-                                                        <td className="px-2 py-2 text-center">
-                                                            <button type="button" onClick={() => removeItem(idx)} className="text-red-400 hover:text-red-600 transition-colors">
-                                                                <FiTrash2 size={14} />
-                                                            </button>
-                                                        </td>
-                                                    </tr>
-                                                );
-                                            })}
-                                        </tbody>
-                                        <tfoot className="bg-slate-50/50 border-t border-slate-100 font-bold">
-                                            <tr>
-                                                <td className="px-3 py-2 text-xs uppercase text-slate-500">Totals</td>
-                                                <td className="px-3 py-2 text-right text-primary">{formData.inputWeight}g</td>
-                                                <td className="px-3 py-2 text-right text-slate-500">{formData.items.reduce((sum, i) => sum + parseFloat(i.pureWeight || 0), 0).toFixed(3)}</td>
-                                                <td></td>
-                                            </tr>
-                                        </tfoot>
-                                    </table>
-                                </div>
-                            </div>
+                                                    const metalOptions = bulkStock.metals.map(m => ({
+                                                        label: `${m.name} (${m.purity} - ${Number(m.availableWeight).toFixed(3)}g)`,
+                                                        value: `${m.id}-${m.purity}`,
+                                                        productId: m.id,
+                                                        purity: m.purity,
+                                                        groupName: `${m.name} (Total: ${productTotals[m.id].toFixed(3)}g)`
+                                                    }));
 
-                            {/* Touch-wise Summary */}
-                            {formData.items.filter(item => item.weight).length > 0 && (
-                                <div className="p-4 bg-slate-50 border border-slate-200 rounded-xl">
-                                    <h4 className="text-xs font-bold text-slate-500 uppercase mb-3 flex items-center gap-2"><FiBox /> Touch-wise Input Summary</h4>
-                                    <div className="flex gap-4 flex-wrap">
-                                        {Object.entries(
-                                            formData.items
-                                                .filter(item => item.weight)
-                                                .reduce((acc, item) => {
-                                                    const purity = item.purity || 'Unknown Purity';
-                                                    if (!acc[purity]) acc[purity] = { grossWeight: 0, pureWeight: 0 };
-                                                    acc[purity].grossWeight += parseFloat(item.weight || 0);
-                                                    acc[purity].pureWeight += parseFloat(item.pureWeight || 0);
-                                                    return acc;
-                                                }, {})
-                                        ).map(([purity, totals]) => (
-                                            <div key={purity} className="bg-white px-4 py-3 rounded-lg shadow-sm border border-slate-200 flex gap-5 items-center">
-                                                <div className="flex flex-col">
-                                                    <span className="text-[10px] text-slate-400 font-bold uppercase tracking-wider">Touch</span>
-                                                    <span className="text-base font-black text-slate-800">{purity}</span>
-                                                </div>
-                                                <div className="flex flex-col pl-4 border-l-2 border-slate-100">
-                                                    <span className="text-[10px] text-slate-400 font-bold uppercase tracking-wider">Input Wt</span>
-                                                    <span className="text-sm font-bold text-slate-700">{totals.grossWeight.toFixed(3)} g</span>
-                                                </div>
-                                                <div className="flex flex-col pl-4 border-l-2 border-slate-100 bg-emerald-50/50 p-1 -m-1 rounded">
-                                                    <span className="text-[10px] text-emerald-600 font-bold uppercase tracking-wider">Input Pure Wt</span>
-                                                    <span className="text-sm font-black text-emerald-700">{totals.pureWeight.toFixed(3)} g</span>
-                                                </div>
-                                            </div>
-                                        ))}
+                                                    return (
+                                                        <tr key={idx} className="hover:bg-slate-50/50">
+                                                            <td className="px-2 py-2 min-w-[200px]">
+                                                                <SearchableSelect
+                                                                    options={metalOptions}
+                                                                    value={item.productId ? `${item.productId}-${item.purity}` : ''}
+                                                                    onChange={(val, opt) => {
+                                                                        if (opt) {
+                                                                            updateItem(idx, { productId: opt.productId, purity: opt.purity });
+                                                                        }
+                                                                    }}
+                                                                    placeholder="Select Stock..."
+                                                                    variant="grid"
+                                                                />
+                                                            </td>
+                                                            <td className="px-2 py-2">
+                                                                <input
+                                                                    required
+                                                                    type="number"
+                                                                    step="0.001"
+                                                                    className="w-full text-right bg-transparent outline-none"
+                                                                    value={item.weight}
+                                                                    onChange={e => updateItem(idx, { weight: e.target.value })}
+                                                                    placeholder="0.000"
+                                                                />
+                                                            </td>
+                                                            <td className="px-2 py-2 text-right font-mono text-xs text-slate-400">
+                                                                {item.pureWeight}
+                                                            </td>
+                                                            <td className="px-2 py-2 text-center">
+                                                                <button type="button" onClick={() => removeItem(idx)} className="text-red-400 hover:text-red-600 transition-colors">
+                                                                    <FiTrash2 size={14} />
+                                                                </button>
+                                                            </td>
+                                                        </tr>
+                                                    );
+                                                })}
+                                            </tbody>
+                                            <tfoot className="bg-slate-50/50 border-t border-slate-100 font-bold">
+                                                <tr>
+                                                    <td className="px-3 py-2 text-xs uppercase text-slate-500">Totals</td>
+                                                    <td className="px-3 py-2 text-right text-primary">{formData.inputWeight}g</td>
+                                                    <td className="px-3 py-2 text-right text-slate-500">{formData.items.reduce((sum, i) => sum + parseFloat(i.pureWeight || 0), 0).toFixed(3)}</td>
+                                                    <td></td>
+                                                </tr>
+                                            </tfoot>
+                                        </table>
                                     </div>
                                 </div>
-                            )}
 
-                            <div className="grid grid-cols-2 gap-4">
-                                <div className="space-y-1">
-                                    <label className="text-xs font-bold text-gray-500 uppercase">Input Metal Weight (g)</label>
-                                    <input required readOnly type="number" step="0.001" className="w-full px-3 py-2 bg-gray-50 border rounded-lg font-bold text-lg outline-none" value={formData.inputWeight} placeholder="0.000" />
+                                {/* Touch-wise Summary */}
+                                {formData.items.filter(item => item.weight).length > 0 && (
+                                    <div className="p-4 bg-slate-50 border border-slate-200 rounded-xl">
+                                        <h4 className="text-xs font-bold text-slate-500 uppercase mb-3 flex items-center gap-2"><FiBox /> Touch-wise Input Summary</h4>
+                                        <div className="flex gap-4 flex-wrap">
+                                            {Object.entries(
+                                                formData.items
+                                                    .filter(item => item.weight)
+                                                    .reduce((acc, item) => {
+                                                        const purity = item.purity || 'Unknown Purity';
+                                                        if (!acc[purity]) acc[purity] = { grossWeight: 0, pureWeight: 0 };
+                                                        acc[purity].grossWeight += parseFloat(item.weight || 0);
+                                                        acc[purity].pureWeight += parseFloat(item.pureWeight || 0);
+                                                        return acc;
+                                                    }, {})
+                                            ).map(([purity, totals]) => (
+                                                <div key={purity} className="bg-white px-4 py-3 rounded-lg shadow-sm border border-slate-200 flex gap-5 items-center">
+                                                    <div className="flex flex-col">
+                                                        <span className="text-[10px] text-slate-400 font-bold uppercase tracking-wider">Touch</span>
+                                                        <span className="text-base font-black text-slate-800">{purity}</span>
+                                                    </div>
+                                                    <div className="flex flex-col pl-4 border-l-2 border-slate-100">
+                                                        <span className="text-[10px] text-slate-400 font-bold uppercase tracking-wider">Input Wt</span>
+                                                        <span className="text-sm font-bold text-slate-700">{totals.grossWeight.toFixed(3)} g</span>
+                                                    </div>
+                                                    <div className="flex flex-col pl-4 border-l-2 border-slate-100 bg-emerald-50/50 p-1 -m-1 rounded">
+                                                        <span className="text-[10px] text-emerald-600 font-bold uppercase tracking-wider">Input Pure Wt</span>
+                                                        <span className="text-sm font-black text-emerald-700">{totals.pureWeight.toFixed(3)} g</span>
+                                                    </div>
+                                                </div>
+                                            ))}
+                                        </div>
+                                    </div>
+                                )}
+
+                                <div className="grid grid-cols-2 gap-4">
+                                    <div className="space-y-1">
+                                        <label className="text-xs font-bold text-gray-500 uppercase">Input Metal Weight (g)</label>
+                                        <input required readOnly type="number" step="0.001" className="w-full px-3 py-2 bg-gray-50 border rounded-lg font-bold text-lg outline-none" value={formData.inputWeight} placeholder="0.000" />
+                                    </div>
+
+                                    <div className="space-y-1">
+                                        <label className="text-xs font-bold text-gray-500 uppercase text-blue-600">Alloy / Mix Metal (g)</label>
+                                        <input type="number" step="0.001" className="w-full px-3 py-2 border border-blue-200 bg-blue-50 rounded-lg outline-none" value={formData.mixMetalWeight} onChange={e => handleWeightChange('mixMetalWeight', e.target.value)} placeholder="0.000" />
+                                    </div>
                                 </div>
 
                                 <div className="space-y-1">
-                                    <label className="text-xs font-bold text-gray-500 uppercase text-blue-600">Alloy / Mix Metal (g)</label>
-                                    <input type="number" step="0.001" className="w-full px-3 py-2 border border-blue-200 bg-blue-50 rounded-lg outline-none" value={formData.mixMetalWeight} onChange={e => handleWeightChange('mixMetalWeight', e.target.value)} placeholder="0.000" />
+                                    <label className="text-xs font-bold text-gray-500 uppercase text-green-600 font-black">Output Net Weight (g)</label>
+                                    <input required type="number" step="0.001" className="w-full px-5 py-3 border-2 border-green-400 bg-green-50/50 rounded-xl font-black text-green-700 text-2xl outline-none focus:ring-4 focus:ring-green-100 shadow-inner" value={formData.outputWeight} onChange={e => handleWeightChange('outputWeight', e.target.value)} placeholder="0.000" />
                                 </div>
+
+                                <div className="bg-red-50 p-4 rounded-xl flex justify-between items-center border border-red-100 shadow-sm">
+                                    <span className="text-sm font-bold text-red-700 uppercase">Calculated Wastage</span>
+                                    <span className={`text-xl font-black ${parseFloat(formData.wastage) < 0 ? 'text-blue-600' : 'text-red-600'}`}>
+                                        {formData.wastage}g
+                                    </span>
+                                </div>
+
+                                <button type="submit" className="w-full py-4 bg-primary hover:bg-primary-dark text-white font-black rounded-xl shadow-lg transition-all flex items-center justify-center gap-2 transform hover:scale-[1.02] active:scale-[0.98]">
+                                    <FiSave /> {editingId ? 'Update Melting Entry' : 'Complete Melting Process'}
+                                </button>
                             </div>
-
-                            <div className="space-y-1">
-                                <label className="text-xs font-bold text-gray-500 uppercase text-green-600 font-black">Output Net Weight (g)</label>
-                                <input required type="number" step="0.001" className="w-full px-5 py-3 border-2 border-green-400 bg-green-50/50 rounded-xl font-black text-green-700 text-2xl outline-none focus:ring-4 focus:ring-green-100 shadow-inner" value={formData.outputWeight} onChange={e => handleWeightChange('outputWeight', e.target.value)} placeholder="0.000" />
-                            </div>
-
-                            <div className="bg-red-50 p-4 rounded-xl flex justify-between items-center border border-red-100 shadow-sm">
-                                <span className="text-sm font-bold text-red-700 uppercase">Calculated Wastage</span>
-                                <span className={`text-xl font-black ${parseFloat(formData.wastage) < 0 ? 'text-blue-600' : 'text-red-600'}`}>
-                                    {formData.wastage}g
-                                </span>
-                            </div>
-
-                            <button type="submit" className="w-full py-4 bg-primary hover:bg-primary-dark text-white font-black rounded-xl shadow-lg transition-all flex items-center justify-center gap-2 transform hover:scale-[1.02] active:scale-[0.98]">
-                                <FiSave /> {editingId ? 'Update Melting Entry' : 'Complete Melting Process'}
-                            </button>
-
                         </form>
-                    </div >
-                </div >
-            )
-            }
-        </div >
+                    </div>
+                </div>
+            )}
+        </div>
     );
 }
 

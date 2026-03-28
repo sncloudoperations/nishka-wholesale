@@ -3,7 +3,7 @@ const notificationController = require('./notificationController');
 const visitService = require('../services/visitService');
 
 exports.createVisit = async (req, res) => {
-    const { customerId, visitorName, visitorPhone, purpose, assignedTo, staffId, categoryId, notes, counterId, visitDate } = req.body;
+    const { customerId, visitorName, visitorPhone, purpose, assignedTo, staffId, categoryId, notes, counterId, visitDate, location } = req.body;
     try {
         const finalStaffId = assignedTo ? parseInt(assignedTo) : (staffId ? parseInt(staffId) : null);
 
@@ -108,6 +108,7 @@ exports.createVisit = async (req, res) => {
                 branchId: req.user.branchId,
                 counterId: counterId || null,
                 visitDate: visitDate ? new Date(visitDate) : new Date(),
+                location: location || null,
                 logs: {
                     create: {
                         action: `Visit created by ${performer.name} and assigned to ${assignedStaff.name}`,
@@ -191,7 +192,7 @@ exports.getVisits = async (req, res) => {
 
 exports.updateVisit = async (req, res) => {
     const { id } = req.params;
-    const { status, assignedTo, staffId, remarks, notes, visitorName, visitorPhone, purpose, categoryId, counterId, visitDate } = req.body;
+    const { status, assignedTo, staffId, remarks, notes, visitorName, visitorPhone, purpose, categoryId, counterId, visitDate, location, reassignNote } = req.body;
     try {
         const visitId = parseInt(id);
         const oldVisit = await prisma.cRMVisit.findUnique({
@@ -219,7 +220,7 @@ exports.updateVisit = async (req, res) => {
                     from: oldVisit.assignedUser?.name || 'Unassigned',
                     to: newUser?.name || 'Unknown',
                     action: `Reassigned from ${oldVisit.assignedUser?.name || 'Unassigned'} to ${newUser?.name || 'Unknown'} by ${performer.name}`,
-                    notes: `Reassigned from user ID ${oldVisit.assignedTo} to ${finalStaffId}`
+                    notes: reassignNote || `Reassigned from user ID ${oldVisit.assignedTo} to ${finalStaffId}`
                 }
             });
 
@@ -288,7 +289,8 @@ exports.updateVisit = async (req, res) => {
                 purpose,
                 categoryId: categoryId ? parseInt(categoryId) : undefined,
                 counterId,
-                visitDate: visitDate ? new Date(visitDate) : undefined
+                visitDate: visitDate ? new Date(visitDate) : undefined,
+                location: location !== undefined ? location : undefined
             },
             include: { counter: true, assignedUser: true, customer: true }
         });

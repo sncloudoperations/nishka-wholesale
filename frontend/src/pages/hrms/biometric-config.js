@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import api from '@/lib/api';
 import { toast } from 'react-toastify';
-import { FiPlus, FiTrash2, FiEdit2, FiServer, FiGlobe, FiRefreshCw, FiCheckCircle, FiEye, FiAlertTriangle } from 'react-icons/fi';
+import { FiPlus, FiTrash2, FiEdit2, FiServer, FiGlobe, FiRefreshCw, FiCheckCircle, FiEye, FiAlertTriangle, FiXCircle } from 'react-icons/fi';
 import { MdFingerprint } from 'react-icons/md';
 import { formatDateTime } from '@/utils/dateUtils';
 

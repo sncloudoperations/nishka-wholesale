@@ -804,6 +804,21 @@ exports.getCategoryStockRegister = async (req, res) => {
       target.nw += (nw || 0);
     };
 
+    // Helper to safely parse numbers
+    const parseNum = (val) => {
+      if (val === null || val === undefined || val === '') return null;
+      const parsed = parseFloat(val);
+      return isNaN(parsed) ? null : parsed;
+    };
+
+    // Helper to extract local YYYY-MM-DD
+    const getLocalIso = (dateObj) => {
+      if (!dateObj) return '1970-01-01';
+      const d = new Date(dateObj);
+      d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
+      return d.toISOString().split('T')[0];
+    };
+
     // --- AGGREGATION ENGINE ---
 
     // Purchases
@@ -813,12 +828,14 @@ exports.getCategoryStockRegister = async (req, res) => {
     });
     purchases.forEach(i => {
       const cId = prodToCat[i.productId];
-      const nw = parseFloat(i.netWeight) || (i.quantity * prodNetWts[i.productId]);
-      const gw = parseFloat(i.grossWeight) || nw;
-      const sw = parseFloat(i.stoneWeight) || 0;
-      const dbIso = new Date(i.purchase.purchaseDate).toISOString().split('T')[0];
-      if (dbIso < startIso) addData(cId, 'opening', null, i.quantity, gw, sw, nw);
-      else if (dbIso <= endIso) addData(cId, 'inward', 'purchase', i.quantity, gw, sw, nw);
+      const qty = parseNum(i.quantity) || 0;
+      const prodWt = prodNetWts[i.productId] || 0;
+      const nw = parseNum(i.netWeight) ?? (qty * prodWt);
+      const gw = parseNum(i.grossWeight) ?? nw;
+      const sw = parseNum(i.stoneWeight) ?? 0;
+      const dbIso = getLocalIso(i.purchase.purchaseDate);
+      if (dbIso < startIso) addData(cId, 'opening', null, qty, gw, sw, nw);
+      else if (dbIso <= endIso) addData(cId, 'inward', 'purchase', qty, gw, sw, nw);
     });
 
     // Sales
@@ -828,18 +845,20 @@ exports.getCategoryStockRegister = async (req, res) => {
     });
     sales.forEach(i => {
       const cId = prodToCat[i.productId];
-      const nw = parseFloat(i.netWeight) || (i.quantity * prodNetWts[i.productId]);
-      const gw = parseFloat(i.grossWeight) || nw;
-      const sw = parseFloat(i.stoneWeight) || 0;
+      const qty = parseNum(i.quantity) || 0;
+      const prodWt = prodNetWts[i.productId] || 0;
+      const nw = parseNum(i.netWeight) ?? (qty * prodWt);
+      const gw = parseNum(i.grossWeight) ?? nw;
+      const sw = parseNum(i.stoneWeight) ?? 0;
       const isRet = i.sale.isReturn;
-      const dbIso = new Date(i.sale.saleDate).toISOString().split('T')[0];
+      const dbIso = getLocalIso(i.sale.saleDate);
 
       if (dbIso < startIso) {
-        if (isRet) addData(cId, 'opening', null, i.quantity, gw, sw, nw);
-        else addData(cId, 'opening', null, -i.quantity, -gw, -sw, -nw);
+        if (isRet) addData(cId, 'opening', null, qty, gw, sw, nw);
+        else addData(cId, 'opening', null, -qty, -gw, -sw, -nw);
       } else if (dbIso <= endIso) {
-        if (isRet) addData(cId, 'inward', 'saleReturn', i.quantity, gw, sw, nw);
-        else addData(cId, 'outward', 'sale', i.quantity, gw, sw, nw);
+        if (isRet) addData(cId, 'inward', 'saleReturn', qty, gw, sw, nw);
+        else addData(cId, 'outward', 'sale', qty, gw, sw, nw);
       }
     });
 
@@ -850,12 +869,14 @@ exports.getCategoryStockRegister = async (req, res) => {
     });
     pReturns.forEach(i => {
       const cId = prodToCat[i.productId];
-      const nw = parseFloat(i.netWeight) || (i.quantity * prodNetWts[i.productId]);
-      const gw = parseFloat(i.grossWeight) || nw;
-      const sw = parseFloat(i.stoneWeight) || 0;
-      const dbIso = new Date(i.purchaseReturn.returnDate).toISOString().split('T')[0];
-      if (dbIso < startIso) addData(cId, 'opening', null, -i.quantity, -gw, -sw, -nw);
-      else if (dbIso <= endIso) addData(cId, 'outward', 'purchaseReturn', i.quantity, gw, sw, nw);
+      const qty = parseNum(i.quantity) || 0;
+      const prodWt = prodNetWts[i.productId] || 0;
+      const nw = parseNum(i.netWeight) ?? (qty * prodWt);
+      const gw = parseNum(i.grossWeight) ?? nw;
+      const sw = parseNum(i.stoneWeight) ?? 0;
+      const dbIso = getLocalIso(i.purchaseReturn.returnDate);
+      if (dbIso < startIso) addData(cId, 'opening', null, -qty, -gw, -sw, -nw);
+      else if (dbIso <= endIso) addData(cId, 'outward', 'purchaseReturn', qty, gw, sw, nw);
     });
 
     // Transfers In
@@ -865,10 +886,12 @@ exports.getCategoryStockRegister = async (req, res) => {
     });
     transfersIn.forEach(i => {
       const cId = prodToCat[i.productId];
-      const nw = (i.quantity * prodNetWts[i.productId]);
-      const dbIso = new Date(i.transfer.transferDate).toISOString().split('T')[0];
-      if (dbIso < startIso) addData(cId, 'opening', null, i.quantity, nw, 0, nw);
-      else if (dbIso <= endIso) addData(cId, 'inward', 'transferIn', i.quantity, nw, 0, nw);
+      const qty = parseNum(i.quantity) || 0;
+      const prodWt = prodNetWts[i.productId] || 0;
+      const nw = qty * prodWt;
+      const dbIso = getLocalIso(i.transfer.transferDate);
+      if (dbIso < startIso) addData(cId, 'opening', null, qty, nw, 0, nw);
+      else if (dbIso <= endIso) addData(cId, 'inward', 'transferIn', qty, nw, 0, nw);
     });
 
     // Transfers Out
@@ -878,10 +901,12 @@ exports.getCategoryStockRegister = async (req, res) => {
     });
     transfersOut.forEach(i => {
       const cId = prodToCat[i.productId];
-      const nw = (i.quantity * prodNetWts[i.productId]);
-      const dbIso = new Date(i.transfer.transferDate).toISOString().split('T')[0];
-      if (dbIso < startIso) addData(cId, 'opening', null, -i.quantity, -nw, 0, -nw);
-      else if (dbIso <= endIso) addData(cId, 'outward', 'transferOut', i.quantity, nw, 0, nw);
+      const qty = parseNum(i.quantity) || 0;
+      const prodWt = prodNetWts[i.productId] || 0;
+      const nw = qty * prodWt;
+      const dbIso = getLocalIso(i.transfer.transferDate);
+      if (dbIso < startIso) addData(cId, 'opening', null, -qty, -nw, 0, -nw);
+      else if (dbIso <= endIso) addData(cId, 'outward', 'transferOut', qty, nw, 0, nw);
     });
 
     // Delivery Challans (Outward)
@@ -891,10 +916,12 @@ exports.getCategoryStockRegister = async (req, res) => {
     });
     challans.forEach(i => {
       const cId = prodToCat[i.productId];
-      const nw = (i.quantity * prodNetWts[i.productId]);
-      const dbIso = new Date(i.challan.challanDate).toISOString().split('T')[0];
-      if (dbIso < startIso) addData(cId, 'opening', null, -i.quantity, -nw, 0, -nw);
-      else if (dbIso <= endIso) addData(cId, 'outward', 'sale', i.quantity, nw, 0, nw); // Treated as Sale equivalent outward
+      const qty = parseNum(i.quantity) || 0;
+      const prodWt = prodNetWts[i.productId] || 0;
+      const nw = qty * prodWt;
+      const dbIso = getLocalIso(i.challan.challanDate);
+      if (dbIso < startIso) addData(cId, 'opening', null, -qty, -nw, 0, -nw);
+      else if (dbIso <= endIso) addData(cId, 'outward', 'sale', qty, nw, 0, nw); // Treated as Sale equivalent outward
     });
 
     // Issues
@@ -904,10 +931,12 @@ exports.getCategoryStockRegister = async (req, res) => {
     });
     issues.forEach(i => {
       const cId = prodToCat[i.productId];
-      const nw = parseFloat(i.weight) || (i.quantity * prodNetWts[i.productId]);
-      const dbIso = new Date(i.issue.date).toISOString().split('T')[0];
-      if (dbIso < startIso) addData(cId, 'opening', null, -(i.quantity || 0), -nw, 0, -nw);
-      else if (dbIso <= endIso) addData(cId, 'outward', 'issue', (i.quantity || 0), nw, 0, nw);
+      const qty = parseNum(i.quantity) || 0;
+      const prodWt = prodNetWts[i.productId] || 0;
+      const nw = parseNum(i.weight) ?? (qty * prodWt);
+      const dbIso = getLocalIso(i.issue.date);
+      if (dbIso < startIso) addData(cId, 'opening', null, -qty, -nw, 0, -nw);
+      else if (dbIso <= endIso) addData(cId, 'outward', 'issue', qty, nw, 0, nw);
     });
 
     // Receipts
@@ -917,10 +946,12 @@ exports.getCategoryStockRegister = async (req, res) => {
     });
     receipts.forEach(i => {
       const cId = prodToCat[i.productId];
-      const nw = parseFloat(i.weight) || (i.quantity * prodNetWts[i.productId]);
-      const dbIso = new Date(i.receipt.date).toISOString().split('T')[0];
-      if (dbIso < startIso) addData(cId, 'opening', null, (i.quantity || 0), nw, 0, nw);
-      else if (dbIso <= endIso) addData(cId, 'inward', 'receipt', (i.quantity || 0), nw, 0, nw);
+      const qty = parseNum(i.quantity) || 0;
+      const prodWt = prodNetWts[i.productId] || 0;
+      const nw = parseNum(i.weight) ?? (qty * prodWt);
+      const dbIso = getLocalIso(i.receipt.date);
+      if (dbIso < startIso) addData(cId, 'opening', null, qty, nw, 0, nw);
+      else if (dbIso <= endIso) addData(cId, 'inward', 'receipt', qty, nw, 0, nw);
     });
 
     // Meltings (Outward Weight)
@@ -930,8 +961,8 @@ exports.getCategoryStockRegister = async (req, res) => {
     });
     meltings.forEach(i => {
       const cId = prodToCat[i.productId];
-      const nw = parseFloat(i.weight) || 0;
-      const dbIso = new Date(i.melting.date).toISOString().split('T')[0];
+      const nw = parseNum(i.weight) ?? 0;
+      const dbIso = getLocalIso(i.melting.date);
       if (dbIso < startIso) addData(cId, 'opening', null, 0, -nw, 0, -nw);
       else if (dbIso <= endIso) addData(cId, 'outward', 'melting', 0, nw, 0, nw);
     });
@@ -943,18 +974,19 @@ exports.getCategoryStockRegister = async (req, res) => {
     });
     approvals.forEach(i => {
       const cId = i.categoryId;
-      const nw = parseFloat(i.netWeight) || 0;
-      const gw = parseFloat(i.grossWeight) || nw;
-      const sw = parseFloat(i.stoneWeight) || 0;
+      const qty = parseNum(i.quantity) || 0;
+      const nw = parseNum(i.netWeight) ?? 0;
+      const gw = parseNum(i.grossWeight) ?? nw;
+      const sw = parseNum(i.stoneWeight) ?? 0;
       const type = i.voucher.type; // "ISSUE" or "RECEIPT"
-      const dbIso = new Date(i.voucher.date).toISOString().split('T')[0];
+      const dbIso = getLocalIso(i.voucher.date);
 
       if (dbIso < startIso) {
-        if (type === 'RECEIPT') addData(cId, 'opening', null, i.quantity, gw, sw, nw);
-        else addData(cId, 'opening', null, -i.quantity, -gw, -sw, -nw);
+        if (type === 'RECEIPT') addData(cId, 'opening', null, qty, gw, sw, nw);
+        else addData(cId, 'opening', null, -qty, -gw, -sw, -nw);
       } else if (dbIso <= endIso) {
-        if (type === 'RECEIPT') addData(cId, 'inward', 'receipt', i.quantity, gw, sw, nw);
-        else addData(cId, 'outward', 'issue', i.quantity, gw, sw, nw);
+        if (type === 'RECEIPT') addData(cId, 'inward', 'receipt', qty, gw, sw, nw);
+        else addData(cId, 'outward', 'issue', qty, gw, sw, nw);
       }
     });
     
@@ -966,10 +998,10 @@ exports.getCategoryStockRegister = async (req, res) => {
     ogPurchases.forEach(i => {
       const cId = i.categoryId;
       if (!cId) return;
-      const nw = parseFloat(i.netWeight) || 0;
-      const gw = parseFloat(i.grossWeight) || nw;
-      const sw = parseFloat(i.stoneWeight) || 0;
-      const dbIso = new Date(i.oldGoldPurchase.purchaseDate).toISOString().split('T')[0];
+      const nw = parseNum(i.netWeight) ?? 0;
+      const gw = parseNum(i.grossWeight) ?? nw;
+      const sw = parseNum(i.stoneWeight) ?? 0;
+      const dbIso = getLocalIso(i.oldGoldPurchase.purchaseDate);
       if (dbIso < startIso) addData(cId, 'opening', null, 1, gw, sw, nw);
       else if (dbIso <= endIso) addData(cId, 'inward', 'oldGold', 1, gw, sw, nw);
     });
@@ -982,10 +1014,10 @@ exports.getCategoryStockRegister = async (req, res) => {
     ogSales.forEach(i => {
       const cId = i.categoryId;
       if (!cId) return;
-      const nw = parseFloat(i.netWeight) || 0;
-      const gw = parseFloat(i.grossWeight) || nw;
-      const sw = parseFloat(i.stoneWeight) || 0;
-      const dbIso = new Date(i.oldGoldSale.saleDate).toISOString().split('T')[0];
+      const nw = parseNum(i.netWeight) ?? 0;
+      const gw = parseNum(i.grossWeight) ?? nw;
+      const sw = parseNum(i.stoneWeight) ?? 0;
+      const dbIso = getLocalIso(i.oldGoldSale.saleDate);
       if (dbIso < startIso) addData(cId, 'opening', null, -1, -gw, -sw, -nw);
       else if (dbIso <= endIso) addData(cId, 'outward', 'oldGoldSale', 1, gw, sw, nw);
     });

@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import api from '@/lib/api';
 import DatePicker from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css';
-import { FiDownload, FiSearch, FiCalendar, FiFilter, FiPrinter, FiUser, FiInfo } from 'react-icons/fi';
+import { FiDownload, FiSearch, FiCalendar, FiFilter, FiPrinter, FiUser, FiInfo, FiPercent } from 'react-icons/fi';
 import { toast } from 'react-toastify';
 import { useTheme } from '@/context/ThemeContext';
 import Head from 'next/head';
@@ -69,7 +69,7 @@ export default function TDSReport() {
     };
 
     return (
-        <div className="p-4 md:p-6 max-w-[1600px] mx-auto min-h-screen bg-slate-50/50">
+        <div className="p-4 md:p-6 w-full mx-auto min-h-screen bg-slate-50/50">
             <Head>
                 <title>TDS Report | {theme.companyProfile?.companyName || 'Jewellery ERP'}</title>
             </Head>

@@ -219,66 +219,98 @@ export default function MaterialReceipt() {
     };
 
     return (
-        <div className="space-y-6">
-            <div className="bg-primary p-6 rounded-xl text-white flex justify-between items-center shadow-lg">
+        <div className="p-6 w-full mx-auto max-w-full min-h-screen" style={{ backgroundColor: 'var(--background)' }}>
+            <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-6">
                 <div>
-                    <h1 className="text-2xl font-bold text-white mb-0.5">Material Receipt</h1>
-                    <p className="text-blue-100 text-sm opacity-90">Receive finished or semi-finished items from smiths</p>
+                    <h1 className="text-2xl font-black tracking-tight" style={{ color: 'var(--text-primary)' }}>Material Receipt</h1>
+                    <p className="text-sm font-medium" style={{ color: 'var(--text-secondary)' }}>Receive finished or semi-finished items from smiths</p>
                 </div>
-                <button
-                    onClick={() => setShowModal(true)}
-                    className="flex items-center gap-2 bg-white text-primary hover:bg-blue-50 px-6 py-2.5 rounded-lg transition-all font-bold shadow-md transform hover:scale-105 active:scale-95"
-                >
-                    <FiPlus /> New Receipt
-                </button>
+                <div className="flex items-center gap-3">
+                    <button
+                        onClick={() => setShowModal(true)}
+                        className="flex items-center gap-2 bg-primary text-white hover:opacity-90 px-6 py-2.5 rounded-xl transition-all font-bold shadow-sm"
+                    >
+                        <FiPlus /> New Receipt
+                    </button>
+                </div>
             </div>
 
             {/* Filter Bar */}
-            <div className="bg-white p-4 rounded-xl shadow-sm border border-gray-100 grid grid-cols-2 md:grid-cols-5 gap-4 items-end">
-                <div className="space-y-1">
-                    <label className="text-[10px] font-bold text-gray-500 uppercase">Start Date</label>
-                    <input type="date" className="w-full px-3 py-2 border rounded-lg text-sm" value={filters.startDate} onChange={e => setFilters({ ...filters, startDate: e.target.value })} />
-                </div>
-                <div className="space-y-1">
-                    <label className="text-[10px] font-bold text-gray-500 uppercase">End Date</label>
-                    <input type="date" className="w-full px-3 py-2 border rounded-lg text-sm" value={filters.endDate} onChange={e => setFilters({ ...filters, endDate: e.target.value })} />
-                </div>
-                <div className="space-y-1">
-                    <label className="text-[10px] font-bold text-gray-500 uppercase">Worker</label>
-                    <select className="w-full px-3 py-2 border rounded-lg text-sm" value={filters.workerId} onChange={e => setFilters({ ...filters, workerId: e.target.value })}>
-                        <option value="">All Workers</option>
-                        {workers.map(w => <option key={w.id} value={w.id}>{w.name}</option>)}
-                    </select>
-                </div>
-                <div className="space-y-1">
-                    <label className="text-[10px] font-bold text-gray-500 uppercase">Status</label>
-                    <select className="w-full px-3 py-2 border rounded-lg text-sm" value={filters.status} onChange={e => setFilters({ ...filters, status: e.target.value })}>
-                        <option value="">All Status</option>
-                        <option value="RECEIVED">Received</option>
-                        <option value="CANCELLED">Cancelled</option>
-                    </select>
-                </div>
-                <div className="flex gap-2">
-                    <button onClick={() => setFilters({ startDate: '', endDate: '', workerId: '', jobCardId: '', status: '' })} className="text-xs text-red-500 hover:underline">Reset Filters</button>
+            <div className="p-4 rounded-xl border shadow-sm mb-6" style={{ backgroundColor: 'var(--surface)', borderColor: 'var(--border)' }}>
+                <div className="grid grid-cols-1 md:grid-cols-5 gap-4 items-end">
+                    <div className="space-y-1.5">
+                        <label className="text-[11px] font-bold uppercase tracking-wider ml-1" style={{ color: 'var(--text-secondary)' }}>Start Date</label>
+                        <input
+                            type="date"
+                            className="w-full px-3 py-2 border rounded-lg text-xs h-[38px] outline-none focus:ring-1 focus:ring-primary/30 transition-all"
+                            style={{ backgroundColor: 'var(--background)', borderColor: 'var(--border)', color: 'var(--text-primary)' }}
+                            value={filters.startDate}
+                            onChange={e => setFilters({ ...filters, startDate: e.target.value })}
+                        />
+                    </div>
+                    <div className="space-y-1.5">
+                        <label className="text-[11px] font-bold uppercase tracking-wider ml-1" style={{ color: 'var(--text-secondary)' }}>End Date</label>
+                        <input
+                            type="date"
+                            className="w-full px-3 py-2 border rounded-lg text-xs h-[38px] outline-none focus:ring-1 focus:ring-primary/30 transition-all"
+                            style={{ backgroundColor: 'var(--background)', borderColor: 'var(--border)', color: 'var(--text-primary)' }}
+                            value={filters.endDate}
+                            onChange={e => setFilters({ ...filters, endDate: e.target.value })}
+                        />
+                    </div>
+                    <div className="space-y-1.5">
+                        <label className="text-[11px] font-bold uppercase tracking-wider ml-1" style={{ color: 'var(--text-secondary)' }}>Worker</label>
+                        <select
+                            className="w-full px-3 py-2 border rounded-lg text-xs h-[38px] outline-none focus:ring-1 focus:ring-primary/30 transition-all font-bold"
+                            style={{ backgroundColor: 'var(--background)', borderColor: 'var(--border)', color: 'var(--text-primary)' }}
+                            value={filters.workerId}
+                            onChange={e => setFilters({ ...filters, workerId: e.target.value })}
+                        >
+                            <option value="">All Workers</option>
+                            {workers.map(w => <option key={w.id} value={w.id}>{w.name}</option>)}
+                        </select>
+                    </div>
+                    <div className="space-y-1.5">
+                        <label className="text-[11px] font-bold uppercase tracking-wider ml-1" style={{ color: 'var(--text-secondary)' }}>Status</label>
+                        <select
+                            className="w-full px-3 py-2 border rounded-lg text-xs h-[38px] outline-none focus:ring-1 focus:ring-primary/30 transition-all font-bold"
+                            style={{ backgroundColor: 'var(--background)', borderColor: 'var(--border)', color: 'var(--text-primary)' }}
+                            value={filters.status}
+                            onChange={e => setFilters({ ...filters, status: e.target.value })}
+                        >
+                            <option value="">All Status</option>
+                            <option value="RECEIVED">Received</option>
+                            <option value="CANCELLED">Cancelled</option>
+                        </select>
+                    </div>
+                    <div className="flex items-center pb-1">
+                        <button
+                            onClick={() => setFilters({ startDate: '', endDate: '', workerId: '', jobCardId: '', status: '' })}
+                            className="text-xs font-bold text-red-500 hover:text-red-600 transition-colors px-2 py-1"
+                        >
+                            Reset
+                        </button>
+                    </div>
                 </div>
             </div>
 
-            <div className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
-                <table className="w-full text-left">
-                    <thead className="bg-gray-50 border-b border-gray-100">
-                        <tr>
-                            <th className="px-6 py-4 text-xs font-bold text-gray-500 uppercase">Receipt No</th>
-                            <th className="px-6 py-4 text-xs font-bold text-gray-500 uppercase">Date</th>
-                            <th className="px-6 py-4 text-xs font-bold text-gray-500 uppercase">Worker</th>
-                            <th className="px-6 py-4 text-xs font-bold text-gray-500 uppercase">Job Card</th>
-                            <th className="px-6 py-4 text-xs font-bold text-gray-500 uppercase">Issue Wt</th>
-                            <th className="px-6 py-4 text-xs font-bold text-gray-500 uppercase">Recd Wt</th>
-                            <th className="px-6 py-4 text-xs font-bold text-gray-500 uppercase">Wastage</th>
-                            <th className="px-6 py-4 text-xs font-bold text-gray-500 uppercase text-center">Semi Finished</th>
-                            <th className="px-6 py-4 text-xs font-bold text-gray-500 uppercase text-center">Status</th>
-                            <th className="px-6 py-4 text-xs font-bold text-gray-500 uppercase text-center">Actions</th>
-                        </tr>
-                    </thead>
+            <div className="rounded-[2rem] border shadow-xl overflow-hidden mb-8" style={{ backgroundColor: 'var(--surface)', borderColor: 'var(--border)' }}>
+                <div className="overflow-x-auto text-[13px]">
+                    <table className="w-full text-left border-collapse">
+                        <thead className="border-b" style={{ backgroundColor: 'var(--background)', borderColor: 'var(--border)' }}>
+                            <tr>
+                                <th className="px-6 py-4 text-[11px] font-black uppercase tracking-widest" style={{ color: 'var(--text-secondary)' }}>Receipt No</th>
+                                <th className="px-6 py-4 text-[11px] font-black uppercase tracking-widest" style={{ color: 'var(--text-secondary)' }}>Date</th>
+                                <th className="px-6 py-4 text-[11px] font-black uppercase tracking-widest" style={{ color: 'var(--text-secondary)' }}>Worker</th>
+                                <th className="px-6 py-4 text-[11px] font-black uppercase tracking-widest" style={{ color: 'var(--text-secondary)' }}>Job Card</th>
+                                <th className="px-6 py-4 text-[11px] font-black uppercase tracking-widest text-right" style={{ color: 'var(--text-secondary)' }}>Issue Wt</th>
+                                <th className="px-6 py-4 text-[11px] font-black uppercase tracking-widest text-right" style={{ color: 'var(--text-secondary)' }}>Recd Wt</th>
+                                <th className="px-6 py-4 text-[11px] font-black uppercase tracking-widest text-right" style={{ color: 'var(--text-secondary)' }}>Wastage</th>
+                                <th className="px-6 py-4 text-[11px] font-black uppercase tracking-widest text-center" style={{ color: 'var(--text-secondary)' }}>Semi Finished</th>
+                                <th className="px-6 py-4 text-[11px] font-black uppercase tracking-widest text-center" style={{ color: 'var(--text-secondary)' }}>Status</th>
+                                <th className="px-6 py-4 text-[11px] font-black uppercase tracking-widest text-center" style={{ color: 'var(--text-secondary)' }}>Actions</th>
+                            </tr>
+                        </thead>
                     <tbody className="divide-y divide-gray-100 text-sm">
                         {receipts.map((receipt) => (
                             <tr key={receipt.id} className={receipt.status === 'CANCELLED' ? 'bg-gray-50 opacity-60' : ''}>
@@ -355,21 +387,31 @@ export default function MaterialReceipt() {
                     </tbody>
                 </table>
             </div>
+        </div>
 
-            {showModal && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4 overflow-y-auto">
-                    <div className="bg-white rounded-2xl shadow-2xl w-full max-w-4xl my-8 animate-in slide-in-from-bottom-4 duration-300">
-                        <form onSubmit={handleSubmit}>
-                            <div className="bg-primary p-4 flex justify-between items-center text-white">
-                                <h2 className="text-lg font-bold flex items-center gap-2">
-                                    <FiFileText /> {editingId ? 'Edit Material Receipt' : 'New Material Receipt Voucher'}
-                                </h2>
-                                <button type="button" onClick={() => { setShowModal(false); setEditingId(null); }} className="hover:bg-white/20 p-1 rounded">
-                                    <FiPlus className="rotate-45" size={24} />
+        {showModal && (
+                <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm">
+                    <div className="bg-white rounded-2xl shadow-xl w-full max-w-4xl max-h-[90vh] overflow-hidden border flex flex-col animate-in fade-in zoom-in duration-200" style={{ backgroundColor: 'var(--surface)', borderColor: 'var(--border)' }}>
+                        <form onSubmit={handleSubmit} className="flex flex-col h-full">
+                            <div className="px-6 py-4 border-b flex justify-between items-center" style={{ borderColor: 'var(--border)' }}>
+                                <div>
+                                    <h2 className="text-xl font-black tracking-tight" style={{ color: 'var(--text-primary)' }}>
+                                        {editingId ? 'Edit Material Receipt' : 'New Material Receipt'}
+                                    </h2>
+                                    <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">
+                                        {formData.receiptNumber}
+                                    </p>
+                                </div>
+                                <button
+                                    type="button"
+                                    onClick={() => { setShowModal(false); setEditingId(null); }}
+                                    className="p-2 hover:bg-slate-100 rounded-full transition-colors"
+                                >
+                                    <FiPlus className="rotate-45" size={24} style={{ color: 'var(--text-secondary)' }} />
                                 </button>
                             </div>
 
-                            <div className="p-6 space-y-6">
+                            <div className="p-6 overflow-y-auto custom-scrollbar flex-1 whitespace-normal">
                                 <div className="grid grid-cols-4 gap-4">
                                     <div className="space-y-1">
                                         <label className="text-xs font-bold text-gray-500 uppercase">Receipt No</label>

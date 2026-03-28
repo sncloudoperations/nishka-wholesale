@@ -14,7 +14,11 @@ export default function StockBalanceReport() {
     const [data, setData] = useState([]);
     const [branchId, setBranchId] = useState('all');
     const [date, setDate] = useState(new Date().toISOString().split('T')[0]);
+    const [categoryId, setCategoryId] = useState('all');
+    const [productId, setProductId] = useState('all');
     const [branches, setBranches] = useState([]);
+    const [categories, setCategories] = useState([]);
+    const [products, setProducts] = useState([]);
     const [user, setUser] = useState(null);
 
     useEffect(() => {
@@ -27,6 +31,7 @@ export default function StockBalanceReport() {
             }
         }
         fetchBranches();
+        fetchCategories();
     }, []);
 
     const fetchBranches = async () => {
@@ -38,14 +43,45 @@ export default function StockBalanceReport() {
         }
     };
 
+    const fetchCategories = async () => {
+        try {
+            const res = await api.get('/categories');
+            setCategories(res.data);
+        } catch (err) {
+            console.error("Failed to load categories");
+        }
+    };
+
+    const fetchProducts = async (catId) => {
+        try {
+            const res = await api.get(`/products?categoryId=${catId === 'all' ? '' : catId}`);
+            setProducts(res.data);
+        } catch (err) {
+            console.error("Failed to load products");
+        }
+    };
+
     useEffect(() => {
         fetchReport();
-    }, [branchId, date]);
+    }, [branchId, date, categoryId, productId]);
+
+    const handleCategoryChange = (val) => {
+        setCategoryId(val);
+        setProductId('all');
+        if (val !== 'all') {
+            fetchProducts(val);
+        } else {
+            setProducts([]);
+        }
+    };
 
     const fetchReport = async () => {
         setLoading(true);
         try {
-            const res = await api.get(`/reports/stock-balance?branchId=${branchId}&date=${date}`);
+            let url = `/reports/stock-balance?branchId=${branchId}&date=${date}`;
+            if (categoryId !== 'all') url += `&categoryId=${categoryId}`;
+            if (productId !== 'all') url += `&productId=${productId}`;
+            const res = await api.get(url);
             setData(res.data);
         } catch (err) {
             console.error(err);
@@ -160,6 +196,33 @@ export default function StockBalanceReport() {
                     </select>
                 </div>
                 <div>
+                    <label className="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">Category</label>
+                    <select
+                        className="h-10 px-3 border border-slate-200 rounded-lg text-sm font-bold text-slate-700 outline-none focus:border-primary min-w-[150px]"
+                        value={categoryId}
+                        onChange={e => handleCategoryChange(e.target.value)}
+                    >
+                        <option value="all">All Categories</option>
+                        {categories.map(c => (
+                            <option key={c.id} value={c.id}>{c.name}</option>
+                        ))}
+                    </select>
+                </div>
+                <div>
+                    <label className="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">Product</label>
+                    <select
+                        className="h-10 px-3 border border-slate-200 rounded-lg text-sm font-bold text-slate-700 outline-none focus:border-primary min-w-[150px]"
+                        value={productId}
+                        onChange={e => setProductId(e.target.value)}
+                        disabled={categoryId === 'all'}
+                    >
+                        <option value="all">All Products</option>
+                        {products.map(p => (
+                            <option key={p.id} value={p.id}>{p.name}</option>
+                        ))}
+                    </select>
+                </div>
+                <div>
                     <label className="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">As Of Date</label>
                     <input
                         type="date"
@@ -168,6 +231,17 @@ export default function StockBalanceReport() {
                         className="h-10 px-3 border border-slate-200 rounded-lg text-sm font-bold text-slate-700 outline-none focus:border-primary"
                     />
                 </div>
+                <button 
+                    onClick={() => {
+                        setCategoryId('all');
+                        setProductId('all');
+                        setProducts([]);
+                        setDate(new Date().toISOString().split('T')[0]);
+                    }}
+                    className="h-10 px-4 bg-slate-100 text-slate-500 rounded-lg font-bold text-xs hover:bg-slate-200 transition-colors uppercase tracking-widest"
+                >
+                    Reset
+                </button>
             </div>
 
             {loading ? (

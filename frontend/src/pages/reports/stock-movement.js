@@ -108,13 +108,13 @@ export default function StockMovementRegister() {
         a.click();
     };
 
-    const totalIn = filteredMovements.reduce((sum, m) => sum + m.inQty, 0);
-    const totalInWt = filteredMovements.reduce((sum, m) => sum + (m.inWt || 0), 0);
-    const totalOut = filteredMovements.reduce((sum, m) => sum + m.outQty, 0);
-    const totalOutWt = filteredMovements.reduce((sum, m) => sum + (m.outWt || 0), 0);
+    const totalIn = reportData?.movements.reduce((sum, m) => sum + m.inQty, 0) || 0;
+    const totalInWt = reportData?.movements.reduce((sum, m) => sum + (m.inWt || 0), 0) || 0;
+    const totalOut = reportData?.movements.reduce((sum, m) => sum + m.outQty, 0) || 0;
+    const totalOutWt = reportData?.movements.reduce((sum, m) => sum + (m.outWt || 0), 0) || 0;
 
     return (
-        <div className="p-6 max-w-[1600px] mx-auto">
+        <div className="p-6 w-full mx-auto">
             <Head>
                 <title>Stock Movement | {theme.companyProfile?.companyName || 'Jewellery ERP'}</title>
             </Head>

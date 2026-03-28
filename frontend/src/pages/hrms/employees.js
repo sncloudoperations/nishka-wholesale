@@ -3,7 +3,7 @@ import { useRouter } from 'next/router';
 import api, { getServerUrl } from '@/lib/api';
 import { showDeleteConfirm } from '@/utils/sweetAlert';
 import { MENU_STRUCTURE } from '@/lib/menuStructure';
-import { FiPlus, FiTrash2, FiUser, FiKey, FiEdit2, FiUpload, FiChevronDown, FiChevronRight, FiCheckCircle, FiSearch, FiGrid, FiList, FiFilter, FiBriefcase, FiMapPin, FiCalendar, FiUsers, FiHeart, FiFileText, FiDownload, FiPaperclip } from 'react-icons/fi';
+import { FiPlus, FiTrash2, FiUser, FiKey, FiEdit2, FiUpload, FiChevronDown, FiChevronRight, FiArrowRight, FiCheckCircle, FiSearch, FiGrid, FiList, FiFilter, FiBriefcase, FiMapPin, FiCalendar, FiUsers, FiHeart, FiFileText, FiDownload, FiPaperclip } from 'react-icons/fi';
 import { useTheme } from '@/context/ThemeContext';
 import { toast } from 'react-toastify';
 import { formatDate } from '@/utils/dateUtils';
@@ -41,6 +41,7 @@ const [formData, setFormData] = useState({
         familyDetails: [],
         documents: [],
         experienceYears: 0,
+        grade: 8,
         autoCode: true,
     });
     const [editingId, setEditingId] = useState(null);
@@ -204,6 +205,7 @@ setFormData({
     familyDetails: [],
     documents: [],
     experienceYears: 0,
+    grade: 8,
     autoCode: true,
 });
         setImageFile(null);
@@ -292,6 +294,7 @@ setFormData({
             familyDetails: user.employeeProfile?.familyDetails || [],
             documents: user.employeeProfile?.documents || [],
             experienceYears: user.employeeProfile?.experienceYears || 0,
+            grade: user.employeeProfile?.grade || 8,
             autoCode: !user.employeeProfile?.employeeCode
         });
 
@@ -421,7 +424,7 @@ setFormData({
             {/* Main Content Area with Scroll */}
             <div className="flex-1 overflow-y-auto pr-2 custom-scrollbar space-y-6">
                 {/* Filter Bar */}
-            <div className="bg-white/60 backdrop-blur-md p-4 rounded-3xl border border-slate-200 shadow-sm flex flex-wrap items-center gap-4">
+            <div className="bg-white/60 backdrop-blur-md p-4 rounded-2xl border border-slate-100 shadow-sm flex flex-wrap items-center gap-4 sticky top-0 z-20">
                 <div className="flex-1 min-w-[300px] relative">
                     <FiSearch className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" />
                     <input
@@ -680,7 +683,7 @@ setFormData({
 
         {showModal && (
                 <div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-900/40 backdrop-blur-sm p-4 text-left">
-                    <div className="bg-white rounded-2xl shadow-xl w-full max-w-2xl flex flex-col max-h-[90vh] overflow-hidden">
+                    <div className="bg-white rounded-2xl shadow-xl w-full max-w-2xl flex flex-col max-h-[90vh] overflow-hidden animate-in fade-in zoom-in duration-200">
                         <div className="p-6 border-b border-slate-100 flex justify-between items-center bg-slate-50/30">
                             <div>
                                 <h2 className="text-xl font-bold text-slate-800 tracking-tight">{editingId ? 'Edit Employee' : 'Add New Employee'}</h2>
@@ -697,18 +700,19 @@ setFormData({
                                     {wizardSteps.map((step, index) => (
                                         <div key={step} className="flex flex-col items-center relative z-10 flex-1">
                                             <div
-                                                className={`w-12 h-12 rounded-2xl flex items-center justify-center border-2 transition-all duration-300 ${index <= currentStepIndex
-                                                    ? 'text-white shadow-xl shadow-primary/20 scale-110'
+                                                className={`w-10 h-10 rounded-full flex items-center justify-center border-2 transition-all duration-300 ${index <= currentStepIndex
+                                                    ? 'text-white shadow-lg'
                                                     : 'bg-white border-slate-200 text-slate-400'
                                                     }`}
                                                 style={index <= currentStepIndex ? { backgroundColor: theme.primaryColor, borderColor: theme.primaryColor } : {}}
                                             >
-                                                {index < currentStepIndex ? <FiCheckCircle size={24} /> : <span className="font-black text-sm">{index + 1}</span>}
+                                                {index < currentStepIndex ? <FiCheckCircle size={20} /> : <span className="font-black text-sm">{index + 1}</span>}
                                             </div>
                                             <span
-                                                className={`mt-3 text-[9px] font-black uppercase tracking-widest transition-colors ${index <= currentStepIndex ? 'text-slate-800' : 'text-slate-400'}`}
+                                                className={`mt-2 text-[10px] font-black uppercase tracking-widest transition-colors ${index <= currentStepIndex ? '' : 'text-slate-400'}`}
+                                                style={index <= currentStepIndex ? { color: theme.primaryColor } : {}}
                                             >
-                                                {step === 'access' ? 'Security' : step === 'salary' ? 'HR / Pay' : step}
+                                                {step === 'access' ? 'Access' : step === 'salary' ? 'HRMS' : step}
                                             </span>
                                         </div>
                                     ))}
@@ -768,7 +772,7 @@ setFormData({
                                             <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1.5">Full Name</label>
                                             <input
                                                 required
-                                                className="input w-full bg-slate-50 border-slate-100 focus:bg-white transition-all font-normal py-2.5 text-sm"
+                                                className="input w-full bg-slate-50 border-slate-100 focus:bg-white focus:ring-2 focus:ring-primary/10 transition-all font-normal py-2.5 text-sm"
                                                 placeholder="e.g. John Doe"
                                                 value={formData.name}
                                                 onChange={e => setFormData({ ...formData, name: e.target.value })}
@@ -780,7 +784,7 @@ setFormData({
                                                 <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm">@</span>
                                                 <input
                                                     required
-                                                    className="input w-full bg-slate-50 border-slate-100 focus:bg-white transition-all font-normal py-2.5 text-sm pl-8"
+                                                    className="input w-full bg-slate-50 border-slate-100 focus:bg-white focus:ring-2 focus:ring-primary/10 transition-all font-normal py-2.5 text-sm pl-8"
                                                     placeholder="johndoe"
                                                     value={formData.username}
                                                     onChange={e => setFormData({ ...formData, username: e.target.value })}
@@ -1028,6 +1032,18 @@ setFormData({
                                             value={formData.experienceYears}
                                             onChange={e => setFormData({ ...formData, experienceYears: e.target.value })}
                                         />
+                                    </div>
+                                    <div>
+                                        <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1.5">Employee Grade</label>
+                                        <select
+                                            className="input w-full bg-slate-50 border-slate-100 focus:bg-white transition-all font-normal text-sm py-2.5"
+                                            value={formData.grade}
+                                            onChange={e => setFormData({ ...formData, grade: parseInt(e.target.value) })}
+                                        >
+                                            {[1, 2, 3, 4, 5, 6, 7, 8].map(g => (
+                                                <option key={g} value={g}>Grade {g}</option>
+                                            ))}
+                                        </select>
                                     </div>
                                     <div>
                                         <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1.5">National ID</label>
@@ -1316,40 +1332,34 @@ setFormData({
                                 </div>
                             </div>
 
-                            <div className="p-8 border-t border-slate-100 bg-slate-50/50 flex items-center gap-4 mt-auto">
+                            <div className="p-6 border-t border-slate-100 flex justify-end gap-3 bg-slate-50/30 flex-shrink-0">
                                 <button
                                     type="button"
                                     onClick={() => { setShowModal(false); resetForm(); }}
-                                    className="h-14 px-8 rounded-2xl font-black text-[11px] uppercase tracking-widest text-slate-400 hover:bg-white hover:text-slate-600 transition-all border border-transparent hover:border-slate-200"
+                                    className="px-6 py-2.5 rounded-xl font-bold text-xs text-slate-400 hover:bg-slate-50 transition-all uppercase tracking-widest"
                                 >
                                     Cancel
                                 </button>
-                                <div className="flex-1"></div>
+
                                 {currentStepIndex > 0 && (
                                     <button
                                         type="button"
                                         onClick={handleBack}
-                                        className="h-14 px-8 border-2 border-primary text-primary rounded-2xl font-black transition-all hover:bg-primary/5 uppercase tracking-widest text-[11px] flex items-center gap-2"
+                                        className="px-6 py-2.5 rounded-xl font-bold text-xs text-slate-400 hover:bg-slate-50 transition-all uppercase tracking-widest"
                                     >
                                         Back
                                     </button>
                                 )}
-                                {currentStepIndex < wizardSteps.length - 1 ? (
-                                    <button
-                                        type="button"
-                                        onClick={handleNext}
-                                        className="h-14 px-10 bg-primary text-white rounded-2xl font-black transition-all shadow-xl shadow-primary/20 hover:-translate-y-0.5 active:scale-95 uppercase tracking-widest text-[11px] flex items-center gap-2"
-                                    >
-                                        Continue <FiChevronRight />
-                                    </button>
-                                ) : (
-                                    <button
-                                        type="submit"
-                                        className="h-14 px-10 bg-emerald-500 text-white font-black rounded-2xl shadow-xl shadow-emerald-200 hover:-translate-y-0.5 active:scale-95 flex items-center gap-2 text-[11px] uppercase tracking-widest transition-all"
-                                    >
-                                        <FiCheckCircle size={18} /> {editingId ? 'Update Profile' : 'Complete Setup'}
-                                    </button>
-                                )}
+
+                                <button
+                                    type={currentStepIndex === wizardSteps.length - 1 ? "submit" : "button"}
+                                    onClick={currentStepIndex === wizardSteps.length - 1 ? undefined : handleNext}
+                                    className="px-8 py-2.5 rounded-xl font-bold text-xs text-white shadow-lg shadow-primary/20 hover:scale-105 active:scale-95 transition-all uppercase tracking-widest flex items-center gap-2"
+                                    style={{ backgroundColor: theme.primaryColor }}
+                                >
+                                    {currentStepIndex === wizardSteps.length - 1 ? (editingId ? "Update Profile" : "Create Employee") : "Next Step"}
+                                    <FiArrowRight size={16} />
+                                </button>
                             </div>
                         </form>
                     </div>

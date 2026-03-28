@@ -104,7 +104,7 @@ exports.createUser = async (req, res) => {
     designation, department, joiningDate, basicSalary, labourRule, nationalId,
     employeeCode, bankName, accountNumber, ifscCode, branchName, terminalIds, dob, weddingDate,
     themeColor, weekOffDay, biometricId, familyDetails, documents, address, email,
-    experienceYears
+    experienceYears, grade
   } = req.body;
   try {
     const existingUser = await prisma.user.findUnique({ where: { username } });
@@ -162,9 +162,9 @@ exports.createUser = async (req, res) => {
       }
     }
 
-    // Calculate grade
+    // Manual grade
     const exp = experienceYears ? parseFloat(experienceYears) : 0;
-    const grade = employeeService.calculateGrade(exp);
+    const finalGrade = grade ? parseInt(grade) : 8;
 
     const user = await prisma.user.create({
       data: {
@@ -197,7 +197,7 @@ exports.createUser = async (req, res) => {
             address: address || null,
             email: email || null,
             experienceYears: exp,
-            grade: grade
+            grade: finalGrade
           }
         }
       }
@@ -301,7 +301,7 @@ exports.updateUser = async (req, res) => {
     designation, department, joiningDate, basicSalary, labourRule, nationalId,
     employeeCode, bankName, accountNumber, ifscCode, branchName, terminalIds, dob, weddingDate,
     weekOffDay, biometricId, familyDetails, documents, address, email,
-    experienceYears
+    experienceYears, grade
     // themeColor is already extracted above
   } = req.body;
 
@@ -336,9 +336,9 @@ exports.updateUser = async (req, res) => {
       }
     }
 
-    // Calculate grade
+    // Manual grade
     const exp = experienceYears !== undefined ? parseFloat(experienceYears) : undefined;
-    const grade = exp !== undefined ? employeeService.calculateGrade(exp) : undefined;
+    const finalGrade = grade !== undefined ? parseInt(grade) : undefined;
 
     const updateData = {
       name: name,
@@ -369,7 +369,7 @@ exports.updateUser = async (req, res) => {
             address: address !== undefined ? address : undefined,
             email: email !== undefined ? email : undefined,
             experienceYears: exp,
-            grade: grade
+            grade: finalGrade
           },
           update: {
             designationId,
@@ -391,7 +391,7 @@ exports.updateUser = async (req, res) => {
             address: address !== undefined ? address : undefined,
             email: email !== undefined ? email : undefined,
             experienceYears: exp,
-            grade: grade
+            grade: finalGrade
           }
         }
       }

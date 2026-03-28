@@ -123,7 +123,7 @@ export default function SalesPerformance() {
     const sortedProducts = Object.values(topProducts).sort((a, b) => b.total - a.total).slice(0, 5);
 
     return (
-        <div className="p-6 max-w-[1600px] mx-auto">
+        <div className="p-6 w-full mx-auto">
             <Head>
                 <title>Sales Performance | {theme.companyProfile?.companyName || 'Jewellery ERP'}</title>
             </Head>

@@ -104,7 +104,7 @@ export default function StockSummary() {
     };
 
     return (
-        <div className="p-6 max-w-[1600px] mx-auto">
+        <div className="p-6 w-full mx-auto">
             <Head>
                 <title>Stock Summary | {theme.companyProfile?.companyName || 'Jewellery ERP'}</title>
             </Head>
@@ -296,9 +296,9 @@ export default function StockSummary() {
                             <div className="flex flex-col items-center">
                                 <span className="text-[10px] font-bold text-emerald-600 uppercase tracking-widest">Total In</span>
                                 <div className="flex gap-2">
-                                    <span className="font-bold text-emerald-600">Qty: {filteredSummary.reduce((sum, i) => sum + i.periodIn, 0).toLocaleString()}</span>
+                                    <span className="font-bold text-emerald-600">Qty: {summary.reduce((sum, i) => sum + i.periodIn, 0).toLocaleString()}</span>
                                     <span className="text-slate-300">|</span>
-                                    <span className="font-bold text-emerald-600">Wt: {filteredSummary.reduce((sum, i) => sum + (i.periodInWeight || 0), 0).toFixed(3)}</span>
+                                    <span className="font-bold text-emerald-600">Wt: {summary.reduce((sum, i) => sum + (i.periodInWeight || 0), 0).toFixed(3)}</span>
                                 </div>
                             </div>
 
@@ -306,9 +306,9 @@ export default function StockSummary() {
                             <div className="flex flex-col items-center">
                                 <span className="text-[10px] font-bold text-red-500 uppercase tracking-widest">Total Out</span>
                                 <div className="flex gap-2">
-                                    <span className="font-bold text-red-500">Qty: {filteredSummary.reduce((sum, i) => sum + i.periodOut, 0).toLocaleString()}</span>
+                                    <span className="font-bold text-red-500">Qty: {summary.reduce((sum, i) => sum + i.periodOut, 0).toLocaleString()}</span>
                                     <span className="text-slate-300">|</span>
-                                    <span className="font-bold text-red-500">Wt: {filteredSummary.reduce((sum, i) => sum + (i.periodOutWeight || 0), 0).toFixed(3)}</span>
+                                    <span className="font-bold text-red-500">Wt: {summary.reduce((sum, i) => sum + (i.periodOutWeight || 0), 0).toFixed(3)}</span>
                                 </div>
                             </div>
 
@@ -316,9 +316,9 @@ export default function StockSummary() {
                             <div className="flex flex-col items-end">
                                 <span className="text-[10px] font-bold text-slate-600 uppercase tracking-widest">Closing Balance</span>
                                 <div className="flex gap-3 items-baseline">
-                                    <span className="font-bold text-slate-900">Qty: {filteredSummary.reduce((sum, i) => sum + i.closingStock, 0).toLocaleString()}</span>
+                                    <span className="font-bold text-slate-900">Qty: {summary.reduce((sum, i) => sum + i.closingStock, 0).toLocaleString()}</span>
                                     <span className="font-black text-lg" style={{ color: theme.primaryColor }}>
-                                        Wt: {filteredSummary.reduce((sum, i) => sum + (i.closingWeight || 0), 0).toFixed(3)} g
+                                        Wt: {summary.reduce((sum, i) => sum + (i.closingWeight || 0), 0).toFixed(3)} g
                                     </span>
                                 </div>
                             </div>

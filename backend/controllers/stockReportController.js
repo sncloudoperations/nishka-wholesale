@@ -3,7 +3,7 @@ const StockService = require('../services/stockService');
 
 exports.getStockBalance = async (req, res) => {
     try {
-        const { branchId } = req.query;
+        const { branchId, categoryId, productId } = req.query;
         let queryBranchId = branchId;
 
         // Permission check
@@ -13,12 +13,8 @@ exports.getStockBalance = async (req, res) => {
 
         const bId = queryBranchId && queryBranchId !== 'all' ? parseInt(queryBranchId) : null;
 
-        // Removed: if (!bId) return res.status(400).json({ error: "Branch ID is required" });
-        // Allow bId to be null for 'all' branches support
-
-
         // Get unified stock data from Service
-        const stockBalance = await StockService.getBranchStockBalance(bId);
+        const stockBalance = await StockService.getBranchStockBalance(bId, categoryId, productId);
 
         // Group into report format (by category)
         const reportMap = {};

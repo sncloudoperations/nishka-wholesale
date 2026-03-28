@@ -4,8 +4,10 @@ import { FiPlus, FiTrash2, FiSave, FiUser, FiFileText, FiEdit2, FiEye, FiBox } f
 import { showDeleteConfirm } from '@/utils/sweetAlert';
 import SearchableSelect from '@/components/SearchableSelect';
 import { toast } from 'react-toastify';
+import { useTheme } from '@/context/ThemeContext';
 
 export default function MaterialIssue() {
+    const { theme } = useTheme();
     const [issues, setIssues] = useState([]);
     const [workers, setWorkers] = useState([]);
     const [products, setProducts] = useState([]);
@@ -145,24 +147,23 @@ export default function MaterialIssue() {
         const newItems = [...formData.items];
         newItems[idx][field] = value;
 
-        // Auto-calculate pure weight if weight or purity changes (for Metals)
-        if (newItems[idx].type === 'PRODUCT' && (field === 'weight' || field === 'purity')) {
-            const weight = parseFloat(newItems[idx].weight || 0);
-            const purity = parseFloat(newItems[idx].purity || 0);
-            if (weight && purity) {
-                newItems[idx].pureWeight = (weight * purity / 100).toFixed(3);
+        // If productId changes, auto-fill purity from product's baseTouch
+        if (field === 'productId') {
+            const prod = products.find(p => p.id === parseInt(value));
+            if (prod && prod.baseTouch) {
+                newItems[idx].purity = prod.baseTouch;
             }
         }
 
-        setFormData({ ...formData, items: newItems });
-
         // Auto-calculate pureWeight
-        if (field === 'weight' || field === 'purity' || field === 'productId') {
-            const it = newItems[idx];
-            if (it.type === 'PRODUCT' && it.weight && it.purity) {
-                const w = parseFloat(it.weight || 0);
-                const p = parseFloat(it.purity || 0);
-                newItems[idx].pureWeight = (w * p / 100).toFixed(3);
+        const it = newItems[idx];
+        if (it.type === 'PRODUCT' && (field === 'weight' || field === 'purity' || field === 'productId')) {
+            const weight = parseFloat(it.weight || 0);
+            const purity = parseFloat(it.purity || 0);
+            if (weight && purity) {
+                it.pureWeight = (weight * purity / 100).toFixed(3);
+            } else {
+                it.pureWeight = '';
             }
         }
 
@@ -352,92 +353,113 @@ export default function MaterialIssue() {
     };
 
     return (
-        <div className="space-y-6">
-            <div className="bg-primary p-6 rounded-xl text-white flex justify-between items-center shadow-lg">
+        <div className="p-6 w-full mx-auto max-w-full min-h-screen" style={{ backgroundColor: 'var(--background)' }}>
+            <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-6">
                 <div>
-                    <h1 className="text-2xl font-bold text-white mb-0.5">Material Issue</h1>
-                    <p className="text-blue-100 text-sm opacity-90">Issue raw gold and stones to smiths/workers</p>
+                    <h1 className="text-2xl font-black tracking-tight" style={{ color: 'var(--text-primary)' }}>Material Issue</h1>
+                    <p className="text-sm font-medium" style={{ color: 'var(--text-secondary)' }}>Issue raw gold and stones to smiths / workers</p>
                 </div>
-                <button
-                    onClick={() => {
-                        setIsViewOnly(false);
-                        setEditingId(null);
-                        setFormData({
-                            issueNumber: `ISS-${Date.now().toString().slice(-6)}`,
-                            date: new Date().toISOString().split('T')[0],
-                            workerId: '',
-                            jobCardId: '',
-                            processTypeId: '',
-                            remarks: '',
-                            items: [{ productId: '', stoneId: '', weight: '', quantity: 1, type: 'PRODUCT', purity: '', pureWeight: '' }],
-                            branchId: ''
-                        });
-                        setShowModal(true);
-                    }}
-                    className="flex items-center gap-2 bg-white text-primary hover:bg-blue-50 px-6 py-2.5 rounded-lg transition-all font-bold shadow-md transform hover:scale-105 active:scale-95"
-                >
-                    <FiPlus /> New Issue
-                </button>
+                <div className="flex items-center gap-3">
+                    <button
+                        onClick={() => {
+                            setIsViewOnly(false);
+                            setEditingId(null);
+                            setFormData({
+                                issueNumber: `ISS-${Date.now().toString().slice(-6)}`,
+                                date: new Date().toISOString().split('T')[0],
+                                workerId: '',
+                                jobCardId: '',
+                                processTypeId: '',
+                                remarks: '',
+                                items: [{ productId: '', stoneId: '', weight: '', quantity: 1, type: 'PRODUCT', purity: '', pureWeight: '' }],
+                                branchId: ''
+                            });
+                            setShowModal(true);
+                        }}
+                        className="flex items-center gap-2 bg-primary text-white hover:opacity-90 px-6 py-2.5 rounded-xl transition-all font-bold shadow-sm"
+                    >
+                        <FiPlus /> New Issue
+                    </button>
+                </div>
             </div>
 
             {/* Filter Bar */}
-            <div className="bg-white p-4 rounded-xl shadow-sm border border-gray-100 grid grid-cols-2 md:grid-cols-5 gap-4 items-end">
-                <div className="space-y-1">
-                    <label className="text-[10px] font-bold text-gray-500 uppercase">Start Date</label>
-                    <input type="date" className="w-full px-3 py-2 border rounded-lg text-sm" value={filters.startDate} onChange={e => setFilters({ ...filters, startDate: e.target.value })} />
-                </div>
-                <div className="space-y-1">
-                    <label className="text-[10px] font-bold text-gray-500 uppercase">End Date</label>
-                    <input type="date" className="w-full px-3 py-2 border rounded-lg text-sm" value={filters.endDate} onChange={e => setFilters({ ...filters, endDate: e.target.value })} />
-                </div>
-                <div className="space-y-1">
-                    <label className="text-[10px] font-bold text-gray-500 uppercase">Worker</label>
-                    <SearchableSelect
-                        options={workers.map(w => ({ label: w.name, value: w.id }))}
-                        value={filters.workerId}
-                        onChange={val => setFilters({ ...filters, workerId: val })}
-                        placeholder="All Workers"
-                        variant="standard"
-                        className="w-full"
-                    />
-                </div>
-                <div className="space-y-1">
-                    <label className="text-[10px] font-bold text-gray-500 uppercase">Status</label>
-                    <SearchableSelect
-                        options={[
-                            { label: 'Issued', value: 'ISSUED' },
-                            { label: 'Cancelled', value: 'CANCELLED' }
-                        ]}
-                        value={filters.status}
-                        onChange={val => setFilters({ ...filters, status: val })}
-                        placeholder="All Status"
-                        variant="standard"
-                        className="w-full"
-                    />
-                </div>
-                <div className="flex gap-2">
-                    <button onClick={() => setFilters({ startDate: '', endDate: '', workerId: '', jobCardId: '', status: '' })} className="text-xs text-red-500 hover:underline">Reset Filters</button>
+            <div className="p-4 rounded-xl border shadow-sm mb-6" style={{ backgroundColor: 'var(--surface)', borderColor: 'var(--border)' }}>
+                <div className="grid grid-cols-1 md:grid-cols-5 gap-4 items-end">
+                    <div className="space-y-1.5">
+                        <label className="text-[11px] font-bold uppercase tracking-wider ml-1" style={{ color: 'var(--text-secondary)' }}>Start Date</label>
+                        <input
+                            type="date"
+                            className="w-full px-3 py-2 border rounded-lg text-xs h-[38px] outline-none focus:ring-1 focus:ring-primary/30 transition-all"
+                            style={{ backgroundColor: 'var(--background)', borderColor: 'var(--border)', color: 'var(--text-primary)' }}
+                            value={filters.startDate}
+                            onChange={e => setFilters({ ...filters, startDate: e.target.value })}
+                        />
+                    </div>
+                    <div className="space-y-1.5">
+                        <label className="text-[11px] font-bold uppercase tracking-wider ml-1" style={{ color: 'var(--text-secondary)' }}>End Date</label>
+                        <input
+                            type="date"
+                            className="w-full px-3 py-2 border rounded-lg text-xs h-[38px] outline-none focus:ring-1 focus:ring-primary/30 transition-all"
+                            style={{ backgroundColor: 'var(--background)', borderColor: 'var(--border)', color: 'var(--text-primary)' }}
+                            value={filters.endDate}
+                            onChange={e => setFilters({ ...filters, endDate: e.target.value })}
+                        />
+                    </div>
+                    <div className="space-y-1.5">
+                        <label className="text-[11px] font-bold uppercase tracking-wider ml-1" style={{ color: 'var(--text-secondary)' }}>Worker</label>
+                        <SearchableSelect
+                            options={workers.map(w => ({ label: w.name, value: w.id }))}
+                            value={filters.workerId}
+                            onChange={val => setFilters({ ...filters, workerId: val })}
+                            placeholder="All Workers"
+                            variant="standard"
+                            className="w-full"
+                        />
+                    </div>
+                    <div className="space-y-1.5">
+                        <label className="text-[11px] font-bold uppercase tracking-wider ml-1" style={{ color: 'var(--text-secondary)' }}>Status</label>
+                        <SearchableSelect
+                            options={[
+                                { label: 'Issued', value: 'ISSUED' },
+                                { label: 'Cancelled', value: 'CANCELLED' }
+                            ]}
+                            value={filters.status}
+                            onChange={val => setFilters({ ...filters, status: val })}
+                            placeholder="All Status"
+                            variant="standard"
+                            className="w-full"
+                        />
+                    </div>
+                    <div className="flex items-center pb-1">
+                        <button
+                            onClick={() => setFilters({ startDate: '', endDate: '', workerId: '', jobCardId: '', status: '' })}
+                            className="text-xs font-bold text-red-500 hover:text-red-600 transition-colors px-2 py-1"
+                        >
+                            Reset Filters
+                        </button>
+                    </div>
                 </div>
             </div>
 
             {/* Issues List */}
-            <div className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
-                <table className="w-full text-left">
-                    <thead className="bg-gray-50 border-b border-gray-100">
-                        <tr>
-                            <th className="px-6 py-4 text-xs font-bold text-gray-500 uppercase">Issue No</th>
-                            <th className="px-6 py-4 text-xs font-bold text-gray-500 uppercase">Date</th>
-                            <th className="px-6 py-4 text-xs font-bold text-gray-500 uppercase">Worker</th>
-                            <th className="px-6 py-4 text-xs font-bold text-gray-500 uppercase">Process Type</th>
-                            <th className="px-6 py-4 text-xs font-bold text-gray-500 uppercase">Job Card</th>
-                            <th className="px-6 py-4 text-xs font-bold text-gray-500 uppercase">Items</th>
-                            <th className="px-6 py-4 text-xs font-bold text-gray-500 uppercase">Gross Wt</th>
-                            <th className="px-6 py-4 text-xs font-bold text-gray-500 uppercase">Pure Wt</th>
-                            <th className="px-6 py-4 text-xs font-bold text-gray-500 uppercase">Status</th>
-                            <th className="px-6 py-4 text-xs font-bold text-gray-500 uppercase text-center">Actions</th>
-                        </tr>
-
-                    </thead>
+            <div className="rounded-[2rem] border shadow-xl overflow-hidden mb-8" style={{ backgroundColor: 'var(--surface)', borderColor: 'var(--border)' }}>
+                <div className="overflow-x-auto text-[13px]">
+                    <table className="w-full text-left border-collapse">
+                        <thead className="border-b" style={{ backgroundColor: 'var(--background)', borderColor: 'var(--border)' }}>
+                            <tr>
+                                <th className="px-6 py-4 text-[11px] font-black uppercase tracking-widest" style={{ color: 'var(--text-secondary)' }}>Issue No</th>
+                                <th className="px-6 py-4 text-[11px] font-black uppercase tracking-widest" style={{ color: 'var(--text-secondary)' }}>Date</th>
+                                <th className="px-6 py-4 text-[11px] font-black uppercase tracking-widest" style={{ color: 'var(--text-secondary)' }}>Worker</th>
+                                <th className="px-6 py-4 text-[11px] font-black uppercase tracking-widest" style={{ color: 'var(--text-secondary)' }}>Process</th>
+                                <th className="px-6 py-4 text-[11px] font-black uppercase tracking-widest" style={{ color: 'var(--text-secondary)' }}>Job Card</th>
+                                <th className="px-6 py-4 text-[11px] font-black uppercase tracking-widest" style={{ color: 'var(--text-secondary)' }}>Items</th>
+                                <th className="px-6 py-4 text-[11px] font-black uppercase tracking-widest text-right" style={{ color: 'var(--text-secondary)' }}>Gross Wt</th>
+                                <th className="px-6 py-4 text-[11px] font-black uppercase tracking-widest text-right" style={{ color: 'var(--text-secondary)' }}>Pure Wt</th>
+                                <th className="px-6 py-4 text-[11px] font-black uppercase tracking-widest text-center" style={{ color: 'var(--text-secondary)' }}>Status</th>
+                                <th className="px-6 py-4 text-[11px] font-black uppercase tracking-widest text-center" style={{ color: 'var(--text-secondary)' }}>Actions</th>
+                            </tr>
+                        </thead>
                     <tbody className="divide-y divide-gray-100 text-sm">
                         {issues.map((issue) => (
                             <tr key={issue.id} className={issue.status === 'CANCELLED' ? 'bg-gray-50 opacity-60' : ''}>
@@ -505,29 +527,34 @@ export default function MaterialIssue() {
 
                         )}
                     </tbody>
-                </table>
+                    </table>
+                </div>
             </div>
 
             {/* Modal */}
             {showModal && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4 overflow-y-auto">
-                    <div className="bg-white rounded-2xl shadow-2xl w-full max-w-4xl my-8 animate-in slide-in-from-bottom-4 duration-300">
-                        <form onSubmit={handleSubmit}>
-                            <div className="bg-[#1e293b] p-4 flex justify-between items-center text-white border-b border-white/10">
-                                <h2 className="text-xl font-bold flex items-center gap-3 text-white">
-                                    <FiFileText className="text-blue-400" />
-                                    {isViewOnly ? 'View Material Issue' : (editingId ? 'Edit Material Issue' : 'New Material Issue Voucher')}
-                                </h2>
+                <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm">
+                    <div className="bg-white rounded-2xl shadow-xl w-full max-w-4xl max-h-[90vh] overflow-hidden border flex flex-col animate-in fade-in zoom-in duration-200" style={{ backgroundColor: 'var(--surface)', borderColor: 'var(--border)' }}>
+                        <form onSubmit={handleSubmit} className="flex flex-col h-full">
+                            <div className="px-6 py-4 border-b flex justify-between items-center text-white" style={{ backgroundColor: theme.primaryColor, borderColor: 'var(--border)' }}>
+                                <div>
+                                    <h2 className="text-xl font-black tracking-tight text-white">
+                                        {isViewOnly ? 'View Material Issue' : (editingId ? 'Edit Material Issue' : 'New Material Issue')}
+                                    </h2>
+                                    <p className="text-[11px] font-bold text-white/80 uppercase tracking-wider">
+                                        {formData.issueNumber}
+                                    </p>
+                                </div>
                                 <button
                                     type="button"
                                     onClick={() => { setShowModal(false); setEditingId(null); setIsViewOnly(false); }}
-                                    className="text-white hover:bg-white/10 p-2 rounded-full transition-colors"
+                                    className="p-2 hover:bg-white/10 rounded-full transition-colors"
                                 >
-                                    <FiPlus className="rotate-45" size={24} />
+                                    <FiPlus className="rotate-45" size={24} color="white" />
                                 </button>
                             </div>
 
-                            <div className="p-6 space-y-6">
+                            <div className="p-6 overflow-y-auto custom-scrollbar flex-1">
                                 <div className="grid grid-cols-4 gap-4">
                                     <div className="space-y-1">
                                         <label className="text-xs font-bold text-gray-500 uppercase">Voucher No</label>
@@ -674,7 +701,6 @@ export default function MaterialIssue() {
                                                                         onChange={(val, opt) => {
                                                                             if (opt) {
                                                                                 updateItem(idx, 'productId', opt.productId);
-                                                                                updateItem(idx, 'purity', opt.purity);
                                                                             }
                                                                         }}
                                                                         placeholder="Search Metal..."
@@ -716,7 +742,7 @@ export default function MaterialIssue() {
                                                                 />
                                                             </td>
                                                             <td className="px-2 py-2">
-                                                                <input type="text" disabled={isViewOnly} className="w-full px-2 py-1 text-sm border-none bg-transparent outline-none" value={item.purity} onChange={e => updateItem(idx, 'purity', e.target.value)} placeholder="e.g. 91.6" />
+                                                                <input type="text" disabled={isViewOnly} className="w-full px-2 py-1 text-sm border-none bg-transparent outline-none focus:bg-white rounded transition-colors" value={item.purity} onChange={e => updateItem(idx, 'purity', e.target.value)} placeholder="Auto Purity" />
                                                             </td>
                                                             <td className="px-2 py-2">
                                                                 <input
@@ -814,9 +840,9 @@ export default function MaterialIssue() {
                                 </div>
 
                                 <div className="flex justify-end gap-3 pt-4">
-                                    <button type="button" onClick={() => { setShowModal(false); setEditingId(null); setIsViewOnly(false); }} className="px-6 py-2 border rounded-lg font-bold text-gray-600 hover:bg-gray-50 transition-colors">{isViewOnly ? 'Close' : 'Cancel'}</button>
+                                    <button type="button" onClick={() => { setShowModal(false); setEditingId(null); setIsViewOnly(false); }} className="px-6 py-2 border rounded-lg font-bold text-slate-600 hover:bg-slate-50 transition-colors" style={{ borderColor: 'var(--border)' }}>{isViewOnly ? 'Close' : 'Cancel'}</button>
                                     {!isViewOnly && (
-                                        <button type="submit" className="px-6 py-2 bg-primary hover:bg-primary-dark text-white rounded-lg font-bold shadow-lg transition-all flex items-center gap-2">
+                                        <button type="submit" disabled={isViewOnly || loading} className="px-6 py-2 text-white rounded-lg font-bold shadow-lg transition-all flex items-center gap-2" style={{ backgroundColor: theme.primaryColor || 'var(--primary)' }}>
                                             <FiSave /> {editingId ? 'Update Issue' : 'Save Issue'}
                                         </button>
                                     )}

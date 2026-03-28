@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, Fragment } from 'react';
 import { useFullScreen } from '@/hooks/useFullScreen';
 import { useRouter } from 'next/router';
 import api, { getServerUrl } from '@/lib/api';
@@ -791,7 +791,7 @@ export default function ModelMaster() {
     return (
         <div ref={moduleRef} className={`flex flex-col bg-slate-50 overflow-hidden ${isModuleFullscreen ? 'h-screen p-6' : 'h-[calc(100vh-245px)] rounded-lg shadow-sm border border-gray-200'}`}>
             <div className="flex-1 overflow-y-auto p-4 sm:p-6 custom-scrollbar">
-                <div className="max-w-[1600px] mx-auto w-full">
+                <div className="w-full mx-auto">
             {/* Header Area */}
             <div className="flex justify-between items-center mb-6">
                 <div>
@@ -905,7 +905,7 @@ export default function ModelMaster() {
                                             </tr>
                                         ) : (
                                             filteredModels.map((model, index) => (
-                                                <React.Fragment key={model.id}>
+                                                <Fragment key={model.id}>
                                                     <tr className="hover:bg-slate-50 transition-colors">
                                                         <td className="text-slate-500 font-medium text-[11px]">{index + 1}</td>
                                                     <td className="font-bold text-slate-800 text-sm">
@@ -1024,7 +1024,7 @@ export default function ModelMaster() {
                                                         </td>
                                                     </tr>
                                                 )}
-                                                    </React.Fragment>
+                                                    </Fragment>
                                                 ))
                                             )}
                                     </tbody>

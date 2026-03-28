@@ -20,6 +20,8 @@ export default function CRMVisits() {
     const { theme } = useTheme();
     
     const [showModal, setShowModal] = useState(false);
+    const [showReassignModal, setShowReassignModal] = useState(false);
+    const [reassignForm, setReassignForm] = useState({ assignedTo: '', reassignNote: '' });
     const [showLogsModal, setShowLogsModal] = useState(false);
     const [showLostModal, setShowLostModal] = useState(false);
     const [selectedVisitLogs, setSelectedVisitLogs] = useState([]);
@@ -66,7 +68,8 @@ export default function CRMVisits() {
         assignedTo: '',
         categoryId: '',
         counterId: '',
-        visitDate: new Date().toISOString().split('T')[0]
+        visitDate: new Date().toISOString().split('T')[0],
+        location: ''
     });
     const [editingId, setEditingId] = useState(null);
     const [phoneValidation, setPhoneValidation] = useState({ available: true, message: '', type: null, data: null });
@@ -190,7 +193,8 @@ export default function CRMVisits() {
             assignedTo: '',
             categoryId: '',
             counterId: '',
-            visitDate: new Date().toISOString().split('T')[0]
+            visitDate: new Date().toISOString().split('T')[0],
+            location: ''
         });
     }
 
@@ -205,10 +209,31 @@ export default function CRMVisits() {
             assignedTo: visit.assignedTo || '',
             categoryId: visit.categoryId || '',
             counterId: visit.counterId || '',
-            visitDate: visit.visitDate ? new Date(visit.visitDate).toISOString().split('T')[0] : new Date().toISOString().split('T')[0]
+            visitDate: visit.visitDate ? new Date(visit.visitDate).toISOString().split('T')[0] : new Date().toISOString().split('T')[0],
+            location: visit.location || ''
         });
         setEditingId(visit.id);
         setShowModal(true);
+    };
+
+    const handleReassign = async (e) => {
+        e.preventDefault();
+        if (!reassignForm.reassignNote) {
+            toast.error("Reassignment note is required");
+            return;
+        }
+        try {
+            await api.put(`/crm/visits/${activeVisitId}`, { 
+                assignedTo: reassignForm.assignedTo, 
+                reassignNote: reassignForm.reassignNote 
+            });
+            toast.success("Visit reassigned");
+            setShowReassignModal(false);
+            setReassignForm({ assignedTo: '', reassignNote: '' });
+            fetchVisits();
+        } catch (err) {
+            toast.error(err.response?.data?.error || "Failed to reassign visit");
+        }
     };
 
     const updateStatus = async (id, newStatus, remarks = '') => {
@@ -433,6 +458,13 @@ export default function CRMVisits() {
                                             <p className="text-xs font-black truncate" style={{ color: 'var(--text-primary)' }}>{visit.assignedUser?.name || 'Unassigned'}</p>
                                         </div>
                                     </div>
+                                    <div className="p-2 rounded-xl border col-span-2" style={{ backgroundColor: 'var(--background)', borderColor: 'var(--border)' }}>
+                                        <p className="text-[8px] font-black uppercase tracking-widest mb-0.5" style={{ color: 'var(--text-secondary)' }}>Location</p>
+                                        <div className="flex items-center gap-2">
+                                            <FiMapPin className="text-[var(--primary)]" size={10} />
+                                            <p className="text-xs font-black truncate" style={{ color: 'var(--text-primary)' }}>{visit.location || 'Not Specified'}</p>
+                                        </div>
+                                    </div>
                                     <div className="p-2 rounded-xl border" style={{ backgroundColor: 'var(--background)', borderColor: 'var(--border)' }}>
                                         <p className="text-[8px] font-black uppercase tracking-widest mb-0.5" style={{ color: 'var(--text-secondary)' }}>Category</p>
                                         <p className="text-[11px] font-bold truncate" style={{ color: 'var(--text-primary)' }}>{visit.category?.name || 'N/A'}</p>
@@ -479,9 +511,22 @@ export default function CRMVisits() {
                                         <button onClick={() => window.open(`/crm/customer-360/${visit.customerId}`, '_blank')} className="p-2 transition" style={{ color: 'var(--primary)' }} title="Customer 360"><FiActivity size={14} /></button>
                                     )}
                                     <button 
+                                        onClick={() => {
+                                            setActiveVisitId(visit.id);
+                                            setReassignForm({ assignedTo: visit.assignedTo || '', reassignNote: '' });
+                                            setShowReassignModal(true);
+                                        }}
+                                        disabled={['COMPLETED', 'LOST', 'CONVERTED'].includes(visit.status)}
+                                        className={`p-2 rounded-xl transition ${['COMPLETED', 'LOST', 'CONVERTED'].includes(visit.status) ? 'opacity-20 cursor-not-allowed' : 'hover:text-primary'}`}
+                                        style={{ color: 'var(--text-secondary)' }}
+                                        title="Reassign Staff"
+                                    >
+                                        <FiCornerUpRight size={14} />
+                                    </button>
+                                    <button 
                                         onClick={() => handleEdit(visit)}
-                                        disabled={['COMPLETED', 'LOST'].includes(visit.status)}
-                                        className={`p-2 rounded-xl transition ${['COMPLETED', 'LOST'].includes(visit.status) ? 'opacity-20 cursor-not-allowed' : 'hover:text-primary'}`}
+                                        disabled={['COMPLETED', 'LOST', 'CONVERTED'].includes(visit.status)}
+                                        className={`p-2 rounded-xl transition ${['COMPLETED', 'LOST', 'CONVERTED'].includes(visit.status) ? 'opacity-20 cursor-not-allowed' : 'hover:text-primary'}`}
                                         style={{ color: 'var(--text-secondary)' }}
                                         title="Edit Visit"
                                     >
@@ -541,6 +586,7 @@ export default function CRMVisits() {
                                     <th className="px-6 py-4 text-[10px] font-black uppercase tracking-widest" style={{ color: 'var(--text-secondary)' }}>Category</th>
                                     <th className="px-6 py-4 text-[10px] font-black uppercase tracking-widest" style={{ color: 'var(--text-secondary)' }}>Date</th>
                                     <th className="px-6 py-4 text-[10px] font-black uppercase tracking-widest" style={{ color: 'var(--text-secondary)' }}>Status</th>
+                                    <th className="px-6 py-4 text-[10px] font-black uppercase tracking-widest" style={{ color: 'var(--text-secondary)' }}>Location</th>
                                     <th className="px-6 py-4 text-[10px] font-black uppercase tracking-widest text-right" style={{ color: 'var(--text-secondary)' }}>Actions</th>
                                 </tr>
                             </thead>
@@ -558,6 +604,7 @@ export default function CRMVisits() {
                                         </td>
                                         <td className="px-6 py-4 text-sm font-bold" style={{ color: 'var(--text-secondary)' }}>{new Date(visit.visitDate || visit.createdAt).toLocaleDateString()}</td>
                                         <td className="px-6 py-4"><StatusBadge status={visit.status} /></td>
+                                        <td className="px-6 py-4 text-xs font-medium" style={{ color: 'var(--text-secondary)' }}>{visit.location || '-'}</td>
                                         <td className="px-6 py-4 text-right">
                                             <div className="flex justify-end gap-1">
                                                 {(currentUser?.role === 'admin' || visit.assignedTo === currentUser?.id) && !['CONVERTED', 'COMPLETED', 'LOST'].includes(visit.status) && (
@@ -597,14 +644,16 @@ export default function CRMVisits() {
                                                         )}
                                                     </div>
                                                 )}
-                                                <button 
-                                                    onClick={() => handleEdit(visit)} 
-                                                    className="p-2 rounded-xl transition" 
-                                                    style={{ color: 'var(--primary)', hoverBackgroundColor: 'var(--primary-light)' }} 
-                                                    title="Edit Visit"
-                                                >
-                                                    <FiEdit2 size={14} />
-                                                </button>
+                                                {!['COMPLETED', 'LOST', 'CONVERTED'].includes(visit.status) && (
+                                                    <button 
+                                                        onClick={() => handleEdit(visit)} 
+                                                        className="p-2 rounded-xl transition" 
+                                                        style={{ color: 'var(--primary)', hoverBackgroundColor: 'var(--primary-light)' }} 
+                                                        title="Edit Visit"
+                                                    >
+                                                        <FiEdit2 size={14} />
+                                                    </button>
+                                                )}
                                                 <button onClick={() => fetchLogs(visit.id)} className="p-2 transition" style={{ color: 'var(--text-secondary)' }} title="History"><FiRotateCcw size={14} /></button>
                                                 {visit.customerId && (
                                                     <button onClick={() => window.open(`/crm/customer-360/${visit.customerId}`, '_blank')} className="p-2 transition" style={{ color: 'var(--info)' }} title="View 360"><FiActivity size={14} /></button>
@@ -774,16 +823,28 @@ export default function CRMVisits() {
                                 </div>
                             </div>
 
-                            {/* ROW 5: Notes */}
-                            <div>
-                                <label className="text-[10px] font-bold uppercase tracking-wider block mb-1" style={{ color: 'var(--text-secondary)' }}>Internal Notes</label>
-                                <textarea 
-                                    className="input h-24" 
-                                    style={{ backgroundColor: 'var(--background)', borderColor: 'var(--border)', color: 'var(--text-primary)' }}
-                                    value={form.notes} 
-                                    onChange={e => setForm({ ...form, notes: e.target.value })} 
-                                    placeholder="Customer preferences..."
-                                ></textarea>
+                            {/* ROW 5: Location & Notes */}
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div className="md:col-span-1">
+                                    <label className="text-[10px] font-bold uppercase tracking-wider block mb-1" style={{ color: 'var(--text-secondary)' }}>Visit Location</label>
+                                    <input 
+                                        className="input" 
+                                        style={{ backgroundColor: 'var(--background)', borderColor: 'var(--border)', color: 'var(--text-primary)' }}
+                                        value={form.location} 
+                                        onChange={e => setForm({ ...form, location: e.target.value })} 
+                                        placeholder="e.g. In-store, Home Visit, Client Office" 
+                                    />
+                                </div>
+                                <div className="md:col-span-1">
+                                    <label className="text-[10px] font-bold uppercase tracking-wider block mb-1" style={{ color: 'var(--text-secondary)' }}>Internal Notes</label>
+                                    <textarea 
+                                        className="input h-12" 
+                                        style={{ backgroundColor: 'var(--background)', borderColor: 'var(--border)', color: 'var(--text-primary)' }}
+                                        value={form.notes} 
+                                        onChange={e => setForm({ ...form, notes: e.target.value })} 
+                                        placeholder="Customer preferences..."
+                                    ></textarea>
+                                </div>
                             </div>
 
                             <button 
@@ -861,6 +922,75 @@ export default function CRMVisits() {
                 </div>
             )}
 
+            {/* Reassign Staff Modal */}
+            {showReassignModal && (
+                <div className="fixed inset-0 z-[130] flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
+                    <div className="rounded-[2.5rem] shadow-2xl w-full max-w-lg overflow-hidden border" style={{ backgroundColor: 'var(--surface)', borderColor: 'var(--border)' }}>
+                        <div className="p-8 flex justify-between items-center border-b" style={{ backgroundColor: 'var(--background)', borderColor: 'var(--border)' }}>
+                            <div className="flex items-center gap-3">
+                                <div className="w-12 h-12 rounded-2xl flex items-center justify-center shadow-inner bg-primary/10 text-primary">
+                                    <FiCornerUpRight size={24} />
+                                </div>
+                                <h3 className="text-xl font-black italic uppercase tracking-tight" style={{ color: 'var(--text-primary)' }}>Reassign Staff</h3>
+                            </div>
+                            <button onClick={() => setShowReassignModal(false)} style={{ color: 'var(--text-secondary)' }}>×</button>
+                        </div>
+                        <form onSubmit={handleReassign} className="p-8 space-y-6">
+                            <div>
+                                <label className="text-[10px] font-black uppercase tracking-widest block mb-2" style={{ color: 'var(--text-secondary)' }}>Assign to New Sales Staff</label>
+                                <select
+                                    required
+                                    className="input w-full px-5 py-4 rounded-2xl font-bold h-14"
+                                    style={{ backgroundColor: 'var(--background)', borderColor: 'var(--border)', color: 'var(--text-primary)' }}
+                                    value={reassignForm.assignedTo}
+                                    onChange={(e) => setReassignForm({ ...reassignForm, assignedTo: e.target.value })}
+                                >
+                                    <option value="">Select Staff</option>
+                                    {Object.entries(groupedStaff).map(([grade, staffList]) => (
+                                        <optgroup key={grade} label={grade}>
+                                            {staffList.map(staff => (
+                                                <option key={staff.id} value={staff.id}>
+                                                    {staff.name} ({staff.status})
+                                                </option>
+                                            ))}
+                                        </optgroup>
+                                    ))}
+                                </select>
+                            </div>
+                            <div>
+                                <label className="text-[10px] font-black uppercase tracking-widest block mb-2" style={{ color: 'var(--text-secondary)' }}>Reassignment Note / Reason</label>
+                                <textarea 
+                                    required
+                                    className="w-full px-5 py-4 border rounded-2xl focus:outline-none focus:ring-4 focus:ring-primary/10 transition-all font-bold h-32 shadow-inner" 
+                                    style={{ backgroundColor: 'var(--background)', borderColor: 'var(--border)', color: 'var(--text-primary)' }}
+                                    placeholder="Why are you reassigning this visit? (Mandatory)"
+                                    value={reassignForm.reassignNote}
+                                    onChange={(e) => setReassignForm({ ...reassignForm, reassignNote: e.target.value })}
+                                ></textarea>
+                            </div>
+                            <div className="flex gap-4">
+                                <button 
+                                    type="button"
+                                    onClick={() => setShowReassignModal(false)}
+                                    className="flex-1 px-4 py-4 rounded-[1.5rem] font-black text-[10px] uppercase tracking-widest transition shadow-sm"
+                                    style={{ backgroundColor: 'var(--background)', color: 'var(--text-secondary)' }}
+                                >
+                                    Cancel
+                                </button>
+                                <button 
+                                    type="submit" 
+                                    disabled={!reassignForm.assignedTo || !reassignForm.reassignNote.trim()}
+                                    className="flex-1 px-4 py-4 rounded-[1.5rem] text-white font-black text-[10px] uppercase tracking-widest transition shadow-xl shadow-primary/20 disabled:opacity-50 disabled:cursor-not-allowed"
+                                    style={{ backgroundColor: 'var(--primary)' }}
+                                >
+                                    Confirm Reassign
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            )}
+            
             {/* Lost Reason Modal */}
             {showLostModal && (
                 <div className="fixed inset-0 z-[120] flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">

@@ -627,9 +627,9 @@ export default function RetailPurchase() {
         toast.error(`Product ${r.productName} has invalid Net Weight`);
         return;
       }
-      if (parseFloat(r.metalRate) <= 0) {
-        console.warn(`VALIDATION FAILED: Row ${i + 1} has zero metal rate`);
-        toast.error(`Product ${r.productName} has no metal rate configured`);
+      if (parseFloat(r.metalRate) < 0) {
+        console.warn(`VALIDATION FAILED: Row ${i + 1} has negative metal rate`);
+        toast.error(`Product ${r.productName} has negative metal rate`);
         return;
       }
       if (parseFloat(r.taxAmount) < 0) {
