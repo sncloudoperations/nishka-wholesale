@@ -18,16 +18,30 @@ export default function Employees() {
     const [users, setUsers] = useState([]);
     const [loading, setLoading] = useState(true);
     const [showModal, setShowModal] = useState(false);
-    const [formData, setFormData] = useState({
-        username: '', name: '', password: '', role: 'staff', branchId: '', allowedModules: [], incentivePercentage: 0,
-        designation: '', department: '', joiningDate: '', basicSalary: 0, labourRule: '', nationalId: '',
-        employeeCode: '', bankName: '', accountNumber: '', ifscCode: '', branchName: '',
-        terminalIds: [], dob: '', weddingDate: '', address: '', email: '',
+const [formData, setFormData] = useState({
+        name: '',
+        username: '',
+        password: '',
+        role: 'staff',
+        branchId: '',
+        allowedModules: [],
+        designation: '',
+        department: '',
+        joiningDate: '',
+        dob: '',
+        weddingDate: '',
+        basicSalary: 0,
         weekOffDay: 0,
-        biometricId: '',
+        employeeCode: '',
+        nationalId: '',
+        bankName: '',
+        accountNumber: '',
+        ifscCode: '',
+        branchName: '',
         familyDetails: [],
         documents: [],
-        autoCode: true
+        experienceYears: 0,
+        autoCode: true,
     });
     const [editingId, setEditingId] = useState(null);
     const [branches, setBranches] = useState([]);
@@ -186,17 +200,12 @@ export default function Employees() {
         const u = storedUser ? JSON.parse(storedUser) : null;
 
         setEditingId(null);
-        setFormData({
-            username: '', name: '', password: '', role: 'staff', branchId: u?.branchId || '', allowedModules: [], incentivePercentage: 0,
-            designation: '', department: '', joiningDate: '', basicSalary: 0, labourRule: '', nationalId: '',
-            employeeCode: '', bankName: '', accountNumber: '', ifscCode: '', branchName: '',
-            terminalIds: [], dob: '', weddingDate: '', address: '', email: '',
-            weekOffDay: 0,
-            biometricId: '',
-            familyDetails: [],
-            documents: [],
-            autoCode: true
-        });
+setFormData({
+    familyDetails: [],
+    documents: [],
+    experienceYears: 0,
+    autoCode: true,
+});
         setImageFile(null);
         setPreviewImage(null);
         if (fileInputRef.current) fileInputRef.current.value = '';
@@ -263,38 +272,26 @@ export default function Employees() {
             }
         }
     };
-
-
     const openEditModal = (user) => {
         setEditingId(user.id);
         setFormData({
-            username: user.username || '',
-            name: user.name || '',
-            password: '',
-            role: user.role,
-            branchId: user.branchId || '',
-            allowedModules: user.allowedModules || [],
-            incentivePercentage: user.incentivePercentage || 0,
+            ...user,
             designation: user.employeeProfile?.designationId || '',
             department: user.employeeProfile?.departmentId || '',
             joiningDate: user.employeeProfile?.joiningDate ? user.employeeProfile.joiningDate.split('T')[0] : '',
+            dob: user.employeeProfile?.dob ? user.employeeProfile.dob.split('T')[0] : '',
+            weddingDate: user.employeeProfile?.weddingDate ? user.employeeProfile.weddingDate.split('T')[0] : '',
             basicSalary: user.employeeProfile?.basicSalary || 0,
-            labourRule: user.employeeProfile?.labourRule || '',
-            nationalId: user.employeeProfile?.nationalId || '',
+            weekOffDay: user.employeeProfile?.weekOffDay || 0,
             employeeCode: user.employeeProfile?.employeeCode || '',
+            nationalId: user.employeeProfile?.nationalId || '',
             bankName: user.employeeProfile?.bankName || '',
             accountNumber: user.employeeProfile?.accountNumber || '',
             ifscCode: user.employeeProfile?.ifscCode || '',
             branchName: user.employeeProfile?.branchName || '',
-            terminalIds: user.terminals?.map(t => t.id) || [],
-            dob: user.employeeProfile?.dob ? user.employeeProfile.dob.split('T')[0] : '',
-            weddingDate: user.employeeProfile?.weddingDate ? user.employeeProfile.weddingDate.split('T')[0] : '',
-            address: user.employeeProfile?.address || '',
-            email: user.employeeProfile?.email || '',
-            weekOffDay: user.weekOffDay ?? 0,
-            biometricId: user.employeeProfile?.biometricId || '',
             familyDetails: user.employeeProfile?.familyDetails || [],
             documents: user.employeeProfile?.documents || [],
+            experienceYears: user.employeeProfile?.experienceYears || 0,
             autoCode: !user.employeeProfile?.employeeCode
         });
 
@@ -485,6 +482,11 @@ export default function Employees() {
                                             <div className="px-2.5 py-1 rounded-full text-[8px] font-black uppercase tracking-widest bg-white/80 backdrop-blur-sm text-slate-500 shadow-sm border border-slate-100">
                                                 {user.role}
                                             </div>
+                                            {user.employeeProfile?.grade && (
+                                                <div className="px-2.5 py-1 rounded-full text-[8px] font-black uppercase tracking-widest bg-primary text-white shadow-lg shadow-primary/20">
+                                                    Grade {user.employeeProfile.grade}
+                                                </div>
+                                            )}
                                         </div>
                                     </div>
 
@@ -535,11 +537,18 @@ export default function Employees() {
 
                                             {isExpanded && (
                                                 <div className="space-y-3 pt-1 animate-in slide-in-from-top-2 duration-300">
-                                                    <div className="p-3 bg-white rounded-2xl border border-slate-100 shadow-sm flex items-center gap-3">
-                                                        <FiCalendar className="text-primary" size={14} />
+                                                    <div className="p-3 bg-white rounded-2xl border border-slate-100 shadow-sm flex items-center justify-between">
                                                         <div>
                                                             <p className="text-[8px] font-black text-slate-400 uppercase tracking-widest">Joining Date</p>
                                                             <p className="text-[10px] font-bold text-slate-700">{user.employeeProfile?.joiningDate ? formatDate(user.employeeProfile.joiningDate) : 'Not recorded'}</p>
+                                                        </div>
+                                                        <FiCalendar className="text-slate-300" size={14} />
+                                                    </div>
+                                                    <div className="p-3 bg-white rounded-2xl border border-slate-100 shadow-sm flex items-center gap-3">
+                                                        <FiBriefcase className="text-primary" size={14} />
+                                                        <div>
+                                                            <p className="text-[8px] font-black text-slate-400 uppercase tracking-widest">Experience</p>
+                                                            <p className="text-[10px] font-bold text-slate-700">{user.employeeProfile?.experienceYears || 0} Years</p>
                                                         </div>
                                                     </div>
                                                 </div>
@@ -638,6 +647,11 @@ export default function Employees() {
                                                 <div className={`inline-flex px-2.5 py-1 rounded-full text-[9px] font-black uppercase tracking-widest ${user.isActive ? 'bg-emerald-50 text-emerald-600 border border-emerald-100' : 'bg-red-50 text-red-500 border border-red-100'}`}>
                                                     {user.isActive ? 'Active' : 'Offline'}
                                                 </div>
+                                                {user.employeeProfile?.grade && (
+                                                    <div className="mt-1 text-[8px] font-black text-primary uppercase tracking-widest bg-primary/5 px-2 py-0.5 rounded border border-primary/10">
+                                                        Grade {user.employeeProfile.grade}
+                                                    </div>
+                                                )}
                                             </td>
                                             <td className="px-6 py-4">
                                                 <div className="space-y-1">
@@ -1003,6 +1017,17 @@ export default function Employees() {
                                                 <option key={i} value={i}>{day}</option>
                                             ))}
                                         </select>
+                                    </div>
+                                    <div>
+                                        <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1.5">Experience (Years)</label>
+                                        <input
+                                            type="number"
+                                            step="0.1"
+                                            className="input w-full bg-slate-50 border-slate-100 focus:bg-white transition-all font-normal text-sm py-2.5"
+                                            placeholder="Total Exp in Years"
+                                            value={formData.experienceYears}
+                                            onChange={e => setFormData({ ...formData, experienceYears: e.target.value })}
+                                        />
                                     </div>
                                     <div>
                                         <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1.5">National ID</label>

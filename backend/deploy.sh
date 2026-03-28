@@ -9,8 +9,8 @@ git pull origin main
 
 # 2. Update dependencies
 echo "📦 Installing Node Modules..."
-npm ci  # Use ci instead of install for strict parity with package-lock.json
-
+npm ci  # Use ci instead of install for strict parity with 
+package-lock.json
 # 3. Prisma Parity Enforcement
 echo "⚙️  Generating Prisma Client..."
 npx prisma generate

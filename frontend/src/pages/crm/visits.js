@@ -5,7 +5,7 @@ import {
     FiPlus, FiUser, FiCalendar, FiClock, FiCheckCircle, 
     FiXCircle, FiPlay, FiBriefcase, FiAlertCircle, 
     FiRotateCcw, FiCornerUpRight, FiSearch, FiMapPin,
-    FiActivity, FiMaximize, FiMinimize
+    FiActivity, FiMaximize, FiMinimize, FiEdit2
 } from 'react-icons/fi';
 import { useTheme } from '@/context/ThemeContext';
 import SearchableSelect from '@/components/SearchableSelect';
@@ -15,6 +15,7 @@ export default function CRMVisits() {
     const [loading, setLoading] = useState(true);
     const [categories, setCategories] = useState([]);
     const [users, setUsers] = useState([]);
+    const [groupedStaff, setGroupedStaff] = useState({});
     const [counters, setCounters] = useState([]);
     const { theme } = useTheme();
     
@@ -76,6 +77,7 @@ export default function CRMVisits() {
         fetchCategories();
         fetchUsers();
         fetchCounters();
+        fetchGroupedStaff();
     }, [filters]);
 
     const fetchVisits = async () => {
@@ -108,6 +110,13 @@ export default function CRMVisits() {
         try {
             const res = await api.get('/counters');
             setCounters(res.data);
+        } catch (err) { console.error(err); }
+    }
+    
+    const fetchGroupedStaff = async () => {
+        try {
+            const res = await api.get('/crm/visits/grouped-staff');
+            setGroupedStaff(res.data);
         } catch (err) { console.error(err); }
     }
 
@@ -223,6 +232,7 @@ export default function CRMVisits() {
 
     const statusColors = {
         'PENDING': { bg: 'var(--warning-light)', text: 'var(--warning)', border: 'var(--warning-border)' },
+        'ATTENDING': { bg: 'var(--info-light)', text: 'var(--info)', border: 'var(--info-border)' },
         'ASSIGNED': { bg: 'var(--info-light)', text: 'var(--info)', border: 'var(--info-border)' },
         'ACCEPTED': { bg: 'var(--primary-light)', text: 'var(--primary)', border: 'var(--primary-border)' },
         'IN_PROGRESS': { bg: 'var(--primary-light)', text: 'var(--primary)', border: 'var(--primary-border)' },
@@ -470,11 +480,12 @@ export default function CRMVisits() {
                                     )}
                                     <button 
                                         onClick={() => handleEdit(visit)}
-                                        disabled={['CONVERTED', 'COMPLETED', 'LOST'].includes(visit.status)}
-                                        className={`p-2 rounded-xl transition ${['CONVERTED', 'COMPLETED', 'LOST'].includes(visit.status) ? 'opacity-20 cursor-not-allowed' : 'hover:text-primary'}`}
+                                        disabled={['COMPLETED', 'LOST'].includes(visit.status)}
+                                        className={`p-2 rounded-xl transition ${['COMPLETED', 'LOST'].includes(visit.status) ? 'opacity-20 cursor-not-allowed' : 'hover:text-primary'}`}
                                         style={{ color: 'var(--text-secondary)' }}
+                                        title="Edit Visit"
                                     >
-                                        <FiCornerUpRight size={14} />
+                                        <FiEdit2 size={14} />
                                     </button>
                                 </div>
 
@@ -586,6 +597,14 @@ export default function CRMVisits() {
                                                         )}
                                                     </div>
                                                 )}
+                                                <button 
+                                                    onClick={() => handleEdit(visit)} 
+                                                    className="p-2 rounded-xl transition" 
+                                                    style={{ color: 'var(--primary)', hoverBackgroundColor: 'var(--primary-light)' }} 
+                                                    title="Edit Visit"
+                                                >
+                                                    <FiEdit2 size={14} />
+                                                </button>
                                                 <button onClick={() => fetchLogs(visit.id)} className="p-2 transition" style={{ color: 'var(--text-secondary)' }} title="History"><FiRotateCcw size={14} /></button>
                                                 {visit.customerId && (
                                                     <button onClick={() => window.open(`/crm/customer-360/${visit.customerId}`, '_blank')} className="p-2 transition" style={{ color: 'var(--info)' }} title="View 360"><FiActivity size={14} /></button>
@@ -617,185 +636,167 @@ export default function CRMVisits() {
                         <div className="px-6 py-4 border-b flex justify-between items-center" style={{ backgroundColor: 'var(--background)', borderColor: 'var(--border)' }}>
                             <div>
                                 <h2 className="text-xl font-bold uppercase" style={{ color: 'var(--text-primary)' }}>
-                                    {editingId ? 'Reassign Visit' : 'New Visit Log'}
+                                    {editingId ? 'Edit Visit Details' : 'New Visit Log'}
                                 </h2>
                                 <p className="text-[10px] font-bold uppercase tracking-wider mt-0.5" style={{ color: 'var(--text-secondary)' }}>
-                                    {editingId ? 'Change assigned staff' : 'Master Data Control'}
+                                    {editingId ? 'Update visit information' : 'Master Data Control'}
                                 </p>
                             </div>
                             <button onClick={() => setShowModal(false)} className="w-8 h-8 rounded-lg border shadow-sm flex items-center justify-center transition-all" style={{ backgroundColor: 'var(--surface)', borderColor: 'var(--border)', color: 'var(--text-secondary)' }}>×</button>
                         </div>
                         <form onSubmit={handleSubmit} className="p-6 space-y-4 overflow-y-auto max-h-[80vh] custom-scrollbar">
-                            {/* IF REASSIGNING: Show simple view */}
-                            {editingId ? (
-                                <div className="space-y-4 animate-in fade-in duration-300">
-                                    <div className="p-4 rounded-xl border" style={{ backgroundColor: 'var(--background)', borderColor: 'var(--border)' }}>
-                                        <label className="text-[10px] font-bold uppercase tracking-wider mb-1 block" style={{ color: 'var(--text-secondary)' }}>Selected Visit</label>
-                                        <h4 className="font-bold" style={{ color: 'var(--text-primary)' }}>{form.visitorName || 'Linked Customer'}</h4>
-                                        <p className="text-xs" style={{ color: 'var(--text-secondary)' }}>{form.visitorPhone}</p>
-                                    </div>
+                            {/* ROW 1: Existing Customer & Visit Date */}
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div className="md:col-span-1">
+                                    <label className="text-[10px] font-bold uppercase tracking-wider block mb-1" style={{ color: 'var(--text-secondary)' }}>Link Existing Customer</label>
+                                    <SearchableSelect
+                                        apiEndpoint="/crm/customers/search"
+                                        searchParam="q"
+                                        placeholder="Search by Name or Phone"
+                                        value={form.customerId}
+                                        onChange={(val, opt) => {
+                                            setForm({ 
+                                                ...form, 
+                                                customerId: val,
+                                                visitorName: val ? '' : (opt ? opt.name : form.visitorName),
+                                                visitorPhone: val ? '' : (opt ? opt.phone : form.visitorPhone)
+                                            });
+                                        }}
+                                        labelField="label"
+                                        className="w-full"
+                                        valueField="id"
+                                    />
+                                </div>
+                                <div className="md:col-span-1">
+                                    <label className="text-[10px] font-bold uppercase tracking-wider block mb-1" style={{ color: 'var(--text-secondary)' }}>Visit Date</label>
+                                    <input
+                                        type="date"
+                                        required
+                                        className="input"
+                                        style={{ backgroundColor: 'var(--background)', borderColor: 'var(--border)', color: 'var(--text-primary)' }}
+                                        value={form.visitDate}
+                                        onChange={e => setForm({ ...form, visitDate: e.target.value })}
+                                    />
+                                </div>
+                            </div>
 
-                                    <div className="space-y-1">
-                                        <label className="text-[10px] font-bold uppercase tracking-wider block mb-1" style={{ color: 'var(--text-secondary)' }}>Reassign to Sales Staff</label>
-                                        <SearchableSelect
-                                            apiEndpoint="/hrms/employees/search"
-                                            searchParam="q"
-                                            placeholder="Search Staff by Name or Code"
-                                            value={form.assignedTo}
-                                            onChange={(val) => setForm({ ...form, assignedTo: val })}
-                                            labelField="label"
-                                            className="w-full"
-                                            valueField="id"
+                            {/* ROW 2: New Visitor Name & Phone */}
+                            {!form.customerId && (
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 animate-in fade-in duration-300">
+                                    <div className="md:col-span-1">
+                                        <label className="text-[10px] font-bold uppercase tracking-wider block mb-1" style={{ color: 'var(--text-secondary)' }}>New Visitor Name</label>
+                                        <input 
+                                            required 
+                                            className="input" 
+                                            style={{ backgroundColor: 'var(--background)', borderColor: 'var(--border)', color: 'var(--text-primary)' }}
+                                            value={form.visitorName} 
+                                            onChange={e => setForm({ ...form, visitorName: e.target.value })} 
+                                            placeholder="Enter Full Name" 
+                                        />
+                                    </div>
+                                    <div className="md:col-span-1">
+                                        <label className="text-[10px] font-bold uppercase tracking-wider block mb-1" style={{ color: 'var(--text-secondary)' }}>New Visitor Phone</label>
+                                        <input 
+                                            required 
+                                            className="input" 
+                                            style={{ backgroundColor: 'var(--background)', borderColor: 'var(--border)', color: 'var(--text-primary)' }}
+                                            value={form.visitorPhone} 
+                                            onChange={e => setForm({ ...form, visitorPhone: e.target.value })} 
+                                            placeholder="Contact Number" 
                                         />
                                     </div>
                                 </div>
-                            ) : (
-                                <>
-                                    {/* ROW 1: Existing Customer & Visit Date */}
-                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                        <div className="md:col-span-1">
-                                            <label className="text-[10px] font-bold uppercase tracking-wider block mb-1" style={{ color: 'var(--text-secondary)' }}>Link Existing Customer</label>
-                                            <SearchableSelect
-                                                apiEndpoint="/crm/customers/search"
-                                                searchParam="q"
-                                                placeholder="Search by Name or Phone"
-                                                value={form.customerId}
-                                                onChange={(val, opt) => {
-                                                    setForm({ 
-                                                        ...form, 
-                                                        customerId: val,
-                                                        visitorName: val ? '' : (opt ? opt.name : form.visitorName),
-                                                        visitorPhone: val ? '' : (opt ? opt.phone : form.visitorPhone)
-                                                    });
-                                                }}
-                                                labelField="label"
-                                                className="w-full"
-                                                valueField="id"
-                                            />
-                                        </div>
-                                        <div className="md:col-span-1">
-                                            <label className="text-[10px] font-bold uppercase tracking-wider block mb-1" style={{ color: 'var(--text-secondary)' }}>Visit Date</label>
-                                            <input
-                                                type="date"
-                                                required
-                                                className="input"
-                                                style={{ backgroundColor: 'var(--background)', borderColor: 'var(--border)', color: 'var(--text-primary)' }}
-                                                value={form.visitDate}
-                                                onChange={e => setForm({ ...form, visitDate: e.target.value })}
-                                            />
-                                        </div>
-                                    </div>
-
-                                    {/* ROW 2: New Visitor Name & Phone */}
-                                    {!form.customerId && (
-                                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 animate-in fade-in duration-300">
-                                            <div className="md:col-span-1">
-                                                <label className="text-[10px] font-bold uppercase tracking-wider block mb-1" style={{ color: 'var(--text-secondary)' }}>New Visitor Name</label>
-                                                <input 
-                                                    required 
-                                                    className="input" 
-                                                    style={{ backgroundColor: 'var(--background)', borderColor: 'var(--border)', color: 'var(--text-primary)' }}
-                                                    value={form.visitorName} 
-                                                    onChange={e => setForm({ ...form, visitorName: e.target.value })} 
-                                                    placeholder="Enter Full Name" 
-                                                />
-                                            </div>
-                                            <div className="md:col-span-1">
-                                                <label className="text-[10px] font-bold uppercase tracking-wider block mb-1" style={{ color: 'var(--text-secondary)' }}>New Visitor Phone</label>
-                                                <input 
-                                                    required 
-                                                    className="input" 
-                                                    style={{ backgroundColor: 'var(--background)', borderColor: 'var(--border)', color: 'var(--text-primary)' }}
-                                                    value={form.visitorPhone} 
-                                                    onChange={e => setForm({ ...form, visitorPhone: e.target.value })} 
-                                                    placeholder="Contact Number" 
-                                                />
-                                            </div>
-                                        </div>
-                                    )}
-
-                                    {/* ROW 3: Counter & Category */}
-                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                        <div className="md:col-span-1">
-                                            <label className="text-[10px] font-bold uppercase tracking-wider block mb-1" style={{ color: 'var(--text-secondary)' }}>Counter</label>
-                                            <select
-                                                required
-                                                className="input"
-                                                style={{ backgroundColor: 'var(--background)', borderColor: 'var(--border)', color: 'var(--text-primary)' }}
-                                                value={form.counterId}
-                                                onChange={e => setForm({ ...form, counterId: e.target.value })}
-                                            >
-                                                <option value="">Select Counter</option>
-                                                {counters.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
-                                            </select>
-                                        </div>
-                                        <div className="md:col-span-1">
-                                            <label className="text-[10px] font-bold uppercase tracking-wider block mb-1" style={{ color: 'var(--text-secondary)' }}>Requirement Category</label>
-                                            <select 
-                                                required
-                                                className="input" 
-                                                style={{ backgroundColor: 'var(--background)', borderColor: 'var(--border)', color: 'var(--text-primary)' }}
-                                                value={form.categoryId} 
-                                                onChange={e => setForm({ ...form, categoryId: e.target.value })}
-                                            >
-                                                <option value="">Select Category</option>
-                                                {categories.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
-                                            </select>
-                                        </div>
-                                    </div>
-
-                                    {/* ROW 4: Staff & Purpose */}
-                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                        <div className="md:col-span-1">
-                                            <label className="text-[10px] font-bold uppercase tracking-wider block mb-1" style={{ color: 'var(--text-secondary)' }}>Assign to Sales Staff</label>
-                                            <SearchableSelect
-                                                apiEndpoint="/hrms/employees/search"
-                                                searchParam="q"
-                                                placeholder="Search Staff by Name or Code"
-                                                value={form.assignedTo}
-                                                onChange={(val) => setForm({ ...form, assignedTo: val })}
-                                                labelField="label"
-                                                className="w-full"
-                                                valueField="id"
-                                            />
-                                        </div>
-                                        <div className="md:col-span-1">
-                                            <label className="text-[10px] font-bold uppercase tracking-wider block mb-1" style={{ color: 'var(--text-secondary)' }}>Purpose / Details</label>
-                                            <input 
-                                                required 
-                                                className="input" 
-                                                style={{ backgroundColor: 'var(--background)', borderColor: 'var(--border)', color: 'var(--text-primary)' }}
-                                                value={form.purpose} 
-                                                onChange={e => setForm({ ...form, purpose: e.target.value })} 
-                                                placeholder="e.g. Bangles Purchase" 
-                                            />
-                                        </div>
-                                    </div>
-
-                                    {/* ROW 5: Notes */}
-                                    <div>
-                                        <label className="text-[10px] font-bold uppercase tracking-wider block mb-1" style={{ color: 'var(--text-secondary)' }}>Internal Notes</label>
-                                        <textarea 
-                                            className="input h-24" 
-                                            style={{ backgroundColor: 'var(--background)', borderColor: 'var(--border)', color: 'var(--text-primary)' }}
-                                            value={form.notes} 
-                                            onChange={e => setForm({ ...form, notes: e.target.value })} 
-                                            placeholder="Customer preferences..."
-                                        ></textarea>
-                                    </div>
-                                </>
                             )}
+
+                            {/* ROW 3: Counter & Category */}
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div className="md:col-span-1">
+                                    <label className="text-[10px] font-bold uppercase tracking-wider block mb-1" style={{ color: 'var(--text-secondary)' }}>Counter</label>
+                                    <select
+                                        required
+                                        className="input"
+                                        style={{ backgroundColor: 'var(--background)', borderColor: 'var(--border)', color: 'var(--text-primary)' }}
+                                        value={form.counterId}
+                                        onChange={e => setForm({ ...form, counterId: e.target.value })}
+                                    >
+                                        <option value="">Select Counter</option>
+                                        {counters.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
+                                    </select>
+                                </div>
+                                <div className="md:col-span-1">
+                                    <label className="text-[10px] font-bold uppercase tracking-wider block mb-1" style={{ color: 'var(--text-secondary)' }}>Requirement Category</label>
+                                    <select 
+                                        required
+                                        className="input" 
+                                        style={{ backgroundColor: 'var(--background)', borderColor: 'var(--border)', color: 'var(--text-primary)' }}
+                                        value={form.categoryId} 
+                                        onChange={e => setForm({ ...form, categoryId: e.target.value })}
+                                    >
+                                        <option value="">Select Category</option>
+                                        {categories.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
+                                    </select>
+                                </div>
+                            </div>
+
+                            {/* ROW 4: Staff & Purpose */}
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div className="md:col-span-1">
+                                    <label className="text-[10px] font-bold uppercase tracking-wider block mb-1" style={{ color: 'var(--text-secondary)' }}>Assign to Sales Staff</label>
+                                    <select
+                                        required
+                                        className="input w-full"
+                                        style={{ backgroundColor: 'var(--background)', borderColor: 'var(--border)', color: 'var(--text-primary)' }}
+                                        value={form.assignedTo}
+                                        onChange={(e) => setForm({ ...form, assignedTo: e.target.value })}
+                                    >
+                                        <option value="">Select Staff</option>
+                                        {Object.entries(groupedStaff).map(([grade, staffList]) => (
+                                            <optgroup key={grade} label={grade}>
+                                                {staffList.map(staff => (
+                                                    <option key={staff.id} value={staff.id}>
+                                                        {staff.name} ({staff.status})
+                                                    </option>
+                                                ))}
+                                            </optgroup>
+                                        ))}
+                                    </select>
+                                </div>
+                                <div className="md:col-span-1">
+                                    <label className="text-[10px] font-bold uppercase tracking-wider block mb-1" style={{ color: 'var(--text-secondary)' }}>Purpose / Details</label>
+                                    <input 
+                                        required 
+                                        className="input" 
+                                        style={{ backgroundColor: 'var(--background)', borderColor: 'var(--border)', color: 'var(--text-primary)' }}
+                                        value={form.purpose} 
+                                        onChange={e => setForm({ ...form, purpose: e.target.value })} 
+                                        placeholder="e.g. Bangles Purchase" 
+                                    />
+                                </div>
+                            </div>
+
+                            {/* ROW 5: Notes */}
+                            <div>
+                                <label className="text-[10px] font-bold uppercase tracking-wider block mb-1" style={{ color: 'var(--text-secondary)' }}>Internal Notes</label>
+                                <textarea 
+                                    className="input h-24" 
+                                    style={{ backgroundColor: 'var(--background)', borderColor: 'var(--border)', color: 'var(--text-primary)' }}
+                                    value={form.notes} 
+                                    onChange={e => setForm({ ...form, notes: e.target.value })} 
+                                    placeholder="Customer preferences..."
+                                ></textarea>
+                            </div>
 
                             <button 
                                 type="submit" 
                                 disabled={!form.assignedTo || (!editingId && (!form.customerId && (!form.visitorName || !form.visitorPhone))) || (!editingId && !form.purpose)}
                                 className="w-full btn shadow-lg text-white font-bold py-3 mt-4" 
-                                style={{ backgroundColor: theme.primaryColor }}
+                                style={{ backgroundColor: theme.primaryColor || 'var(--primary)' }}
                             >
                                 <FiCheckCircle size={18} className="mr-2" /> 
-                                {editingId ? 'Confirm Reassignment' : 'Save & Assign Visit'}
+                                {editingId ? 'Update Visit Details' : 'Save & Assign Visit'}
                             </button>
                         </form>
+
                     </div>
                 </div>
             )}

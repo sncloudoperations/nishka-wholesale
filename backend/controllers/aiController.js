@@ -39,14 +39,11 @@ exports.chat = async (req, res) => {
         if (m.steps) {
             const stepKey = Object.keys(m.steps).find(k => {
                 const kLower = k.toLowerCase();
-                // Match if the exact step key is in the query (e.g. "record purchase")
                 if (query.includes(kLower)) return true;
 
-                // Match if "how to" + a specific action word from the key is present
-                // e.g. "how to create" should match "Create Sale" only if "sale" is also in the query
                 const keyWords = kLower.split(' ');
-                const actionWord = keyWords[0]; // e.g. "create", "record"
-                const objectWord = keyWords.slice(1).join(' '); // e.g. "sale", "purchase"
+                const actionWord = keyWords[0];
+                const objectWord = keyWords.slice(1).join(' ');
 
                 if (query.includes('how to') && query.includes(actionWord) && objectWord && query.includes(objectWord)) {
                     return true;
@@ -63,10 +60,16 @@ exports.chat = async (req, res) => {
     });
 
     let matchedModule = null;
+    let matchedImages = [];
+
     if (matchedStepKey) {
         matchedModule = matchedStepModule;
+        const stepData = matchedStepModule.steps[matchedStepKey];
+        const instructions = Array.isArray(stepData) ? stepData : stepData.instructions;
+        matchedImages = stepData.images || matchedStepModule.images || [];
+
         response = `### How to ${matchedStepKey} in ${matchedStepModule.name}:\n\n` +
-            matchedStepModule.steps[matchedStepKey].map(s => `- ${s}`).join('\n');
+            instructions.map(s => `- ${s}`).join('\n');
     }
 
     // 2. If no step matched, search for module names or keywords
@@ -78,6 +81,7 @@ exports.chat = async (req, res) => {
         );
 
         if (matchedModule) {
+            matchedImages = matchedModule.images || (matchedModule.image ? [matchedModule.image] : []);
             response = `## ${matchedModule.name}\n${matchedModule.description}\n\n`;
 
             if (matchedModule.features) {
@@ -126,7 +130,7 @@ exports.chat = async (req, res) => {
 
     res.json({
         response: response,
-        image: matchedModule ? matchedModule.image : null,
+        images: matchedImages,
         message: "Success (Local Engine)"
     });
 };

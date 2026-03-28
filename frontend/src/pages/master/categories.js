@@ -181,8 +181,8 @@ export default function CategoryMaster() {
                 </div>
             </div>
 
-            <div className="card overflow-hidden">
-                <table className="table-modern">
+            <div className="flex-1 overflow-y-auto thin-scrollbar rounded-xl border border-slate-200 bg-white">
+                <table className="table-modern w-full">
                     <thead>
                         <tr>
                             <th>Category Name</th>

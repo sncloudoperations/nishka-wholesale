@@ -1,5 +1,6 @@
 const bcrypt = require('bcryptjs');
 const prisma = require('../utils/prismaClient');
+const employeeService = require('../services/employeeService');
 
 // Get current user profile
 exports.getMe = async (req, res) => {
@@ -102,7 +103,8 @@ exports.createUser = async (req, res) => {
     username, password, name, role, allowedModules, branchId, incentivePercentage,
     designation, department, joiningDate, basicSalary, labourRule, nationalId,
     employeeCode, bankName, accountNumber, ifscCode, branchName, terminalIds, dob, weddingDate,
-    themeColor, weekOffDay, biometricId, familyDetails, documents, address, email
+    themeColor, weekOffDay, biometricId, familyDetails, documents, address, email,
+    experienceYears
   } = req.body;
   try {
     const existingUser = await prisma.user.findUnique({ where: { username } });
@@ -160,6 +162,10 @@ exports.createUser = async (req, res) => {
       }
     }
 
+    // Calculate grade
+    const exp = experienceYears ? parseFloat(experienceYears) : 0;
+    const grade = employeeService.calculateGrade(exp);
+
     const user = await prisma.user.create({
       data: {
         username,
@@ -189,7 +195,9 @@ exports.createUser = async (req, res) => {
             familyDetails: familyDetails || [],
             documents: documents || [],
             address: address || null,
-            email: email || null
+            email: email || null,
+            experienceYears: exp,
+            grade: grade
           }
         }
       }
@@ -292,7 +300,8 @@ exports.updateUser = async (req, res) => {
     name, role, allowedModules, branchId, incentivePercentage,
     designation, department, joiningDate, basicSalary, labourRule, nationalId,
     employeeCode, bankName, accountNumber, ifscCode, branchName, terminalIds, dob, weddingDate,
-    weekOffDay, biometricId, familyDetails, documents, address, email
+    weekOffDay, biometricId, familyDetails, documents, address, email,
+    experienceYears
     // themeColor is already extracted above
   } = req.body;
 
@@ -327,6 +336,10 @@ exports.updateUser = async (req, res) => {
       }
     }
 
+    // Calculate grade
+    const exp = experienceYears !== undefined ? parseFloat(experienceYears) : undefined;
+    const grade = exp !== undefined ? employeeService.calculateGrade(exp) : undefined;
+
     const updateData = {
       name: name,
       role: role,
@@ -354,7 +367,9 @@ exports.updateUser = async (req, res) => {
             familyDetails: familyDetails !== undefined ? familyDetails : undefined,
             documents: documents !== undefined ? documents : undefined,
             address: address !== undefined ? address : undefined,
-            email: email !== undefined ? email : undefined
+            email: email !== undefined ? email : undefined,
+            experienceYears: exp,
+            grade: grade
           },
           update: {
             designationId,
@@ -374,7 +389,9 @@ exports.updateUser = async (req, res) => {
             familyDetails: familyDetails !== undefined ? familyDetails : undefined,
             documents: documents !== undefined ? documents : undefined,
             address: address !== undefined ? address : undefined,
-            email: email !== undefined ? email : undefined
+            email: email !== undefined ? email : undefined,
+            experienceYears: exp,
+            grade: grade
           }
         }
       }

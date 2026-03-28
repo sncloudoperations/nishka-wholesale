@@ -14,6 +14,7 @@ const AIWidget = ({ isOpen, onClose }) => {
     ]);
     const [input, setInput] = useState('');
     const [isLoading, setIsLoading] = useState(false);
+    const [selectedImage, setSelectedImage] = useState(null);
     const messagesEndRef = useRef(null);
     const { theme } = useTheme();
 
@@ -43,7 +44,11 @@ const AIWidget = ({ isOpen, onClose }) => {
             }));
 
             const res = await api.post('/ai/chat', { message: userMsg, history });
-            setMessages(prev => [...prev, { role: 'assistant', text: res.data.response, image: res.data.image }]);
+            setMessages(prev => [...prev, {
+                role: 'assistant',
+                text: res.data.response,
+                images: res.data.images || (res.data.image ? [res.data.image] : [])
+            }]);
         } catch (error) {
             setMessages(prev => [...prev, { role: 'assistant', text: 'Sorry, I encountered an error. Please try again later.' }]);
         } finally {
@@ -99,22 +104,42 @@ const AIWidget = ({ isOpen, onClose }) => {
                                                     p: ({ node, ...props }) => <p className="mb-0" {...props} />,
                                                     a: ({ node, ...props }) => <a className="text-blue-500 underline" {...props} />,
                                                     img: ({ node, ...props }) => {
-                                                        // Handle special [IMAGE:X] formatting if needed
-                                                        return <img className="rounded-lg mt-2 mb-2 shadow-md w-full" {...props} />
+                                                        return <img className="rounded-lg mt-2 mb-2 shadow-md w-full" loading="lazy" {...props} />
                                                     }
                                                 }}
                                             >
                                                 {msg.text}
                                             </ReactMarkdown>
                                         </div>
-                                        {msg.image && (
-                                            <div className="mt-3 overflow-hidden rounded-lg shadow-md border border-gray-100 bg-gray-50">
-                                                <img
-                                                    src={`${getServerUrl()}${msg.image}`}
-                                                    alt="Module Screenshot"
-                                                    className="w-full h-auto object-contain cursor-zoom-in hover:scale-[1.02] transition-transform"
-                                                    onClick={() => window.open(`${getServerUrl()}${msg.image}`, '_blank')}
-                                                />
+
+                                        {/* Screenshot Gallery */}
+                                        {msg.role === 'assistant' && msg.images && msg.images.length > 0 && (
+                                            <div className="mt-3">
+                                                <div className="flex items-center gap-1.5 mb-1.5 text-[9px] text-slate-400 font-bold uppercase tracking-widest">
+                                                    <IoSparklesOutline className="text-primary" />
+                                                    <span>Module Gallery</span>
+                                                </div>
+                                                <div className="grid grid-cols-2 gap-2">
+                                                    {msg.images.map((img, idx) => (
+                                                        <div
+                                                            key={idx}
+                                                            className="relative aspect-video rounded-lg overflow-hidden shadow-sm border border-gray-100 group cursor-pointer"
+                                                            onClick={() => setSelectedImage(`${getServerUrl()}${img}`)}
+                                                        >
+                                                            <img
+                                                                src={`${getServerUrl()}${img}`}
+                                                                alt={`Screenshot ${idx + 1}`}
+                                                                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                                                                loading="lazy"
+                                                                onError={(e) => {
+                                                                    e.target.onerror = null;
+                                                                    e.target.src = 'https://placeholder.com/600x400?text=No+Preview';
+                                                                }}
+                                                            />
+                                                            <div className="absolute inset-0 bg-black/0 group-hover:bg-black/10 transition-colors" />
+                                                        </div>
+                                                    ))}
+                                                </div>
                                             </div>
                                         )}
                                     </div>
@@ -131,6 +156,33 @@ const AIWidget = ({ isOpen, onClose }) => {
                             )}
                             <div ref={messagesEndRef} />
                         </div>
+
+                        {/* Image Modal for Widget */}
+                        <AnimatePresence>
+                            {selectedImage && (
+                                <motion.div
+                                    initial={{ opacity: 0 }}
+                                    animate={{ opacity: 1 }}
+                                    exit={{ opacity: 0 }}
+                                    className="fixed inset-0 z-[110] bg-black/95 flex items-center justify-center p-4 pointer-events-auto"
+                                    onClick={() => setSelectedImage(null)}
+                                >
+                                    <motion.img
+                                        initial={{ scale: 0.9, opacity: 0 }}
+                                        animate={{ scale: 1, opacity: 1 }}
+                                        src={selectedImage}
+                                        className="max-w-full max-h-[80vh] rounded-xl shadow-2xl object-contain"
+                                        onClick={(e) => e.stopPropagation()}
+                                    />
+                                    <button
+                                        className="absolute top-4 right-4 text-white text-3xl font-light"
+                                        onClick={() => setSelectedImage(null)}
+                                    >
+                                        &times;
+                                    </button>
+                                </motion.div>
+                            )}
+                        </AnimatePresence>
 
                         {/* Input */}
                         <form onSubmit={handleSend} className="p-3 bg-white border-t border-gray-100 flex gap-2">

@@ -323,8 +323,8 @@ export default function Products() {
       </div>
 
       {/* Product List */}
-      <div className="card border-0 shadow-lg">
-        <div className="table-container">
+      <div className="flex-1 overflow-hidden card border-0 shadow-lg flex flex-col">
+        <div className="table-container flex-1 overflow-y-auto thin-scrollbar">
           <table className="table-modern">
             <thead>
               <tr>

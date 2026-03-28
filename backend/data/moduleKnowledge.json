@@ -3,7 +3,11 @@
     "modules": [
         {
             "name": "Point of Sale (POS)",
-            "image": "/uploads/modules/pos_module_screenshot.png",
+            "images": [
+                "/module_screenshots/pos/dashboard.png",
+                "/module_screenshots/pos/billing.png",
+                "/module_screenshots/pos/settings.png"
+            ],
             "description": "The main interface for retail sales, allowing users to create invoices and estimates.",
             "features": [
                 "Barcode Scanning: Rapid item entry using barcode scanners.",
@@ -19,20 +23,29 @@
                 "Touch (Purity): The purity of the metal (e.g., 916 for 22K gold)."
             ],
             "steps": {
-                "Create Sale": [
-                    "1. Select Branch and Salesman in the header.",
-                    "2. Search or add a Customer.",
-                    "3. Scan a Barcode or select a Product manually.",
-                    "4. Enter Gross Weight and Stone Weight (Net Weight is calculated).",
-                    "5. Verify Board Rate and Making Charges.",
-                    "6. Click 'Add Item' to move it to the grid.",
-                    "7. Select Payment Method and click 'Complete Save'."
-                ]
+                "Create Sale": {
+                    "instructions": [
+                        "1. Select Branch and Salesman in the header.",
+                        "2. Search or add a Customer.",
+                        "3. Scan a Barcode or select a Product manually.",
+                        "4. Enter Gross Weight and Stone Weight (Net Weight is calculated).",
+                        "5. Verify Board Rate and Making Charges.",
+                        "6. Click 'Add Item' to move it to the grid.",
+                        "7. Select Payment Method and click 'Complete Save'."
+                    ],
+                    "images": [
+                        "/module_screenshots/pos/sale-entry.png",
+                        "/module_screenshots/pos/payment-modal.png"
+                    ]
+                }
             }
         },
         {
             "name": "Purchase Module",
-            "image": "/uploads/modules/purchase_module_screenshot.png",
+            "images": [
+                "/module_screenshots/purchase/dashboard.png",
+                "/module_screenshots/purchase/entry.png"
+            ],
             "description": "Used to record metal and item purchases from suppliers.",
             "features": [
                 "Supplier Management: Track purchases by supplier with GST verification.",
@@ -41,19 +54,27 @@
                 "Accounting Integration: Automatically posts to ledgers (Purchase A/c, Supplier A/c, Tax A/cs)."
             ],
             "steps": {
-                "Record Purchase": [
-                    "1. Go to Purchase Entry page.",
-                    "2. Select Supplier and date.",
-                    "3. Enter the items received with weights and purity.",
-                    "4. Add stone details if applicable.",
-                    "5. Verify the grand total matches the supplier's invoice.",
-                    "6. Save to update inventory and accounts."
-                ]
+                "Record Purchase": {
+                    "instructions": [
+                        "1. Go to Purchase Entry page.",
+                        "2. Select Supplier and date.",
+                        "3. Enter the items received with weights and purity.",
+                        "4. Add stone details if applicable.",
+                        "5. Verify the grand total matches the supplier's invoice.",
+                        "6. Save to update inventory and accounts."
+                    ],
+                    "images": [
+                        "/module_screenshots/purchase/purchase-entry.png"
+                    ]
+                }
             }
         },
         {
             "name": "Inventory & Barcoding",
-            "image": "/uploads/modules/inventory_module_screenshot.png",
+            "images": [
+                "/module_screenshots/inventory/stock-list.png",
+                "/module_screenshots/inventory/barcode-designer.png"
+            ],
             "description": "Tools for managing stock levels and generating labels.",
             "features": [
                 "Barcode Designer: Customize the layout of barcode tags.",
@@ -64,7 +85,11 @@
         },
         {
             "name": "Accounting",
-            "image": "/uploads/modules/accounting_module_screenshot.png",
+            "images": [
+                "/module_screenshots/accounting/ledger.png",
+                "/module_screenshots/accounting/voucher.png",
+                "/module_screenshots/accounting/reports.png"
+            ],
             "description": "Comprehensive financial management module.",
             "features": [
                 "Chart of Accounts: Standardized list of all accounts.",
@@ -75,7 +100,10 @@
         },
         {
             "name": "Master Data & Finance",
-            "image": "/uploads/modules/metal_rates_screenshot.png",
+            "images": [
+                "/module_screenshots/master/metal-rates.png",
+                "/module_screenshots/master/branches.png"
+            ],
             "description": "Core configuration for metal rates, branches, and system settings.",
             "features": [
                 "Metal Rates: Update daily Gold, Silver, and Platinum rates.",
@@ -84,14 +112,19 @@
                 "User Access: Control permissions for different staff roles."
             ],
             "steps": {
-                "Update Metal Rates": [
-                    "1. Navigate to MASTER > Finance & Rates > Metal Rates.",
-                    "2. Review the 'Active Rates' cards for Gold, Silver, and Platinum.",
-                    "3. To update, use the 'Set Manual Rate' form on the left.",
-                    "4. Select the Metal and Purity (e.g., Gold 22K).",
-                    "5. Enter the new 'Rate Per Gram' and click 'Update Rate'.",
-                    "6. The change will reflect immediately in POS and Purchase modules."
-                ]
+                "Update Metal Rates": {
+                    "instructions": [
+                        "1. Navigate to MASTER > Finance & Rates > Metal Rates.",
+                        "2. Review the 'Active Rates' cards for Gold, Silver, and Platinum.",
+                        "3. To update, use the 'Set Manual Rate' form on the left.",
+                        "4. Select the Metal and Purity (e.g., Gold 22K).",
+                        "5. Enter the new 'Rate Per Gram' and click 'Update Rate'.",
+                        "6. The change will reflect immediately in POS and Purchase modules."
+                    ],
+                    "images": [
+                        "/module_screenshots/master/rate-update.png"
+                    ]
+                }
             }
         }
     ]

@@ -82,6 +82,7 @@ router.post('/visits', crmVisitController.createVisit);
 router.get('/visits', crmVisitController.getVisits);
 router.put('/visits/:id', crmVisitController.updateVisit);
 router.delete('/visits/:id', crmVisitController.deleteVisit);
+router.get('/visits/grouped-staff', crmVisitController.getGroupedStaff);
 router.get('/visits/:id/logs', crmVisitController.getVisitLogs);
 
 // Interactions

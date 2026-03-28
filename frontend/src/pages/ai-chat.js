@@ -17,6 +17,7 @@ export default function AIChat() {
     ]);
     const [input, setInput] = useState('');
     const [isLoading, setIsLoading] = useState(false);
+    const [selectedImage, setSelectedImage] = useState(null);
     const messagesEndRef = useRef(null);
 
     const scrollToBottom = () => {
@@ -43,7 +44,11 @@ export default function AIChat() {
             }));
 
             const res = await api.post('/ai/chat', { message: userMsg, history });
-            setMessages(prev => [...prev, { role: 'assistant', text: res.data.response, image: res.data.image }]);
+            setMessages(prev => [...prev, {
+                role: 'assistant',
+                text: res.data.response,
+                images: res.data.images || (res.data.image ? [res.data.image] : [])
+            }]);
         } catch (error) {
             setMessages(prev => [...prev, { role: 'assistant', text: 'Sorry, I encountered an error. Please check your connection or try again later.' }]);
         } finally {
@@ -128,17 +133,47 @@ export default function AIChat() {
                                     {msg.text}
                                 </ReactMarkdown>
                             </div>
-                            {msg.image && (
-                                <div className="mt-4 overflow-hidden rounded-2xl shadow-xl border border-gray-100 bg-gray-50 group">
-                                    <img
-                                        src={`${getServerUrl()}${msg.image}`}
-                                        alt="Module Guide"
-                                        className="w-full h-auto object-contain cursor-pointer group-hover:scale-[1.01] transition-all duration-300"
-                                        onClick={() => window.open(`${getServerUrl()}${msg.image}`, '_blank')}
-                                    />
-                                    <div className="p-3 bg-white text-[10px] text-slate-400 font-bold uppercase tracking-widest text-center border-t border-gray-50">
-                                        Reference Screenshot: {msg.image.split('/').pop()}
-                                    </div>
+
+                            {/* Screenshot Gallery */}
+                            {msg.role === 'assistant' && (
+                                <div className="mt-4">
+                                    {msg.images && msg.images.length > 0 ? (
+                                        <>
+                                            <div className="flex items-center gap-2 mb-2 text-[10px] text-slate-400 font-bold uppercase tracking-widest">
+                                                <IoSparklesOutline className="text-primary" />
+                                                <span>Screenshot Gallery</span>
+                                            </div>
+                                            <div className="grid grid-cols-2 gap-3">
+                                                {msg.images.map((img, idx) => (
+                                                    <div
+                                                        key={idx}
+                                                        className="relative aspect-video rounded-xl overflow-hidden shadow-sm border border-gray-100 group cursor-pointer hover:shadow-lg transition-all"
+                                                        onClick={() => setSelectedImage(`${getServerUrl()}${img}`)}
+                                                    >
+                                                        <img
+                                                            src={`${getServerUrl()}${img}`}
+                                                            alt={`Screenshot ${idx + 1}`}
+                                                            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                                                            onError={(e) => {
+                                                                e.target.onerror = null;
+                                                                e.target.src = 'https://placehold.co/600x400?text=No+Preview+Available';
+                                                            }}
+                                                        />
+                                                        <div className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-colors flex items-center justify-center opacity-0 group-hover:opacity-100">
+                                                            <div className="px-3 py-1 bg-white/90 backdrop-blur rounded-full text-[10px] font-bold text-slate-800 shadow-sm">
+                                                                Click to View
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                ))}
+                                            </div>
+                                        </>
+                                    ) : msg.text.includes('##') || msg.text.includes('###') ? (
+                                        <div className="p-4 rounded-xl bg-slate-50 border border-dashed border-slate-200 text-slate-400 text-xs text-center flex flex-col items-center gap-2">
+                                            <IoSparklesOutline className="text-slate-300" size={20} />
+                                            <span>No screenshots available for this module yet.</span>
+                                        </div>
+                                    ) : null}
                                 </div>
                             )}
                         </div>
@@ -159,6 +194,35 @@ export default function AIChat() {
                 )}
                 <div ref={messagesEndRef} />
             </div>
+
+            {/* Image Modal */}
+            <AnimatePresence>
+                {selectedImage && (
+                    <motion.div
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        exit={{ opacity: 0 }}
+                        className="fixed inset-0 z-[100] bg-black/90 backdrop-blur-sm flex items-center justify-center p-4 md:p-10"
+                        onClick={() => setSelectedImage(null)}
+                    >
+                        <motion.button
+                            initial={{ scale: 0 }}
+                            animate={{ scale: 1 }}
+                            className="absolute top-6 right-6 w-12 h-12 bg-white/10 hover:bg-white/20 text-white rounded-full flex items-center justify-center transition-all backdrop-blur"
+                            onClick={() => setSelectedImage(null)}
+                        >
+                            <span className="text-2xl">&times;</span>
+                        </motion.button>
+                        <motion.img
+                            initial={{ scale: 0.9, opacity: 0 }}
+                            animate={{ scale: 1, opacity: 1 }}
+                            src={selectedImage}
+                            className="max-w-full max-h-full rounded-2xl shadow-2xl object-contain"
+                            onClick={(e) => e.stopPropagation()}
+                        />
+                    </motion.div>
+                )}
+            </AnimatePresence>
 
             {/* Input Bar */}
             <div className="fixed bottom-0 left-0 right-0 bg-white/80 backdrop-blur-md border-t border-gray-200 p-4 md:p-6 pb-6 md:pb-8">

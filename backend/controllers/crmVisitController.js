@@ -1,5 +1,6 @@
 const prisma = require('../utils/prismaClient');
 const notificationController = require('./notificationController');
+const visitService = require('../services/visitService');
 
 exports.createVisit = async (req, res) => {
     const { customerId, visitorName, visitorPhone, purpose, assignedTo, staffId, categoryId, notes, counterId, visitDate } = req.body;
@@ -190,7 +191,7 @@ exports.getVisits = async (req, res) => {
 
 exports.updateVisit = async (req, res) => {
     const { id } = req.params;
-    const { status, assignedTo, staffId, remarks, notes } = req.body;
+    const { status, assignedTo, staffId, remarks, notes, visitorName, visitorPhone, purpose, categoryId, counterId, visitDate } = req.body;
     try {
         const visitId = parseInt(id);
         const oldVisit = await prisma.cRMVisit.findUnique({
@@ -234,10 +235,11 @@ exports.updateVisit = async (req, res) => {
         // 2. STATUS TRANSITION VALIDATION & LOGGING
         if (status && status !== oldVisit.status) {
             const validTransitions = {
-                'PENDING': ['ASSIGNED', 'IN_PROGRESS'],
-                'ASSIGNED': ['ACCEPTED', 'PENDING'],
-                'ACCEPTED': ['IN_PROGRESS', 'ASSIGNED'],
-                'IN_PROGRESS': ['CONVERTED', 'LOST', 'ACCEPTED'],
+                'PENDING': ['ASSIGNED', 'IN_PROGRESS', 'ATTENDING'],
+                'ASSIGNED': ['ACCEPTED', 'PENDING', 'ATTENDING', 'IN_PROGRESS'],
+                'ACCEPTED': ['IN_PROGRESS', 'ASSIGNED', 'ATTENDING'],
+                'IN_PROGRESS': ['CONVERTED', 'LOST', 'ACCEPTED', 'COMPLETED'],
+                'ATTENDING': ['IN_PROGRESS', 'COMPLETED', 'LOST'],
                 'CONVERTED': [],
                 'LOST': [],
                 'COMPLETED': []
@@ -276,9 +278,28 @@ exports.updateVisit = async (req, res) => {
 
         const visit = await prisma.cRMVisit.update({
             where: { id: visitId },
-            data: { status, assignedTo: finalStaffId, remarks, notes },
+            data: { 
+                status, 
+                assignedTo: finalStaffId, 
+                remarks, 
+                notes,
+                visitorName,
+                visitorPhone,
+                purpose,
+                categoryId: categoryId ? parseInt(categoryId) : undefined,
+                counterId,
+                visitDate: visitDate ? new Date(visitDate) : undefined
+            },
             include: { counter: true, assignedUser: true, customer: true }
         });
+
+        // 3. UPDATE EMPLOYEE BUSY STATUS
+        if (visit.assignedTo) {
+            await visitService.updateEmployeeBusyStatus(visit.assignedTo);
+        }
+        if (oldVisit.assignedTo && oldVisit.assignedTo !== visit.assignedTo) {
+            await visitService.updateEmployeeBusyStatus(oldVisit.assignedTo);
+        }
 
         res.json(visit);
     } catch (error) {
@@ -302,8 +323,26 @@ exports.getVisitLogs = async (req, res) => {
 exports.deleteVisit = async (req, res) => {
     const { id } = req.params;
     try {
+        const visit = await prisma.cRMVisit.findUnique({ where: { id: parseInt(id) } });
         await prisma.cRMVisit.delete({ where: { id: parseInt(id) } });
+        
+        if (visit && visit.assignedTo) {
+            await visitService.updateEmployeeBusyStatus(visit.assignedTo);
+        }
+        
         res.json({ message: 'Visit deleted' });
+    } catch (error) {
+        res.status(500).json({ error: error.message });
+    }
+};
+
+exports.getGroupedStaff = async (req, res) => {
+    try {
+        const branchId = req.user.branchId;
+        if (!branchId) return res.status(400).json({ error: "Branch ID required" });
+
+        const groups = await visitService.getGroupedStaffForAssignment(branchId);
+        res.json(groups);
     } catch (error) {
         res.status(500).json({ error: error.message });
     }

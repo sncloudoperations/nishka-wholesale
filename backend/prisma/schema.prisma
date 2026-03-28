@@ -85,6 +85,7 @@ model User {
   receivedHallmarks          HallmarkReceipt[]           @relation("HallmarkReceiver")
   voucherOtpRequestsRequested VoucherOtpRequest[]         @relation("OtpRequestedBy")
   voucherOtpRequestsVerified  VoucherOtpRequest[]         @relation("OtpVerifiedBy")
+  isBusy                     Boolean                     @default(false)
   crmVisits                   CRMVisit[]                  @relation("VisitedStaff")
   crmVisitLogs                CRMVisitLog[]               @relation("LogPerformer")
   crmInteractions             CRMInteraction[]            @relation("InteractedStaff")
@@ -1064,6 +1065,8 @@ model EmployeeProfile {
   biometricId   String?      @unique
   familyDetails Json? // Array of family members: { name, relation, phone, dob }
   documents     Json? // Array of documents: { type, number, expiry, fileUrl }
+  experienceYears Float? @default(0)
+  grade         Int?
   createdAt     DateTime     @default(now())
   updatedAt     DateTime     @updatedAt
   department    Department?  @relation(fields: [departmentId], references: [id])
@@ -3685,7 +3688,7 @@ model CRMVisit {
   visitorName   String?
   visitorPhone  String?
   purpose       String?
-  status        String   @default("ASSIGNED") // ASSIGNED, ACCEPTED, IN_PROGRESS, CONVERTED, LOST
+  status        String   @default("ASSIGNED") // ASSIGNED, ACCEPTED, IN_PROGRESS, CONVERTED, LOST, ATTENDING, COMPLETED, PENDING
   notes         String?
   remarks       String?  // For LOST reason
   assignedTo    Int?
