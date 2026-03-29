@@ -3696,6 +3696,7 @@ model CRMVisit {
   branchId      Int
   counterId     String?
   visitDate     DateTime @default(now())
+  location      String?
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
 

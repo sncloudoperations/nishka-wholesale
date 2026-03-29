@@ -97,6 +97,14 @@ exports.createVisit = async (req, res) => {
         const performer = await prisma.user.findUnique({ where: { id: req.user.id } });
         const assignedStaff = await prisma.user.findUnique({ where: { id: finalStaffId } });
 
+        // Check if staff is busy
+        const isBusy = await prisma.cRMVisit.findFirst({
+            where: { assignedTo: finalStaffId, status: { in: ['IN_PROGRESS', 'ATTENDING'] } }
+        });
+        if (isBusy) {
+            return res.status(400).json({ error: "Selected staff is already attending another customer" });
+        }
+
         const visit = await prisma.cRMVisit.create({
             data: {
                 customerId: finalCustomerId,
@@ -104,11 +112,10 @@ exports.createVisit = async (req, res) => {
                 assignedTo: finalStaffId,
                 categoryId: categoryId ? parseInt(categoryId) : null,
                 notes,
-                status: 'PENDING',
-                branchId: req.user.branchId,
                 counterId: counterId || null,
                 visitDate: visitDate ? new Date(visitDate) : new Date(),
                 location: location || null,
+                status: 'ASSIGNED', // Start as ASSIGNED (Pending Acceptance if needed, but here it's new)
                 logs: {
                     create: {
                         action: `Visit created by ${performer.name} and assigned to ${assignedStaff.name}`,
@@ -206,12 +213,23 @@ exports.updateVisit = async (req, res) => {
         const performer = await prisma.user.findUnique({ where: { id: req.user.id } });
 
         // 1. REASSIGNMENT RESTRICTION & LOGGING
+        let updatedStatus = status;
         if (finalStaffId && oldVisit.assignedTo && parseInt(finalStaffId) !== oldVisit.assignedTo) {
             if (['CONVERTED', 'COMPLETED', 'LOST'].includes(oldVisit.status)) {
                 return res.status(400).json({ error: "Cannot reassign closed visit" });
             }
 
+            // Check if new staff is already ATTENDING
+            const isBusy = await prisma.cRMVisit.findFirst({
+                where: { assignedTo: parseInt(finalStaffId), status: { in: ['IN_PROGRESS', 'ATTENDING'] } }
+            });
+            if (isBusy) {
+                return res.status(400).json({ error: "Selected staff is already attending another customer" });
+            }
+
             const newUser = await prisma.user.findUnique({ where: { id: parseInt(finalStaffId) } });
+            updatedStatus = 'REASSIGNED'; // Force status to REASSIGNED on reassignment
+
             await prisma.cRMVisitLog.create({
                 data: {
                     visitId,
@@ -220,7 +238,7 @@ exports.updateVisit = async (req, res) => {
                     from: oldVisit.assignedUser?.name || 'Unassigned',
                     to: newUser?.name || 'Unknown',
                     action: `Reassigned from ${oldVisit.assignedUser?.name || 'Unassigned'} to ${newUser?.name || 'Unknown'} by ${performer.name}`,
-                    notes: reassignNote || `Reassigned from user ID ${oldVisit.assignedTo} to ${finalStaffId}`
+                    notes: reassignNote || `Reassigned from ${oldVisit.assignedUser?.name || 'Unassigned'} to ${newUser?.name || 'Unknown'}. Status: Pending Acceptance`
                 }
             });
 
@@ -237,17 +255,18 @@ exports.updateVisit = async (req, res) => {
         if (status && status !== oldVisit.status) {
             const validTransitions = {
                 'PENDING': ['ASSIGNED', 'IN_PROGRESS', 'ATTENDING'],
-                'ASSIGNED': ['ACCEPTED', 'PENDING', 'ATTENDING', 'IN_PROGRESS'],
-                'ACCEPTED': ['IN_PROGRESS', 'ASSIGNED', 'ATTENDING'],
-                'IN_PROGRESS': ['CONVERTED', 'LOST', 'ACCEPTED', 'COMPLETED'],
-                'ATTENDING': ['IN_PROGRESS', 'COMPLETED', 'LOST'],
+                'ASSIGNED': ['ACCEPTED', 'PENDING', 'ATTENDING', 'IN_PROGRESS', 'REASSIGNED'],
+                'ACCEPTED': ['IN_PROGRESS', 'ASSIGNED', 'ATTENDING', 'REASSIGNED'],
+                'REASSIGNED': ['IN_PROGRESS', 'ACCEPTED', 'LOST', 'COMPLETED', 'REASSIGNED'],
+                'IN_PROGRESS': ['CONVERTED', 'LOST', 'ACCEPTED', 'COMPLETED', 'REASSIGNED'],
+                'ATTENDING': ['IN_PROGRESS', 'COMPLETED', 'LOST', 'REASSIGNED'],
                 'CONVERTED': [],
                 'LOST': [],
                 'COMPLETED': []
             };
 
-            if (!validTransitions[oldVisit.status]?.includes(status)) {
-                return res.status(400).json({ error: `Invalid status transition from ${oldVisit.status} to ${status}` });
+            if (updatedStatus && !validTransitions[oldVisit.status]?.includes(updatedStatus)) {
+                return res.status(400).json({ error: `Invalid status transition from ${oldVisit.status} to ${updatedStatus}` });
             }
 
             const actionVerb = status === 'IN_PROGRESS' ? 'Accepted' : (status === 'CONVERTED' ? 'Won' : status);
@@ -280,7 +299,7 @@ exports.updateVisit = async (req, res) => {
         const visit = await prisma.cRMVisit.update({
             where: { id: visitId },
             data: { 
-                status, 
+                status: updatedStatus, 
                 assignedTo: finalStaffId, 
                 remarks, 
                 notes,

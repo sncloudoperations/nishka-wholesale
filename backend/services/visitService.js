@@ -16,7 +16,7 @@ async function getGroupedStaffForAssignment(branchId) {
             employeeProfile: true,
             crmVisits: {
                 where: {
-                    status: { in: ['ASSIGNED', 'ACCEPTED', 'IN_PROGRESS', 'ATTENDING'] }
+                    status: { in: ['IN_PROGRESS', 'ATTENDING'] }
                 }
             }
         },
@@ -60,7 +60,7 @@ async function updateEmployeeBusyStatus(userId) {
     const activeVisits = await prisma.cRMVisit.count({
         where: {
             assignedTo: userId,
-            status: { in: ['IN_PROGRESS', 'ATTENDING', 'ACCEPTED'] }
+            status: { in: ['IN_PROGRESS', 'ATTENDING'] }
         }
     });
 

@@ -145,19 +145,26 @@ export default function MaterialIssue() {
 
     const updateItem = (idx, field, value) => {
         const newItems = [...formData.items];
-        newItems[idx][field] = value;
+        
+        if (typeof field === 'object') {
+            Object.assign(newItems[idx], field);
+        } else {
+            newItems[idx][field] = value;
+        }
 
-        // If productId changes, auto-fill purity from product's baseTouch
-        if (field === 'productId') {
-            const prod = products.find(p => p.id === parseInt(value));
+        const it = newItems[idx];
+
+        // If productId changes, auto-fill purity from product's baseTouch IF NOT EXPLICITLY PROVIDED
+        if (field === 'productId' || (typeof field === 'object' && field.productId && !field.purity)) {
+            const prodId = typeof field === 'object' ? field.productId : value;
+            const prod = products.find(p => p.id === parseInt(prodId));
             if (prod && prod.baseTouch) {
-                newItems[idx].purity = prod.baseTouch;
+                it.purity = prod.baseTouch;
             }
         }
 
         // Auto-calculate pureWeight
-        const it = newItems[idx];
-        if (it.type === 'PRODUCT' && (field === 'weight' || field === 'purity' || field === 'productId')) {
+        if (it.type === 'PRODUCT' && (field === 'weight' || field === 'purity' || field === 'productId' || typeof field === 'object')) {
             const weight = parseFloat(it.weight || 0);
             const purity = parseFloat(it.purity || 0);
             if (weight && purity) {
@@ -700,7 +707,7 @@ export default function MaterialIssue() {
                                                                         value={item.productId ? `${item.productId}-${item.purity}` : ''}
                                                                         onChange={(val, opt) => {
                                                                             if (opt) {
-                                                                                updateItem(idx, 'productId', opt.productId);
+                                                                                updateItem(idx, { productId: opt.productId, purity: opt.purity });
                                                                             }
                                                                         }}
                                                                         placeholder="Search Metal..."
@@ -712,7 +719,7 @@ export default function MaterialIssue() {
                                                                     <SearchableSelect
                                                                         options={stoneOptions}
                                                                         value={item.stoneId}
-                                                                        onChange={(val) => updateItem(idx, 'stoneId', val)}
+                                                                        onChange={(val) => updateItem(idx, { stoneId: val })}
                                                                         placeholder="Search Stone..."
                                                                         variant="grid"
                                                                         className="w-full"

@@ -79,11 +79,12 @@ const SearchableSelect = ({
 
     const displayLabelValue = React.useMemo(() => {
         if (multiple) {
-            if (!selectedOption || selectedOption.length === 0) return placeholder;
-            if (selectedOption.length === 1) return getLabel(selectedOption[0]);
-            return `${selectedOption.length} selected`;
+            const count = Array.isArray(selectedOption) ? selectedOption.length : 0;
+            if (count === 0) return placeholder;
+            if (count === 1) return getLabel(selectedOption[0]);
+            return `${count} selected`;
         }
-        return selectedOption ? getLabel(selectedOption) : (variant === 'grid' ? '' : placeholder);
+        return selectedOption ? getLabel(selectedOption) : placeholder;
     }, [selectedOption, multiple, placeholder, variant, labelField]);
 
     // Handle API Search

@@ -78,23 +78,36 @@ export default function CategoryStockRegister() {
             acc[k].sw += c[k].sw || 0;
             acc[k].nw += c[k].nw || 0;
         });
-        ['purchase', 'saleReturn', 'transferIn', 'receipt'].forEach(k => {
-            acc.inward[k].qty += c.inward[k].qty || 0;
-            acc.inward[k].gw += c.inward[k].gw || 0;
-            acc.inward[k].sw += c.inward[k].sw || 0;
-            acc.inward[k].nw += c.inward[k].nw || 0;
+        ['purchase', 'saleReturn', 'transferIn', 'receipt', 'oldGold'].forEach(k => {
+            acc.inward[k].qty += c.inward[k]?.qty || 0;
+            acc.inward[k].gw += c.inward[k]?.gw || 0;
+            acc.inward[k].sw += c.inward[k]?.sw || 0;
+            acc.inward[k].nw += c.inward[k]?.nw || 0;
         });
-        ['sale', 'issue', 'transferOut', 'purchaseReturn', 'melting'].forEach(k => {
-            acc.outward[k].qty += c.outward[k].qty || 0;
-            acc.outward[k].gw += c.outward[k].gw || 0;
-            acc.outward[k].sw += c.outward[k].sw || 0;
-            acc.outward[k].nw += c.outward[k].nw || 0;
+        ['sale', 'issue', 'transferOut', 'purchaseReturn', 'melting', 'oldGoldSale'].forEach(k => {
+            acc.outward[k].qty += c.outward[k]?.qty || 0;
+            acc.outward[k].gw += c.outward[k]?.gw || 0;
+            acc.outward[k].sw += c.outward[k]?.sw || 0;
+            acc.outward[k].nw += c.outward[k]?.nw || 0;
         });
         return acc;
     }, {
         opening: { qty: 0, gw: 0, sw: 0, nw: 0 },
-        inward: { purchase: { qty: 0, gw: 0, sw: 0, nw: 0 }, saleReturn: { qty: 0, gw: 0, sw: 0, nw: 0 }, transferIn: { qty: 0, gw: 0, sw: 0, nw: 0 }, receipt: { qty: 0, gw: 0, sw: 0, nw: 0 } },
-        outward: { sale: { qty: 0, gw: 0, sw: 0, nw: 0 }, issue: { qty: 0, gw: 0, sw: 0, nw: 0 }, transferOut: { qty: 0, gw: 0, sw: 0, nw: 0 }, purchaseReturn: { qty: 0, gw: 0, sw: 0, nw: 0 }, melting: { qty: 0, gw: 0, sw: 0, nw: 0 } },
+        inward: { 
+            purchase: { qty: 0, gw: 0, sw: 0, nw: 0 }, 
+            saleReturn: { qty: 0, gw: 0, sw: 0, nw: 0 }, 
+            transferIn: { qty: 0, gw: 0, sw: 0, nw: 0 }, 
+            receipt: { qty: 0, gw: 0, sw: 0, nw: 0 },
+            oldGold: { qty: 0, gw: 0, sw: 0, nw: 0 }
+        },
+        outward: { 
+            sale: { qty: 0, gw: 0, sw: 0, nw: 0 }, 
+            issue: { qty: 0, gw: 0, sw: 0, nw: 0 }, 
+            transferOut: { qty: 0, gw: 0, sw: 0, nw: 0 }, 
+            purchaseReturn: { qty: 0, gw: 0, sw: 0, nw: 0 }, 
+            melting: { qty: 0, gw: 0, sw: 0, nw: 0 },
+            oldGoldSale: { qty: 0, gw: 0, sw: 0, nw: 0 }
+        },
         closing: { qty: 0, gw: 0, sw: 0, nw: 0 }
     });
 
@@ -108,11 +121,13 @@ export default function CategoryStockRegister() {
                 'Sales Returns', '', '', '',
                 'Transfers In', '', '', '',
                 'Material Receipts', '', '', '',
+                'Old Gold Purchase', '', '', '',
                 'Sales', '', '', '',
                 'Material Issues', '', '', '',
                 'Transfers Out', '', '', '',
                 'Purchase Returns', '', '', '',
                 'Melting Out', '', '', '',
+                'Old Gold Sale', '', '', '',
                 'Closing', '', '', ''],
             // Row 2: Sub Headers
             ['',
@@ -137,12 +152,14 @@ export default function CategoryStockRegister() {
                 c.inward.saleReturn.qty, c.inward.saleReturn.gw.toFixed(3), c.inward.saleReturn.sw.toFixed(3), c.inward.saleReturn.nw.toFixed(3),
                 c.inward.transferIn.qty, c.inward.transferIn.gw.toFixed(3), c.inward.transferIn.sw.toFixed(3), c.inward.transferIn.nw.toFixed(3),
                 c.inward.receipt.qty, c.inward.receipt.gw.toFixed(3), c.inward.receipt.sw.toFixed(3), c.inward.receipt.nw.toFixed(3),
+                c.inward.oldGold?.qty || 0, (c.inward.oldGold?.gw || 0).toFixed(3), (c.inward.oldGold?.sw || 0).toFixed(3), (c.inward.oldGold?.nw || 0).toFixed(3),
 
                 c.outward.sale.qty, c.outward.sale.gw.toFixed(3), c.outward.sale.sw.toFixed(3), c.outward.sale.nw.toFixed(3),
                 c.outward.issue.qty, c.outward.issue.gw.toFixed(3), c.outward.issue.sw.toFixed(3), c.outward.issue.nw.toFixed(3),
                 c.outward.transferOut.qty, c.outward.transferOut.gw.toFixed(3), c.outward.transferOut.sw.toFixed(3), c.outward.transferOut.nw.toFixed(3),
                 c.outward.purchaseReturn.qty, c.outward.purchaseReturn.gw.toFixed(3), c.outward.purchaseReturn.sw.toFixed(3), c.outward.purchaseReturn.nw.toFixed(3),
                 c.outward.melting.qty, c.outward.melting.gw.toFixed(3), c.outward.melting.sw.toFixed(3), c.outward.melting.nw.toFixed(3),
+                c.outward.oldGoldSale?.qty || 0, (c.outward.oldGoldSale?.gw || 0).toFixed(3), (c.outward.oldGoldSale?.sw || 0).toFixed(3), (c.outward.oldGoldSale?.nw || 0).toFixed(3),
 
                 c.closing.qty, c.closing.gw.toFixed(3), c.closing.sw.toFixed(3), c.closing.nw.toFixed(3)
             ]),
@@ -153,11 +170,13 @@ export default function CategoryStockRegister() {
                 totals.inward.saleReturn.qty, totals.inward.saleReturn.gw.toFixed(3), totals.inward.saleReturn.sw.toFixed(3), totals.inward.saleReturn.nw.toFixed(3),
                 totals.inward.transferIn.qty, totals.inward.transferIn.gw.toFixed(3), totals.inward.transferIn.sw.toFixed(3), totals.inward.transferIn.nw.toFixed(3),
                 totals.inward.receipt.qty, totals.inward.receipt.gw.toFixed(3), totals.inward.receipt.sw.toFixed(3), totals.inward.receipt.nw.toFixed(3),
+                totals.inward.oldGold.qty, totals.inward.oldGold.gw.toFixed(3), totals.inward.oldGold.sw.toFixed(3), totals.inward.oldGold.nw.toFixed(3),
                 totals.outward.sale.qty, totals.outward.sale.gw.toFixed(3), totals.outward.sale.sw.toFixed(3), totals.outward.sale.nw.toFixed(3),
                 totals.outward.issue.qty, totals.outward.issue.gw.toFixed(3), totals.outward.issue.sw.toFixed(3), totals.outward.issue.nw.toFixed(3),
                 totals.outward.transferOut.qty, totals.outward.transferOut.gw.toFixed(3), totals.outward.transferOut.sw.toFixed(3), totals.outward.transferOut.nw.toFixed(3),
                 totals.outward.purchaseReturn.qty, totals.outward.purchaseReturn.gw.toFixed(3), totals.outward.purchaseReturn.sw.toFixed(3), totals.outward.purchaseReturn.nw.toFixed(3),
                 totals.outward.melting.qty, totals.outward.melting.gw.toFixed(3), totals.outward.melting.sw.toFixed(3), totals.outward.melting.nw.toFixed(3),
+                totals.outward.oldGoldSale.qty, totals.outward.oldGoldSale.gw.toFixed(3), totals.outward.oldGoldSale.sw.toFixed(3), totals.outward.oldGoldSale.nw.toFixed(3),
                 totals.closing.qty, totals.closing.gw.toFixed(3), totals.closing.sw.toFixed(3), totals.closing.nw.toFixed(3)
             ]
         ].map(row => row.join(',')).join('\n');
@@ -227,9 +246,9 @@ export default function CategoryStockRegister() {
                     <FiRefreshCw className="animate-spin" /> Aggregating thousands of categorised records...
                 </div>
             ) : filteredData.length > 0 ? (
-                <div className="card shadow-md border border-slate-200 overflow-hidden w-full overflow-x-auto" ref={componentRef}>
-                    <div className="table-container inline-block min-w-[3000px]">
-                        <table className="table-modern w-full">
+                <div className="card shadow-md border border-slate-200 overflow-hidden w-full flex flex-col" ref={componentRef}>
+                    <div className="overflow-x-auto w-full">
+                        <table className="table-modern w-full min-w-max border-collapse">
                             <thead className="sticky top-0 z-10">
                                 <tr className="text-sm">
                                     <th rowSpan="2" className="bg-slate-100 border-b border-r border-slate-200 sticky left-0 z-20 shadow-[2px_0_5px_-2px_rgba(0,0,0,0.1)] min-w-[200px]">Category</th>
@@ -239,13 +258,15 @@ export default function CategoryStockRegister() {
                                     <th colSpan="4" className="text-center bg-emerald-50 border-b border-r border-emerald-100 text-emerald-800">Purchases</th>
                                     <th colSpan="4" className="text-center bg-emerald-50 border-b border-r border-emerald-100 text-emerald-800">Sales Returns</th>
                                     <th colSpan="4" className="text-center bg-emerald-50 border-b border-r border-emerald-100 text-emerald-800">Transfers In</th>
-                                    <th colSpan="4" className="text-center bg-emerald-50 border-b border-r border-emerald-200 text-emerald-800">Material Receipts</th>
+                                    <th colSpan="4" className="text-center bg-emerald-50 border-b border-r border-emerald-100 text-emerald-800">Material Receipts</th>
+                                    <th colSpan="4" className="text-center bg-emerald-50 border-b border-r border-emerald-200 text-emerald-800">Old Gold</th>
 
                                     <th colSpan="4" className="text-center bg-rose-50 border-b border-r border-rose-100 text-rose-800">Sales</th>
                                     <th colSpan="4" className="text-center bg-rose-50 border-b border-r border-rose-100 text-rose-800">Material Issues</th>
                                     <th colSpan="4" className="text-center bg-rose-50 border-b border-r border-rose-100 text-rose-800">Transfers Out</th>
                                     <th colSpan="4" className="text-center bg-rose-50 border-b border-r border-rose-100 text-rose-800">Purchase Returns</th>
-                                    <th colSpan="4" className="text-center bg-rose-50 border-b border-r border-rose-200 text-rose-800">Melting Out</th>
+                                    <th colSpan="4" className="text-center bg-rose-50 border-b border-r border-rose-100 text-rose-800">Melting Out</th>
+                                    <th colSpan="4" className="text-center bg-rose-50 border-b border-r border-rose-200 text-rose-800">Old Gold Sale</th>
 
                                     <th colSpan="4" className="text-center bg-slate-100 border-b border-slate-200 text-slate-800">Closing Balance</th>
                                 </tr>
@@ -256,23 +277,23 @@ export default function CategoryStockRegister() {
                                     <th className="text-center bg-slate-50/80 border-b border-slate-200">SW</th>
                                     <th className="text-center bg-slate-50/80 border-b border-r border-slate-200">NW</th>
 
-                                    {/* Inward x4 */}
-                                    {[...Array(4)].map((_, i) => (
+                                    {/* Inward x5 */}
+                                    {[...Array(5)].map((_, i) => (
                                         <React.Fragment key={'in' + i}>
                                             <th className="text-center bg-emerald-50/80 border-b border-emerald-100">Qty</th>
                                             <th className="text-center bg-emerald-50/80 border-b border-emerald-100">GW</th>
                                             <th className="text-center bg-emerald-50/80 border-b border-emerald-100">SW</th>
-                                            <th className={`text-center bg-emerald-50/80 border-b border-r ${i === 3 ? 'border-emerald-200' : 'border-emerald-100'}`}>NW</th>
+                                            <th className={`text-center bg-emerald-50/80 border-b border-r ${i === 4 ? 'border-emerald-200' : 'border-emerald-100'}`}>NW</th>
                                         </React.Fragment>
                                     ))}
 
-                                    {/* Outward x5 */}
-                                    {[...Array(5)].map((_, i) => (
+                                    {/* Outward x6 */}
+                                    {[...Array(6)].map((_, i) => (
                                         <React.Fragment key={'out' + i}>
                                             <th className="text-center bg-rose-50/80 border-b border-rose-100">Qty</th>
                                             <th className="text-center bg-rose-50/80 border-b border-rose-100">GW</th>
                                             <th className="text-center bg-rose-50/80 border-b border-rose-100">SW</th>
-                                            <th className={`text-center bg-rose-50/80 border-b border-r ${i === 4 ? 'border-rose-200' : 'border-rose-100'}`}>NW</th>
+                                            <th className={`text-center bg-rose-50/80 border-b border-r ${i === 5 ? 'border-rose-200' : 'border-rose-100'}`}>NW</th>
                                         </React.Fragment>
                                     ))}
 
@@ -316,7 +337,13 @@ export default function CategoryStockRegister() {
                                         <td className="text-center text-emerald-600 tabular-nums bg-emerald-50/10">{c.inward.receipt.qty}</td>
                                         <td className="text-right pr-2 text-emerald-600 tabular-nums bg-emerald-50/10">{c.inward.receipt.gw.toFixed(3)}</td>
                                         <td className="text-right pr-2 text-emerald-600 tabular-nums bg-emerald-50/10">{c.inward.receipt.sw.toFixed(3)}</td>
-                                        <td className="text-right pr-2 text-emerald-700 tabular-nums bg-emerald-50/10 border-r border-emerald-200">{c.inward.receipt.nw.toFixed(3)}</td>
+                                        <td className="text-right pr-2 text-emerald-700 tabular-nums bg-emerald-50/10 border-r border-emerald-100/50">{c.inward.receipt.nw.toFixed(3)}</td>
+
+                                        {/* Old Gold Purchase */}
+                                        <td className="text-center text-emerald-600 tabular-nums bg-emerald-50/30">{c.inward.oldGold?.qty || 0}</td>
+                                        <td className="text-right pr-2 text-emerald-600 tabular-nums bg-emerald-50/30">{(c.inward.oldGold?.gw || 0).toFixed(3)}</td>
+                                        <td className="text-right pr-2 text-emerald-600 tabular-nums bg-emerald-50/30">{(c.inward.oldGold?.sw || 0).toFixed(3)}</td>
+                                        <td className="text-right pr-2 text-emerald-700 tabular-nums bg-emerald-50/30 border-r border-emerald-200">{(c.inward.oldGold?.nw || 0).toFixed(3)}</td>
 
                                         {/* Sales */}
                                         <td className="text-center text-rose-600 tabular-nums bg-rose-50/30">{c.outward.sale.qty}</td>
@@ -343,10 +370,16 @@ export default function CategoryStockRegister() {
                                         <td className="text-right pr-2 text-rose-700 tabular-nums bg-rose-50/10 border-r border-rose-100/50">{c.outward.purchaseReturn.nw.toFixed(3)}</td>
 
                                         {/* Melting */}
-                                        <td className="text-center text-rose-600 tabular-nums bg-rose-50/30">{c.outward.melting.qty}</td>
-                                        <td className="text-right pr-2 text-rose-600 tabular-nums bg-rose-50/30">{c.outward.melting.gw.toFixed(3)}</td>
-                                        <td className="text-right pr-2 text-rose-600 tabular-nums bg-rose-50/30">{c.outward.melting.sw.toFixed(3)}</td>
-                                        <td className="text-right pr-2 text-rose-700 tabular-nums bg-rose-50/30 border-r border-rose-200">{c.outward.melting.nw.toFixed(3)}</td>
+                                        <td className="text-center text-rose-600 tabular-nums bg-rose-50/10">{c.outward.melting.qty}</td>
+                                        <td className="text-right pr-2 text-rose-600 tabular-nums bg-rose-50/10">{c.outward.melting.gw.toFixed(3)}</td>
+                                        <td className="text-right pr-2 text-rose-600 tabular-nums bg-rose-50/10">{c.outward.melting.sw.toFixed(3)}</td>
+                                        <td className="text-right pr-2 text-rose-700 tabular-nums bg-rose-50/10 border-r border-rose-100/50">{c.outward.melting.nw.toFixed(3)}</td>
+
+                                        {/* Old Gold Sale */}
+                                        <td className="text-center text-rose-600 tabular-nums bg-rose-50/30">{c.outward.oldGoldSale?.qty || 0}</td>
+                                        <td className="text-right pr-2 text-rose-600 tabular-nums bg-rose-50/30">{(c.outward.oldGoldSale?.gw || 0).toFixed(3)}</td>
+                                        <td className="text-right pr-2 text-rose-600 tabular-nums bg-rose-50/30">{(c.outward.oldGoldSale?.sw || 0).toFixed(3)}</td>
+                                        <td className="text-right pr-2 text-rose-700 tabular-nums bg-rose-50/30 border-r border-rose-200">{(c.outward.oldGoldSale?.nw || 0).toFixed(3)}</td>
 
                                         {/* Closing */}
                                         <td className="text-center text-slate-800 tabular-nums bg-slate-50">{c.closing.qty}</td>
@@ -388,7 +421,13 @@ export default function CategoryStockRegister() {
                                     <td className="text-center text-emerald-700 tabular-nums py-2">{totals.inward.receipt.qty}</td>
                                     <td className="text-right pr-2 text-emerald-700 tabular-nums py-2">{totals.inward.receipt.gw.toFixed(3)}</td>
                                     <td className="text-right pr-2 text-emerald-700 tabular-nums py-2">{totals.inward.receipt.sw.toFixed(3)}</td>
-                                    <td className="text-right pr-2 text-emerald-800 tabular-nums border-r border-emerald-300 py-2">{totals.inward.receipt.nw.toFixed(3)}</td>
+                                    <td className="text-right pr-2 text-emerald-800 tabular-nums border-r border-emerald-200 py-2">{totals.inward.receipt.nw.toFixed(3)}</td>
+
+                                    {/* Old Gold Totals */}
+                                    <td className="text-center text-emerald-700 tabular-nums py-2 bg-emerald-50">{totals.inward.oldGold.qty}</td>
+                                    <td className="text-right pr-2 text-emerald-700 tabular-nums py-2 bg-emerald-50">{totals.inward.oldGold.gw.toFixed(3)}</td>
+                                    <td className="text-right pr-2 text-emerald-700 tabular-nums py-2 bg-emerald-50">{totals.inward.oldGold.sw.toFixed(3)}</td>
+                                    <td className="text-right pr-2 text-emerald-800 tabular-nums border-r border-emerald-300 py-2 bg-emerald-50">{totals.inward.oldGold.nw.toFixed(3)}</td>
 
                                     {/* Sale Totals */}
                                     <td className="text-center text-rose-700 tabular-nums py-2 bg-rose-50">{totals.outward.sale.qty}</td>
@@ -415,10 +454,16 @@ export default function CategoryStockRegister() {
                                     <td className="text-right pr-2 text-rose-800 tabular-nums border-r border-rose-200 py-2">{totals.outward.purchaseReturn.nw.toFixed(3)}</td>
 
                                     {/* Melting Totals */}
-                                    <td className="text-center text-rose-700 tabular-nums py-2 bg-rose-50">{totals.outward.melting.qty}</td>
-                                    <td className="text-right pr-2 text-rose-700 tabular-nums py-2 bg-rose-50">{totals.outward.melting.gw.toFixed(3)}</td>
-                                    <td className="text-right pr-2 text-rose-700 tabular-nums py-2 bg-rose-50">{totals.outward.melting.sw.toFixed(3)}</td>
-                                    <td className="text-right pr-2 text-rose-800 tabular-nums border-r border-rose-300 py-2 bg-rose-50">{totals.outward.melting.nw.toFixed(3)}</td>
+                                    <td className="text-center text-rose-700 tabular-nums py-2">{totals.outward.melting.qty}</td>
+                                    <td className="text-right pr-2 text-rose-700 tabular-nums py-2">{totals.outward.melting.gw.toFixed(3)}</td>
+                                    <td className="text-right pr-2 text-rose-700 tabular-nums py-2">{totals.outward.melting.sw.toFixed(3)}</td>
+                                    <td className="text-right pr-2 text-rose-800 tabular-nums border-r border-rose-200 py-2">{totals.outward.melting.nw.toFixed(3)}</td>
+
+                                    {/* Old Gold Sale Totals */}
+                                    <td className="text-center text-rose-700 tabular-nums py-2 bg-rose-50">{totals.outward.oldGoldSale.qty}</td>
+                                    <td className="text-right pr-2 text-rose-700 tabular-nums py-2 bg-rose-50">{totals.outward.oldGoldSale.gw.toFixed(3)}</td>
+                                    <td className="text-right pr-2 text-rose-700 tabular-nums py-2 bg-rose-50">{totals.outward.oldGoldSale.sw.toFixed(3)}</td>
+                                    <td className="text-right pr-2 text-rose-800 tabular-nums border-r border-rose-300 py-2 bg-rose-50">{totals.outward.oldGoldSale.nw.toFixed(3)}</td>
 
                                     {/* Closing Totals */}
                                     <td className="text-center text-slate-800 tabular-nums py-2">{totals.closing.qty}</td>

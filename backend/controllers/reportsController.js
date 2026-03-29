@@ -882,31 +882,35 @@ exports.getCategoryStockRegister = async (req, res) => {
     // Transfers In
     const transfersIn = await prisma.stockTransferItem.findMany({
       where: { transfer: { status: 'RECEIVED', ...(bId ? { toBranchId: bId } : {}) } },
-      select: { productId: true, quantity: true, transfer: { select: { transferDate: true } } }
+      select: { productId: true, quantity: true, grossWeight: true, stoneWeight: true, netWeight: true, transfer: { select: { transferDate: true } } }
     });
     transfersIn.forEach(i => {
       const cId = prodToCat[i.productId];
       const qty = parseNum(i.quantity) || 0;
       const prodWt = prodNetWts[i.productId] || 0;
-      const nw = qty * prodWt;
+      const nw = parseNum(i.netWeight) ?? (qty * prodWt);
+      const gw = parseNum(i.grossWeight) ?? nw;
+      const sw = parseNum(i.stoneWeight) ?? 0;
       const dbIso = getLocalIso(i.transfer.transferDate);
-      if (dbIso < startIso) addData(cId, 'opening', null, qty, nw, 0, nw);
-      else if (dbIso <= endIso) addData(cId, 'inward', 'transferIn', qty, nw, 0, nw);
+      if (dbIso < startIso) addData(cId, 'opening', null, qty, gw, sw, nw);
+      else if (dbIso <= endIso) addData(cId, 'inward', 'transferIn', qty, gw, sw, nw);
     });
 
     // Transfers Out
     const transfersOut = await prisma.stockTransferItem.findMany({
       where: { transfer: { status: { notIn: ['cancelled', 'CANCELLED'] }, ...(bId ? { fromBranchId: bId } : {}) } },
-      select: { productId: true, quantity: true, transfer: { select: { transferDate: true } } }
+      select: { productId: true, quantity: true, grossWeight: true, stoneWeight: true, netWeight: true, transfer: { select: { transferDate: true } } }
     });
     transfersOut.forEach(i => {
       const cId = prodToCat[i.productId];
       const qty = parseNum(i.quantity) || 0;
       const prodWt = prodNetWts[i.productId] || 0;
-      const nw = qty * prodWt;
+      const nw = parseNum(i.netWeight) ?? (qty * prodWt);
+      const gw = parseNum(i.grossWeight) ?? nw;
+      const sw = parseNum(i.stoneWeight) ?? 0;
       const dbIso = getLocalIso(i.transfer.transferDate);
-      if (dbIso < startIso) addData(cId, 'opening', null, -qty, -nw, 0, -nw);
-      else if (dbIso <= endIso) addData(cId, 'outward', 'transferOut', qty, nw, 0, nw);
+      if (dbIso < startIso) addData(cId, 'opening', null, -qty, -gw, -sw, -nw);
+      else if (dbIso <= endIso) addData(cId, 'outward', 'transferOut', qty, gw, sw, nw);
     });
 
     // Delivery Challans (Outward)

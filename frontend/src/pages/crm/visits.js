@@ -263,6 +263,7 @@ export default function CRMVisits() {
         'IN_PROGRESS': { bg: 'var(--primary-light)', text: 'var(--primary)', border: 'var(--primary-border)' },
         'CONVERTED': { bg: 'var(--success-light)', text: 'var(--success)', border: 'var(--success-border)' },
         'LOST': { bg: 'var(--danger-light)', text: 'var(--danger)', border: 'var(--danger-border)' },
+        'REASSIGNED': { bg: 'var(--warning-light)', text: 'var(--warning)', border: 'var(--warning-border)' },
         'COMPLETED': { bg: 'var(--success-light)', text: 'var(--success)', border: 'var(--success-border)' }
     };
 
@@ -273,7 +274,7 @@ export default function CRMVisits() {
                 className="px-2 py-0.5 rounded-full border text-[9px] font-black uppercase tracking-widest shadow-sm"
                 style={{ backgroundColor: colors.bg, color: colors.text, borderColor: colors.border }}
             >
-                {status?.replace('_', ' ')}
+                {status === 'REASSIGNED' ? 'REASSIGNED (PENDING ACCEPTANCE)' : status?.replace('_', ' ')}
             </span>
         );
     };
@@ -537,7 +538,7 @@ export default function CRMVisits() {
                                 <div className="flex gap-2">
                                     {(currentUser?.role === 'admin' || visit.assignedTo === currentUser?.id) && (
                                         <>
-                                            {visit.status === 'PENDING' && (
+                                            {(visit.status === 'PENDING' || visit.status === 'REASSIGNED') && (
                                                 <button 
                                                     onClick={() => updateStatus(visit.id, 'IN_PROGRESS')} 
                                                     className="btn btn-sm px-4 py-2 text-white rounded-xl text-[10px] font-black uppercase tracking-widest shadow-lg active:scale-95 transition-all flex items-center gap-2"
@@ -609,7 +610,7 @@ export default function CRMVisits() {
                                             <div className="flex justify-end gap-1">
                                                 {(currentUser?.role === 'admin' || visit.assignedTo === currentUser?.id) && !['CONVERTED', 'COMPLETED', 'LOST'].includes(visit.status) && (
                                                     <div className="flex gap-1">
-                                                        {visit.status === 'PENDING' && (
+                                                        {(visit.status === 'PENDING' || visit.status === 'REASSIGNED') && (
                                                             <button 
                                                                 onClick={() => updateStatus(visit.id, 'IN_PROGRESS')} 
                                                                 className="p-2 rounded-xl transition"
@@ -802,8 +803,8 @@ export default function CRMVisits() {
                                         {Object.entries(groupedStaff).map(([grade, staffList]) => (
                                             <optgroup key={grade} label={grade}>
                                                 {staffList.map(staff => (
-                                                    <option key={staff.id} value={staff.id}>
-                                                        {staff.name} ({staff.status})
+                                                    <option key={staff.id} value={staff.id} disabled={staff.status === 'ATTENDING'}>
+                                                        {staff.name} {staff.status === 'ATTENDING' ? '(Busy)' : '(Available)'}
                                                     </option>
                                                 ))}
                                             </optgroup>
@@ -949,8 +950,8 @@ export default function CRMVisits() {
                                     {Object.entries(groupedStaff).map(([grade, staffList]) => (
                                         <optgroup key={grade} label={grade}>
                                             {staffList.map(staff => (
-                                                <option key={staff.id} value={staff.id}>
-                                                    {staff.name} ({staff.status})
+                                                <option key={staff.id} value={staff.id} disabled={staff.status === 'ATTENDING'}>
+                                                    {staff.name} {staff.status === 'ATTENDING' ? '(Busy)' : '(Available)'}
                                                 </option>
                                             ))}
                                         </optgroup>
