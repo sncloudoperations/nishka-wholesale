@@ -1,6 +1,9 @@
 const express = require('express');
 const router = express.Router();
 const hallmarkController = require('../controllers/hallmarkController');
+const authMiddleware = require('../middleware/authMiddleware');
+
+router.use(authMiddleware);
 
 router.post('/issues', hallmarkController.createIssue);
 router.get('/issues', hallmarkController.getIssues);

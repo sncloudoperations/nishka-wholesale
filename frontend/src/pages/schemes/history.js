@@ -62,7 +62,7 @@ export default function SchemeCollectionHistory() {
 
     useEffect(() => {
         fetchHistory();
-    }, [filters.startDate, filters.endDate, filters.branchId, filters.schemeId, filters.salesmanId]);
+    }, [filters.startDate, filters.endDate, filters.branchId, filters.schemeId, filters.salesmanId, filters.search]);
 
     const fetchBranches = async () => {
         try {
@@ -155,7 +155,7 @@ export default function SchemeCollectionHistory() {
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
                 <div>
                     <h1 className="text-3xl font-black text-slate-800 tracking-tight flex items-center gap-3">
-                        <div className="p-2 bg-slate-900 text-white rounded-xl shadow-lg ring-4 ring-slate-100">
+                        <div className="p-2 text-white rounded-xl shadow-lg ring-4 ring-slate-100" style={{ backgroundColor: theme.primaryColor || '#0f172a' }}>
                             <FiClock size={24} />
                         </div>
                         Collection History
@@ -170,7 +170,7 @@ export default function SchemeCollectionHistory() {
                     </div>
                     <div className="bg-white p-4 rounded-3xl shadow-sm border border-slate-100 text-center min-w-[140px]">
                         <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">Volume</p>
-                        <p className="text-xl font-black text-primary">{activeCurrency}{stats.totalAmount.toLocaleString('en-IN')}</p>
+                        <p className="text-xl font-black" style={{ color: theme.primaryColor }}>{activeCurrency}{stats.totalAmount.toLocaleString('en-IN')}</p>
                     </div>
                     <div className="bg-white p-4 rounded-3xl shadow-sm border border-slate-100 text-center min-w-[120px]">
                         <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">Weight</p>
@@ -185,11 +185,12 @@ export default function SchemeCollectionHistory() {
                     <div className="lg:col-span-2">
                         <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2 block ml-1">Search Payment</label>
                         <div className="relative group">
-                            <FiSearch className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-primary transition-colors" />
+                            <FiSearch className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 transition-colors" style={{ color: filters.search ? theme.primaryColor : undefined }} />
                             <input
                                 type="text"
                                 placeholder="Receipt, Customer, Phone, A/c..."
-                                className="w-full pl-12 pr-4 py-3.5 bg-slate-50 border-none rounded-2xl focus:ring-2 focus:ring-primary/20 text-sm font-bold text-slate-700 transition-all"
+                                className="w-full pl-12 pr-4 py-3.5 bg-slate-50 border-none rounded-2xl text-sm font-bold text-slate-700 transition-all focus:ring-2"
+                                style={{ '--tw-ring-color': `${theme.primaryColor}33` }}
                                 value={filters.search}
                                 onChange={(e) => setFilters(prev => ({ ...prev, search: e.target.value }))}
                                 onKeyPress={(e) => e.key === 'Enter' && fetchHistory()}
@@ -252,7 +253,7 @@ export default function SchemeCollectionHistory() {
                 <div className="overflow-x-auto">
                     <table className="w-full text-left border-collapse">
                         <thead>
-                            <tr className="bg-slate-900 text-white">
+                            <tr className="text-white" style={{ backgroundColor: theme.primaryColor || '#0f172a' }}>
                                 <th className="p-5 text-[10px] font-black uppercase tracking-widest">Receipt Info</th>
                                 <th className="p-5 text-[10px] font-black uppercase tracking-widest">Customer</th>
                                 <th className="p-5 text-[10px] font-black uppercase tracking-widest">Account & Scheme</th>
@@ -288,7 +289,7 @@ export default function SchemeCollectionHistory() {
                                 >
                                     <td className="p-5">
                                         <div className="flex items-center gap-3">
-                                            <div className="w-10 h-10 bg-slate-100 rounded-xl flex items-center justify-center text-slate-400 group-hover:bg-primary/10 group-hover:text-primary transition-colors">
+                                            <div className="w-10 h-10 bg-slate-100 rounded-xl flex items-center justify-center text-slate-400 group-hover:bg-opacity-10 transition-colors" style={{ color: theme.primaryColor, backgroundColor: `${theme.primaryColor}1a` }}>
                                                 <TbReceipt size={20} />
                                             </div>
                                             <div>
@@ -360,7 +361,8 @@ export default function SchemeCollectionHistory() {
                                         <div className="flex items-center justify-center gap-2">
                                             <button
                                                 onClick={() => handlePrint(emi)}
-                                                className="p-2.5 bg-slate-900 text-white rounded-xl shadow-lg hover:scale-110 active:scale-95 transition-all"
+                                                className="p-2.5 text-white rounded-xl shadow-lg hover:scale-110 active:scale-95 transition-all"
+                                                style={{ backgroundColor: theme.primaryColor || '#0f172a' }}
                                                 title="Print Receipt"
                                             >
                                                 <FiPrinter size={14} />

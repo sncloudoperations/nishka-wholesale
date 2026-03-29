@@ -42,6 +42,7 @@ async function getGroupedStaffForAssignment(branchId) {
             id: s.id,
             name: s.name,
             username: s.username,
+            profileImage: s.profileImage,
             grade: grade,
             experienceYears: s.employeeProfile?.experienceYears || 0,
             status: isAttending ? 'ATTENDING' : 'AVAILABLE',

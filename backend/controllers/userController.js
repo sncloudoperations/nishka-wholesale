@@ -104,7 +104,7 @@ exports.createUser = async (req, res) => {
     designation, department, joiningDate, basicSalary, labourRule, nationalId,
     employeeCode, bankName, accountNumber, ifscCode, branchName, terminalIds, dob, weddingDate,
     themeColor, weekOffDay, biometricId, familyDetails, documents, address, email,
-    experienceYears, grade
+    experienceYears, grade, approvalManagerId
   } = req.body;
   try {
     const existingUser = await prisma.user.findUnique({ where: { username } });
@@ -301,7 +301,7 @@ exports.updateUser = async (req, res) => {
     designation, department, joiningDate, basicSalary, labourRule, nationalId,
     employeeCode, bankName, accountNumber, ifscCode, branchName, terminalIds, dob, weddingDate,
     weekOffDay, biometricId, familyDetails, documents, address, email,
-    experienceYears, grade
+    experienceYears, grade, approvalManagerId
     // themeColor is already extracted above
   } = req.body;
 
@@ -369,7 +369,8 @@ exports.updateUser = async (req, res) => {
             address: address !== undefined ? address : undefined,
             email: email !== undefined ? email : undefined,
             experienceYears: exp,
-            grade: finalGrade
+            grade: finalGrade,
+            approvalManagerId: approvalManagerId ? parseInt(approvalManagerId) : null
           },
           update: {
             designationId,

@@ -1,5 +1,5 @@
 const prisma = require('../utils/prismaClient');
-const { generateSequenceNumber } = require('./voucherSequenceController');
+const sequenceUtils = require('../utils/sequenceUtils');
 
 exports.createIssue = async (req, res) => {
     try {
@@ -10,8 +10,8 @@ exports.createIssue = async (req, res) => {
         }
 
         const issue = await prisma.$transaction(async (tx) => {
-            // Generate next voucher sequence for Hallmarking Issue
-            const issueNo = await generateSequenceNumber('HALLMARK_ISSUE', parseInt(branchId), tx);
+            // Generate next voucher sequence for Hallmarking Issue using standard utility
+            const issueNo = await sequenceUtils.getNextVoucherNumber(tx, parseInt(branchId), 'HALLMARK_ISSUE');
 
             let totalGross = 0;
             let totalNet = 0;
@@ -53,7 +53,7 @@ exports.createIssue = async (req, res) => {
         res.status(201).json(issue);
     } catch (error) {
         console.error('Error creating hallmark issue:', error);
-        res.status(500).json({ error: 'Failed to create hallmark issue' });
+        res.status(500).json({ error: error.message || 'Failed to create hallmark issue' });
     }
 };
 
@@ -115,7 +115,8 @@ exports.createReceipt = async (req, res) => {
         }
 
         const receipt = await prisma.$transaction(async (tx) => {
-            const receiptNo = await generateSequenceNumber('HALLMARK_RECEIPT', parseInt(branchId), tx);
+            // Generate next voucher sequence for Hallmarking Receipt using standard utility
+            const receiptNo = await sequenceUtils.getNextVoucherNumber(tx, parseInt(branchId), 'HALLMARK_RECEIPT');
 
             const newReceipt = await tx.hallmarkReceipt.create({
                 data: {
@@ -153,7 +154,7 @@ exports.createReceipt = async (req, res) => {
         res.status(201).json(receipt);
     } catch (error) {
         console.error('Error creating hallmark receipt:', error);
-        res.status(500).json({ error: 'Failed to create hallmark receipt' });
+        res.status(500).json({ error: error.message || 'Failed to create hallmark receipt' });
     }
 };
 

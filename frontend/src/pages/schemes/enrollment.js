@@ -338,7 +338,7 @@ export default function SchemeEnrollment() {
                         <h2 className="text-3xl font-black text-slate-900 mb-3">CONGRATULATIONS!</h2>
                         <p className="text-slate-500 font-medium mb-8">The enrollment process is complete. New Account Number:</p>
                         <div className="bg-slate-50 rounded-3xl p-8 mb-10 border border-slate-100">
-                            <div className="text-5xl font-black text-primary tracking-[0.2em] mb-2 uppercase">
+                            <div className="text-5xl font-black tracking-[0.2em] mb-2 uppercase" style={{ color: theme.primaryColor }}>
                                 {enrolledReg.accountNumber}
                             </div>
                             <div className="text-[10px] font-black text-slate-400 uppercase tracking-[0.3em]">Official Statement Identity</div>
@@ -362,7 +362,8 @@ export default function SchemeEnrollment() {
                             </button>
                             <button
                                 onClick={() => router.push(`/schemes/receipt?regId=${enrolledReg.id}`)}
-                                className="px-8 py-5 bg-primary text-white font-black rounded-3xl hover:shadow-2xl hover:shadow-primary/40 hover:-translate-y-1 transition-all uppercase tracking-widest text-sm flex items-center gap-2"
+                                style={{ backgroundColor: theme.primaryColor, boxShadow: `0 20px 25px -5px ${theme.primaryColor}40` }}
+                                className="px-8 py-5 text-white font-black rounded-3xl hover:-translate-y-1 transition-all uppercase tracking-widest text-sm flex items-center gap-2"
                             >
                                 <FiCreditCard size={18} /> Make Payment
                             </button>
@@ -385,7 +386,7 @@ export default function SchemeEnrollment() {
                                         <div className="space-y-4">
                                             <div className="flex items-center justify-between">
                                                 <label className="text-xs font-black text-slate-500 uppercase tracking-widest ml-1 flex items-center gap-2">
-                                                    <FiHome className="text-primary" /> Select Branch
+                                                    <FiHome style={{ color: theme.primaryColor }} /> Select Branch
                                                 </label>
                                             </div>
                                             <SearchableSelect
@@ -401,7 +402,7 @@ export default function SchemeEnrollment() {
                                         <div className="space-y-4">
                                             <div className="flex items-center justify-between">
                                                 <label className="text-xs font-black text-slate-500 uppercase tracking-widest ml-1 flex items-center gap-2">
-                                                    <FiCheckCircle className="text-primary" /> Choose Scheme
+                                                    <FiCheckCircle style={{ color: theme.primaryColor }} /> Choose Scheme
                                                 </label>
                                             </div>
                                             <SearchableSelect
@@ -514,7 +515,7 @@ export default function SchemeEnrollment() {
                                     {/* Nominee */}
                                     <div className="space-y-6">
                                         <h3 className="text-sm font-black text-slate-800 uppercase tracking-widest flex items-center gap-3">
-                                            <div className="w-1.5 h-8 bg-primary rounded-full shadow-[0_0_15px_rgba(30,41,59,0.3)]" />
+                                            <div className="w-1.5 h-8 rounded-full shadow-[0_0_15px_rgba(30,41,59,0.3)]" style={{ backgroundColor: theme.primaryColor }} />
                                             Nominee Information
                                         </h3>
                                         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -563,7 +564,8 @@ export default function SchemeEnrollment() {
                                                     type="checkbox"
                                                     checked={formData.isMinor}
                                                     onChange={(e) => setFormData({ ...formData, isMinor: e.target.checked })}
-                                                    className="w-5 h-5 rounded-lg border-slate-300 text-primary focus:ring-primary cursor-pointer"
+                                                    className="w-5 h-5 rounded-lg border-slate-300 focus:ring-primary cursor-pointer"
+                                                    style={{ color: theme.primaryColor }}
                                                 />
                                                 <span className="text-xs font-black text-slate-700 uppercase tracking-wider">Nominee is Minor</span>
                                             </label>
@@ -871,7 +873,7 @@ export default function SchemeEnrollment() {
                                     <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                                         <div className="bg-slate-50 rounded-[2rem] p-8 space-y-6 border border-slate-100">
                                             <h5 className="text-[11px] font-black text-slate-400 uppercase tracking-widest border-b border-slate-200 pb-3 flex items-center gap-2">
-                                                <FiUser className="text-primary" /> Enrollment Details
+                                                <FiUser style={{ color: theme.primaryColor }} /> Enrollment Details
                                             </h5>
                                             <div className="grid grid-cols-2 gap-y-6">
                                                 <div>
@@ -893,7 +895,7 @@ export default function SchemeEnrollment() {
 
                                         <div className="bg-slate-50 rounded-[2rem] p-8 space-y-6 border border-slate-100">
                                             <h5 className="text-[11px] font-black text-slate-400 uppercase tracking-widest border-b border-slate-200 pb-3 flex items-center gap-2">
-                                                <FiCreditCard className="text-primary" /> Verification & Bank
+                                                <FiCreditCard style={{ color: theme.primaryColor }} /> Verification & Bank
                                             </h5>
                                             <div className="grid grid-cols-2 gap-y-6">
                                                 <div>
@@ -915,8 +917,8 @@ export default function SchemeEnrollment() {
                                         </div>
                                     </div>
 
-                                    <div className="p-8 bg-primary/5 rounded-[2.5rem] border-2 border-primary/10 border-dashed text-center">
-                                        <p className="text-xs font-black text-primary uppercase tracking-[0.2em]">Final Verification Required</p>
+                                    <div className="p-8 rounded-[2.5rem] border-2 border-dashed text-center" style={{ backgroundColor: `${theme.primaryColor}05`, borderColor: `${theme.primaryColor}10` }}>
+                                        <p className="text-xs font-black uppercase tracking-[0.2em]" style={{ color: theme.primaryColor }}>Final Verification Required</p>
                                         <p className="text-slate-500 text-[10px] mt-1 font-bold">Please ensure all details match the physical documents provided by the customer.</p>
                                     </div>
                                 </div>
@@ -946,7 +948,8 @@ export default function SchemeEnrollment() {
                                 <button
                                     onClick={handleSubmit}
                                     disabled={loading}
-                                    className={`flex items-center gap-2 px-12 py-4 bg-primary text-white font-black rounded-2xl shadow-xl shadow-primary/30 hover:shadow-2xl hover:scale-[1.02] active:scale-[0.98] transition-all uppercase text-xs tracking-widest disabled:opacity-50`}
+                                    style={{ backgroundColor: theme.primaryColor, boxShadow: `0 20px 25px -5px ${theme.primaryColor}30` }}
+                                    className={`flex items-center gap-2 px-12 py-4 text-white font-black rounded-2xl transition-all uppercase text-xs tracking-widest disabled:opacity-50`}
                                 >
                                     {loading ? 'Processing...' : (
                                         <>

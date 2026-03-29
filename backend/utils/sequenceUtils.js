@@ -25,9 +25,10 @@ const SequenceUtils = {
      * @param {number} branchId 
      * @param {string} type 
      * @param {Date} date 
+     * @param {string} [customPrefix] - Optional custom prefix to use for new sequences
      * @returns {Promise<string>}
      */
-    getNextVoucherNumber: async function (tx, branchId, type, date = new Date()) {
+    getNextVoucherNumber: async function (tx, branchId, type, date = new Date(), customPrefix = null) {
         const bId = parseInt(branchId);
         const t = type.toUpperCase();
 
@@ -39,7 +40,7 @@ const SequenceUtils = {
             create: {
                 branchId: bId,
                 type: t,
-                prefix: `${t.substring(0, 3).toUpperCase()}${await this._getStoreNumber(tx, bId)}`,
+                prefix: customPrefix || `${t.substring(0, 3).toUpperCase()}${await this._getStoreNumber(tx, bId)}`,
                 currentSequence: 1,
                 separator: '/',
                 padding: 4,

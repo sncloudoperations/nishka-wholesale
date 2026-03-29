@@ -734,7 +734,7 @@ exports.getBulkStock = async (req, res) => {
             return {
                 id: stock.productId,
                 name: pName,
-                purity: purityStr,
+                purity: numericPurity.toString(), // Use numeric baseTouch/purity for the frontend
                 availableWeight: Number(available).toFixed(3),
                 pureWeight: pureWt.toFixed(3)
             };
@@ -918,14 +918,21 @@ async function getSingleItemBulkStock(tx, branchId, type, itemId, purity = null)
             });
 
             let bulkBarcodedWeight = 0;
+            const inputPurityNum = purity && purity !== 'Unknown' ? parseFloat(purity) : null;
+            
             for (const b of barcodedAggRaw) {
                 const resolvedPurity = b.purity || product?.purity || "100";
-                if (!purity || purity === 'Unknown' || resolvedPurity === purity.toString()) {
+                let resolvedPurityNum = parseFloat(resolvedPurity);
+                if (isNaN(resolvedPurityNum)) resolvedPurityNum = Number(product?.baseTouch) || 100;
+
+                if (inputPurityNum === null || Math.abs(resolvedPurityNum - inputPurityNum) < 0.001) {
                     bulkBarcodedWeight += Number(b._sum.netWeight || 0);
                 }
             }
 
             const issueWhere = { productId: parseInt(itemId), issue: { branchId, status: { not: 'CANCELLED' } } };
+            // If purity is numeric string "91.6", we search for that. 
+            // Note: In ProductionIssueItem, we should ensure we store the numeric purity string.
             if (purity && purity !== 'Unknown') issueWhere.purity = purity.toString();
 
             const issueAgg = await tx.productionIssueItem.aggregate({

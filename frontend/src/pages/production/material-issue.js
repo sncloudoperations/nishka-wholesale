@@ -153,12 +153,15 @@ export default function MaterialIssue() {
         }
 
         const it = newItems[idx];
+        
+        // If productId changes, enforce purity from product's baseTouch
+        let currentProdId = it.productId;
+        if (field === 'productId') currentProdId = value;
+        else if (typeof field === 'object' && field.productId) currentProdId = field.productId;
 
-        // If productId changes, auto-fill purity from product's baseTouch IF NOT EXPLICITLY PROVIDED
-        if (field === 'productId' || (typeof field === 'object' && field.productId && !field.purity)) {
-            const prodId = typeof field === 'object' ? field.productId : value;
-            const prod = products.find(p => p.id === parseInt(prodId));
-            if (prod && prod.baseTouch) {
+        if (currentProdId) {
+            const prod = products.find(p => p.id === parseInt(currentProdId));
+            if (prod && prod.baseTouch !== undefined) {
                 it.purity = prod.baseTouch;
             }
         }
@@ -749,7 +752,14 @@ export default function MaterialIssue() {
                                                                 />
                                                             </td>
                                                             <td className="px-2 py-2">
-                                                                <input type="text" disabled={isViewOnly} className="w-full px-2 py-1 text-sm border-none bg-transparent outline-none focus:bg-white rounded transition-colors" value={item.purity} onChange={e => updateItem(idx, 'purity', e.target.value)} placeholder="Auto Purity" />
+                                                                <input 
+                                                                    type="text" 
+                                                                    readOnly={item.type === 'PRODUCT' || isViewOnly}
+                                                                    className={`w-full px-2 py-1 text-sm border-none bg-transparent outline-none focus:bg-white rounded transition-colors ${item.type === 'PRODUCT' ? 'font-bold text-primary cursor-not-allowed' : ''}`} 
+                                                                    value={item.purity} 
+                                                                    onChange={e => updateItem(idx, 'purity', e.target.value)} 
+                                                                    placeholder={item.type === 'PRODUCT' ? "Auto" : "Purity"} 
+                                                                />
                                                             </td>
                                                             <td className="px-2 py-2">
                                                                 <input

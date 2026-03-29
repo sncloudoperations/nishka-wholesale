@@ -115,6 +115,7 @@ exports.createVisit = async (req, res) => {
                 counterId: counterId || null,
                 visitDate: visitDate ? new Date(visitDate) : new Date(),
                 location: location || null,
+                branchId: req.user.branchId,
                 status: 'ASSIGNED', // Start as ASSIGNED (Pending Acceptance if needed, but here it's new)
                 logs: {
                     create: {
@@ -142,7 +143,8 @@ exports.createVisit = async (req, res) => {
 
         res.status(201).json(visit);
     } catch (error) {
-        res.status(500).json({ error: error.message });
+        console.error('Create Visit Error:', error);
+        res.status(500).json({ error: error.message?.includes('Prisma') ? "Internal server error during visit creation" : error.message });
     }
 };
 
@@ -185,7 +187,7 @@ exports.getVisits = async (req, res) => {
             where,
             include: {
                 customer: { select: { name: true, phone: true } },
-                assignedUser: { select: { id: true, name: true, username: true } },
+                assignedUser: { select: { id: true, name: true, username: true, profileImage: true } },
                 category: { select: { id: true, name: true } },
                 counter: { select: { id: true, name: true } }
             },
@@ -193,7 +195,8 @@ exports.getVisits = async (req, res) => {
         });
         res.json(visits);
     } catch (error) {
-        res.status(500).json({ error: error.message });
+        console.error('Get Visits Error:', error);
+        res.status(500).json({ error: "Failed to fetch visits" });
     }
 };
 
@@ -324,7 +327,8 @@ exports.updateVisit = async (req, res) => {
 
         res.json(visit);
     } catch (error) {
-        res.status(500).json({ error: error.message });
+        console.error('Update Visit Error:', error);
+        res.status(500).json({ error: error.message?.includes('Prisma') ? "Internal server error during visit update" : error.message });
     }
 };
 

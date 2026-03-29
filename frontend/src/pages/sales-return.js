@@ -28,6 +28,8 @@ export default function SalesReturn() {
     const [user, setUser] = useState(null);
     const [branches, setBranches] = useState([]);
     const [branchId, setBranchId] = useState('');
+    const [customers, setCustomers] = useState([]);
+    const [customerId, setCustomerId] = useState('');
 
     const componentRef = useRef();
 
@@ -43,14 +45,16 @@ export default function SalesReturn() {
                 setBranchId(storedUser.branchId.toString());
             }
 
-            const [compRes, branchRes, allBranchesRes] = await Promise.all([
+            const [compRes, branchRes, allBranchesRes, custRes] = await Promise.all([
                 api.get('/company'),
                 storedUser?.branchId ? api.get(`/branches/${storedUser.branchId}`) : null,
-                api.get('/branches')
+                api.get('/branches'),
+                api.get('/customers?global=true')
             ]);
 
             setCompanyProfile(compRes.data);
             setBranches(allBranchesRes.data);
+            setCustomers(custRes.data);
 
             if (branchRes?.data?.invoiceSettings) {
                 setInvoiceSettings(branchRes.data.invoiceSettings);
@@ -68,24 +72,23 @@ export default function SalesReturn() {
 
     const handleSearch = async () => {
         if (!invoiceNo) return;
+        if (!customerId) {
+            toast.warning('Please select a customer first');
+            return;
+        }
         try {
             setLoading(true);
-            const res = await api.get(`/sales?invoice=${invoiceNo}`);
-            const invoice = res.data.find(inv => inv.invoiceNumber === invoiceNo);
+            const res = await api.get(`/sales?invoiceNumber=${invoiceNo}&branchId=${branchId}&customerId=${customerId}`);
+            const invoice = res.data[0]; // Backend now filters efficiently
 
             if (invoice) {
                 setInvoiceData(invoice);
                 setReturnItems(invoice.items.map(item => ({ ...item, returnQty: 0 })));
 
-                // Fetch customer balance if customerId exists
-                if (invoice.customerId) {
-                    const balRes = await api.get(`/customers/${invoice.customerId}/balance`);
-                    setCustomerBalance(parseFloat(balRes.data.balance || 0));
-                } else {
-                    setCustomerBalance(0);
-                }
+                // Set Customer Balance
+                setCustomerBalance(parseFloat(invoice.customer?.balance || 0));
             } else {
-                toast.error('Invoice not found');
+                toast.error('Invoice not found for selected criteria');
                 setInvoiceData(null);
             }
         } catch (err) {
@@ -190,23 +193,35 @@ export default function SalesReturn() {
                     <p className="text-slate-500 text-sm italic">Create credit notes and manage stock returns</p>
                 </div>
 
-                <div className="card border-0 shadow-sm max-w-2xl mb-8 p-6 bg-white rounded-2xl border border-slate-100">
-                    <label className="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Original Invoice Number</label>
-                    <div className="flex gap-4">
-                        <input
-                            className="input flex-1 py-3 text-lg font-mono border-slate-200 focus:border-primary outline-none transition-all px-4 rounded-xl"
-                            placeholder="INV-XXXXXX"
-                            value={invoiceNo}
-                            onChange={e => setInvoiceNo(e.target.value)}
-                            onKeyPress={e => e.key === 'Enter' && handleSearch()}
+                <div className="card border-0 shadow-sm max-w-4xl mb-8 p-6 bg-white rounded-2xl border border-slate-100 grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <label className="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Select Customer (Party)</label>
+                        <SearchableSelect
+                            options={customers.map(c => ({ value: c.id.toString(), label: `${c.name} | ${c.phone || ''}` }))}
+                            value={customerId}
+                            onChange={val => setCustomerId(val)}
+                            placeholder="Select Customer first..."
+                            className="h-12"
                         />
-                        <button 
-                            className="btn btn-primary px-8 flex items-center gap-2 h-12 rounded-xl" 
-                            onClick={handleSearch} 
-                            disabled={loading}
-                        >
-                            {loading ? 'Searching...' : <><FiSearch /> Search</>}
-                        </button>
+                    </div>
+                    <div>
+                        <label className="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Original Invoice Number</label>
+                        <div className="flex gap-4">
+                            <input
+                                className="input flex-1 py-3 text-lg font-mono border-slate-200 focus:border-primary outline-none transition-all px-4 rounded-xl"
+                                placeholder="INV-XXXXXX"
+                                value={invoiceNo}
+                                onChange={e => setInvoiceNo(e.target.value)}
+                                onKeyPress={e => e.key === 'Enter' && handleSearch()}
+                            />
+                            <button 
+                                className="btn btn-primary px-8 flex items-center gap-2 h-12 rounded-xl" 
+                                onClick={handleSearch} 
+                                disabled={loading}
+                            >
+                                {loading ? 'Searching...' : <><FiSearch /> Search</>}
+                            </button>
+                        </div>
                     </div>
                 </div>
 

@@ -586,9 +586,14 @@ exports.getSchemeCollectionHistory = async (req, res) => {
         };
 
         if (startDate && endDate) {
+            const start = new Date(startDate);
+            start.setHours(0, 0, 0, 0);
+            const end = new Date(endDate);
+            end.setHours(23, 59, 59, 999);
+            
             where.paymentDate = {
-                gte: new Date(startDate),
-                lte: new Date(endDate)
+                gte: start,
+                lte: end
             };
         }
 
@@ -599,13 +604,14 @@ exports.getSchemeCollectionHistory = async (req, res) => {
                     { registration: { customer: { name: { contains: search, mode: 'insensitive' } } } },
                     { registration: { customer: { phone: { contains: search, mode: 'insensitive' } } } },
                     { registration: { accountNumber: { contains: search, mode: 'insensitive' } } },
+                    { remarks: { contains: search, mode: 'insensitive' } },
                 ]
             };
 
-            // Combine with existing where using AND
-            const currentWhere = { ...where };
-            where.AND = [currentWhere, searchFilters];
-            // Remove the top-level registration and paymentDate as they are now in AND[0]
+            // Combine existing where filters with the search filters using AND
+            const baseWhere = { ...where };
+            where.AND = [baseWhere, searchFilters];
+            // Clear the original filters as they are now encapsulated in AND
             delete where.registration;
             delete where.paymentDate;
         }

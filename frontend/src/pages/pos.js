@@ -1104,15 +1104,22 @@ export default function NewPOS() {
             if (!code) return;
 
             if (isReturnMode) {
-                // Sales Return Workflow: Fetch Invoice
+                // Validation: Must select customer first
+                if (!headerData.customerId) {
+                    toast.warning("Please select a customer first for Sales Return");
+                    e.target.value = '';
+                    return;
+                }
+
+                // Sales Return Workflow: Fetch Invoice with Branch/Customer Validation
                 try {
-                    const res = await api.get(`/new-pos/sales/invoice/${code}`);
+                    const res = await api.get(`/new-pos/sales/invoice/${code}?branchId=${headerData.branchId}&customerId=${headerData.customerId}`);
                     setFetchedReturnInvoice(res.data);
                     setReturnModalOpen(true);
                     e.target.value = '';
                 } catch (error) {
                     console.error(error);
-                    toast.error(error.response?.data?.error || "Invoice not found");
+                    toast.error(error.response?.data?.error || "Invoice not found for selected criteria");
                 }
                 return;
             }

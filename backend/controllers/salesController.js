@@ -160,7 +160,7 @@ exports.createSale = async (req, res) => {
 };
 
 exports.getAllSales = async (req, res) => {
-  const { startDate, endDate, terminalId } = req.query;
+  const { startDate, endDate, terminalId, invoiceNumber, customerId } = req.query;
   let branchId = req.query.branchId;
 
   // Enforce branch filter for non-admin users
@@ -176,6 +176,9 @@ exports.getAllSales = async (req, res) => {
       where.branchId = parseInt(branchId);
     }
     if (terminalId) where.terminalId = parseInt(terminalId);
+    if (invoiceNumber) where.invoiceNumber = invoiceNumber;
+    if (customerId) where.customerId = parseInt(customerId);
+
     if (startDate && endDate) {
       where.saleDate = {
         gte: new Date(startDate),

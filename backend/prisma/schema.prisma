@@ -92,6 +92,7 @@ model User {
   crmReminders                CRMReminder[]               @relation("AssignedReminders")
   managedCustomers             Customer[]                  @relation("CustomerAccountManager")
   leadHistory                 LeadHistory[]               @relation("LeadHistoryPerformer")
+  managedEmployees            EmployeeProfile[]           @relation("ApprovalManager")
 }
 
 model Branch {
@@ -622,6 +623,7 @@ model PurchaseItem {
   makingGram          Float?
   pieceRate           Float?
   mrpRateType         String? // "INCLUSIVE" | "EXCLUSIVE"
+  baseTouch           Decimal?            @default(0) @db.Decimal(5, 2)
   barcodedQty         Int                 @default(0)
   barcodedWeight      Decimal             @default(0) @db.Decimal(10, 3)
   barcodedGrossWeight Decimal             @default(0) @db.Decimal(10, 3)
@@ -703,6 +705,7 @@ model RetailPurchaseItem {
   makingGram          Float?
   pieceRate           Float?
   mrpRateType         String? // "INCLUSIVE" | "EXCLUSIVE"
+  baseTouch           Decimal?            @default(0) @db.Decimal(5, 2)
   barcodedQty         Int                 @default(0)
   barcodedWeight      Decimal             @default(0) @db.Decimal(10, 3)
   barcodedGrossWeight Decimal             @default(0) @db.Decimal(10, 3)
@@ -1067,6 +1070,8 @@ model EmployeeProfile {
   documents     Json? // Array of documents: { type, number, expiry, fileUrl }
   experienceYears Float? @default(0)
   grade         Int?
+  approvalManagerId Int?
+  approvalManager   User? @relation("ApprovalManager", fields: [approvalManagerId], references: [id])
   createdAt     DateTime     @default(now())
   updatedAt     DateTime     @updatedAt
   department    Department?  @relation(fields: [departmentId], references: [id])
@@ -1815,7 +1820,7 @@ model StockApprovalItem {
 
 model ApprovalVoucher {
   id                 Int                   @id @default(autoincrement())
-  voucherNumber      String                @unique
+  voucherNumber      String
   date               DateTime              @default(now())
   type               String                // "ISSUE" or "RECEIPT"
   branchId           Int
@@ -1838,6 +1843,7 @@ model ApprovalVoucher {
 
   @@index([branchId])
   @@index([date])
+  @@unique([branchId, voucherNumber])
 }
 
 model ApprovalVoucherItem {

@@ -1165,8 +1165,22 @@ exports.reverseToEstimate = async (req, res) => {
 exports.getInvoiceByNumber = async (req, res) => {
     try {
         const { invoiceNumber } = req.params;
+        const { branchId, customerId } = req.query;
+
+        const where = { invoiceNumber: invoiceNumber };
+
+        // Validation: Must match branch if provided
+        if (branchId && branchId !== 'undefined' && branchId !== 'null') {
+            where.branchId = parseInt(branchId);
+        }
+
+        // Validation: Must match customer if provided
+        if (customerId && customerId !== 'undefined' && customerId !== 'null') {
+            where.customerId = parseInt(customerId);
+        }
+
         const sale = await prisma.sale.findFirst({
-            where: { invoiceNumber: invoiceNumber },
+            where,
             include: {
                 items: {
                     include: {
@@ -1188,6 +1202,14 @@ exports.getInvoiceByNumber = async (req, res) => {
         });
 
         if (!sale) {
+            // Check if it exists for different branch/customer to give better message
+            const existsAnywhere = await prisma.sale.findFirst({
+                where: { invoiceNumber: invoiceNumber }
+            });
+
+            if (existsAnywhere) {
+                return res.status(404).json({ error: "Invoice not found for selected branch and customer" });
+            }
             return res.status(404).json({ error: "Invoice not found" });
         }
 

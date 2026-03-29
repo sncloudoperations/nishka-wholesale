@@ -5,8 +5,10 @@ import { motion, AnimatePresence } from 'framer-motion';
 import SearchableSelect from '@/components/SearchableSelect';
 import Swal from 'sweetalert2';
 import toast from 'react-hot-toast';
+import { useTheme } from '@/context/ThemeContext';
 
 export default function SchemeMaster() {
+    const { theme } = useTheme();
     const [schemes, setSchemes] = useState([]);
     const [branches, setBranches] = useState([]);
     const [user, setUser] = useState(null);
@@ -187,7 +189,8 @@ export default function SchemeMaster() {
                 </div>
                 <button
                     onClick={() => { resetForm(); setEditingScheme(null); setCurrentStep(1); setIsModalOpen(true); }}
-                    className="flex items-center gap-2 px-5 py-2.5 bg-primary text-white rounded-xl shadow-lg shadow-primary/20 hover:shadow-xl hover:scale-[1.02] active:scale-[0.98] transition-all font-bold"
+                    style={{ backgroundColor: theme.primaryColor, boxShadow: `0 10px 15px -3px ${theme.primaryColor}30` }}
+                    className="flex items-center gap-2 px-5 py-2.5 text-white rounded-xl hover:scale-[1.02] active:scale-[0.98] transition-all font-bold"
                 >
                     <FiPlus /> New Scheme
                 </button>
@@ -279,7 +282,7 @@ export default function SchemeMaster() {
                                     </td>
                                     <td className="px-6 py-4 text-right">
                                         <div className="flex justify-end gap-2 translate-x-4 opacity-0 group-hover:translate-x-0 group-hover:opacity-100 transition-all duration-300">
-                                            <button onClick={() => handleEdit(scheme)} className="p-2 text-slate-400 hover:text-primary hover:bg-primary-light rounded-lg transition-all"><FiEdit2 /></button>
+                                            <button onClick={() => handleEdit(scheme)} className="p-2 text-slate-400 hover:text-white rounded-lg transition-all" style={{ '--hover-bg': theme.primaryColor }} onMouseEnter={(e) => e.currentTarget.style.backgroundColor = theme.primaryColor} onMouseLeave={(e) => e.currentTarget.style.backgroundColor = 'transparent'}><FiEdit2 /></button>
                                             <button onClick={() => handleDelete(scheme.id)} className="p-2 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-all"><FiTrash2 /></button>
                                         </div>
                                     </td>
@@ -304,6 +307,7 @@ export default function SchemeMaster() {
                             initial={{ opacity: 0, scale: 0.9, y: 20 }}
                             animate={{ opacity: 1, scale: 1, y: 0 }}
                             exit={{ opacity: 0, scale: 0.9, y: 20 }}
+                            onClick={(e) => e.stopPropagation()}
                             className="bg-white rounded-[2.5rem] shadow-2xl w-full max-w-lg overflow-hidden relative z-10"
                         >
                             <div className="px-8 py-6 border-b border-slate-100 flex justify-between items-center bg-slate-50/50">
@@ -317,7 +321,8 @@ export default function SchemeMaster() {
                             {/* Progress Bar */}
                             <div className="flex h-1 bg-slate-100 overflow-hidden">
                                 <motion.div
-                                    className="h-full bg-primary shadow-[0_0_10px_rgba(99,102,241,0.5)]"
+                                    className="h-full"
+                                    style={{ backgroundColor: theme.primaryColor, boxShadow: `0 0 10px ${theme.primaryColor}50` }}
                                     initial={{ width: '0%' }}
                                     animate={{ width: `${(currentStep / 3) * 100}%` }}
                                 />
@@ -334,7 +339,7 @@ export default function SchemeMaster() {
                                                 exit={{ opacity: 0, x: -20 }}
                                                 className="space-y-4"
                                             >
-                                                <h3 className="text-[11px] font-black text-primary uppercase tracking-widest mb-4">Core Configuration</h3>
+                                                <h3 className="text-[11px] font-black uppercase tracking-widest mb-4" style={{ color: theme.primaryColor }}>Core Configuration</h3>
                                                 <div className="grid grid-cols-1 gap-4">
                                                     <div>
                                                         <label className="block text-[11px] font-black text-slate-400 uppercase tracking-wider mb-2 ml-1">Scheme Name</label>
@@ -401,16 +406,17 @@ export default function SchemeMaster() {
                                                         </div>
                                                     </div>
                                                     <div>
-                                                        <label className="block text-[11px] font-black text-slate-400 uppercase tracking-wider mb-2 ml-1 text-primary">Yearly Bonus</label>
+                                                        <label className="block text-[11px] font-black text-slate-400 uppercase tracking-wider mb-2 ml-1" style={{ color: theme.primaryColor }}>Yearly Bonus</label>
                                                         <div className="relative">
                                                             <input
                                                                 type="number"
                                                                 step="0.01"
                                                                 value={formData.bonusValue}
                                                                 onChange={(e) => setFormData({ ...formData, bonusValue: e.target.value })}
-                                                                className="w-full px-5 py-3 bg-primary/5 border border-primary/10 rounded-2xl focus:outline-none focus:ring-4 focus:ring-primary/10 font-bold text-primary"
+                                                                style={{ backgroundColor: `${theme.primaryColor}05`, borderColor: `${theme.primaryColor}10`, color: theme.primaryColor }}
+                                                                className="w-full px-5 py-3 border rounded-2xl focus:outline-none focus:ring-4 focus:ring-primary/10 font-bold"
                                                             />
-                                                            <span className="absolute right-4 top-1/2 -translate-y-1/2 text-[10px] font-black text-primary/50 uppercase">%</span>
+                                                            <span className="absolute right-4 top-1/2 -translate-y-1/2 text-[10px] font-black uppercase" style={{ color: `${theme.primaryColor}50` }}>%</span>
                                                         </div>
                                                     </div>
                                                 </div>
@@ -425,7 +431,7 @@ export default function SchemeMaster() {
                                                 exit={{ opacity: 0, x: -20 }}
                                                 className="space-y-6"
                                             >
-                                                <h3 className="text-[11px] font-black text-primary uppercase tracking-widest mb-4">Sequence Management</h3>
+                                                <h3 className="text-[11px] font-black uppercase tracking-widest mb-4" style={{ color: theme.primaryColor }}>Sequence Management</h3>
                                                 <div className="p-6 bg-slate-50 rounded-[2rem] border border-slate-100">
                                                     <div className="text-[11px] font-black text-slate-500 uppercase mb-4 text-center">Application / Account Number</div>
                                                     <div className="grid grid-cols-2 gap-4">
@@ -504,7 +510,7 @@ export default function SchemeMaster() {
                                                 exit={{ opacity: 0, x: -20 }}
                                                 className="space-y-6"
                                             >
-                                                <h3 className="text-[11px] font-black text-primary uppercase tracking-widest mb-4">Final Review & Status</h3>
+                                                <h3 className="text-[11px] font-black uppercase tracking-widest mb-4" style={{ color: theme.primaryColor }}>Final Review & Status</h3>
 
                                                 <div className="p-6 bg-slate-900 rounded-[2rem] text-white shadow-xl">
                                                     <div className="space-y-3">
@@ -514,7 +520,7 @@ export default function SchemeMaster() {
                                                         </div>
                                                         <div className="flex justify-between items-center pb-2 border-b border-white/5">
                                                             <span className="text-[10px] font-bold text-white/50 uppercase">Base Amount</span>
-                                                            <span className="text-sm font-black text-primary">₹{formData.emiAmount}</span>
+                                                            <span className="text-sm font-black" style={{ color: theme.primaryColor }}>₹{formData.emiAmount}</span>
                                                         </div>
                                                         <div className="flex justify-between items-center">
                                                             <span className="text-[10px] font-bold text-white/50 uppercase">Plan Term</span>
@@ -526,7 +532,10 @@ export default function SchemeMaster() {
                                                 <div className="flex flex-col gap-3">
                                                     <label className="flex items-center justify-between p-5 bg-slate-50 rounded-2xl cursor-pointer hover:bg-slate-100 transition-all border border-slate-100 group">
                                                         <div className="flex items-center gap-4">
-                                                            <div className={`w-10 h-10 rounded-xl border-2 flex items-center justify-center transition-all ${formData.allowGoldWeight ? 'bg-primary border-primary text-white' : 'bg-white border-slate-200 text-slate-300'}`}>
+                                                            <div 
+                                                                className={`w-10 h-10 rounded-xl border-2 flex items-center justify-center transition-all ${formData.allowGoldWeight ? 'text-white' : 'bg-white border-slate-200 text-slate-300'}`}
+                                                                style={formData.allowGoldWeight ? { backgroundColor: theme.primaryColor, borderColor: theme.primaryColor } : {}}
+                                                            >
                                                                 <FiCheck size={20} className={formData.allowGoldWeight ? 'opacity-100' : 'opacity-0'} />
                                                                 <input type="checkbox" className="hidden" checked={formData.allowGoldWeight} onChange={(e) => setFormData({ ...formData, allowGoldWeight: e.target.checked })} />
                                                             </div>
@@ -558,7 +567,7 @@ export default function SchemeMaster() {
                                     {currentStep > 1 && (
                                         <button
                                             type="button"
-                                            onClick={() => setCurrentStep(currentStep - 1)}
+                                            onClick={(e) => { e.preventDefault(); e.stopPropagation(); setCurrentStep(currentStep - 1); }}
                                             className="flex-1 py-4 bg-white border border-slate-200 text-slate-500 font-black rounded-2xl hover:bg-slate-50 transition-all uppercase text-xs tracking-widest shadow-sm"
                                         >
                                             Back
@@ -567,15 +576,17 @@ export default function SchemeMaster() {
                                     {currentStep < 3 ? (
                                         <button
                                             type="button"
-                                            onClick={() => setCurrentStep(currentStep + 1)}
-                                            className="flex-[2] py-4 bg-slate-900 text-white font-black rounded-2xl shadow-xl hover:scale-[1.02] active:scale-[0.98] transition-all uppercase text-xs tracking-widest"
+                                            onClick={(e) => { e.preventDefault(); e.stopPropagation(); setCurrentStep(currentStep + 1); }}
+                                            style={{ backgroundColor: '#0f172a' }}
+                                            className="flex-[2] py-4 text-white font-black rounded-2xl shadow-xl hover:scale-[1.02] active:scale-[0.98] transition-all uppercase text-xs tracking-widest"
                                         >
                                             Next Step
                                         </button>
                                     ) : (
                                         <button
                                             type="submit"
-                                            className="flex-[2] py-4 bg-primary text-white font-black rounded-2xl shadow-xl shadow-primary/30 hover:shadow-primary/40 hover:scale-[1.02] active:scale-[0.98] transition-all flex items-center justify-center gap-2 uppercase text-xs tracking-widest whitespace-nowrap"
+                                            style={{ backgroundColor: theme.primaryColor, boxShadow: `0 10px 15px -3px ${theme.primaryColor}30` }}
+                                            className="flex-[2] py-4 text-white font-black rounded-2xl hover:scale-[1.02] active:scale-[0.98] transition-all flex items-center justify-center gap-2 uppercase text-xs tracking-widest whitespace-nowrap"
                                         >
                                             <FiSave /> {editingScheme ? 'Update Scheme' : 'Launch Scheme'}
                                         </button>

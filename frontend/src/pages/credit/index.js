@@ -1,7 +1,8 @@
 import { useState, useEffect } from 'react';
 import api from '@/lib/api';
 import { toast } from 'react-toastify';
-import { FiMessageCircle, FiEye, FiPhone } from 'react-icons/fi';
+import { FiMessageCircle, FiEye, FiPhone, FiPrinter, FiFileText } from 'react-icons/fi';
+import InvoicePreviewModal from '@/components/InvoicePreviewModal';
 
 export default function CreditManagement() {
     const [debtors, setDebtors] = useState([]);
@@ -14,6 +15,10 @@ export default function CreditManagement() {
     // Settlement State
     const [showSettleModal, setShowSettleModal] = useState(false);
     const [settleForm, setSettleForm] = useState({ amount: '', method: 'Cash', notes: '' });
+
+    // Invoice View State
+    const [showInvoiceModal, setShowInvoiceModal] = useState(false);
+    const [viewingInvoiceId, setViewingInvoiceId] = useState(null);
 
     useEffect(() => {
         fetchDebtors();
@@ -96,7 +101,7 @@ export default function CreditManagement() {
     };
 
     return (
-        <div className="p-8 max-w-7xl mx-auto">
+        <div className="p-8 w-full">
             <div className="mb-8">
                 <span className="text-3xl font-black text-slate-800 tracking-tight">{companyProfile?.currencySymbol || '₹'}{Number(stats.totalCredit).toFixed(0)}</span>
                 <p className="text-slate-500 mt-1 font-medium">Track outstanding payments and send reminders</p>
@@ -170,6 +175,7 @@ export default function CreditManagement() {
                                         <th className="px-4 py-3 text-right">Total</th>
                                         <th className="px-4 py-3 text-right">Paid</th>
                                         <th className="px-4 py-3 text-right">Balance</th>
+                                        <th className="px-4 py-3 text-right">Action</th>
                                     </tr>
                                 </thead>
                                 <tbody className="divide-y divide-slate-100">
@@ -180,6 +186,18 @@ export default function CreditManagement() {
                                             <td className="px-4 py-3 text-right font-medium">₹{sale.totalAmount}</td>
                                             <td className="px-4 py-3 text-right text-primary">₹{sale.paidAmount}</td>
                                             <td className="px-4 py-3 text-right font-bold text-red-600">₹{sale.balanceAmount}</td>
+                                            <td className="px-4 py-3 text-right">
+                                                <button
+                                                    onClick={() => {
+                                                        setViewingInvoiceId(sale.id);
+                                                        setShowInvoiceModal(true);
+                                                    }}
+                                                    className="p-1 px-3 bg-slate-100 text-slate-600 rounded-lg hover:bg-slate-200 font-bold transition flex items-center gap-1.5 text-[10px] uppercase ml-auto"
+                                                    title="View Full Invoice Details"
+                                                >
+                                                    <FiFileText size={14} /> Full View
+                                                </button>
+                                            </td>
                                         </tr>
                                     ))}
                                 </tbody>
@@ -260,6 +278,15 @@ export default function CreditManagement() {
                         </form>
                     </div>
                 </div>
+            )}
+
+            {/* Invoice Detail Preview Modal */}
+            {showInvoiceModal && (
+                <InvoicePreviewModal
+                    saleId={viewingInvoiceId}
+                    companyProfile={companyProfile}
+                    onClose={() => setShowInvoiceModal(false)}
+                />
             )}
         </div>
     );

@@ -42,6 +42,7 @@ const [formData, setFormData] = useState({
         documents: [],
         experienceYears: 0,
         grade: 8,
+        approvalManagerId: '',
         autoCode: true,
     });
     const [editingId, setEditingId] = useState(null);
@@ -201,13 +202,33 @@ const [formData, setFormData] = useState({
         const u = storedUser ? JSON.parse(storedUser) : null;
 
         setEditingId(null);
-setFormData({
-    familyDetails: [],
-    documents: [],
-    experienceYears: 0,
-    grade: 8,
-    autoCode: true,
-});
+        setFormData({
+            name: '',
+            username: '',
+            password: '',
+            role: 'staff',
+            branchId: '',
+            allowedModules: [],
+            designation: '',
+            department: '',
+            joiningDate: '',
+            dob: '',
+            weddingDate: '',
+            basicSalary: 0,
+            weekOffDay: 0,
+            employeeCode: '',
+            nationalId: '',
+            bankName: '',
+            accountNumber: '',
+            ifscCode: '',
+            branchName: '',
+            familyDetails: [],
+            documents: [],
+            experienceYears: 0,
+            grade: 8,
+            approvalManagerId: '',
+            autoCode: true,
+        });
         setImageFile(null);
         setPreviewImage(null);
         if (fileInputRef.current) fileInputRef.current.value = '';
@@ -295,6 +316,7 @@ setFormData({
             documents: user.employeeProfile?.documents || [],
             experienceYears: user.employeeProfile?.experienceYears || 0,
             grade: user.employeeProfile?.grade || 8,
+            approvalManagerId: user.employeeProfile?.approvalManagerId || '',
             autoCode: !user.employeeProfile?.employeeCode
         });
 
@@ -1053,6 +1075,29 @@ setFormData({
                                             value={formData.nationalId}
                                             onChange={e => setFormData({ ...formData, nationalId: e.target.value })}
                                         />
+                                    </div>
+                                    <div className="md:col-span-2">
+                                        <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1.5 flex items-center gap-2">
+                                            <FiUser className="text-primary" /> Approval Manager
+                                        </label>
+                                        <SearchableSelect
+                                            options={[
+                                                { value: '', label: 'No Manager (Direct)' },
+                                                ...users
+                                                    .filter(u => u.id !== editingId) // Prevent self-assignment
+                                                    .map(u => ({
+                                                        value: u.id,
+                                                        label: `${u.name} (${u.employeeProfile?.employeeCode || 'No Code'})`
+                                                    }))
+                                            ]}
+                                            value={formData.approvalManagerId}
+                                            onChange={val => setFormData({ ...formData, approvalManagerId: val })}
+                                            placeholder="Select Approval Manager"
+                                            className="!h-11 shadow-sm"
+                                        />
+                                        <p className="mt-1.5 text-[9px] text-slate-400 italic">
+                                            This person will handle leave and attendance requests for this employee.
+                                        </p>
                                     </div>
                                 </div>
                             </div>

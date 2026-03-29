@@ -149,6 +149,7 @@ exports.createPurchase = async (req, res) => {
           makingGram: item.makingGram ? parseFloat(item.makingGram) : null,
           pieceRate: item.pieceRate ? parseFloat(item.pieceRate) : null,
           mrpRateType: item.mrpRateType || null,
+          baseTouch: item.baseTouch || 0,
           stones: {
             create: (item.stones || []).map(s => ({
               stoneId: parseInt(s.stoneId),

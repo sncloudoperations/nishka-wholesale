@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import api from '@/lib/api';
+import api, { getServerUrl } from '@/lib/api';
 import { toast } from 'react-toastify';
 import { 
     FiPlus, FiUser, FiCalendar, FiClock, FiCheckCircle, 
@@ -453,8 +453,12 @@ export default function CRMVisits() {
                                     <div className="p-2 rounded-xl border col-span-2" style={{ backgroundColor: 'var(--background)', borderColor: 'var(--border)' }}>
                                         <p className="text-[8px] font-black uppercase tracking-widest mb-0.5" style={{ color: 'var(--text-secondary)' }}>Assigned Staff</p>
                                         <div className="flex items-center gap-2">
-                                            <div className="w-5 h-5 rounded-full flex items-center justify-center text-[9px] font-black uppercase" style={{ backgroundColor: 'var(--primary-light)', color: 'var(--primary)' }}>
-                                                {visit.assignedUser?.name?.[0]}
+                                            <div className="w-6 h-6 rounded-full flex items-center justify-center overflow-hidden border border-slate-200 shadow-sm" style={{ backgroundColor: 'var(--primary-light)', color: 'var(--primary)' }}>
+                                                {visit.assignedUser?.profileImage ? (
+                                                    <img src={getServerUrl(visit.assignedUser.profileImage)} alt={visit.assignedUser.name} className="w-full h-full object-cover" />
+                                                ) : (
+                                                    <span className="text-[10px] font-black uppercase">{visit.assignedUser?.name?.[0]}</span>
+                                                )}
                                             </div>
                                             <p className="text-xs font-black truncate" style={{ color: 'var(--text-primary)' }}>{visit.assignedUser?.name || 'Unassigned'}</p>
                                         </div>
@@ -599,7 +603,18 @@ export default function CRMVisits() {
                                             <div className="text-[10px]" style={{ color: 'var(--text-secondary)' }}>{visit.counter?.name}</div>
                                         </td>
                                         <td className="px-6 py-4 text-sm font-bold" style={{ color: 'var(--text-secondary)' }}>{visit.visitorPhone || visit.customer?.phone}</td>
-                                        <td className="px-6 py-4 text-sm font-bold" style={{ color: 'var(--text-secondary)' }}>{visit.assignedUser?.name || 'Unassigned'}</td>
+                                        <td className="px-6 py-4 text-sm font-bold" style={{ color: 'var(--text-secondary)' }}>
+                                            <div className="flex items-center gap-2">
+                                                <div className="w-7 h-7 rounded-full flex items-center justify-center overflow-hidden border border-slate-100 shadow-sm" style={{ backgroundColor: 'var(--primary-light)', color: 'var(--primary)' }}>
+                                                    {visit.assignedUser?.profileImage ? (
+                                                        <img src={getServerUrl(visit.assignedUser.profileImage)} alt={visit.assignedUser.name} className="w-full h-full object-cover" />
+                                                    ) : (
+                                                        <span className="text-[11px] font-black uppercase">{visit.assignedUser?.name?.[0]}</span>
+                                                    )}
+                                                </div>
+                                                <span>{visit.assignedUser?.name || 'Unassigned'}</span>
+                                            </div>
+                                        </td>
                                         <td className="px-6 py-4">
                                             <span className="text-[10px] font-black px-2 py-1 rounded uppercase" style={{ backgroundColor: 'var(--background)', color: 'var(--text-secondary)', border: '1px solid var(--border)' }}>{visit.category?.name || 'N/A'}</span>
                                         </td>
@@ -791,7 +806,14 @@ export default function CRMVisits() {
                             {/* ROW 4: Staff & Purpose */}
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                 <div className="md:col-span-1">
-                                    <label className="text-[10px] font-bold uppercase tracking-wider block mb-1" style={{ color: 'var(--text-secondary)' }}>Assign to Sales Staff</label>
+                                    <div className="flex items-center justify-between mb-1">
+                                        <label className="text-[10px] font-bold uppercase tracking-wider" style={{ color: 'var(--text-secondary)' }}>Assign to Sales Staff</label>
+                                        {form.assignedTo && users.find(u => u.id == form.assignedTo)?.profileImage && (
+                                            <div className="w-5 h-5 rounded-full overflow-hidden border border-slate-200">
+                                                <img src={getServerUrl(users.find(u => u.id == form.assignedTo).profileImage)} className="w-full h-full object-cover" />
+                                            </div>
+                                        )}
+                                    </div>
                                     <select
                                         required
                                         className="input w-full"
@@ -938,7 +960,14 @@ export default function CRMVisits() {
                         </div>
                         <form onSubmit={handleReassign} className="p-8 space-y-6">
                             <div>
-                                <label className="text-[10px] font-black uppercase tracking-widest block mb-2" style={{ color: 'var(--text-secondary)' }}>Assign to New Sales Staff</label>
+                                <div className="flex items-center justify-between mb-2">
+                                    <label className="text-[10px] font-black uppercase tracking-widest" style={{ color: 'var(--text-secondary)' }}>Assign to New Sales Staff</label>
+                                    {reassignForm.assignedTo && users.find(u => u.id == reassignForm.assignedTo)?.profileImage && (
+                                        <div className="w-6 h-6 rounded-full overflow-hidden border border-slate-200">
+                                            <img src={getServerUrl(users.find(u => u.id == reassignForm.assignedTo).profileImage)} className="w-full h-full object-cover" />
+                                        </div>
+                                    )}
+                                </div>
                                 <select
                                     required
                                     className="input w-full px-5 py-4 rounded-2xl font-bold h-14"

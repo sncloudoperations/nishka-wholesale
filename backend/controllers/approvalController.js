@@ -33,86 +33,98 @@ exports.createApproval = async (req, res) => {
   console.log('Creating Approval:', { type, supplierId, customerId, branchId, date, itemCount: items?.length });
 
   try {
-    const result = await prisma.$transaction(async (tx) => {
-      // 1. Resolve effective date
-      const branch = await tx.branch.findUnique({ where: { id: branchId } });
-      if (!branch) throw new Error('Branch not found');
-      
-      const effectiveDate = date ? new Date(date) : (branch?.billDate || new Date());
-      console.log('Effective Date:', effectiveDate);
+    let attempts = 0;
+    const maxAttempts = 3;
+    let result;
 
-      // 2. Generate Voucher Number
-      const voucherType = type === 'ISSUE' ? 'APPROVAL_ISSUE' : 'APPROVAL_RECEIPT';
-      const voucherNumber = await sequenceUtils.getNextVoucherNumber(tx, branchId, voucherType, effectiveDate);
-      console.log('Generated Voucher Number:', voucherNumber);
+    while (attempts < maxAttempts) {
+      try {
+        result = await prisma.$transaction(async (tx) => {
+          // 1. Resolve effective date
+          const branch = await tx.branch.findUnique({ where: { id: branchId } });
+          if (!branch) throw new Error('Branch not found');
+          
+          const effectiveDate = date ? new Date(date) : (branch?.billDate || new Date());
 
-      // 3. Process Items
-      let subTotal = 0;
-      let taxAmount = 0;
+          // 2. Generate Voucher Number with distinct prefix to avoid collisions
+          // API = Approval Issue, APR = Approval Receipt
+          const voucherType = type === 'ISSUE' ? 'APPROVAL_ISSUE' : 'APPROVAL_RECEIPT';
+          const defaultPrefix = type === 'ISSUE' ? 'API' : 'APR';
+          
+          const voucherNumber = await sequenceUtils.getNextVoucherNumber(tx, branchId, voucherType, effectiveDate, defaultPrefix);
 
-      const processedItems = items.map((item, idx) => {
-        const metalValue = parseFloat(item.metalValue) || 0;
-        const itemTaxAmount = parseFloat(item.taxAmount) || 0;
-        const totalAmount = parseFloat(item.totalAmount) || 0;
+          // 3. Process Items
+          let subTotal = 0;
+          let taxAmount = 0;
 
-        subTotal += metalValue + (parseFloat(item.otherCharges) || 0);
-        taxAmount += itemTaxAmount;
+          const processedItems = items.map((item) => {
+            const metalValue = parseFloat(item.metalValue) || 0;
+            const itemTaxAmount = parseFloat(item.taxAmount) || 0;
+            const totalAmount = parseFloat(item.totalAmount) || 0;
 
-        const processed = {
-          categoryId: item.categoryId ? parseInt(item.categoryId) : null,
-          productName: item.productName,
-          quantity: parseInt(item.quantity) || 1,
-          grossWeight: parseFloat(item.grossWeight) || 0,
-          stoneWeight: parseFloat(item.stoneWeight) || 0,
-          netWeight: parseFloat(item.netWeight) || 0,
-          purity: item.purity,
-          metalRate: parseFloat(item.metalRate) || 0,
-          metalValue: metalValue,
-          taxPercent: parseFloat(item.taxPercent) || 0,
-          taxAmount: itemTaxAmount,
-          otherCharges: parseFloat(item.otherCharges) || 0,
-          totalAmount: totalAmount
-        };
+            subTotal += metalValue + (parseFloat(item.otherCharges) || 0);
+            taxAmount += itemTaxAmount;
+
+            return {
+              categoryId: item.categoryId ? parseInt(item.categoryId) : null,
+              productName: item.productName,
+              quantity: parseInt(item.quantity) || 1,
+              grossWeight: parseFloat(item.grossWeight) || 0,
+              stoneWeight: parseFloat(item.stoneWeight) || 0,
+              netWeight: parseFloat(item.netWeight) || 0,
+              purity: item.purity,
+              metalRate: parseFloat(item.metalRate) || 0,
+              metalValue: metalValue,
+              taxPercent: parseFloat(item.taxPercent) || 0,
+              taxAmount: itemTaxAmount,
+              otherCharges: parseFloat(item.otherCharges) || 0,
+              totalAmount: totalAmount
+            };
+          });
+
+          const otherChargesHeader = parseFloat(otherCharges) || 0;
+          const roundOff = parseFloat(roundOffAmount) || 0;
+          const grandTotal = subTotal + taxAmount + otherChargesHeader + roundOff;
+
+          // 4. Create Approval Record
+          return await tx.approvalVoucher.create({
+            data: {
+              voucherNumber,
+              date: effectiveDate,
+              type,
+              branchId,
+              customerId: customerId ? parseInt(customerId) : null,
+              supplierId: supplierId ? parseInt(supplierId) : null,
+              subTotal,
+              taxAmount,
+              grandTotal,
+              otherCharges: otherChargesHeader,
+              roundOffAmount: roundOff,
+              boardRate: parseFloat(boardRate) || 0,
+              remarks,
+              status: 'COMPLETED',
+              items: { create: processedItems }
+            },
+            include: { 
+              items: { include: { category: true } },
+              customer: true,
+              supplier: true,
+              branch: true
+            }
+          });
+        }, { isolationLevel: 'Serializable' });
         
-        console.log(`Processed Item ${idx + 1}:`, processed.productName, processed.totalAmount);
-        return processed;
-      });
-
-      const otherChargesHeader = parseFloat(otherCharges) || 0;
-      const roundOff = parseFloat(roundOffAmount) || 0;
-      const grandTotal = subTotal + taxAmount + otherChargesHeader + roundOff;
-
-      console.log('Header Calculations:', { subTotal, taxAmount, grandTotal });
-
-      // 4. Create Approval Record
-      const approval = await tx.approvalVoucher.create({
-        data: {
-          voucherNumber,
-          date: effectiveDate,
-          type,
-          branchId,
-          customerId: customerId ? parseInt(customerId) : null,
-          supplierId: supplierId ? parseInt(supplierId) : null,
-          subTotal,
-          taxAmount,
-          grandTotal,
-          otherCharges: otherChargesHeader,
-          roundOffAmount: roundOff,
-          boardRate: parseFloat(boardRate) || 0,
-          remarks,
-          status: 'COMPLETED',
-          items: { create: processedItems }
-        },
-        include: { 
-          items: { include: { category: true } },
-          customer: true,
-          supplier: true,
-          branch: true
+        break; // Success, exit retry loop
+      } catch (error) {
+        attempts++;
+        // Check if it's a unique constraint violation (P2002)
+        if (error.code === 'P2002' && error.meta?.target?.includes('voucherNumber') && attempts < maxAttempts) {
+          console.warn(`Voucher number collision detected on attempt ${attempts}. Retrying...`);
+          continue;
         }
-      });
-
-      return approval;
-    });
+        throw error; // Rethrow if not a collision or out of retries
+      }
+    }
 
     res.status(201).json(result);
   } catch (error) {
