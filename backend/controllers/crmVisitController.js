@@ -116,7 +116,8 @@ exports.createVisit = async (req, res) => {
                 visitDate: visitDate ? new Date(visitDate) : new Date(),
                 location: location || null,
                 branchId: req.user.branchId,
-                status: 'ASSIGNED', // Start as ASSIGNED (Pending Acceptance if needed, but here it's new)
+                status: 'PENDING', // Start as PENDING
+                createdBy: req.user.id,
                 logs: {
                     create: {
                         action: `Visit created by ${performer.name} and assigned to ${assignedStaff.name}`,
@@ -215,6 +216,11 @@ exports.updateVisit = async (req, res) => {
         const finalStaffId = assignedTo ? parseInt(assignedTo) : (staffId ? parseInt(staffId) : undefined);
         const performer = await prisma.user.findUnique({ where: { id: req.user.id } });
 
+        // 0. BLOCK UPDATES IF CONVERTED OR LOST
+        if (['CONVERTED', 'LOST'].includes(oldVisit.status)) {
+            return res.status(400).json({ error: "Cannot modify a visit that is already Converted or Lost" });
+        }
+
         // 1. REASSIGNMENT RESTRICTION & LOGGING
         let updatedStatus = status;
         if (finalStaffId && oldVisit.assignedTo && parseInt(finalStaffId) !== oldVisit.assignedTo) {
@@ -231,7 +237,11 @@ exports.updateVisit = async (req, res) => {
             }
 
             const newUser = await prisma.user.findUnique({ where: { id: parseInt(finalStaffId) } });
-            updatedStatus = 'REASSIGNED'; // Force status to REASSIGNED on reassignment
+            updatedStatus = 'PENDING'; // Force status to PENDING on reassignment
+
+            if (!reassignNote) {
+                return res.status(400).json({ error: "Reason for reassignment is mandatory" });
+            }
 
             await prisma.cRMVisitLog.create({
                 data: {
@@ -241,7 +251,7 @@ exports.updateVisit = async (req, res) => {
                     from: oldVisit.assignedUser?.name || 'Unassigned',
                     to: newUser?.name || 'Unknown',
                     action: `Reassigned from ${oldVisit.assignedUser?.name || 'Unassigned'} to ${newUser?.name || 'Unknown'} by ${performer.name}`,
-                    notes: reassignNote || `Reassigned from ${oldVisit.assignedUser?.name || 'Unassigned'} to ${newUser?.name || 'Unknown'}. Status: Pending Acceptance`
+                    notes: reassignNote
                 }
             });
 
@@ -257,16 +267,21 @@ exports.updateVisit = async (req, res) => {
         // 2. STATUS TRANSITION VALIDATION & LOGGING
         if (status && status !== oldVisit.status) {
             const validTransitions = {
-                'PENDING': ['ASSIGNED', 'IN_PROGRESS', 'ATTENDING'],
-                'ASSIGNED': ['ACCEPTED', 'PENDING', 'ATTENDING', 'IN_PROGRESS', 'REASSIGNED'],
-                'ACCEPTED': ['IN_PROGRESS', 'ASSIGNED', 'ATTENDING', 'REASSIGNED'],
-                'REASSIGNED': ['IN_PROGRESS', 'ACCEPTED', 'LOST', 'COMPLETED', 'REASSIGNED'],
-                'IN_PROGRESS': ['CONVERTED', 'LOST', 'ACCEPTED', 'COMPLETED', 'REASSIGNED'],
-                'ATTENDING': ['IN_PROGRESS', 'COMPLETED', 'LOST', 'REASSIGNED'],
+                'PENDING': ['IN_PROGRESS', 'REASSIGNED'],
+                'IN_PROGRESS': ['CONVERTED', 'LOST', 'REASSIGNED'],
+                'REASSIGNED': ['PENDING'], // Transition is handled internally during reassignment
                 'CONVERTED': [],
                 'LOST': [],
+                'ASSIGNED': ['PENDING', 'IN_PROGRESS', 'REASSIGNED'], // For legacy compatibility
+                'ACCEPTED': ['IN_PROGRESS', 'REASSIGNED'], // For legacy compatibility
+                'ATTENDING': ['IN_PROGRESS', 'COMPLETED', 'LOST', 'REASSIGNED'], // For legacy compatibility
                 'COMPLETED': []
             };
+
+            // Handle Acceptance
+            if (status === 'ACCEPTED' && oldVisit.status === 'PENDING') {
+                updatedStatus = 'IN_PROGRESS';
+            }
 
             if (updatedStatus && !validTransitions[oldVisit.status]?.includes(updatedStatus)) {
                 return res.status(400).json({ error: `Invalid status transition from ${oldVisit.status} to ${updatedStatus}` });
@@ -312,7 +327,10 @@ exports.updateVisit = async (req, res) => {
                 categoryId: categoryId ? parseInt(categoryId) : undefined,
                 counterId,
                 visitDate: visitDate ? new Date(visitDate) : undefined,
-                location: location !== undefined ? location : undefined
+                location: location !== undefined ? location : undefined,
+                reassignReason: (finalStaffId && oldVisit.assignedTo && parseInt(finalStaffId) !== oldVisit.assignedTo) ? reassignNote : undefined,
+                acceptedAt: (status === 'ACCEPTED' && oldVisit.status === 'PENDING') ? new Date() : undefined,
+                lossReason: status === 'LOST' ? (remarks || req.body.lossReason) : undefined
             },
             include: { counter: true, assignedUser: true, customer: true }
         });

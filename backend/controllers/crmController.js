@@ -938,16 +938,55 @@ exports.getCustomer360Data = async (req, res) => {
             }),
             prisma.cRMSegment.findMany({
                 where: { customers: { some: { id: actualId } } }
+            }),
+            prisma.sale.findMany({
+                where: { customerId: actualId },
+                include: { branch: { select: { name: true } }, items: { select: { id: true, product: { select: { name: true } } } } },
+                orderBy: { saleDate: 'desc' }
+            }),
+            prisma.payment.findMany({
+                where: { customerId: actualId },
+                include: { branch: { select: { name: true } } },
+                orderBy: { paymentDate: 'desc' }
+            }),
+            prisma.schemeRegistration.findMany({
+                where: { customerId: actualId },
+                include: { scheme: { select: { name: true } }, branch: { select: { name: true } } },
+                orderBy: { createdAt: 'desc' }
+            }),
+            prisma.customerRepair.findMany({
+                where: { customerId: actualId },
+                include: { branch: { select: { name: true } }, items: true },
+                orderBy: { receivedDate: 'desc' }
+            }),
+            prisma.oldGoldPurchase.findMany({
+                where: { customerId: actualId },
+                include: { branch: { select: { name: true } } },
+                orderBy: { purchaseDate: 'desc' }
+            }),
+            prisma.approvalVoucher.findMany({
+                where: { customerId: actualId },
+                include: { branch: { select: { name: true } } },
+                orderBy: { date: 'desc' }
             })
         ]);
 
-        const [leads, deals, visits, interactions, tasks, feedback, reminders, campaigns, segments] = results.map((r, i) => {
+        const [leads, deals, visits, interactions, tasks, feedback, reminders, campaigns, segments, sales, payments, schemes, repairs, oldGold, approvals] = results.map((r, i) => {
             if (r.status === 'rejected') {
                 console.error(`Query ${i} failed:`, r.reason);
                 return []; // Return empty array on failure to prevent 500
             }
             return r.value;
         });
+
+        // Calculate Financial Stats
+        const financialStats = {
+            totalPurchases: sales.reduce((acc, s) => acc + (s.status === 'completed' ? parseFloat(s.totalAmount) : 0), 0),
+            totalPaid: payments.reduce((acc, p) => acc + parseFloat(p.amount), 0),
+            totalOldGold: oldGold.reduce((acc, og) => acc + parseFloat(og.totalAmount), 0),
+            totalRepairs: repairs.reduce((acc, r) => acc + parseFloat(r.totalFinalCost || 0), 0)
+        };
+        financialStats.balance = financialStats.totalPurchases - financialStats.totalPaid - financialStats.totalOldGold;
 
         res.json({
             customer,
@@ -959,7 +998,14 @@ exports.getCustomer360Data = async (req, res) => {
             feedback,
             reminders,
             campaigns,
-            segments
+            segments,
+            sales,
+            payments,
+            schemes,
+            repairs,
+            oldGold,
+            approvals,
+            financialStats
         });
     } catch (error) {
         console.error('Customer 360 Error:', error);

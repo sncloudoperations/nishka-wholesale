@@ -63,7 +63,7 @@ export default function CRMVisits() {
         visitorName: '', 
         visitorPhone: '', 
         purpose: '', 
-        status: 'ASSIGNED', 
+        status: 'PENDING', 
         notes: '', 
         assignedTo: '',
         categoryId: '',
@@ -188,7 +188,7 @@ export default function CRMVisits() {
             visitorName: '', 
             visitorPhone: '', 
             purpose: '', 
-            status: 'ASSIGNED', 
+            status: 'PENDING', 
             notes: '', 
             assignedTo: '',
             categoryId: '',
@@ -542,16 +542,16 @@ export default function CRMVisits() {
                                 <div className="flex gap-2">
                                     {(currentUser?.role === 'admin' || visit.assignedTo === currentUser?.id) && (
                                         <>
-                                            {(visit.status === 'PENDING' || visit.status === 'REASSIGNED') && (
+                                            {visit.status === 'PENDING' && (
                                                 <button 
-                                                    onClick={() => updateStatus(visit.id, 'IN_PROGRESS')} 
+                                                    onClick={() => updateStatus(visit.id, 'ACCEPTED')} 
                                                     className="btn btn-sm px-4 py-2 text-white rounded-xl text-[10px] font-black uppercase tracking-widest shadow-lg active:scale-95 transition-all flex items-center gap-2"
                                                     style={{ backgroundColor: 'var(--primary)' }}
                                                 >
                                                     <FiPlay /> Accept
                                                 </button>
                                             )}
-                                            {(visit.status === 'IN_PROGRESS' || visit.status === 'ACCEPTED') && (
+                                            {visit.status === 'IN_PROGRESS' && (
                                                 <div className="flex gap-1.5">
                                                     <button 
                                                         onClick={() => updateStatus(visit.id, 'CONVERTED')} 
@@ -623,11 +623,11 @@ export default function CRMVisits() {
                                         <td className="px-6 py-4 text-xs font-medium" style={{ color: 'var(--text-secondary)' }}>{visit.location || '-'}</td>
                                         <td className="px-6 py-4 text-right">
                                             <div className="flex justify-end gap-1">
-                                                {(currentUser?.role === 'admin' || visit.assignedTo === currentUser?.id) && !['CONVERTED', 'COMPLETED', 'LOST'].includes(visit.status) && (
+                                                {(currentUser?.role === 'admin' || visit.assignedTo === currentUser?.id) && (
                                                     <div className="flex gap-1">
-                                                        {(visit.status === 'PENDING' || visit.status === 'REASSIGNED') && (
+                                                        {visit.status === 'PENDING' && (
                                                             <button 
-                                                                onClick={() => updateStatus(visit.id, 'IN_PROGRESS')} 
+                                                                onClick={() => updateStatus(visit.id, 'ACCEPTED')} 
                                                                 className="p-2 rounded-xl transition"
                                                                 style={{ color: 'var(--text-primary)', hoverBackgroundColor: 'var(--background)' }}
                                                                 title="Accept Visit"
@@ -635,7 +635,7 @@ export default function CRMVisits() {
                                                                 <FiPlay size={14} />
                                                             </button>
                                                         )}
-                                                        {(visit.status === 'IN_PROGRESS' || visit.status === 'ACCEPTED') && (
+                                                        {visit.status === 'IN_PROGRESS' && (
                                                             <>
                                                                 <button 
                                                                     onClick={() => updateStatus(visit.id, 'CONVERTED')} 

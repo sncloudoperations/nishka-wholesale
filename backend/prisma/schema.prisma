@@ -93,6 +93,7 @@ model User {
   managedCustomers             Customer[]                  @relation("CustomerAccountManager")
   leadHistory                 LeadHistory[]               @relation("LeadHistoryPerformer")
   managedEmployees            EmployeeProfile[]           @relation("ApprovalManager")
+  createdVisits               CRMVisit[]                  @relation("VisitCreator")
 }
 
 model Branch {
@@ -3694,10 +3695,14 @@ model CRMVisit {
   visitorName   String?
   visitorPhone  String?
   purpose       String?
-  status        String   @default("ASSIGNED") // ASSIGNED, ACCEPTED, IN_PROGRESS, CONVERTED, LOST, ATTENDING, COMPLETED, PENDING
+  status        String   @default("PENDING") // PENDING, ACCEPTED, IN_PROGRESS, CONVERTED, LOST, ATTENDING, COMPLETED
   notes         String?
-  remarks       String?  // For LOST reason
+  remarks       String?  // General remarks
+  lossReason    String?  // Mandatory reason for LOST
+  reassignReason String? // Mandatory reason for REASSIGNMENT
+  acceptedAt    DateTime?
   assignedTo    Int?
+  createdBy     Int?
   categoryId    Int?
   branchId      Int
   counterId     String?
@@ -3708,6 +3713,7 @@ model CRMVisit {
 
   customer     Customer? @relation(fields: [customerId], references: [id])
   assignedUser User?     @relation("VisitedStaff", fields: [assignedTo], references: [id])
+  createdUser  User?     @relation("VisitCreator", fields: [createdBy], references: [id])
   category     Category? @relation(fields: [categoryId], references: [id])
   branch       Branch    @relation(fields: [branchId], references: [id])
   counter      Counter?  @relation(fields: [counterId], references: [id])
