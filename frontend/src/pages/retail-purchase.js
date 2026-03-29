@@ -1002,7 +1002,7 @@ export default function RetailPurchase() {
                   <div className="flex gap-2">
                     <div className="flex-1">
                       <TableSearchableSelect
-                        options={suppliers}
+                        options={suppliers.filter(s => s.kycStatus === 'Verified')}
                         value={supplier}
                         onChange={val => setSupplier(val)}
                         placeholder="Select Supplier"
@@ -1023,6 +1023,11 @@ export default function RetailPurchase() {
                       <FiPlusCircle size={20} />
                     </button>
                   </div>
+                  {suppliers.length > 0 && suppliers.filter(s => s.kycStatus === 'Verified').length === 0 && (
+                    <p className="text-[9px] text-red-500 font-bold mt-1 uppercase animate-pulse">
+                      ⚠️ No KYC verified suppliers available. Please verify suppliers in Master first.
+                    </p>
+                  )}
                 </div>
 
                 <div className="md:col-span-4">

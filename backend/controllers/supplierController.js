@@ -3,7 +3,14 @@ const prisma = require('../utils/prismaClient');
 // Get all suppliers
 exports.getSuppliers = async (req, res) => {
   try {
+    const { kycStatus } = req.query;
+    const where = {};
+    if (kycStatus) {
+      where.kycStatus = kycStatus;
+    }
+
     const suppliers = await prisma.supplier.findMany({
+      where,
       orderBy: { createdAt: 'desc' },
       include: {
         tds: true,
@@ -20,7 +27,7 @@ exports.getSuppliers = async (req, res) => {
 
 // Create supplier
 exports.createSupplier = async (req, res) => {
-  const { name, phone, email, address, gstNumber, contactPerson, state, tdsId, panNumber } = req.body;
+  const { name, phone, email, address, gstNumber, contactPerson, state, tdsId, panNumber, kycStatus } = req.body;
   try {
     const supplier = await prisma.supplier.create({
       data: {
@@ -32,7 +39,8 @@ exports.createSupplier = async (req, res) => {
         contactPerson,
         state,
         tdsId: tdsId ? parseInt(tdsId) : null,
-        panNumber
+        panNumber,
+        kycStatus: kycStatus || 'Pending'
       }
     });
     res.status(201).json(supplier);
@@ -47,7 +55,7 @@ const FinanceCorrectionService = require('../services/financeCorrectionService')
 // Update supplier
 exports.updateSupplier = async (req, res) => {
   const { id } = req.params;
-  const { name, phone, email, address, gstNumber, contactPerson, state, tdsId, panNumber } = req.body;
+  const { name, phone, email, address, gstNumber, contactPerson, state, tdsId, panNumber, kycStatus } = req.body;
   try {
     // 1. Get current supplier state to check for changes
     const currentSupplier = await prisma.supplier.findUnique({ where: { id: parseInt(id) } });
@@ -64,7 +72,8 @@ exports.updateSupplier = async (req, res) => {
         contactPerson,
         state,
         tdsId: tdsId ? parseInt(tdsId) : (tdsId === null ? null : undefined),
-        panNumber
+        panNumber,
+        kycStatus
       }
     });
 

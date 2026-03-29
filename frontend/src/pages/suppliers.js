@@ -27,7 +27,8 @@ export default function Suppliers() {
     contactPerson: '',
     partyType: 'B2B',
     tdsId: '',
-    panNumber: ''
+    panNumber: '',
+    kycStatus: 'Pending'
   });
   const [searchQuery, setSearchQuery] = useState('');
   const [verifyingGST, setVerifyingGST] = useState(false);
@@ -126,7 +127,8 @@ export default function Suppliers() {
       contactPerson: supplier.contactPerson || '',
       partyType: 'B2B',
       tdsId: supplier.tdsId || '',
-      panNumber: supplier.panNumber || ''
+      panNumber: supplier.panNumber || '',
+      kycStatus: supplier.kycStatus || 'Pending'
     });
     setCurrentId(supplier.id);
     setIsEdit(true);
@@ -147,7 +149,8 @@ export default function Suppliers() {
       contactPerson: '',
       partyType: 'B2B',
       tdsId: '',
-      panNumber: ''
+      panNumber: '',
+      kycStatus: 'Pending'
     });
     setIsEdit(false);
     setCurrentId(null);
@@ -210,6 +213,29 @@ export default function Suppliers() {
     setGstVerified(false);
   };
 
+  const handleStatusUpdate = async (id, status) => {
+    try {
+      await api.put(`/suppliers/${id}`, { kycStatus: status });
+      toast.success(`Supplier status updated to ${status}`);
+      fetchSuppliers();
+    } catch (err) {
+      toast.error('Failed to update status');
+    }
+  };
+
+  const getStatusBadge = (status) => {
+    const colors = {
+      'Verified': 'bg-green-100 text-green-700 border-green-200',
+      'Rejected': 'bg-red-100 text-red-700 border-red-200',
+      'Pending': 'bg-orange-100 text-orange-700 border-orange-200'
+    };
+    return (
+      <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold border ${colors[status] || colors.Pending}`}>
+        {status?.toUpperCase() || 'PENDING'}
+      </span>
+    );
+  };
+
   const filteredSuppliers = suppliers.filter(s =>
     s.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
     (s.contactPerson && s.contactPerson.toLowerCase().includes(searchQuery.toLowerCase())) ||
@@ -262,6 +288,7 @@ export default function Suppliers() {
               <th>GST Number</th>
               <th>State</th>
               <th>Address</th>
+              <th>KYC Status</th>
               <th className="text-right">Actions</th>
             </tr>
           </thead>
@@ -274,7 +301,14 @@ export default function Suppliers() {
                 <td className="text-sm text-slate-600 font-mono">{supplier.gstNumber || '-'}</td>
                 <td className="text-sm text-slate-600">{supplier.state || '-'}</td>
                 <td className="text-sm text-slate-500 truncate max-w-xs">{supplier.address}</td>
+                <td>{getStatusBadge(supplier.kycStatus)}</td>
                 <td className="text-right flex justify-end gap-2">
+                  {supplier.kycStatus !== 'Verified' && (
+                    <button onClick={() => handleStatusUpdate(supplier.id, 'Verified')} className="p-1.5 text-green-600 hover:bg-green-50 rounded" title="Verify Supplier"><FiCheck /></button>
+                  )}
+                  {supplier.kycStatus === 'Pending' && (
+                    <button onClick={() => handleStatusUpdate(supplier.id, 'Rejected')} className="p-1.5 text-red-600 hover:bg-red-50 rounded" title="Reject Supplier">&times;</button>
+                  )}
                   <button onClick={() => openEdit(supplier)} className="p-1.5 text-slate-400 hover:text-primary rounded hover:bg-primary-light"><FiEdit2 /></button>
                   <button onClick={() => handleDelete(supplier.id)} className="p-1.5 text-slate-400 hover:text-red-600 rounded hover:bg-red-50"><FiTrash2 /></button>
                 </td>
@@ -410,6 +444,18 @@ export default function Suppliers() {
                         {rule.sectionCode} - {rule.description} ({rule.rateWithPan}%)
                       </option>
                     ))}
+                  </select>
+                </div>
+                <div>
+                  <label className="label">KYC Status</label>
+                  <select
+                    className="input"
+                    value={formData.kycStatus}
+                    onChange={e => setFormData({ ...formData, kycStatus: e.target.value })}
+                  >
+                    <option value="Pending">Pending</option>
+                    <option value="Verified">Verified</option>
+                    <option value="Rejected">Rejected</option>
                   </select>
                 </div>
               </div>

@@ -436,6 +436,7 @@ model Supplier {
   HallmarkReceipt HallmarkReceipt[]
   approvalVouchers ApprovalVoucher[]
   oldGoldSales     OldGoldSale[]
+  kycStatus        String              @default("Pending") // Pending, Verified, Rejected
 }
 
 model Category {

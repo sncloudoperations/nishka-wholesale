@@ -60,6 +60,11 @@ exports.createPurchase = async (req, res) => {
         throw new Error('Supplier is required. Please select or enter a supplier.');
       }
 
+      // 2.1 KYC Validation
+      if (supplier && supplier.kycStatus !== 'Verified') {
+        throw new Error(`Supplier "${supplier.name}" is not KYC verified. Status: ${supplier.kycStatus}. Retail purchase is only allowed for verified suppliers.`);
+      }
+
       // 3. Process Items with Valuation Engine
       let totals = { metal: 0, making: 0, stone: 0, tax: 0, taxable: 0, pureWt: 0, itemOtherCharges: 0 };
       const categoryTotals = {}; // { categoryId: { metal: 0, making: 0, stone: 0 } }
