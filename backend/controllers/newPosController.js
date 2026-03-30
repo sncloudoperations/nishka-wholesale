@@ -74,6 +74,25 @@ exports.createSale = async (req, res) => {
             return res.status(400).json({ error: "Invalid Transaction Type or 'SALE' not found in database." });
         }
 
+        // --- RETAIL POS VALIDATION ---
+        // Fetch branch to check type
+        const branch = await prisma.branch.findUnique({
+            where: { id: parseInt(branchId) },
+            select: { type: true }
+        });
+
+        const retailVoucherTypes = ['Sales', 'Sales Return', 'Old Gold'];
+        if (branch && branch.type !== 'WHOLESALE') {
+            const isAuthorized = retailVoucherTypes.some(type => 
+                transType.name.toLowerCase().includes(type.toLowerCase())
+            );
+            if (!isAuthorized) {
+                return res.status(400).json({ 
+                    error: `Voucher type '${transType.name}' is not authorized for Retail POS. Allowed: ${retailVoucherTypes.join(', ')}` 
+                });
+            }
+        }
+
         const finalTransactionTypeId = transType.id;
 
 
@@ -1165,8 +1184,12 @@ exports.reverseToEstimate = async (req, res) => {
 
 exports.getInvoiceByNumber = async (req, res) => {
     try {
-        const { invoiceNumber } = req.params;
+        let { invoiceNumber } = req.params;
         const { branchId, customerId } = req.query;
+
+        // Normalization
+        if (!invoiceNumber) return res.status(400).json({ error: "Invoice Number is required" });
+        invoiceNumber = invoiceNumber.trim().toUpperCase();
 
         const where = { invoiceNumber: invoiceNumber };
 
@@ -1205,10 +1228,17 @@ exports.getInvoiceByNumber = async (req, res) => {
         if (!sale) {
             // Check if it exists for different branch/customer to give better message
             const existsAnywhere = await prisma.sale.findFirst({
-                where: { invoiceNumber: invoiceNumber }
+                where: { invoiceNumber: invoiceNumber },
+                include: { branch: true, customer: true }
             });
 
             if (existsAnywhere) {
+                if (branchId && parseInt(branchId) !== existsAnywhere.branchId) {
+                    return res.status(404).json({ error: `Invoice found in another branch: ${existsAnywhere.branch?.name || 'Unknown'}` });
+                }
+                if (customerId && parseInt(customerId) !== existsAnywhere.customerId) {
+                    return res.status(404).json({ error: `Invoice found for a different customer: ${existsAnywhere.customer?.name || 'Unknown'}` });
+                }
                 return res.status(404).json({ error: "Invoice not found for selected branch and customer" });
             }
             return res.status(404).json({ error: "Invoice not found" });

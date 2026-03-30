@@ -455,7 +455,10 @@ export default function NewPOS() {
                 setCustomers(custRes.data);
                 setSalesmen(userRes.data);
                 setBranches(branchRes.data);
-                const filteredTypes = typeRes.data.filter(t => !/pur|chase/i.test(t.name));
+                const retailVoucherWhitelist = ['Sales', 'Sales Return', 'Old Gold'];
+                const filteredTypes = typeRes.data.filter(t => 
+                    retailVoucherWhitelist.some(white => t.name.toLowerCase().includes(white.toLowerCase()))
+                );
                 setTransactionTypes(filteredTypes);
                 setProducts(prodRes.data);
                 const companyData = companyRes.data;
@@ -1511,7 +1514,9 @@ export default function NewPOS() {
             if (isReturnMode) {
                 // Sales Return Workflow: Fetch Invoice
                 try {
-                    const res = await api.get(`/new-pos/sales/invoice/${code}`);
+                    const normalizedCode = code.trim().toUpperCase();
+                    // Pass branchId and customerId for tighter lookup and specific error messages
+                    const res = await api.get(`/new-pos/sales/invoice/${normalizedCode}?branchId=${headerData.branchId}&customerId=${headerData.customerId}`);
                     setFetchedReturnInvoice(res.data);
                     setReturnModalOpen(true);
                     e.target.value = '';
@@ -1725,7 +1730,7 @@ export default function NewPOS() {
                                 </label>
                                 <div className="h-8">
                                     <SearchableSelect
-                                        options={transactionTypes.filter(t => !/pur|chase/i.test(t.name)).map(t => ({ value: t.id, label: t.name }))}
+                                        options={transactionTypes.map(t => ({ value: t.id, label: t.name }))}
                                         value={headerData.transactionTypeId}
                                         onChange={(val) => {
                                             const type = transactionTypes.find(t => t.id === val);
