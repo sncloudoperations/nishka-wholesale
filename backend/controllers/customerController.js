@@ -47,7 +47,7 @@ exports.getCustomers = async (req, res) => {
 
 // Create customer
 exports.createCustomer = async (req, res) => {
-  const { name, phone, email, address, branchId, city, state, pincode, gstin, partyType, nationality, community, language, panNumber, birthday, weddingDate, alternatePhone, whatsappNumber, customerType, preferredCategory, PanLink } = req.body;
+  const { name, phone, email, address, branchId, city, state, pincode, gstin, partyType, nationality, community, language, panNumber, birthday, weddingDate, alternatePhone, whatsappNumber, customerType, preferredCategory, PanLink, notes } = req.body;
   try {
     // panNumber is now optional
 
@@ -108,7 +108,7 @@ exports.createCustomer = async (req, res) => {
 // Update customer
 exports.updateCustomer = async (req, res) => {
   const { id } = req.params;
-  const { name, phone, email, address, branchId, city, state, pincode, gstin, partyType, nationality, community, language, panNumber, birthday, weddingDate, alternatePhone, whatsappNumber, customerType, preferredCategory, PanLink } = req.body;
+  const { name, phone, email, address, branchId, city, state, pincode, gstin, partyType, nationality, community, language, panNumber, birthday, weddingDate, alternatePhone, whatsappNumber, customerType, preferredCategory, PanLink, notes } = req.body;
   try {
     // panNumber is now optional
 

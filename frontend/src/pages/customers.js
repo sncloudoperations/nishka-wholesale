@@ -5,8 +5,8 @@ import { FiMaximize2, FiMinimize2, FiPlus, FiTrash2, FiEdit2, FiUsers, FiMapPin,
 import { toast } from 'react-toastify';
 
 import { useTheme } from '@/context/ThemeContext';
-import SearchableSelect from '@/components/SearchableSelect';
 import useFullScreen from '@/hooks/useFullScreen';
+import CustomerModal from '@/components/CustomerModal';
 
 export default function Customers() {
   const { theme } = useTheme();
@@ -15,17 +15,8 @@ export default function Customers() {
   const [customers, setCustomers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [showModal, setShowModal] = useState(false);
-  const [isEdit, setIsEdit] = useState(false);
-  const [currentId, setCurrentId] = useState(null);
-  const [formData, setFormData] = useState({ 
-    name: '', phone: '', email: '', address: '', city: '', state: '', pincode: '', 
-    gstin: '', partyType: 'B2C', panNumber: '', birthday: '', weddingDate: '',
-    notes: '', accountManagerId: '' 
-  });
+  const [selectedCustomer, setSelectedCustomer] = useState(null);
   const [searchQuery, setSearchQuery] = useState('');
-  const [verifyingGST, setVerifyingGST] = useState(false);
-  const [gstVerified, setGstVerified] = useState(false);
-  const [states, setStates] = useState([]);
   const [viewMode, setViewMode] = useState('card'); // 'card' or 'grid'
   const [historyCustomer, setHistoryCustomer] = useState(null);
   const [transactions, setTransactions] = useState([]);
@@ -33,17 +24,7 @@ export default function Customers() {
 
   useEffect(() => {
     fetchCustomers();
-    fetchStates();
   }, []);
-
-  const fetchStates = async () => {
-    try {
-      const { data } = await api.getWithCache('/states');
-      setStates(data.map(s => ({ value: s.name, label: s.name })));
-    } catch (err) {
-      console.error('Failed to fetch states', err);
-    }
-  };
 
   const fetchCustomers = async () => {
     try {
@@ -57,23 +38,9 @@ export default function Customers() {
     }
   };
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    try {
-      if (isEdit) {
-        await api.put(`/customers/${currentId}`, formData);
-        toast.success('Customer updated');
-      } else {
-        await api.post('/customers', formData);
-        toast.success('Customer added');
-      }
-      api.clearCache('/customers');
-      setShowModal(false);
-      resetForm();
-      fetchCustomers();
-    } catch (err) {
-      toast.error(err.response?.data?.error || 'Operation failed');
-    }
+  const handleCustomerSuccess = () => {
+    api.clearCache('/customers');
+    fetchCustomers();
   };
 
   const handleDelete = async (id) => {
@@ -91,94 +58,13 @@ export default function Customers() {
   };
 
   const openEdit = (customer) => {
-    setFormData({
-      name: customer.name,
-      phone: customer.phone || '',
-      email: customer.email || '',
-      address: customer.address || '',
-      city: customer.city || '',
-      state: customer.state || '',
-      pincode: customer.pincode || '',
-      gstin: customer.gstin || '',
-      partyType: customer.partyType || 'B2C',
-      panNumber: customer.panNumber || '',
-      birthday: customer.birthday ? new Date(customer.birthday).toISOString().split('T')[0] : '',
-      weddingDate: customer.weddingDate ? new Date(customer.weddingDate).toISOString().split('T')[0] : '',
-      notes: customer.notes || '',
-      accountManagerId: customer.accountManagerId || ''
-    });
-    setCurrentId(customer.id);
-    setIsEdit(true);
-    setGstVerified(!!customer.gstin);
+    setSelectedCustomer(customer);
     setShowModal(true);
   };
 
-  const resetForm = () => {
-    setFormData({ 
-      name: '', phone: '', email: '', address: '', city: '', state: '', pincode: '', 
-      gstin: '', partyType: 'B2C', panNumber: '', birthday: '', weddingDate: '',
-      notes: '', accountManagerId: ''
-    });
-    setIsEdit(false);
-    setCurrentId(null);
-    setGstVerified(false);
-  };
-
-  // Verify GSTIN and fetch details
-  const verifyGSTIN = async () => {
-    const gstin = formData.gstin.trim().toUpperCase();
-
-    if (!gstin) {
-      toast.error('Please enter a GSTIN number');
-      return;
-    }
-
-    if (gstin.length !== 15) {
-      toast.error('GSTIN must be 15 characters');
-      return;
-    }
-
-    setVerifyingGST(true);
-    try {
-      const { data } = await api.get(`/gst/verify/${gstin}`);
-
-      if (data.valid) {
-        // Auto-fill form with fetched data
-        setFormData(prev => ({
-          ...prev,
-          gstin: data.gstin,
-          name: data.legalName || data.tradeName || prev.name,
-          address: data.address || prev.address,
-          city: data.city || prev.city,
-          state: data.state || prev.state,
-          pincode: data.pincode || prev.pincode,
-          partyType: 'B2B'
-        }));
-
-        setGstVerified(true);
-
-        if (data.manualEntry) {
-          toast.warning(data.message || 'GSTIN verified. Please enter details manually.');
-        } else {
-          toast.success(`GSTIN verified! ${data.legalName || data.tradeName}`);
-        }
-      } else {
-        toast.error(data.error || 'Invalid GSTIN');
-        setGstVerified(false);
-      }
-    } catch (err) {
-      console.error(err);
-      toast.error(err.response?.data?.error || 'Failed to verify GSTIN');
-      setGstVerified(false);
-    } finally {
-      setVerifyingGST(false);
-    }
-  };
-
-  // Handle GSTIN change - reset verification status
-  const handleGSTINChange = (value) => {
-    setFormData({ ...formData, gstin: value.toUpperCase() });
-    setGstVerified(false);
+  const openAdd = () => {
+    setSelectedCustomer(null);
+    setShowModal(true);
   };
 
   const filteredCustomers = customers.filter(c =>
@@ -337,7 +223,7 @@ export default function Customers() {
             >
               {isModuleFullscreen ? <FiMinimize2 className="text-xl" /> : <FiMaximize2 className="text-xl" />}
             </button>
-            <button className="btn btn-primary px-6 py-2.5 rounded-xl shadow-lg shadow-primary/20 flex items-center justify-center gap-2 transition-all hover:scale-[1.02] active:scale-95" onClick={() => { resetForm(); setShowModal(true); }}>
+            <button className="btn btn-primary px-6 py-2.5 rounded-xl shadow-lg shadow-primary/20 flex items-center justify-center gap-2 transition-all hover:scale-[1.02] active:scale-95" onClick={openAdd}>
               <FiPlus className="text-lg" /> Add Customer
             </button>
           </div>
@@ -452,171 +338,13 @@ export default function Customers() {
         </div>
       )}
 
-      {showModal && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
-          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto">
-            <div className="p-6 border-b border-slate-100 flex justify-between items-center sticky top-0 bg-white">
-              <h2 className="text-xl font-bold text-slate-800">{isEdit ? 'Edit Customer' : 'Add Customer'}</h2>
-              <button onClick={() => setShowModal(false)} className="text-slate-400 hover:text-slate-600 text-2xl">&times;</button>
-            </div>
-            <form onSubmit={handleSubmit} className="p-6 space-y-4">
-              {/* GSTIN Verification Section */}
-              <div
-                className="border rounded-xl p-4"
-                style={{
-                  backgroundColor: `${theme.primaryColor}10`, // 10% opacity for bg
-                  borderColor: `${theme.primaryColor}30` // 30% opacity for border
-                }}
-              >
-                <label
-                  className="block text-sm font-semibold mb-2"
-                  style={{ color: theme.primaryColor }}
-                >
-                  🔍 GST Number Lookup
-                </label>
-                <div className="flex gap-2">
-                  <input
-                    className="input flex-1 font-mono uppercase focus:ring-opacity-50"
-                    placeholder="Enter 15-digit GSTIN"
-                    value={formData.gstin}
-                    onChange={e => handleGSTINChange(e.target.value)}
-                    maxLength={15}
-                    style={{ borderColor: `${theme.primaryColor}30` }}
-                  />
-                  <button
-                    type="button"
-                    onClick={verifyGSTIN}
-                    disabled={verifyingGST || formData.gstin.length !== 15}
-                    className={`px-4 py-2 rounded-lg font-medium flex items-center gap-2 transition-all text-white disabled:opacity-50 disabled:cursor-not-allowed`}
-                    style={{
-                      backgroundColor: gstVerified ? theme.secondaryColor : theme.primaryColor
-                    }}
-                  >
-                    {verifyingGST ? (
-                      <><FiLoader className="animate-spin" /> Verifying...</>
-                    ) : gstVerified ? (
-                      <><FiCheck /> Verified</>
-                    ) : (
-                      'Verify GST'
-                    )}
-                  </button>
-                </div>
-                <p
-                  className="text-xs mt-2"
-                  style={{ color: theme.primaryColor }}
-                >
-                  Enter GSTIN to auto-fill business details from GST portal
-                </p>
-              </div>
-
-              <div className="grid grid-cols-2 gap-4">
-                <div className="col-span-2">
-                  <label className="label">Business / Customer Name <span className="text-red-500">*</span></label>
-                  <input
-                    required
-                    className="input"
-                    value={formData.name}
-                    onChange={e => setFormData({ ...formData, name: e.target.value })}
-                    placeholder={gstVerified ? 'Auto-filled from GST' : 'Enter name'}
-                  />
-                </div>
-                <div>
-                  <label className="label">Phone</label>
-                  <input className="input" value={formData.phone} onChange={e => setFormData({ ...formData, phone: e.target.value })} />
-                </div>
-                <div>
-                  <label className="label">Email</label>
-                  <input type="email" className="input" value={formData.email} onChange={e => setFormData({ ...formData, email: e.target.value })} />
-                </div>
-                <div className="col-span-2">
-                  <label className="label">Address</label>
-                  <textarea className="input" rows="2" value={formData.address} onChange={e => setFormData({ ...formData, address: e.target.value })}></textarea>
-                </div>
-                <div>
-                  <label className="label">City</label>
-                  <input className="input" value={formData.city} onChange={e => setFormData({ ...formData, city: e.target.value })} />
-                </div>
-                <div>
-                  <label className="label">State</label>
-                  <SearchableSelect
-                    options={states}
-                    value={formData.state}
-                    onChange={(val) => setFormData({ ...formData, state: val })}
-                    placeholder="Select State"
-                    variant="standard"
-                  />
-                </div>
-                <div>
-                  <label className="label">Pincode</label>
-                  <input className="input" value={formData.pincode} onChange={e => setFormData({ ...formData, pincode: e.target.value })} />
-                </div>
-                <div>
-                  <label className="label">Party Type</label>
-                  <select className="input" value={formData.partyType} onChange={e => setFormData({ ...formData, partyType: e.target.value })}>
-                    <option value="B2C">B2C (Consumer)</option>
-                    <option value="B2B">B2B (Business)</option>
-                    <option value="Unregistered">Unregistered</option>
-                  </select>
-                </div>
-                <div>
-                  <label className="label">PAN Number</label>
-                  <input
-                    className="input font-mono uppercase"
-                    value={formData.panNumber}
-                    onChange={e => setFormData({ ...formData, panNumber: e.target.value.toUpperCase() })}
-                    placeholder="ABCDE1234F"
-                    maxLength={10}
-                  />
-                </div>
-                <div>
-                  <label className="label">Birthday</label>
-                  <input
-                    type="date"
-                    className="input"
-                    value={formData.birthday}
-                    onChange={e => setFormData({ ...formData, birthday: e.target.value })}
-                  />
-                </div>
-                <div>
-                  <label className="label">Wedding Date</label>
-                  <input
-                    type="date"
-                    className="input"
-                    value={formData.weddingDate}
-                    onChange={e => setFormData({ ...formData, weddingDate: e.target.value })}
-                  />
-                </div>
-                <div className="col-span-1">
-                  <label className="label">Account Manager</label>
-                  <SearchableSelect
-                    apiEndpoint="/hrms/employees/search"
-                    searchParam="q"
-                    placeholder="Search Staff"
-                    value={formData.accountManagerId}
-                    onChange={(val) => setFormData({ ...formData, accountManagerId: val })}
-                    labelField="label"
-                    valueField="id"
-                    className="w-full"
-                  />
-                </div>
-                <div className="col-span-2">
-                  <label className="label">CRM Notes / Interests</label>
-                  <textarea 
-                    className="input h-20" 
-                    value={formData.notes} 
-                    onChange={e => setFormData({ ...formData, notes: e.target.value })}
-                    placeholder="Keywords: Gold, Diamonds, Wedding, Regular..."
-                  ></textarea>
-                </div>
-              </div>
-              <div className="flex justify-end gap-3 mt-6">
-                <button type="button" className="btn btn-secondary" onClick={() => setShowModal(false)}>Cancel</button>
-                <button type="submit" className="btn btn-primary">{isEdit ? 'Update' : 'Save'}</button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
+      {/* Shared Customer Modal */}
+      <CustomerModal
+        isOpen={showModal}
+        onClose={() => setShowModal(false)}
+        initialData={selectedCustomer}
+        onSuccess={handleCustomerSuccess}
+      />
     </div>
   );
 }
