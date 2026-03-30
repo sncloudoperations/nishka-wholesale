@@ -250,7 +250,9 @@ exports.createSale = async (req, res) => {
                     include: { items: true, transactionType: true }
                 });
 
-                if (!existingSale) throw new Error("Existing sale not found");
+                if (!existingSale) {
+                    return res.status(404).json({ error: "Existing sale not found. It may have been deleted or finalized by another user." });
+                }
 
                 // If editing a COMPLETED or APPROVED sale, we must REVERT previous impacts (Stock & Accounts)
                 if (existingSale.status === 'COMPLETED' || existingSale.status === 'APPROVED') {
