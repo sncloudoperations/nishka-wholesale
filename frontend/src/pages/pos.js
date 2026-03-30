@@ -1113,7 +1113,7 @@ export default function NewPOS() {
 
                 // Sales Return Workflow: Fetch Invoice with Branch/Customer Validation
                 try {
-                    const res = await api.get(`/new-pos/sales/invoice/${code}?branchId=${headerData.branchId}&customerId=${headerData.customerId}`);
+                    const res = await api.get(`/new-pos/sales/invoice/${encodeURIComponent(code)}?branchId=${headerData.branchId}&customerId=${headerData.customerId}`);
                     setFetchedReturnInvoice(res.data);
                     setReturnModalOpen(true);
                     e.target.value = '';

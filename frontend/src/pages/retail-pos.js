@@ -1532,7 +1532,7 @@ export default function NewPOS() {
                 try {
                     const normalizedCode = code.trim().toUpperCase();
                     // Pass branchId and customerId for tighter lookup and specific error messages
-                    const res = await api.get(`/new-pos/sales/invoice/${normalizedCode}?branchId=${headerData.branchId}&customerId=${headerData.customerId}`);
+                    const res = await api.get(`/new-pos/sales/invoice/${encodeURIComponent(normalizedCode)}?branchId=${headerData.branchId}&customerId=${headerData.customerId}`);
                     setFetchedReturnInvoice(res.data);
                     setReturnModalOpen(true);
                     e.target.value = '';
