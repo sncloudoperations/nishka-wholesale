@@ -3,15 +3,18 @@ const prisma = require('../utils/prismaClient');
 // Get weighing scale settings for a specific branch
 exports.getSettings = async (req, res) => {
     const { branchId } = req.params;
+    console.log(`[DEBUG] WeighingScaleSetting: Fetching for branchId ${branchId}`);
 
     if (!branchId || isNaN(parseInt(branchId))) {
         return res.status(400).json({ error: "Invalid branch ID" });
     }
 
     try {
+        console.log(`[DEBUG] WeighingScaleSetting: Running findUnique for branchId ${branchId}`);
         let settings = await prisma.weighingScaleSetting.findUnique({
             where: { branchId: parseInt(branchId) }
         });
+        console.log(`[DEBUG] WeighingScaleSetting: Found settings:`, settings ? 'YES' : 'NO');
 
         // Create default settings if not found
         if (!settings) {
