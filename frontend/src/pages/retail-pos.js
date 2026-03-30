@@ -352,7 +352,7 @@ export default function NewPOS() {
                 toast.info(`Editing ${est.status === 'ESTIMATE' ? 'Estimate' : 'Invoice'}: ${est.invoiceNumber}`);
 
                 // Clean URL
-                router.replace('/pos', undefined, { shallow: true });
+                router.replace('/retail-pos', undefined, { shallow: true });
             } catch (err) {
                 console.error("Load Sale Error:", err);
                 toast.error("Failed to load sale details");

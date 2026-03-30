@@ -1,5 +1,5 @@
 // Refreshing imports for focus mode
-import { useState, useEffect, useRef, useCallback } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import Head from 'next/head';
 import api from '@/lib/api';
 import {

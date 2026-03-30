@@ -226,7 +226,9 @@ export default function SalesEstimate() {
 
     // --- Action Handlers ---
     const handleEditEstimate = (est) => {
-        router.push(`/pos?edit=${est.id}`);
+        const isWholesale = est.branch?.type === 'WHOLESALE';
+        const targetRoute = isWholesale ? '/pos' : '/retail-pos';
+        router.push(`${targetRoute}?edit=${est.id}`);
     };
 
     const handleDeleteEstimate = async (id) => {

@@ -1114,6 +1114,7 @@ exports.getEstimates = async (req, res) => {
             include: {
                 customer: true,
                 salesman: true,
+                branch: true,
                 items: {
                     include: {
                         product: {
