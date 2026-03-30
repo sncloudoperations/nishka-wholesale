@@ -363,11 +363,15 @@ export default function NewPOS() {
                 toast.info(`Editing ${est.status === 'ESTIMATE' ? 'Estimate' : 'Invoice'}: ${est.invoiceNumber}`);
 
                 // Clean URL
-                    setItems([]);
-                    setHeaderData(prev => ({ ...prev, id: null }));
-                    lastLoadedId.current = null;
-                }
-            };
+                router.replace('/retail-pos', undefined, { shallow: true });
+            } catch (err) {
+                console.error("Load Sale Error:", err);
+                toast.error("Failed to load sale details");
+                setItems([]);
+                setHeaderData(prev => ({ ...prev, id: null }));
+                lastLoadedId.current = null;
+            }
+        };
 
         loadEstimate();
     }, [router.isReady, router.query.edit, router.query.requestId, company]);
