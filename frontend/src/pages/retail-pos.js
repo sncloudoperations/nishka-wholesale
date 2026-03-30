@@ -278,6 +278,15 @@ export default function NewPOS() {
     const [returnModalOpen, setReturnModalOpen] = useState(false);
     const [fetchedReturnInvoice, setFetchedReturnInvoice] = useState(null);
 
+    // Sync return mode whenever transaction type changes
+    useEffect(() => {
+        if (!headerData.transactionTypeId || transactionTypes.length === 0) return;
+        const type = transactionTypes.find(t => t.id.toString() === headerData.transactionTypeId.toString());
+        if (type) {
+            setIsReturnMode(type.name.toLowerCase().includes('return'));
+        }
+    }, [headerData.transactionTypeId, transactionTypes]);
+
     // Confirmation Modal State
     const [confirmModal, setConfirmModal] = useState({
         isOpen: false,
@@ -329,8 +338,10 @@ export default function NewPOS() {
                     globalGstRate: parseFloat(est.globalGstRate) || 3.00,
                     boardRate: est.boardRate || est.items?.[0]?.boardRate || company?.dailyRate || '',
                     id: est.id,
-                    isEstimate: est.status === 'ESTIMATE'
+                    isEstimate: est.status === 'ESTIMATE',
+                    isReturnMode: est.transactionType?.name?.toLowerCase().includes('return')
                 });
+                setIsReturnMode(est.transactionType?.name?.toLowerCase().includes('return'));
 
                 // Sync Items
                 setItems(est.items.map(item => ({
@@ -477,11 +488,13 @@ export default function NewPOS() {
                     const defaultBranchId = storedUser?.branchId || branchRes.data[0]?.id || '';
                     const defaultTypeId = filteredTypes[0]?.id || '';
                     const defaultBranch = branchRes.data.find(b => b.id.toString() === defaultBranchId.toString());
-
+                    const isReturn = filteredTypes[0]?.name?.toLowerCase().includes('return');
+                    setIsReturnMode(isReturn);
                     setHeaderData(prev => ({
                         ...prev,
                         branchId: defaultBranchId,
                         transactionTypeId: defaultTypeId,
+                        isReturnMode: isReturn,
                         conv: parseFloat(companyData?.defaultConv) || 99.5,
                         billDate: defaultBranch?.billDate ? new Date(defaultBranch.billDate).toISOString().split('T')[0] : new Date().toISOString().split('T')[0]
                     }));
@@ -1739,6 +1752,7 @@ export default function NewPOS() {
                                                 transactionTypeId: val,
                                                 isEstimate: type?.name?.toLowerCase().includes('estimate')
                                             });
+                                            setIsReturnMode(type?.name?.toLowerCase().includes('return'));
                                         }}
                                         placeholder="Type"
                                         className="text-xs h-8 min-h-[32px] focus:ring-1 focus:ring-primary rounded-md"
