@@ -94,6 +94,8 @@ model User {
   leadHistory                 LeadHistory[]               @relation("LeadHistoryPerformer")
   managedEmployees            EmployeeProfile[]           @relation("ApprovalManager")
   createdVisits               CRMVisit[]                  @relation("VisitCreator")
+  createdSalesReturns         SalesReturn[]               @relation("ReturnCreator")
+  approvedSalesReturns        SalesReturn[]               @relation("ReturnApprover")
 }
 
 model Branch {
@@ -205,6 +207,7 @@ model Branch {
   crmVisits                 CRMVisit[]
   crmInteractions           CRMInteraction[]
   counters                  Counter[]
+  salesReturns              SalesReturn[]
 }
 
 model CalculationProfile {
@@ -390,6 +393,7 @@ model Customer {
   crmSegments         CRMSegment[]         @relation("CustomerSegments")
 
   leads               Lead[]
+  salesReturns        SalesReturn[]
 
   @@index([branchId])
 }
@@ -536,6 +540,7 @@ model Product {
   stockReceiptItems      StockReceiptItem[]
   onlineSaleItems        OnlineSaleItem[]
   onlineReceiptItems     OnlineSaleReceiveItem[]
+  salesReturnItems       SalesReturnItem[]
 
   @@index([categoryId])
   @@index([brandId])
@@ -793,6 +798,7 @@ model Sale {
   items               SaleItem[]
   customerFeedback    CustomerFeedback[]
   taxFreeTransactions TaxFreeTransaction[]
+  salesReturns        SalesReturn[]
 
   @@index([branchId])
   @@index([saleDate])
@@ -839,6 +845,46 @@ model SaleItem {
 
   @@index([saleId])
   @@index([productId])
+}
+
+model SalesReturn {
+  id              Int               @id @default(autoincrement())
+  returnNo        String            @unique
+  invoiceId       Int
+  customerId      Int
+  branchId        Int
+  status          String            @default("PENDING") // PENDING, APPROVED, REJECTED
+  subTotal        Decimal           @db.Decimal(15, 2)
+  taxAmount       Decimal           @db.Decimal(15, 2)
+  totalAmount     Decimal           @db.Decimal(15, 2)
+  discountAmount  Decimal           @default(0) @db.Decimal(15, 2)
+  remarks         String?
+  createdById     Int?
+  approvedById    Int?
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
+  
+  branch          Branch            @relation(fields: [branchId], references: [id])
+  customer        Customer          @relation(fields: [customerId], references: [id])
+  invoice         Sale              @relation(fields: [invoiceId], references: [id])
+  createdBy       User?             @relation("ReturnCreator", fields: [createdById], references: [id])
+  approvedBy      User?             @relation("ReturnApprover", fields: [approvedById], references: [id])
+  items           SalesReturnItem[]
+}
+
+model SalesReturnItem {
+  id              Int         @id @default(autoincrement())
+  returnId        Int
+  productId       Int
+  qty             Int
+  originalRate    Decimal     @db.Decimal(15, 2)
+  discountShare   Decimal     @db.Decimal(15, 2)
+  effectiveRate   Decimal     @db.Decimal(15, 2)
+  taxAmount       Decimal     @db.Decimal(15, 2)
+  total           Decimal     @db.Decimal(15, 2)
+  
+  return          SalesReturn @relation(fields: [returnId], references: [id], onDelete: Cascade)
+  product         Product     @relation(fields: [productId], references: [id])
 }
 
 model SaleEditRequest {

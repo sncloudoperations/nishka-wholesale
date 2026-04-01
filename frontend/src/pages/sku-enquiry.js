@@ -15,6 +15,16 @@ import BarcodeDetailsModal from '@/components/BarcodeDetailsModal';
 import ModelCard from '@/components/ModelCard';
 import { exportToExcel, exportToPDF } from '@/utils/exportUtils';
 
+function getContrastColor(bgColor) {
+    if (!bgColor) return "#000000";
+    const color = bgColor.replace("#", "");
+    const r = parseInt(color.substr(0, 2), 16);
+    const g = parseInt(color.substr(2, 2), 16);
+    const b = parseInt(color.substr(4, 2), 16);
+    const brightness = (r * 299 + g * 587 + b * 114) / 1000;
+    return brightness > 150 ? "#000000" : "#FFFFFF";
+}
+
 export default function SkuEnquiry() {
     const { theme } = useTheme();
     const { isFullscreen, toggleFullScreen } = useFullScreen();
@@ -615,31 +625,38 @@ export default function SkuEnquiry() {
             {/* Summary Footer */}
             {
                 barcodes.length > 0 && (
-                    <div className="fixed bottom-0 left-0 right-0 text-white p-4 shadow-2xl border-t z-50" style={{ backgroundColor: theme.primaryColor || '#0f172a', borderColor: theme.secondaryColor || '#1e293b' }}>
-                        <div className="max-w-[1920px] mx-auto px-6 flex justify-between items-center">
+                    <div 
+                        className="fixed bottom-0 left-0 right-0 p-4 shadow-2xl border-t z-50 transition-colors duration-300" 
+                        style={{ 
+                            backgroundColor: theme.primaryColor || '#0f172a', 
+                            borderColor: theme.secondaryColor || '#1e293b',
+                            '--text-on-primary': getContrastColor(theme.primaryColor || '#0f172a')
+                        }}
+                    >
+                        <div className="max-w-[1920px] mx-auto px-6 flex justify-between items-center" style={{ color: 'var(--text-on-primary)', textShadow: '0 1px 2px rgba(0,0,0,0.1)' }}>
                             <div className="flex flex-col">
-                                <span className="text-[10px] font-black uppercase tracking-[0.25em] text-white/50 mb-1">Enquiry Summary</span>
+                                <span className="text-[10px] font-black uppercase tracking-[0.25em] opacity-50 mb-1">Enquiry Summary</span>
                                 <div className="flex items-center gap-3">
-                                    <span className="text-[11px] font-bold text-white/80 uppercase tracking-widest">Active Stock Results</span>
-                                    <span className="text-[10px] text-white/50 font-medium italic">(Excludes Reversed & Sold)</span>
+                                    <span className="text-[11px] font-bold opacity-80 uppercase tracking-widest">Active Stock Results</span>
+                                    <span className="text-[10px] opacity-50 font-medium italic">(Excludes Reversed & Sold)</span>
                                 </div>
                             </div>
                             <div className="flex gap-12">
                                 <div className="flex flex-col items-end">
-                                    <span className="text-[9px] text-slate-500 uppercase font-black tracking-widest mb-1">Total Items</span>
-                                    <span className="text-xl font-black text-white">{barcodes.filter(b => b.status !== 'Reversed' && b.status !== 'Sold').length} <span className="text-[10px] opacity-40 font-bold">PCS</span></span>
+                                    <span className="text-[9px] opacity-40 uppercase font-black tracking-widest mb-1">Total Items</span>
+                                    <span className="text-xl font-black">{barcodes.filter(b => b.status !== 'Reversed' && b.status !== 'Sold').length} <span className="text-[10px] opacity-40 font-bold">PCS</span></span>
                                 </div>
                                 <div className="flex flex-col items-end">
-                                    <span className="text-[9px] text-slate-500 uppercase font-black tracking-widest mb-1 text-blue-400">Total Gross</span>
-                                    <span className="text-xl font-black text-blue-100">{barcodes.filter(b => b.status !== 'Reversed' && b.status !== 'Sold').reduce((sum, b) => sum + (parseFloat(b.grossWeight) || 0), 0).toFixed(3)} <span className="text-[10px] opacity-40 font-bold">G</span></span>
+                                    <span className="text-[9px] opacity-40 uppercase font-black tracking-widest mb-1">Total Gross</span>
+                                    <span className="text-xl font-black">{barcodes.filter(b => b.status !== 'Reversed' && b.status !== 'Sold').reduce((sum, b) => sum + (parseFloat(b.grossWeight) || 0), 0).toFixed(3)} <span className="text-[10px] opacity-40 font-bold">G</span></span>
                                 </div>
                                 <div className="flex flex-col items-end">
-                                    <span className="text-[9px] text-slate-500 uppercase font-black tracking-widest mb-1 text-amber-400">Total Stone</span>
-                                    <span className="text-xl font-black text-amber-100">{barcodes.filter(b => b.status !== 'Reversed' && b.status !== 'Sold').reduce((sum, b) => sum + (parseFloat(b.stoneWeight) || 0), 0).toFixed(3)} <span className="text-[10px] opacity-40 font-bold">G</span></span>
+                                    <span className="text-[9px] opacity-40 uppercase font-black tracking-widest mb-1">Total Stone</span>
+                                    <span className="text-xl font-black">{barcodes.filter(b => b.status !== 'Reversed' && b.status !== 'Sold').reduce((sum, b) => sum + (parseFloat(b.stoneWeight) || 0), 0).toFixed(3)} <span className="text-[10px] opacity-40 font-bold">G</span></span>
                                 </div>
                                 <div className="flex flex-col items-end">
-                                    <span className="text-[9px] font-black uppercase tracking-widest mb-1 text-rose-400">Total Net Wt</span>
-                                    <span className="text-2xl font-black text-rose-500 drop-shadow-[0_0_15px_rgba(239,68,68,0.3)]">
+                                    <span className="text-[9px] font-black uppercase tracking-widest mb-1 opacity-60">Total Net Wt</span>
+                                    <span className="text-2xl font-black">
                                         {barcodes.filter(b => b.status !== 'Reversed' && b.status !== 'Sold').reduce((sum, b) => sum + (parseFloat(b.netWeight) || 0), 0).toFixed(3)}
                                         <span className="text-[10px] ml-1 opacity-50 font-bold">GRAMS</span>
                                     </span>
