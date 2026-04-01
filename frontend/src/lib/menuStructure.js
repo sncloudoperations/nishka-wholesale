@@ -363,6 +363,7 @@ export const MENU_STRUCTURE = [
           { name: 'Retail POS', icon: FiGrid, path: '/retail-pos' },
           { name: 'Whole Sale Billing', icon: FiGrid, path: '/pos' },
           { name: 'Sale (Estimates)', icon: FiFileText, path: '/sales' },
+          { name: 'Sales Return Approval', icon: FiCheckCircle, path: '/return-approval' },
         ]
       },
       {

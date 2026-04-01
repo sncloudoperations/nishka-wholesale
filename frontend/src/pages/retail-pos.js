@@ -222,16 +222,21 @@ export default function NewPOS() {
     const [processing, setProcessing] = useState(false);
 
     useEffect(() => {
+        let isMounted = true;
         const socket = getSocket();
         if (socket) {
             const handler = (data) => {
+                if (!isMounted) return;
                 if (data.status === 'APPROVED') {
                     setApprovedBarcodes(prev => [...prev, data.barcodeNo]);
                     toast.success(`Edit request for ${data.barcodeNo} approved!`);
                 }
             };
             socket.on('pos_edit_response', handler);
-            return () => socket.off('pos_edit_response', handler);
+            return () => {
+                isMounted = false;
+                socket.off('pos_edit_response', handler);
+            };
         }
     }, []);
 
@@ -317,13 +322,17 @@ export default function NewPOS() {
     useEffect(() => {
         if (!router.isReady || !router.query.edit) return;
 
+        const controller = new AbortController();
+        let isMounted = true;
+
         const loadEstimate = async () => {
             const editId = router.query.edit;
             if (lastLoadedId.current === editId) return;
             lastLoadedId.current = editId;
 
             try {
-                const res = await api.get(`/new-pos/sales/${editId}`);
+                const res = await api.get(`/new-pos/sales/${editId}`, { signal: controller.signal });
+                if (!isMounted) return;
                 const est = res.data;
 
                 // Sync Header
@@ -365,15 +374,22 @@ export default function NewPOS() {
                 // Clean URL
                 router.replace('/retail-pos', undefined, { shallow: true });
             } catch (err) {
+                if (err.name === 'CanceledError') return;
                 console.error("Load Sale Error:", err);
-                toast.error("Failed to load sale details");
-                setItems([]);
-                setHeaderData(prev => ({ ...prev, id: null }));
-                lastLoadedId.current = null;
+                if (isMounted) {
+                    toast.error("Failed to load sale details");
+                    setItems([]);
+                    setHeaderData(prev => ({ ...prev, id: null }));
+                    lastLoadedId.current = null;
+                }
             }
         };
 
         loadEstimate();
+        return () => {
+            isMounted = false;
+            controller.abort();
+        };
     }, [router.isReady, router.query.edit, router.query.requestId, company]);
 
     useEffect(() => {
@@ -381,23 +397,24 @@ export default function NewPOS() {
             setCurrentTime(new Date().toLocaleString());
         }, 1000);
 
+        const controller = new AbortController();
+        let isMounted = true;
+
         const fetchMastersAndRestore = async () => {
             try {
                 const token = localStorage.getItem('token');
                 if (!token || token === 'null' || token === 'undefined') {
                     console.warn("POS: No authentication token found. Redirecting to login...");
-                    return; // Let _app.js or api.js interceptor handle the actual redirect
+                    return; 
                 }
 
                 const storedUser = JSON.parse(localStorage.getItem('user'));
-                setUser(storedUser);
+                if (isMounted) setUser(storedUser);
 
                 const isGlobal = storedUser?.role === 'admin' && (!storedUser?.branchId || storedUser?.branchType === 'HEAD_OFFICE');
 
-                // Initialize header with branch or load draft
                 let initialHeader = { ...headerData, branchId: storedUser?.branchId || '' };
 
-                // Restore Draft if exists
                 const savedHeader = localStorage.getItem('pos_header_draft');
                 const savedItems = localStorage.getItem('pos_items_draft');
                 const savedOtherCharges = localStorage.getItem('pos_other_charges_draft');
@@ -405,16 +422,12 @@ export default function NewPOS() {
 
                 if (savedHeader) {
                     const parsedHeader = JSON.parse(savedHeader);
-                    // Ensure date is current if needed, or keep draft date. 
-                    // Let's keep draft date but maybe warn? For now, just restore.
                     initialHeader = { ...parsedHeader };
-                    // FORCE correct branch for non-global users to prevent sticky branch from drafts
                     if (!isGlobal && storedUser?.branchId) {
                         initialHeader.branchId = storedUser.branchId.toString();
                     }
                 }
 
-                // Ensure touristData exists even in old drafts
                 if (!initialHeader.touristData) {
                     initialHeader.touristData = {
                         fullName: '',
@@ -428,43 +441,30 @@ export default function NewPOS() {
                     };
                 }
 
-                setHeaderData(initialHeader);
+                if (isMounted) {
+                    setHeaderData(initialHeader);
+                    if (savedItems) setItems(JSON.parse(savedItems));
+                    if (savedOtherCharges) setOtherCharges(JSON.parse(savedOtherCharges));
+                    if (savedOldGold) setOldGoldItems(JSON.parse(savedOldGold));
 
-                if (savedItems) {
-                    setItems(JSON.parse(savedItems));
+                    const savedVouchers = localStorage.getItem('pos_redeemed_vouchers_draft');
+                    if (savedVouchers) setRedeemedVouchers(JSON.parse(savedVouchers));
+
+                    const savedCollapsed = localStorage.getItem('pos_header_collapsed');
+                    if (savedCollapsed) setHeaderCollapsed(JSON.parse(savedCollapsed));
                 }
-
-                if (savedOtherCharges) {
-                    setOtherCharges(JSON.parse(savedOtherCharges));
-                }
-
-                if (savedOldGold) {
-                    setOldGoldItems(JSON.parse(savedOldGold));
-                }
-
-                const savedVouchers = localStorage.getItem('pos_redeemed_vouchers_draft');
-                if (savedVouchers) {
-                    setRedeemedVouchers(JSON.parse(savedVouchers));
-                }
-
-                const savedCollapsed = localStorage.getItem('pos_header_collapsed');
-                if (savedCollapsed) {
-                    setHeaderCollapsed(JSON.parse(savedCollapsed));
-                }
-
-                console.log("POS: Starting to fetch master data...");
-                console.log("POS: API Base URL:", api.defaults.baseURL);
 
                 const [custRes, userRes, branchRes, typeRes, prodRes, companyRes, metalRes] = await Promise.all([
-                    api.get('/customers?global=true').then(r => { console.log("POS: Customers loaded globally"); return r; }),
-                    api.get('/users?role=salesman').then(r => { console.log("POS: Salesmen loaded"); return r; }),
-                    api.get('/branches').then(r => { console.log("POS: Branches loaded"); return r; }),
-                    api.get('/new-pos/transaction-types').then(r => { console.log("POS: Transaction Types loaded"); return r; }),
-                    api.get('/products').then(r => { console.log("POS: Products loaded"); return r; }),
-                    api.get('/company').then(r => { console.log("POS: Company loaded"); return r; }),
-                    api.get('/metal-prices').then(r => { console.log("POS: Metal Prices loaded"); return r; })
+                    api.get('/customers?global=true', { signal: controller.signal }),
+                    api.get('/users?role=salesman', { signal: controller.signal }),
+                    api.get('/branches', { signal: controller.signal }),
+                    api.get('/new-pos/transaction-types', { signal: controller.signal }),
+                    api.get('/products', { signal: controller.signal }),
+                    api.get('/company', { signal: controller.signal }),
+                    api.get('/metal-prices', { signal: controller.signal })
                 ]);
-                console.log("POS: All master data loaded successfully");
+
+                if (!isMounted) return;
 
                 setCustomers(custRes.data);
                 setSalesmen(userRes.data);
@@ -479,14 +479,12 @@ export default function NewPOS() {
                 setCompany(companyData);
                 setMetalPrices(metalRes.data || []);
 
-                // Pre-fill boardRate and conv from company settings if empty
                 setHeaderData(prev => ({
                     ...prev,
                     boardRate: prev.boardRate || companyData?.dailyRate || '',
                     conv: prev.conv || parseFloat(companyData?.defaultConv) || 99.5
                 }));
 
-                // Ensure Branch and Transaction Type are set if not restored from draft
                 if (!savedHeader) {
                     const defaultBranchId = storedUser?.branchId || branchRes.data[0]?.id || '';
                     const defaultTypeId = filteredTypes[0]?.id || '';
@@ -502,7 +500,6 @@ export default function NewPOS() {
                         billDate: defaultBranch?.billDate ? new Date(defaultBranch.billDate).toISOString().split('T')[0] : new Date().toISOString().split('T')[0]
                     }));
                 } else {
-                    // Even if restored, if branchId is missing or incorrect for non-global users, fix it
                     if (!initialHeader.branchId || (!isGlobal && initialHeader.branchId !== storedUser?.branchId?.toString())) {
                         setHeaderData(prev => ({
                             ...prev,
@@ -511,27 +508,25 @@ export default function NewPOS() {
                     }
                 }
 
-                // Fetch non-barcode stock lots
                 fetchNonBarcodeStock(storedUser?.branchId || branchRes.data[0]?.id);
 
                 setIsRestored(true);
             } catch (error) {
+                if (error.name === 'CanceledError') return;
                 console.error("POS: Error loading masters", error);
-                if (error.response) {
-                    console.error("POS: Error response data:", error.response.data);
-                    console.error("POS: Error response status:", error.response.status);
-                } else if (error.request) {
-                    console.error("POS: No response received from request:", error.request);
-                } else {
-                    console.error("POS: Error setting up request:", error.message);
+                if (isMounted) {
+                    toast.error("Failed to load master data");
+                    setIsRestored(true); 
                 }
-                toast.error("Failed to load master data");
-                setIsRestored(true); // Allow saving even if masters fail, so user doesn't lose new work
             }
         };
         fetchMastersAndRestore();
 
-        return () => clearInterval(timer);
+        return () => {
+            isMounted = false;
+            controller.abort();
+            clearInterval(timer);
+        };
     }, []);
 
     // Trigger print when data is ready
@@ -637,13 +632,17 @@ export default function NewPOS() {
             return;
         }
 
+        const controller = new AbortController();
+        let isMounted = true;
+
         const fetchVouchers = async () => {
             setVouchersPreFetch(prev => ({ ...prev, loading: true, customerId: headerData.customerId }));
             try {
                 const [advRes, schRes] = await Promise.all([
-                    api.get(`/customer-advances?customerId=${headerData.customerId}&status=OPEN&branchId=${headerData.branchId}`),
-                    api.get(`/schemes/registrations?customerId=${headerData.customerId}&status=ACTIVE&branchId=${headerData.branchId}`)
+                    api.get(`/customer-advances?customerId=${headerData.customerId}&status=OPEN&branchId=${headerData.branchId}`, { signal: controller.signal }),
+                    api.get(`/schemes/registrations?customerId=${headerData.customerId}&status=ACTIVE&branchId=${headerData.branchId}`, { signal: controller.signal })
                 ]);
+                if (!isMounted) return;
                 setVouchersPreFetch({
                     customerId: headerData.customerId,
                     advances: advRes.data.filter(a => parseFloat(a.balanceAmount) > 0),
@@ -651,13 +650,20 @@ export default function NewPOS() {
                     loading: false
                 });
             } catch (error) {
+                if (error.name === 'CanceledError') return;
                 console.error("Voucher pre-fetch failed:", error);
-                setVouchersPreFetch(prev => ({ ...prev, loading: false }));
+                if (isMounted) {
+                    setVouchersPreFetch(prev => ({ ...prev, loading: false }));
+                }
             }
         };
 
         const timeout = setTimeout(fetchVouchers, 300); // Small debounce
-        return () => clearTimeout(timeout);
+        return () => {
+            isMounted = false;
+            clearTimeout(timeout);
+            controller.abort();
+        };
     }, [headerData.customerId, headerData.branchId]);
 
     // --- Calculations ---
@@ -786,10 +792,10 @@ export default function NewPOS() {
         const branchState = branches.find(b => b.id === parseInt(headerData.branchId))?.state;
         const customerState = customers.find(c => c.id === parseInt(headerData.customerId))?.state;
 
-        // Check if Recalc is needed (Deep check ideally, but for now just recalc)
         // Check if Recalc is needed
         const isInterState = (branchState && customerState && branchState.trim().toLowerCase() !== customerState.trim().toLowerCase());
-        const branch = branches.find(b => b.id === parseInt(headerData.branchId));
+        const branchToken = headerData.branchId ? headerData.branchId.toString() : '';
+        const branch = branches.find(b => b.id.toString() === branchToken);
         const moduleFormulas = branch?.calculationProfile?.formulas?.find(f => f.moduleName === 'RETAIL')?.formulas || null;
 
         // Weight Pool for Advances
@@ -798,74 +804,80 @@ export default function NewPOS() {
             remainingWeight: parseSafe(adv.weight)
         }));
 
-        setItems(prevItems => prevItems.map(item => {
-            if (item.isReturn) return item; 
+        setItems(prevItems => {
+            const newItems = prevItems.map(item => {
+                if (item.isReturn) return item; 
 
-            const sanitizedBoardRate = (headerData.boardRate || "0").toString().replace(/,/g, '');
-            
-            // 1. Get Market Rate for this item's purity
-            const rateObj = metalPrices.find(r => isPurityMatch(r.purity, item.purity, null, item.productTouch));
-            const marketRate = parseSafe(rateObj?.rate || sanitizedBoardRate);
-
-            // 2. Calculate Effective Rate consuming weight pool
-            let itemWeightRemaining = parseSafe(item.netWeight);
-            let totalMetalValue = 0;
-
-            advancePool.filter(adv => isPurityMatch(adv.purity, item.purity)).forEach(adv => {
-                if (itemWeightRemaining <= 0 || adv.remainingWeight <= 0) return;
-
-                const takeWeight = Math.min(itemWeightRemaining, adv.remainingWeight);
-                const bookedRate = parseSafe(adv.goldRate);
+                const sanitizedBoardRate = (headerData.boardRate || "0").toString().replace(/,/g, '');
                 
-                // Rule: Whichever is lower (Booked vs Market)
-                const effectiveRateForSlice = Math.min(bookedRate, marketRate);
+                // 1. Get Market Rate for this item's purity
+                const rateObj = metalPrices.find(r => isPurityMatch(r.purity, item.purity, null, item.productTouch));
+                const marketRate = parseSafe(rateObj?.rate || sanitizedBoardRate);
 
-                totalMetalValue += takeWeight * effectiveRateForSlice;
-                itemWeightRemaining -= takeWeight;
-                adv.remainingWeight -= takeWeight;
+                // 2. Calculate Effective Rate consuming weight pool
+                let itemWeightRemaining = parseSafe(item.netWeight);
+                let totalMetalValue = 0;
+
+                advancePool.filter(adv => isPurityMatch(adv.purity, item.purity)).forEach(adv => {
+                    if (itemWeightRemaining <= 0 || adv.remainingWeight <= 0) return;
+
+                    const takeWeight = Math.min(itemWeightRemaining, adv.remainingWeight);
+                    const bookedRate = parseSafe(adv.goldRate);
+                    
+                    // Rule: Whichever is lower (Booked vs Market)
+                    const effectiveRateForSlice = Math.min(bookedRate, marketRate);
+
+                    totalMetalValue += takeWeight * effectiveRateForSlice;
+                    itemWeightRemaining -= takeWeight;
+                    adv.remainingWeight -= takeWeight;
+                });
+
+                if (itemWeightRemaining > 0) {
+                    totalMetalValue += itemWeightRemaining * marketRate;
+                }
+
+                const effectiveRate = item.netWeight > 0 ? (totalMetalValue / item.netWeight) : marketRate;
+
+                const calc = calculateLineItemWithFormulas({
+                    ...item,
+                    productTouch: item.productTouch,
+                    boardRate: sanitizedBoardRate,
+                    useTouchCalculation: item.useTouchCalculation,
+                    specificMetalRate: effectiveRate,
+                }, headerData.globalGstRate, isInterState, headerData.conv, moduleFormulas);
+
+                return {
+                    ...item,
+                    netWeight: calc.netWeight,
+                    pureWeight: calc.pureWeight,
+                    metalRate: calc.metalRate,
+                    finalAmount: calc.finalAmount,
+                    gstAmount: calc.gstAmount,
+                    grandTotal: calc.grandTotal,
+                    mcPerGramValue: calc.mcPerGramValue,
+                    makingChargeAmount: calc.makingChargeAmount,
+
+                    isInterState: calc.isInterState,
+                    cgstAmount: calc.cgstAmount,
+                    sgstAmount: calc.sgstAmount,
+                    igstAmount: calc.igstAmount,
+                    gstRate: item.gstRate,
+
+                    gstLs: calc.gstLs,
+                    rate995: calc.rate995,
+                    metalValue: calc.metalValue,
+                    mcPr: calc.mcPr,
+                    mcPure: calc.mcPure,
+                    conv: headerData.conv,
+                    stoneCharge: calc.stoneCharge
+                };
             });
 
-            if (itemWeightRemaining > 0) {
-                totalMetalValue += itemWeightRemaining * marketRate;
-            }
-
-            const effectiveRate = item.netWeight > 0 ? (totalMetalValue / item.netWeight) : marketRate;
-
-            const calc = calculateLineItemWithFormulas({
-                ...item,
-                productTouch: item.productTouch,
-                boardRate: sanitizedBoardRate,
-                useTouchCalculation: item.useTouchCalculation,
-                specificMetalRate: effectiveRate,
-            }, headerData.globalGstRate, isInterState, headerData.conv, moduleFormulas);
-
-            return {
-                ...item,
-                netWeight: calc.netWeight,
-                pureWeight: calc.pureWeight,
-                metalRate: calc.metalRate,
-                finalAmount: calc.finalAmount,
-                gstAmount: calc.gstAmount,
-                grandTotal: calc.grandTotal,
-                mcPerGramValue: calc.mcPerGramValue,
-                makingChargeAmount: calc.makingChargeAmount,
-
-                isInterState: calc.isInterState,
-                cgstAmount: calc.cgstAmount,
-                sgstAmount: calc.sgstAmount,
-                igstAmount: calc.igstAmount,
-                gstRate: item.gstRate,
-
-                gstLs: calc.gstLs,
-                rate995: calc.rate995,
-                metalValue: calc.metalValue,
-                mcPr: calc.mcPr,
-                mcPure: calc.mcPure,
-                conv: headerData.conv,
-                stoneCharge: calc.stoneCharge
-            };
-        }));
-    }, [items, headerData.customerId, headerData.branchId, headerData.boardRate, headerData.conv, headerData.globalGstRate, branches, customers, metalPrices, redeemedVouchers]); // Recalc on these changes
+            // GURAD: Only update if anything actually changed to prevent loops
+            if (JSON.stringify(newItems) === JSON.stringify(prevItems)) return prevItems;
+            return newItems;
+        });
+    }, [headerData.customerId, headerData.branchId, headerData.boardRate, headerData.conv, headerData.globalGstRate, branches, customers, metalPrices, redeemedVouchers]); // REMOVED 'items' from dependency to fix infinite loop // Recalc on these changes
 
     // Recalculate Grid Totals
     useEffect(() => {
@@ -1323,6 +1335,41 @@ export default function NewPOS() {
             if (!headerData.customerId) return toast.error("Select Customer");
             if (!headerData.salesmanId) return toast.error("Select Salesman");
             if (items.length === 0) return toast.error("No Items");
+
+            if (isReturnMode) {
+                // SALES RETURN FLOW (PENDING Status)
+                const returnItems = items.filter(it => it.isReturn || it.quantity < 0).map(it => ({
+                    productId: it.productId,
+                    qty: Math.abs(parseInt(it.quantity))
+                }));
+
+                if (returnItems.length === 0) {
+                    return toast.error("No return items found in the grid.");
+                }
+
+                // We need the original invoice ID. 
+                // If it was fetched via barcode, it's in fetchedReturnInvoice.
+                // If not, we might need a way to select it, but for now we assume it's there.
+                if (!fetchedReturnInvoice?.id && items.some(it => !it.isReturn)) {
+                    // This is an exchange or mixed. For now, we prioritize the return request.
+                }
+
+                const payload = {
+                    invoiceId: fetchedReturnInvoice?.id,
+                    items: returnItems,
+                    remarks: `Created via Retail POS (User: ${user?.name})`,
+                    customerId: headerData.customerId,
+                    branchId: headerData.branchId,
+                    salesmanId: headerData.salesmanId
+                };
+
+                const res = await api.post('/sales-returns', payload);
+                toast.success(`Sales Return Request Created! Ref: ${res.data.returnNo}. Awaiting Approval.`);
+                
+                // Clear session
+                performReset();
+                return;
+            }
 
             if (totals.grandTotal < 0 && !isReturnMode) {
                 return toast.error("Grand total cannot be negative for a sale. Redemptions cannot exceed the bill value.");

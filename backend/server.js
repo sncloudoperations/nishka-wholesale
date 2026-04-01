@@ -176,6 +176,7 @@ app.use('/api/wholesale/purchase-return', require('./routes/wholesalePurchaseRet
 app.use('/api/retail/purchase-entry', require('./routes/retailPurchaseRoutes'));
 app.use('/api/retail/purchase-return', require('./routes/retailPurchaseReturnRoutes'));
 app.use('/api/sales', require('./routes/salesRoutes'));
+app.use('/api/sales-returns', require('./routes/salesReturnRoutes'));
 app.use('/api/new-pos', require('./routes/newPosRoutes'));
 app.use('/api/reports', require('./routes/reportsRoutes'));
 app.use('/api/dashboard', require('./routes/dashboardRoutes'));
