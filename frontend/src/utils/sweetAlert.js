@@ -2,11 +2,21 @@ import Swal from 'sweetalert2';
 
 // Helper to get the correct target for SweetAlert (especially in fullscreen)
 const getSwalTarget = () => {
-    return document.fullscreenElement || 
-           document.webkitFullscreenElement || 
-           document.mozFullScreenElement || 
-           document.msFullscreenElement || 
-           'body';
+    if (typeof document === 'undefined') return 'body';
+    
+    const fsElement = document.fullscreenElement || 
+                     document.webkitFullscreenElement || 
+                     document.mozFullScreenElement || 
+                     document.msFullscreenElement;
+    
+    if (fsElement) {
+        // If the fullscreen element has an ID, return it as a selector for better stability
+        if (fsElement.id) return `#${fsElement.id}`;
+        // Otherwise return the element itself
+        return fsElement;
+    }
+    
+    return 'body';
 };
 
 export const showDeleteConfirm = async (title = 'Are you sure?', text = "You won't be able to revert this!") => {

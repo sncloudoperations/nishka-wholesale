@@ -852,7 +852,7 @@ export default function RetailPurchase() {
   })();
 
   return (
-    <div ref={moduleRef} className={`flex flex-col bg-slate-50 overflow-hidden ${isModuleFullscreen ? 'h-screen p-6' : 'h-[calc(100vh-245px)] p-4 sm:p-6 rounded-lg shadow-sm border border-gray-200'}`}>
+    <div id="retail-purchase-module" ref={moduleRef} className={`flex flex-col bg-slate-50 overflow-hidden ${isModuleFullscreen ? 'h-screen p-6' : 'h-[calc(100vh-245px)] p-4 sm:p-6 rounded-lg shadow-sm border border-gray-200'}`}>
       <div className="flex-none flex justify-between items-center mb-6 px-1">
         <div>
           <h1 className="text-xl font-semibold tracking-tighter text-primary uppercase">Retail Purchase Entry</h1>
