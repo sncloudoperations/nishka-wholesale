@@ -3,7 +3,8 @@ import api from '@/lib/api';
 import { showDeleteConfirm } from '@/utils/sweetAlert';
 import { 
   FiMaximize2, FiMinimize2, FiPlus, FiTrash2, FiEdit2, FiCheck, FiLoader, 
-  FiSearch, FiArrowRight, FiArrowLeft, FiUpload, FiFileText, FiUserCheck, FiX, FiCheckCircle
+  FiSearch, FiArrowRight, FiArrowLeft, FiUpload, FiFileText, FiUserCheck, FiX, FiCheckCircle,
+  FiMapPin
 } from 'react-icons/fi';
 import { toast } from 'react-toastify';
 import { useTheme } from '@/context/ThemeContext';
