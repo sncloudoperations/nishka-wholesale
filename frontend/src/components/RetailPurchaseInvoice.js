@@ -144,7 +144,7 @@ export default function RetailPurchaseInvoice({ purchase, onClose }) {
 
                 {/* Document Title */}
                 <div className="text-center mb-6 border-y-2 border-slate-800 py-1.5">
-                    <span className="text-xl font-black uppercase tracking-[0.4em] text-slate-800">Retail Tax Purchase Invoice</span>
+                    <span className="text-xl font-black uppercase tracking-[0.4em] text-slate-800"> Tax Invoice</span>
                 </div>
 
                 {/* Party & Invoice Info Section */}
