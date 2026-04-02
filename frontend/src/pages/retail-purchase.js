@@ -470,8 +470,8 @@ export default function RetailPurchase() {
     const pStoneAmt = p.items?.reduce((s, i) => s + (parseFloat(i.stoneValue) || 0), 0) || 0;
     const pPlatinumAmt = p.items?.reduce((s, i) => s + (parseFloat(i.platinumAmount || 0) || 0), 0) || 0;
     const pOtherChg = parseFloat(p.otherCharges) || 0;
-    const pTds = p.items?.reduce((s, i) => s + (parseFloat(i.tdsAmount) || 0), 0) || 0;
-    const pTax = p.items?.reduce((s, i) => s + (parseFloat(i.taxAmount) || 0), 0) || 0;
+    const pTds = parseFloat(p.tdsAmount) || 0;
+    const pTax = parseFloat(p.taxAmount) || 0;
     const pTotal = parseFloat(p.totalAmount) || 0;
 
     return {
@@ -704,17 +704,18 @@ export default function RetailPurchase() {
           quantity: parseInt(r.quantity),
           grossWeight: parseFloat(r.grossWeight) || 0,
           stoneWeight: parseFloat(r.stoneWeight) || 0,
+          platinumWeight: parseFloat(r.platinumWeight || 0) || 0,
           netWeight: parseFloat(r.netWeight) || 0,
           purity: parseFloat(r.purity) || 0,
           pureWeight: parseFloat(r.pureWeight) || 0,
-          makingAmount: parseFloat(r.makingTotal) || 0,
-          stoneAmount: parseFloat(r.stoneValue) || 0,
-          // metalAmount: parseFloat(r.metalAmount) || 0, // Backend calculates?
+          makingAmount: parseFloat(r.makingTotal || r.makingCharges || 0),
+          stoneAmount: parseFloat(r.stoneValue || r.stoneAmount || 0),
+          metalAmount: parseFloat(r.metalAmount || r.metalValue || 0),
           baseTouch: parseFloat(r.baseTouch) || 0,
           boardRate: parseFloat(r.boardRate) || 0,
           stoneRate: parseFloat(r.stoneRate) || 0,
-          metalRate: parseFloat(r.metalRate) || 0, // This is unitCost
-          makingCharges: parseFloat(r.makingTotal) || 0,
+          metalRate: parseFloat(r.metalRate) || 0, 
+          makingCharges: parseFloat(r.makingTotal || r.makingCharges || 0),
           makingPercentage: r.makingPercentage ? parseFloat(r.makingPercentage) : null,
           makingGram: r.makingGram ? parseFloat(r.makingGram) : null,
           pieceRate: r.pieceRate ? parseFloat(r.pieceRate) : null,
@@ -723,8 +724,12 @@ export default function RetailPurchase() {
           tdsPercent: parseFloat(r.tdsPercent) || 0,
           tdsAmount: parseFloat(r.tdsAmount) || 0,
           conversionFactor: parseFloat(r.conversionFactor) || 99.5,
-          otherCharges: 0,
+          otherCharges: parseFloat(r.otherCharges || 0),
+          totalCost: parseFloat(r.taxableAmount || r.totalCost || 0), // taxable amount
           totalAmount: parseFloat(r.totalAmount) || 0,
+          metalValue: parseFloat(r.metalValue || r.metalAmount || 0),
+          itemPureWeight: parseFloat(r.itemPureWeight || r.pureWeight || 0),
+          pureDifference: parseFloat(r.pureDifference || 0),
           stones: r.stones
         }))
       };
@@ -1873,7 +1878,7 @@ export default function RetailPurchase() {
                         const lineTax = parseFloat(item.taxAmount) || 0;
                         const lineTotal = lineTaxable + lineTax;
 
-                        // Use stored values if available, else fallback for legacy
+                        // Support legacy records if stored values are missing, but prioritize stored fields
                         const metalValue = parseFloat(item.metalValue || (parseFloat(item.unitCost || 0) * (selectedPurchase.touchwise === false ? (parseFloat(item.pureWeight) || 0) : (parseFloat(item.netWeight) || 0))));
                         const makingCharges = parseFloat(item.makingCharges || (lineTaxable - metalValue - (parseFloat(item.stoneValue) || 0)));
 

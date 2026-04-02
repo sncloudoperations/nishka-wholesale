@@ -99,7 +99,20 @@ exports.createPurchase = async (req, res) => {
           };
         }
 
-        const row = JewelleryValuationEngine.calculatePurchaseRow({
+        // 3. Process Items: Trust frontend calculations if provided (Strict Freeze)
+        const row = item.metalValue !== undefined ? {
+          metalAmount: parseFloat(item.metalValue) || 0,
+          makingAmount: parseFloat(item.makingCharges) || 0,
+          stoneAmount: parseFloat(item.stoneAmount) || 0,
+          otherCharges: parseFloat(item.otherCharges) || 0,
+          gstAmount: parseFloat(item.taxAmount) || 0,
+          taxableAmount: parseFloat(item.totalCost) || 0,
+          pureWeight: parseFloat(item.pureWeight) || 0,
+          finalRate: parseFloat(item.metalRate) || 0,
+          itemPureWeight: parseFloat(item.itemPureWeight) || 0,
+          pureDifference: parseFloat(item.pureDifference) || 0,
+          metalValue: parseFloat(item.metalValue) || 0
+        } : JewelleryValuationEngine.calculatePurchaseRow({
           netWeight: item.netWeight,
           touch: item.purity,
           baseTouch: item.baseTouch,
