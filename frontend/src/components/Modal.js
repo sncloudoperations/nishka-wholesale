@@ -2,7 +2,7 @@ import { Fragment } from 'react';
 import { Dialog, Transition } from '@headlessui/react';
 import { FiX } from 'react-icons/fi';
 
-export default function Modal({ isOpen, onClose, title, children, maxWidth = 'max-w-md' }) {
+export default function Modal({ isOpen, onClose, title, children, maxWidth = 'max-w-md', headerActions = null }) {
     return (
         <Transition show={isOpen} as={Fragment}>
             <Dialog as="div" className="relative z-[100]" onClose={onClose}>
@@ -30,20 +30,23 @@ export default function Modal({ isOpen, onClose, title, children, maxWidth = 'ma
                             leaveTo="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
                         >
                             <Dialog.Panel className={`relative transform overflow-hidden rounded-3xl bg-white text-left shadow-2xl transition-all sm:my-8 w-full ${maxWidth}`}>
-                                <div className="bg-white px-4 pb-4 pt-5 sm:p-6 sm:pb-4">
+                                <div className="bg-white px-4 pb-4 pt-5 sm:p-6 sm:pb-4 uppercase tracking-tighter">
                                     <div className="flex justify-between items-center mb-4 border-b border-slate-100 pb-4">
-                                        <Dialog.Title as="h3" className="text-xl font-bold leading-6 text-slate-800">
+                                        <Dialog.Title as="h3" className="text-xl font-black leading-6 text-slate-800">
                                             {title}
                                         </Dialog.Title>
-                                        <button
-                                            type="button"
-                                            className="rounded-xl bg-white p-2 text-slate-400 hover:bg-slate-50 hover:text-slate-600 focus:outline-none transition-all"
-                                            onClick={onClose}
-                                        >
-                                            <FiX className="h-6 w-6" aria-hidden="true" />
-                                        </button>
+                                        <div className="flex items-center gap-2">
+                                            {headerActions}
+                                            <button
+                                                type="button"
+                                                className="rounded-xl bg-white p-2 text-slate-400 hover:bg-slate-50 hover:text-slate-600 focus:outline-none transition-all"
+                                                onClick={onClose}
+                                            >
+                                                <FiX className="h-6 w-6" aria-hidden="true" />
+                                            </button>
+                                        </div>
                                     </div>
-                                    <div className="mt-2">
+                                    <div className="mt-2 tracking-normal">
                                         {children}
                                     </div>
                                 </div>
