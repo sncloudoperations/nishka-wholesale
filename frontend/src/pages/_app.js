@@ -3,7 +3,7 @@ import 'react-toastify/dist/ReactToastify.css';
 import Layout from '@/components/Layout';
 import { useRouter } from 'next/router';
 import { useEffect, useState } from 'react';
-import { ToastContainer } from 'react-toastify';
+import { toast, ToastContainer } from 'react-toastify';
 import { TabProvider } from '@/context/TabContext';
 import { ThemeProvider } from '@/context/ThemeContext';
 import { CartProvider } from '@/context/CartContext';
@@ -85,6 +85,18 @@ export default function App({ Component, pageProps }) {
                 background: var(--primary-color, #3b82f6) !important;
             }
           `}</style>
+          <ToastContainer 
+            position="bottom-right"
+            autoClose={3000}
+            hideProgressBar={false}
+            newestOnTop
+            closeOnClick
+            rtl={false}
+            pauseOnFocusLoss
+            draggable
+            pauseOnHover
+            theme="colored"
+          />
           {getLayout(<Component {...pageProps} />)}
         </CartProvider>
       </TabProvider>

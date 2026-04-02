@@ -237,7 +237,10 @@ exports.createPurchase = async (req, res) => {
           taxFree: req.body.taxFree === true,
           items: { create: processedItems }
         },
-        include: { supplier: true }
+        include: { 
+          supplier: { include: { tds: true } },
+          items: { include: { product: true } }
+        }
       });
 
       // 5. Update Inventory & Unit Cost (Optimized)
