@@ -618,7 +618,7 @@ export default function JobWorkIssue() {
                     setSelectedIssue(null);
                 }}
                 title={`Job Work Issue Detail: ${selectedIssue?.issueNumber}`}
-                width="max-w-[95vw]"
+                width="max-w-[85vw]"
                 headerActions={selectedIssue && (
                     <button 
                         onClick={() => handlePrint(selectedIssue)}
@@ -629,135 +629,158 @@ export default function JobWorkIssue() {
                 )}
             >
                 {selectedIssue ? (
-                    <div className="space-y-6">
-                        {/* Header Metrics Row */}
-                        <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-8 gap-3 bg-slate-50 p-4 rounded-2xl border border-slate-200 shadow-sm">
-                            <div className="bg-white p-3 rounded-xl border border-slate-100 shadow-sm transition-all hover:border-primary/20">
-                                <label className="block text-[9px] font-black text-slate-400 uppercase tracking-widest mb-0.5">Voucher</label>
-                                <p className="text-xs font-black text-primary uppercase tracking-tighter truncate">{selectedIssue.issueNumber}</p>
-                            </div>
-                            <div className="bg-white p-3 rounded-xl border border-slate-100 shadow-sm transition-all hover:border-primary/20">
-                                <label className="block text-[9px] font-black text-slate-400 uppercase tracking-widest mb-0.5">Date</label>
-                                <p className="text-xs font-black text-slate-700">{new Date(selectedIssue.issueDate).toLocaleDateString('en-GB')}</p>
-                            </div>
-                            <div className="bg-white p-3 rounded-xl border border-slate-100 shadow-sm transition-all hover:border-primary/20 lg:col-span-2">
-                                <label className="block text-[9px] font-black text-slate-400 uppercase tracking-widest mb-0.5">Supplier / Worker</label>
-                                <p className="text-xs font-black text-slate-800 uppercase truncate">{selectedIssue.supplier?.name}</p>
-                            </div>
-                            <div className="bg-white p-3 rounded-xl border border-slate-100 shadow-sm transition-all hover:border-primary/20">
-                                <label className="block text-[9px] font-black text-slate-400 uppercase tracking-widest mb-0.5">Process</label>
-                                <p className="text-xs font-black text-indigo-600 uppercase italic truncate">{selectedIssue.processType?.name || 'N/A'}</p>
-                            </div>
-                            <div className="bg-white p-3 rounded-xl border border-slate-100 shadow-sm transition-all hover:border-primary/20">
-                                <label className="block text-[9px] font-black text-slate-400 uppercase tracking-widest mb-0.5">Mode</label>
-                                <p className="text-xs font-black text-slate-600 uppercase truncate">{selectedIssue.transactionMode || 'N/A'}</p>
-                            </div>
-                            <div className="bg-white p-3 rounded-xl border border-slate-100 shadow-sm transition-all hover:border-primary/20">
-                                <label className="block text-[9px] font-black text-slate-400 uppercase tracking-widest mb-0.5">Delivery</label>
-                                <p className="text-xs font-black text-slate-600 uppercase truncate">{selectedIssue.deliveredBy || 'N/A'}</p>
-                            </div>
-                            <div className="bg-white p-3 rounded-xl border border-slate-100 shadow-sm transition-all hover:border-primary/20">
-                                <label className="block text-[9px] font-black text-slate-400 uppercase tracking-widest mb-0.5">Rate Fix</label>
-                                {selectedIssue.rateFixing ? (
-                                    <span className="inline-flex items-center px-2 py-0.5 rounded-lg text-[8px] font-black bg-emerald-100 text-emerald-800 uppercase ring-1 ring-emerald-200">Fixed</span>
-                                ) : (
-                                    <span className="inline-flex items-center px-2 py-0.5 rounded-lg text-[8px] font-black bg-slate-100 text-slate-800 uppercase ring-1 ring-slate-200">Pending</span>
-                                )}
+                    <div className="flex flex-col h-[75vh] -m-6">
+                        {/* Transaction Metadata Header Row */}
+                        <div className="px-8 py-5 border-b bg-slate-50/50 shrink-0">
+                            <div className="flex flex-wrap items-center gap-3">
+                                <div className="flex items-center gap-2 pr-4 border-r border-slate-200 mr-2">
+                                    <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center text-primary">
+                                        <FiList size={20} />
+                                    </div>
+                                    <div>
+                                        <h4 className="text-[10px] font-black text-slate-400 uppercase tracking-widest leading-none mb-1">Worker / Supplier</h4>
+                                        <p className="text-sm font-black text-slate-800 uppercase leading-none truncate max-w-[250px]">{selectedIssue.supplier?.name}</p>
+                                    </div>
+                                </div>
+                                
+                                <div className="flex flex-wrap gap-2">
+                                    <span className="px-3 py-1.5 bg-white border border-slate-200 rounded-lg text-[10px] font-black text-slate-600 uppercase tracking-wider flex items-center gap-2 shadow-sm">
+                                        <FiCalendar className="text-slate-400" /> {new Date(selectedIssue.issueDate).toLocaleDateString('en-GB')}
+                                    </span>
+                                    <span className="px-3 py-1.5 bg-primary text-white rounded-lg text-[10px] font-black uppercase tracking-wider flex items-center gap-2 shadow-md shadow-primary/10">
+                                        Voucher: {selectedIssue.issueNumber}
+                                    </span>
+                                    <span className="px-3 py-1.5 bg-indigo-50 border border-indigo-100 rounded-lg text-[10px] font-black text-indigo-600 uppercase tracking-wider flex items-center gap-2">
+                                        Process: {selectedIssue.processType?.name || 'N/A'}
+                                    </span>
+                                    <span className="px-3 py-1.5 bg-slate-800 text-white rounded-lg text-[10px] font-black uppercase tracking-wider flex items-center gap-2">
+                                        Mode: {selectedIssue.transactionMode || 'N/A'}
+                                    </span>
+                                    {selectedIssue.deliveredBy && (
+                                        <span className="px-3 py-1.5 bg-white border border-slate-200 rounded-lg text-[10px] font-black text-slate-500 uppercase tracking-wider flex items-center gap-2 shadow-sm">
+                                            Delivered By: {selectedIssue.deliveredBy}
+                                        </span>
+                                    )}
+                                    <div className={`px-3 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-wider flex items-center gap-2 ring-1 ${selectedIssue.rateFixing ? 'bg-emerald-50 text-emerald-700 ring-emerald-100' : 'bg-slate-50 text-slate-500 ring-slate-100'}`}>
+                                        Rate Status: {selectedIssue.rateFixing ? 'FIXED' : 'PENDING'}
+                                    </div>
+                                </div>
                             </div>
                         </div>
 
-                        {/* Items Table Container */}
-                        <div className="rounded-2xl border border-slate-200 overflow-hidden shadow-sm max-h-[55vh] overflow-y-auto overflow-x-auto ring-1 ring-slate-100">
-                            <table className="w-full text-xs min-w-[1400px]">
-                                <thead className="bg-slate-900 text-white font-black uppercase tracking-widest sticky top-0 z-10 border-b border-slate-800">
+                        {/* Main Content Area - Scrollable Table */}
+                        <div className="flex-1 overflow-auto bg-white thin-scrollbar">
+                            <table className="w-full text-sm border-collapse min-w-[1400px]">
+                                <thead className="bg-slate-50 text-slate-500 font-black uppercase tracking-widest sticky top-0 z-10 border-b border-slate-200 shadow-sm">
                                     <tr>
-                                        <th className="px-6 py-4 text-left w-[12%]">Product Name</th>
-                                        <th className="px-6 py-4 text-left w-[10%]">Barcode</th>
-                                        <th className="px-6 py-4 text-right w-[8%]">Gross (g)</th>
-                                        <th className="px-6 py-4 text-right w-[8%]">Stone (g)</th>
-                                        <th className="px-6 py-4 text-right w-[8%] font-black shadow-inner">Net (g)</th>
-                                        <th className="px-6 py-4 text-right w-[6%]">Tch (%)</th>
-                                        <th className="px-6 py-4 text-right w-[8%] font-black text-amber-400">Pure (g)</th>
-                                        <th className="px-6 py-4 text-right w-[10%]">Fix Rate</th>
-                                        <th className="px-6 py-4 text-right w-[6%]">GST %</th>
-                                        <th className="px-6 py-4 text-right w-[10%]">GST Amt</th>
-                                        <th className="px-6 py-4 text-right w-[12%] bg-slate-800 font-black">Total Amount</th>
+                                        <th className="px-6 py-4 text-left font-bold text-[10px] border-r border-slate-100">#</th>
+                                        <th className="px-6 py-4 text-left font-bold text-[10px] border-r border-slate-100">Product Particulars</th>
+                                        <th className="px-6 py-4 text-left font-bold text-[10px] border-r border-slate-100">Barcode</th>
+                                        <th className="px-6 py-4 text-right font-bold text-[10px] border-r border-slate-100">Gross Wt</th>
+                                        <th className="px-6 py-4 text-right font-bold text-[10px] border-r border-slate-100">Stone Wt</th>
+                                        <th className="px-6 py-4 text-right font-bold text-[10px] border-r border-slate-100 bg-slate-100/50">Net Weight</th>
+                                        <th className="px-6 py-4 text-right font-bold text-[10px] border-r border-slate-100">Touch (%)</th>
+                                        <th className="px-6 py-4 text-right font-bold text-[10px] border-r border-slate-100 font-black text-primary">Pure Weight</th>
+                                        <th className="px-6 py-4 text-right font-bold text-[10px] border-r border-slate-100">Fix Rate</th>
+                                        <th className="px-6 py-4 text-right font-bold text-[10px] border-r border-slate-100">GST %</th>
+                                        <th className="px-6 py-4 text-right font-bold text-[10px] border-r border-slate-100">GST Amt</th>
+                                        <th className="px-6 py-4 text-right font-bold text-[11px] bg-primary/5 text-primary">Grand Total</th>
                                     </tr>
                                 </thead>
                                 <tbody className="divide-y divide-slate-100 italic font-medium">
                                     {selectedIssue.items?.map((item, idx) => (
-                                        <tr key={idx} className="hover:bg-blue-50/30 transition-all group border-b border-slate-50">
-                                            <td className="px-6 py-4 font-black text-slate-800 text-sm group-hover:text-primary transition-colors">
+                                        <tr key={idx} className="hover:bg-slate-50/50 transition-all group border-b border-slate-100">
+                                            <td className="px-6 py-4 text-slate-400 font-bold border-r border-slate-50/50 text-[11px]">
+                                                {idx + 1}
+                                            </td>
+                                            <td className="px-6 py-4 font-black text-slate-800 text-[12px] border-r border-slate-50/50 group-hover:text-primary transition-colors">
                                                 {item.product?.name}
                                             </td>
-                                            <td className="px-6 py-4 text-slate-400 font-bold uppercase truncate max-w-[120px]">
+                                            <td className="px-6 py-4 text-slate-400 font-bold uppercase truncate max-w-[120px] border-r border-slate-50/50">
                                                 {item.barcodeNo || '—'}
                                             </td>
-                                            <td className="px-6 py-4 text-right font-black text-slate-600 bg-slate-50/10">
-                                                {parseFloat(item.grossWeight).toFixed(3)}
+                                            <td className="px-6 py-4 text-right font-bold text-slate-600 border-r border-slate-50/50">
+                                                {parseFloat(item.grossWeight).toFixed(3)}g
                                             </td>
-                                            <td className="px-6 py-4 text-right text-slate-300">
-                                                {parseFloat(item.stoneWeight).toFixed(3)}
+                                            <td className="px-6 py-4 text-right text-slate-400 border-r border-slate-50/50">
+                                                {parseFloat(item.stoneWeight).toFixed(3)}g
                                             </td>
-                                            <td className="px-6 py-4 text-right font-black text-slate-900 bg-slate-100/30">
-                                                {parseFloat(item.netWeight).toFixed(3)}
+                                            <td className="px-6 py-4 text-right font-black text-slate-900 bg-slate-50/30 border-r border-slate-50/50">
+                                                {parseFloat(item.netWeight).toFixed(3)}g
                                             </td>
-                                            <td className="px-6 py-4 text-right font-black text-indigo-500 bg-blue-50/5 text-xs">
+                                            <td className="px-6 py-4 text-right font-bold text-indigo-500 border-r border-slate-50/50">
                                                 {parseFloat(item.touch)}%
                                             </td>
-                                            <td className="px-6 py-4 text-right font-black text-amber-700 text-sm bg-amber-50/10">
-                                                {parseFloat(item.pureWeight).toFixed(3)}
+                                            <td className="px-6 py-4 text-right font-black text-primary text-[12px] bg-primary/5 border-r border-slate-50/50">
+                                                {parseFloat(item.pureWeight).toFixed(3)}g
                                             </td>
-                                            <td className="px-6 py-4 text-right font-black text-slate-600 tracking-tight">
-                                                {parseFloat(item.metalRate).toLocaleString()}
+                                            <td className="px-6 py-4 text-right font-bold text-slate-600 tracking-tight border-r border-slate-50/50 font-mono">
+                                                ₹{parseFloat(item.metalRate).toLocaleString()}
                                             </td>
-                                            <td className="px-6 py-4 text-right font-black text-slate-400 text-xs">
+                                            <td className="px-6 py-4 text-right font-bold text-slate-400 text-[10px] border-r border-slate-50/50">
                                                 {parseFloat(item.gstPercent)}%
                                             </td>
-                                            <td className="px-6 py-4 text-right font-black text-slate-500">
-                                                {parseFloat(item.gstAmount || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+                                            <td className="px-6 py-4 text-right font-bold text-slate-500 border-r border-slate-50/50">
+                                                ₹{parseFloat(item.gstAmount || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
                                             </td>
-                                            <td className="px-6 py-4 text-right font-black text-slate-900 bg-slate-50/50 text-sm ring-1 ring-slate-100 group-hover:bg-white transition-all shadow-inner">
+                                            <td className="px-6 py-4 text-right font-black text-slate-900 bg-slate-100/30 text-[12px] font-mono group-hover:bg-primary group-hover:text-white transition-all">
                                                 ₹{parseFloat(item.totalAmount).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
                                             </td>
                                         </tr>
                                     ))}
                                 </tbody>
                             </table>
-                        </div>
 
-                        {/* Highlighted Totals Summary Card Group */}
-                        <div className="grid grid-cols-1 md:grid-cols-4 gap-4 pb-2">
-                            <div className="bg-slate-800 text-white rounded-2xl p-6 shadow-xl flex flex-col items-center justify-center border border-slate-700">
-                                <span className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 mb-1">Total Gross Weight</span>
-                                <span className="text-2xl font-black">{selectedIssue.items?.reduce((sum, i) => sum + parseFloat(i.grossWeight), 0).toFixed(3)}<span className="text-xs ml-1 text-slate-500">g</span></span>
-                            </div>
-                            <div className="bg-slate-100 text-slate-800 rounded-2xl p-6 shadow-sm flex flex-col items-center justify-center border border-slate-200">
-                                <span className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-500 mb-1">Total Net Weight</span>
-                                <span className="text-2xl font-black">{selectedIssue.items?.reduce((sum, i) => sum + parseFloat(i.netWeight), 0).toFixed(3)}<span className="text-xs ml-1 text-slate-400">g</span></span>
-                            </div>
-                            <div className="bg-amber-100 text-amber-900 rounded-2xl p-6 shadow-sm flex flex-col items-center justify-center border border-amber-200">
-                                <span className="text-[10px] font-black uppercase tracking-[0.2em] text-amber-600/60 mb-1">Total Pure Weight</span>
-                                <span className="text-2xl font-black">{selectedIssue.items?.reduce((sum, i) => sum + parseFloat(i.pureWeight), 0).toFixed(3)}<span className="text-xs ml-1 text-amber-400">g</span></span>
-                            </div>
-                            <div className="bg-primary text-white rounded-2xl p-6 shadow-xl flex flex-col items-center justify-center border border-primary-dark">
-                                <span className="text-[10px] font-black uppercase tracking-[0.2em] text-primary-light/50 mb-1">Grand Total Amount</span>
-                                <span className="text-2xl font-black truncate w-full text-center">₹{selectedIssue.totalAmount?.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</span>
-                            </div>
-                        </div>
-
-                        {/* Footer - Remarks & Audit Trail */}
-                        <div className="pt-4 border-t border-slate-100">
-                            <div className="flex flex-col gap-2">
-                                <label className="inline-flex items-center gap-2 text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">
-                                    <div className="w-1.5 h-1.5 rounded-full bg-slate-300"></div> Remarks & Internal Notes
-                                </label>
-                                <div className="p-5 bg-slate-50 rounded-2xl border border-slate-100 text-slate-700 text-xs italic font-semibold leading-relaxed shadow-inner">
-                                    {selectedIssue.remarks || 'No detailed remarks provided for this transaction.'}
+                            {/* Additional Comments / Remarks Section */}
+                            <div className="p-8 bg-slate-50/30 border-t border-slate-100">
+                                <div className="max-w-3xl">
+                                    <label className="flex items-center gap-2 text-[10px] font-black text-slate-400 uppercase tracking-widest mb-3">
+                                        <FiActivity size={14} className="text-slate-300" /> Internal Process Remarks
+                                    </label>
+                                    <div className="p-6 bg-white rounded-2xl border border-slate-100 text-slate-700 text-xs italic font-semibold leading-relaxed shadow-sm">
+                                        {selectedIssue.remarks || 'No detailed remarks or notes provided for this job work issue transaction.'}
+                                    </div>
+                                    <div className="mt-4 flex items-center gap-6 text-[9px] font-black text-slate-300 uppercase tracking-[2px]">
+                                        <span>Log ID: {selectedIssue.id}</span>
+                                        <span>System Timestamp: {new Date(selectedIssue.createdAt).toLocaleString()}</span>
+                                    </div>
                                 </div>
                             </div>
-                            <div className="mt-4 text-[9px] font-black text-slate-300 uppercase tracking-widest text-center">
-                                Processed at: {new Date(selectedIssue.createdAt).toLocaleString()} • ID: WRK-{selectedIssue.id}
+                        </div>
+
+                        {/* Bottom Highlighted Summary Bar (Standardized ERP Look) */}
+                        <div className="shrink-0 bg-slate-900 text-white px-8 py-4 shadow-[0_-10px_40px_rgba(0,0,0,0.1)] z-20 flex flex-col md:flex-row items-center justify-between gap-6" style={{ backgroundColor: theme.primaryColor }}>
+                            <div className="flex flex-wrap gap-3 items-center">
+                                {/* Total Item Count */}
+                                <div className="flex border border-white/20 rounded-lg overflow-hidden h-10 shadow-lg">
+                                    <div className="bg-white/10 px-3 flex items-center border-r border-white/10 text-[9px] font-black text-white/70 uppercase tracking-widest">Items</div>
+                                    <div className="bg-white/5 px-5 flex items-center text-[15px] font-black">{selectedIssue.items?.length || 0}</div>
+                                </div>
+
+                                {/* Weights Group */}
+                                <div className="flex border border-white/20 rounded-lg overflow-hidden h-10 shadow-lg">
+                                    <div className="bg-white/20 px-3 flex items-center border-r border-white/10 text-[9px] font-black text-white uppercase tracking-widest">Total Gross</div>
+                                    <div className="bg-white/5 px-5 flex items-center text-[14px] font-bold font-mono">{(selectedIssue.items?.reduce((sum, i) => sum + parseFloat(i.grossWeight), 0) || 0).toFixed(3)}g</div>
+                                </div>
+
+                                <div className="flex border border-white/20 rounded-lg overflow-hidden h-10 shadow-lg ring-1 ring-white/10 scale-105 mx-1">
+                                    <div className="bg-white/30 px-3 flex items-center border-r border-white/20 text-[9px] font-black text-white uppercase tracking-widest">Net Payable Wt</div>
+                                    <div className="bg-white text-primary px-5 flex items-center text-[16px] font-black font-mono shadow-inner" style={{ color: theme.primaryColor }}>
+                                        {(selectedIssue.items?.reduce((sum, i) => sum + parseFloat(i.netWeight), 0) || 0).toFixed(3)}g
+                                    </div>
+                                </div>
+
+                                <div className="flex border border-white/20 rounded-lg overflow-hidden h-10 shadow-lg">
+                                    <div className="bg-white/10 px-3 flex items-center border-r border-white/10 text-[9px] font-black text-white/70 uppercase tracking-widest">Pure Weight</div>
+                                    <div className="bg-white/5 px-5 flex items-center text-[14px] font-bold font-mono text-amber-300">{(selectedIssue.items?.reduce((sum, i) => sum + parseFloat(i.pureWeight), 0) || 0).toFixed(3)}g</div>
+                                </div>
+                            </div>
+
+                            <div className="flex flex-col items-end">
+                                <span className="text-[10px] font-black text-white/50 uppercase tracking-[3px] leading-none mb-1">Maturity Total [INR]</span>
+                                <div className="text-3xl font-black font-mono text-white tracking-tighter drop-shadow-lg">
+                                    ₹ {parseFloat(selectedIssue.totalAmount || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+                                </div>
                             </div>
                         </div>
                     </div>
