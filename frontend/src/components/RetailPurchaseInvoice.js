@@ -236,7 +236,8 @@ export default function RetailPurchaseInvoice({ purchase, onClose }) {
                             const purity = parseFloat(item.purity) || 0;
                             const pureWt = (netWt * purity) / 100;
                             const totalCost = parseFloat(item.totalCost) || 0;
-                            const finalRate = netWt > 0 ? (totalCost / netWt) : 0;
+                            const savedRate = parseFloat(item.unitCost) || 0;
+                            const displayRate = purchase.touchwise === false ? savedRate : (netWt > 0 ? (totalCost / netWt) : 0);
 
                             return (
                                 <tr key={idx} className="font-bold border-b border-slate-50 last:border-0 hover:bg-slate-50/50 transition-colors">
@@ -249,7 +250,7 @@ export default function RetailPurchaseInvoice({ purchase, onClose }) {
                                     <td className="py-1.5 px-1 text-right text-slate-900">{(parseFloat(item.netWeight) || 0).toFixed(3)}</td>
                                     <td className="py-1.5 px-1 text-right text-slate-600">{(parseFloat(item.purity) || 0).toFixed(2)}%</td>
                                     <td className="py-1.5 px-1 text-right text-slate-900 font-bold">{pureWt.toFixed(3)}</td>
-                                    <td className="py-1.5 px-1 text-right text-primary-dark font-bold">{finalRate.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
+                                    <td className="py-1.5 px-1 text-right text-primary-dark font-bold">{displayRate.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
                                     <td className="py-1.5 px-1 text-right text-slate-600">{(parseFloat(item.makingCharges) || 0).toLocaleString()}</td>
                                     <td className="py-1.5 px-1 text-right text-slate-600">{(parseFloat(item.stoneValue) || 0).toLocaleString()}</td>
                                     <td className="py-1.5 px-1 text-right text-slate-400">{(parseFloat(item.otherCharges) || 0).toLocaleString()}</td>

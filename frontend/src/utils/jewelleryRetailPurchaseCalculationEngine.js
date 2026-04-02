@@ -110,7 +110,7 @@ const JewelleryRetailPurchaseCalculationEngine = {
         }
 
         // 5. Metal Amount
-        const metalAmount = finalRate * nWt;
+        const metalAmount = touchwise ? (finalRate * nWt) : (scope.pureWeight * finalRate);
 
         // 6. Touch Difference
         const touchDifference = Math.max(0, t - bT);
@@ -191,7 +191,7 @@ const JewelleryRetailPurchaseCalculationEngine = {
         // New calculation fields
         const itemPureWeight = nWt * (bT / 100);
         const pureDifference = scope.pureWeight - itemPureWeight;
-        const metalValue = metalAmount; 
+        const metalValue = touchwise ? metalAmount : (scope.pureWeight * finalRate); 
 
         return {
             netWeight: this.round(nWt, 3),

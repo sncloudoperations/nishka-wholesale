@@ -109,52 +109,70 @@ export default function StoneAttributes() {
     const { isModuleFullscreen, toggleFullScreen } = useFullScreen();
 
     return (
-        <div ref={moduleRef} className={`flex flex-col bg-slate-50 overflow-hidden ${isModuleFullscreen ? 'h-screen p-6 overflow-auto' : 'h-[calc(100vh-245px)] p-4 sm:p-6 rounded-lg shadow-sm border border-gray-200'}`}>
+        <div ref={moduleRef} className={`flex flex-col bg-slate-50 transition-all duration-300 ${isModuleFullscreen ? 'h-screen' : 'h-[calc(100vh-245px)] rounded-xl shadow-md border border-slate-200 overflow-hidden'}`}>
             <Head>
                 <title>Stone Attributes | Jewellery ERP</title>
             </Head>
 
-            <main className="max-w-7xl mx-auto px-4 md:px-8 w-full">
-                <div className="flex justify-between items-center mb-8">
+            {/* Sticky Header Section */}
+            <div className="sticky top-0 z-20 bg-slate-50/90 backdrop-blur-md border-b border-slate-200/60 transition-all">
+                <div className="max-w-7xl mx-auto px-4 md:px-8 py-4 flex justify-between items-center">
                     <div>
-                        <h1 className="text-2xl font-bold text-slate-800 flex items-center gap-2">
-                            <FiLayers style={{ color: theme.primaryColor }} />
+                        <h1 className="text-2xl font-extrabold text-slate-800 flex items-center gap-3">
+                            <div className="p-2 rounded-lg bg-white shadow-sm ring-1 ring-slate-200">
+                                <FiLayers size={22} style={{ color: theme.primaryColor }} />
+                            </div>
                             Stone Attributes
                         </h1>
-                        <p className="text-slate-500 text-sm mt-1">Manage standard attributes for stones</p>
+                        <p className="text-slate-500 text-sm mt-1 ml-11">Manage standard attributes for stones</p>
                     </div>
                     <button
                         onClick={() => toggleFullScreen(moduleRef.current)}
-                        className="p-2.5 bg-white border border-slate-200 text-slate-500 hover:text-primary hover:border-primary/30 rounded-xl transition-all shadow-sm group h-[42px] flex items-center"
+                        className="p-2.5 bg-white border border-slate-200 text-slate-500 hover:text-primary hover:border-primary/30 rounded-xl transition-all shadow-sm group h-[42px] flex items-center gap-2 font-medium overflow-hidden"
                         title={isModuleFullscreen ? "Exit Module View" : "Module Focus View"}
                     >
-                        {isModuleFullscreen ? <FiMinimize2 size={20} /> : <FiMaximize2 size={20} />}
+                        {isModuleFullscreen ? (
+                            <>
+                                <FiMinimize2 size={20} />
+                                <span className="hidden sm:inline">Exit Focus</span>
+                            </>
+                        ) : (
+                            <>
+                                <FiMaximize2 size={20} />
+                                <span className="hidden sm:inline">Focus View</span>
+                            </>
+                        )}
                     </button>
                 </div>
+            </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pb-20">
-                    <AttributeManager
-                        title="Stone Types"
-                        endpoint="/stone-attributes/types"
-                        icon={FiHexagon}
-                    />
-                    <AttributeManager
-                        title="Stone Cuts"
-                        endpoint="/stone-attributes/cuts"
-                        icon={FiActivity}
-                    />
-                    <AttributeManager
-                        title="Stone Colors"
-                        endpoint="/stone-attributes/colors"
-                        icon={FiDisc}
-                    />
-                    <AttributeManager
-                        title="Stone Clarities"
-                        endpoint="/stone-attributes/clarities"
-                        icon={FiTrendingUp}
-                    />
-                </div>
-            </main>
+            {/* Scrollable Content Section */}
+            <div className="flex-1 overflow-y-auto custom-scrollbar p-4 md:p-8">
+                <main className="max-w-7xl mx-auto w-full">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-8 pb-10">
+                        <AttributeManager
+                            title="Stone Types"
+                            endpoint="/stone-attributes/types"
+                            icon={FiHexagon}
+                        />
+                        <AttributeManager
+                            title="Stone Cuts"
+                            endpoint="/stone-attributes/cuts"
+                            icon={FiActivity}
+                        />
+                        <AttributeManager
+                            title="Stone Colors"
+                            endpoint="/stone-attributes/colors"
+                            icon={FiDisc}
+                        />
+                        <AttributeManager
+                            title="Stone Clarities"
+                            endpoint="/stone-attributes/clarities"
+                            icon={FiTrendingUp}
+                        />
+                    </div>
+                </main>
+            </div>
         </div>
     );
 }
