@@ -179,6 +179,7 @@ export const MENU_STRUCTURE = [
           { name: 'Stock Verification', icon: FiCheckCircle, path: '/inventory/stock-verification' },
           { name: 'Old Gold Purchase', icon: FiArrowDownLeft, path: '/inventory/old-gold-purchase' },
           { name: 'Old Gold Sale', icon: FiArrowUpRight, path: '/inventory/old-gold-sale' },
+          { name: 'Job Work Issue', icon: TbHammer, path: '/inventory/job-work-issue' },
         ]
       },
       {

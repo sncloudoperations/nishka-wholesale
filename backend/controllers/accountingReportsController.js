@@ -1363,13 +1363,21 @@ exports.getLedgerStatement = async (req, res) => {
     }
 
     let calculatedOpeningBalance = staticOp;
+    let openingPureWeight = 0;
+    let openingGrossWeight = 0;
+    let openingNetWeight = 0;
 
     if (startDate) {
       const start = new Date(startDate);
 
       // aggregate all debits before start date
       const preDebit = await prisma.journalEntry.aggregate({
-        _sum: { amount: true },
+        _sum: { 
+          amount: true,
+          grossWeight: true,
+          netWeight: true,
+          pureWeight: true
+        },
         where: {
           debitLedgerId: parseInt(ledgerId),
           voucher: {
@@ -1382,7 +1390,12 @@ exports.getLedgerStatement = async (req, res) => {
 
       // aggregate all credits before start date
       const preCredit = await prisma.journalEntry.aggregate({
-        _sum: { amount: true },
+        _sum: { 
+          amount: true,
+          grossWeight: true,
+          netWeight: true,
+          pureWeight: true
+        },
         where: {
           creditLedgerId: parseInt(ledgerId),
           voucher: {
@@ -1396,10 +1409,23 @@ exports.getLedgerStatement = async (req, res) => {
       const totalPreDebit = preDebit._sum.amount || 0;
       const totalPreCredit = preCredit._sum.amount || 0;
 
+      const totalPreDebitPure = parseFloat(preDebit._sum.pureWeight || 0);
+      const totalPreCreditPure = parseFloat(preCredit._sum.pureWeight || 0);
+      const totalPreDebitGross = parseFloat(preDebit._sum.grossWeight || 0);
+      const totalPreCreditGross = parseFloat(preCredit._sum.grossWeight || 0);
+      const totalPreDebitNet = parseFloat(preDebit._sum.netWeight || 0);
+      const totalPreCreditNet = parseFloat(preCredit._sum.netWeight || 0);
+
       if (ledger.balanceType === 'DEBIT') {
         calculatedOpeningBalance = calculatedOpeningBalance + parseFloat(totalPreDebit) - parseFloat(totalPreCredit);
+        openingPureWeight = totalPreDebitPure - totalPreCreditPure;
+        openingGrossWeight = totalPreDebitGross - totalPreCreditGross;
+        openingNetWeight = totalPreDebitNet - totalPreCreditNet;
       } else {
         calculatedOpeningBalance = calculatedOpeningBalance + parseFloat(totalPreCredit) - parseFloat(totalPreDebit);
+        openingPureWeight = totalPreCreditPure - totalPreDebitPure;
+        openingGrossWeight = totalPreCreditGross - totalPreDebitGross;
+        openingNetWeight = totalPreCreditNet - totalPreDebitNet;
       }
     }
 
@@ -1453,6 +1479,12 @@ exports.getLedgerStatement = async (req, res) => {
         particulars: e.creditLedger?.name || 'Multiple Accounts',
         debit: parseFloat(e.amount),
         credit: 0,
+        grossWeight: parseFloat(e.grossWeight || 0),
+        stoneWeight: parseFloat(e.stoneWeight || 0),
+        netWeight: parseFloat(e.netWeight || 0),
+        pureWeight: parseFloat(e.pureWeight || 0),
+        touch: parseFloat(e.touch || 0),
+        weightSide: 'DEBIT',
         narration: e.voucher.narration
       })),
       ...creditEntries.map(e => ({
@@ -1463,22 +1495,41 @@ exports.getLedgerStatement = async (req, res) => {
         particulars: e.debitLedger?.name || 'Multiple Accounts',
         debit: 0,
         credit: parseFloat(e.amount),
+        grossWeight: parseFloat(e.grossWeight || 0),
+        stoneWeight: parseFloat(e.stoneWeight || 0),
+        netWeight: parseFloat(e.netWeight || 0),
+        pureWeight: parseFloat(e.pureWeight || 0),
+        touch: parseFloat(e.touch || 0),
+        weightSide: 'CREDIT',
         narration: e.voucher.narration
       }))
     ].sort((a, b) => new Date(a.date) - new Date(b.date));
 
     // 5. Calculate running balance
     let runningBalance = calculatedOpeningBalance;
+    let runningPureWeight = openingPureWeight;
+    let runningGrossWeight = openingGrossWeight;
+    let runningNetWeight = openingNetWeight;
+
     const statement = allEntries.map(entry => {
       if (ledger.balanceType === 'DEBIT') {
         runningBalance = runningBalance + entry.debit - entry.credit;
+        runningPureWeight = runningPureWeight + (entry.weightSide === 'DEBIT' ? entry.pureWeight : -entry.pureWeight);
+        runningGrossWeight = runningGrossWeight + (entry.weightSide === 'DEBIT' ? entry.grossWeight : -entry.grossWeight);
+        runningNetWeight = runningNetWeight + (entry.weightSide === 'DEBIT' ? entry.netWeight : -entry.netWeight);
       } else {
         runningBalance = runningBalance + entry.credit - entry.debit;
+        runningPureWeight = runningPureWeight + (entry.weightSide === 'CREDIT' ? entry.pureWeight : -entry.pureWeight);
+        runningGrossWeight = runningGrossWeight + (entry.weightSide === 'CREDIT' ? entry.grossWeight : -entry.grossWeight);
+        runningNetWeight = runningNetWeight + (entry.weightSide === 'CREDIT' ? entry.netWeight : -entry.netWeight);
       }
 
       return {
         ...entry,
-        balance: runningBalance
+        balance: runningBalance,
+        pureWeightBalance: runningPureWeight,
+        grossWeightBalance: runningGrossWeight,
+        netWeightBalance: runningNetWeight
       };
     });
 
@@ -1487,11 +1538,17 @@ exports.getLedgerStatement = async (req, res) => {
         id: ledger.id,
         name: ledger.name,
         groupName: ledger.group.name,
-        openingBalance: calculatedOpeningBalance, // This is the opening balance FOR THIS PERIOD
+        openingBalance: calculatedOpeningBalance, 
+        openingPureWeight,
+        openingGrossWeight,
+        openingNetWeight,
         balanceType: ledger.balanceType
       },
       statement,
-      closingBalance: runningBalance
+      closingBalance: runningBalance,
+      closingPureWeight: runningPureWeight,
+      closingGrossWeight: runningGrossWeight,
+      closingNetWeight: runningNetWeight
     });
   } catch (err) {
     res.status(500).json({ error: err.message });

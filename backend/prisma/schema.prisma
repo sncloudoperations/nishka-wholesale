@@ -139,6 +139,7 @@ model Branch {
   calculationProfile        CalculationProfile?   @relation(fields: [calculationProfileId], references: [id])
   advancePlans              AdvancePlanMaster[]
   barcodes                  BarcodeMaster[]
+  jobWorkIssues             JobWorkIssue[]
   barcodeReversals          BarcodeReversal[]
   barcodeSetting            BarcodeSetting?
   biometricMachines         BiometricMachine[]
@@ -335,6 +336,7 @@ model ProcessType {
   createdAt        DateTime          @default(now())
   updatedAt        DateTime          @updatedAt
   productionIssues ProductionIssue[]
+  jobWorkIssues    JobWorkIssue[]
 }
 
 model Customer {
@@ -442,6 +444,7 @@ model Supplier {
   HallmarkIssue   HallmarkIssue[]
   HallmarkReceipt HallmarkReceipt[]
   approvalVouchers ApprovalVoucher[]
+  jobWorkIssues    JobWorkIssue[]
   oldGoldSales     OldGoldSale[]
   kycStatus        String              @default("Pending") // Pending, Verified, Rejected
   gstCertificate   String?
@@ -553,6 +556,7 @@ model Product {
   onlineSaleItems        OnlineSaleItem[]
   onlineReceiptItems     OnlineSaleReceiveItem[]
   salesReturnItems       SalesReturnItem[]
+  jobWorkIssueItems      JobWorkIssueItem[]
 
   @@index([categoryId])
   @@index([brandId])
@@ -1508,6 +1512,7 @@ model Voucher {
   salaryAdvances  SalaryAdvance[]
   purchases       Purchase[]
   retailPurchases RetailPurchase[]
+  jobWorkIssues   JobWorkIssue[]
   branch          Branch?         @relation(fields: [branchId], references: [id])
   creator         User            @relation(fields: [createdBy], references: [id])
   tdsRule         TDS?            @relation(fields: [tdsId], references: [id])
@@ -1524,6 +1529,11 @@ model JournalEntry {
   creditLedgerId Int?
   amount         Decimal   @db.Decimal(15, 2)
   description    String?
+  grossWeight    Decimal?  @db.Decimal(15, 3)
+  stoneWeight    Decimal?  @db.Decimal(15, 3)
+  netWeight      Decimal?  @db.Decimal(15, 3)
+  pureWeight     Decimal?  @db.Decimal(15, 3)
+  touch          Decimal?  @db.Decimal(10, 2)
   isReconciled   Boolean   @default(false)
   bankDate       DateTime?
   reconRemarks   String?
@@ -1531,6 +1541,45 @@ model JournalEntry {
   creditLedger   Ledger?   @relation("CreditLedger", fields: [creditLedgerId], references: [id])
   debitLedger    Ledger?   @relation("DebitLedger", fields: [debitLedgerId], references: [id])
   voucher        Voucher   @relation(fields: [voucherId], references: [id], onDelete: Cascade)
+}
+
+model JobWorkIssue {
+  id             Int                @id @default(autoincrement())
+  issueNumber    String             @unique
+  issueDate      DateTime           @default(now())
+  supplierId     Int
+  processTypeId  Int?
+  totalAmount    Decimal            @db.Decimal(15, 2)
+  rateFixing     Boolean            @default(false)
+  status         String             @default("PENDING")
+  remarks        String?
+  voucherId      Int?
+  branchId       Int
+  createdAt      DateTime           @default(now())
+  updatedAt      DateTime           @updatedAt
+  branch         Branch             @relation(fields: [branchId], references: [id])
+  supplier       Supplier           @relation(fields: [supplierId], references: [id])
+  processType    ProcessType?       @relation(fields: [processTypeId], references: [id])
+  voucher        Voucher?           @relation(fields: [voucherId], references: [id])
+  items          JobWorkIssueItem[]
+}
+
+model JobWorkIssueItem {
+  id              Int          @id @default(autoincrement())
+  jobWorkIssueId  Int
+  productId       Int
+  stockId         Int?
+  barcodeNo       String?
+  grossWeight     Decimal      @db.Decimal(15, 3)
+  stoneWeight     Decimal      @default(0) @db.Decimal(15, 3)
+  netWeight       Decimal      @db.Decimal(15, 3)
+  pureWeight      Decimal      @db.Decimal(15, 3)
+  touch           Decimal      @db.Decimal(10, 2)
+  metalRate       Decimal      @db.Decimal(15, 2)
+  gstPercent      Decimal      @default(3) @db.Decimal(5, 2)
+  totalAmount     Decimal      @db.Decimal(15, 2)
+  jobWorkIssue    JobWorkIssue @relation(fields: [jobWorkIssueId], references: [id], onDelete: Cascade)
+  product         Product      @relation(fields: [productId], references: [id])
 }
 
 model FinancialYear {

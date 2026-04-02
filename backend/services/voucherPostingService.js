@@ -45,7 +45,12 @@ const VoucherPostingService = {
                         debitLedgerId: e.side === 'DEBIT' ? e.ledgerId : null,
                         creditLedgerId: e.side === 'CREDIT' ? e.ledgerId : null,
                         amount: parseFloat(e.amount.toFixed(2)),
-                        description: e.description || narration
+                        description: e.description || narration,
+                        grossWeight: e.grossWeight || null,
+                        stoneWeight: e.stoneWeight || null,
+                        netWeight: e.netWeight || null,
+                        pureWeight: e.pureWeight || null,
+                        touch: e.touch || null
                     }))
                 }
             }
