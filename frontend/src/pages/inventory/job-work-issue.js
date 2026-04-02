@@ -7,6 +7,7 @@ import { FiPlus, FiTrash2, FiSave, FiInfo, FiTag, FiList, FiClock, FiEye, FiPrin
 import SearchableSelect from '@/components/SearchableSelect';
 import Modal from '@/components/Modal';
 import { showConfirm } from '@/utils/sweetAlert';
+import JobWorkIssuePrint from '@/components/JobWorkIssuePrint';
 
 export default function JobWorkIssue() {
     const { theme } = useTheme();
@@ -21,6 +22,8 @@ export default function JobWorkIssue() {
     const [searchTerm, setSearchTerm] = useState('');
     const [selectedIssue, setSelectedIssue] = useState(null);
     const [showDetailModal, setShowDetailModal] = useState(false);
+    const [showPrint, setShowPrint] = useState(false);
+    const [printData, setPrintData] = useState(null);
 
     const [form, setForm] = useState({
         supplierId: '',
@@ -28,6 +31,9 @@ export default function JobWorkIssue() {
         issueDate: new Date().toISOString().split('T')[0],
         rateFixing: false,
         remarks: '',
+        transactionMode: '',
+        deliveredBy: '',
+        vehicleNumber: '',
         items: [
             { 
                 productId: '', 
@@ -38,6 +44,8 @@ export default function JobWorkIssue() {
                 touch: 100, 
                 pureWeight: 0, 
                 metalRate: 0, 
+                gstPercent: 3,
+                gstAmount: 0,
                 totalAmount: 0 
             }
         ]
@@ -106,6 +114,8 @@ export default function JobWorkIssue() {
                 touch: 100, 
                 pureWeight: 0, 
                 metalRate: 0, 
+                gstPercent: 3,
+                gstAmount: 0,
                 totalAmount: 0 
             }]
         });
@@ -121,16 +131,20 @@ export default function JobWorkIssue() {
         const stone = parseFloat(item.stoneWeight || 0);
         const touch = parseFloat(item.touch || 0);
         const rate = parseFloat(item.metalRate || 0);
+        const gstPct = parseFloat(item.gstPercent || 3);
 
         const net = Math.max(0, gross - stone);
         const pure = (net * touch) / 100;
-        const amount = pure * rate;
+        const taxable = pure * rate;
+        const gstAmt = (taxable * gstPct) / 100;
+        const total = taxable + gstAmt;
 
         return {
             ...item,
             netWeight: net.toFixed(3),
             pureWeight: pure.toFixed(3),
-            totalAmount: amount.toFixed(2)
+            gstAmount: gstAmt.toFixed(2),
+            totalAmount: total.toFixed(2)
         };
     };
 
@@ -138,12 +152,17 @@ export default function JobWorkIssue() {
         const newItems = [...form.items];
         newItems[index][field] = value;
         
-        // Recalculate if weight/touch/rate changes
-        if (['grossWeight', 'stoneWeight', 'touch', 'metalRate'].includes(field)) {
+        // Recalculate if weight/touch/rate/gst changes
+        if (['grossWeight', 'stoneWeight', 'touch', 'metalRate', 'gstPercent'].includes(field)) {
             newItems[index] = calculateItem(newItems[index]);
         }
 
         setForm({ ...form, items: newItems });
+    };
+
+    const handlePrint = (issue) => {
+        setPrintData(issue);
+        setShowPrint(true);
     };
 
     const handleSubmit = async (e) => {
@@ -164,7 +183,10 @@ export default function JobWorkIssue() {
                 issueDate: new Date().toISOString().split('T')[0],
                 rateFixing: false,
                 remarks: '',
-                items: [{ productId: '', barcodeNo: '', grossWeight: '', stoneWeight: 0, netWeight: 0, touch: 100, pureWeight: 0, metalRate: 0, totalAmount: 0 }]
+                transactionMode: '',
+                deliveredBy: '',
+                vehicleNumber: '',
+                items: [{ productId: '', barcodeNo: '', grossWeight: '', stoneWeight: 0, netWeight: 0, touch: 100, pureWeight: 0, metalRate: 0, gstPercent: 3, gstAmount: 0, totalAmount: 0 }]
             });
             if (activeTab === 'history') fetchHistory();
         } catch (err) {
@@ -190,7 +212,7 @@ export default function JobWorkIssue() {
                 <title>Job Work Issue | ERP</title>
             </Head>
 
-            <div className="max-w-7xl mx-auto">
+            <div className="w-full px-6 mx-auto">
                 <div className="flex justify-between items-center mb-6">
                     <div>
                         <h1 className="text-2xl font-black text-slate-800 uppercase tracking-tight">Job Work Issue</h1>
@@ -256,6 +278,36 @@ export default function JobWorkIssue() {
                                             onChange={(e) => setForm({ ...form, issueDate: e.target.value })}
                                         />
                                     </div>
+                                    <div>
+                                        <label className="block text-xs font-black text-slate-500 mb-2 uppercase tracking-widest">Transaction Mode</label>
+                                        <input 
+                                            type="text"
+                                            placeholder="Hand Delivery, Courier..."
+                                            className="w-full border border-slate-200 rounded-lg px-4 py-2 text-sm font-bold focus:ring-2 focus:ring-primary focus:outline-none"
+                                            value={form.transactionMode}
+                                            onChange={(e) => setForm({ ...form, transactionMode: e.target.value })}
+                                        />
+                                    </div>
+                                    <div>
+                                        <label className="block text-xs font-black text-slate-500 mb-2 uppercase tracking-widest">Delivered By</label>
+                                        <input 
+                                            type="text"
+                                            placeholder="Staff Name..."
+                                            className="w-full border border-slate-200 rounded-lg px-4 py-2 text-sm font-bold focus:ring-2 focus:ring-primary focus:outline-none"
+                                            value={form.deliveredBy}
+                                            onChange={(e) => setForm({ ...form, deliveredBy: e.target.value })}
+                                        />
+                                    </div>
+                                    <div>
+                                        <label className="block text-xs font-black text-slate-500 mb-2 uppercase tracking-widest">Vehicle Number</label>
+                                        <input 
+                                            type="text"
+                                            placeholder="KL-01-..."
+                                            className="w-full border border-slate-200 rounded-lg px-4 py-2 text-sm font-bold focus:ring-2 focus:ring-primary focus:outline-none focus:placeholder-slate-300"
+                                            value={form.vehicleNumber}
+                                            onChange={(e) => setForm({ ...form, vehicleNumber: e.target.value })}
+                                        />
+                                    </div>
                                 </div>
                             </div>
 
@@ -284,7 +336,9 @@ export default function JobWorkIssue() {
                                                 <th className="px-2 py-3 text-right">Touch</th>
                                                 <th className="px-2 py-3 text-right">Pure</th>
                                                 <th className="px-2 py-3 text-right">Rate</th>
-                                                <th className="px-2 py-3 text-right">Amount</th>
+                                                <th className="px-2 py-3 text-right">GST %</th>
+                                                <th className="px-2 py-3 text-right">GST Amt</th>
+                                                <th className="px-2 py-3 text-right">Total</th>
                                                 <th className="px-4 py-3"></th>
                                             </tr>
                                         </thead>
@@ -350,6 +404,19 @@ export default function JobWorkIssue() {
                                                             value={item.metalRate}
                                                             onChange={(e) => handleItemChange(idx, 'metalRate', e.target.value)}
                                                         />
+                                                    </td>
+                                                    <td className="px-2 py-3">
+                                                        <input 
+                                                            type="number"
+                                                            className="w-14 border-transparent bg-slate-100/50 rounded-md px-2 py-1.5 text-xs text-right font-bold focus:bg-white focus:border-slate-200 transition-all border"
+                                                            value={item.gstPercent}
+                                                            onChange={(e) => handleItemChange(idx, 'gstPercent', e.target.value)}
+                                                        />
+                                                    </td>
+                                                    <td className="px-2 py-3">
+                                                        <div className="w-16 text-right font-bold text-slate-500 text-[10px]">
+                                                            {item.gstAmount}
+                                                        </div>
                                                     </td>
                                                     <td className="px-2 py-3">
                                                         <div className="w-24 text-right font-black text-slate-900 text-xs">
@@ -524,6 +591,13 @@ export default function JobWorkIssue() {
                                                         >
                                                             <FiEye />
                                                         </button>
+                                                        <button 
+                                                            onClick={() => handlePrint(issue)}
+                                                            className="p-2 bg-white border border-slate-200 text-slate-400 hover:text-indigo-500 hover:border-indigo-500/30 rounded-lg shadow-sm transition-all"
+                                                            title="Print Voucher"
+                                                        >
+                                                            <FiPrinter />
+                                                        </button>
                                                     </td>
                                                 </tr>
                                             );
@@ -566,6 +640,22 @@ export default function JobWorkIssue() {
                                 <label className="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">Process Type</label>
                                 <p className="text-sm font-bold text-slate-600">{selectedIssue.processType?.name || 'N/A'}</p>
                             </div>
+                            <div>
+                                <label className="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">Transaction Mode</label>
+                                <p className="text-sm font-bold text-slate-600">{selectedIssue.transactionMode || 'N/A'}</p>
+                            </div>
+                            <div>
+                                <label className="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">Delivered By</label>
+                                <p className="text-sm font-bold text-slate-600">{selectedIssue.deliveredBy || 'N/A'}</p>
+                            </div>
+                            <div>
+                                <label className="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">Vehicle Number</label>
+                                <p className="text-sm font-bold text-slate-600">{selectedIssue.vehicleNumber || 'N/A'}</p>
+                            </div>
+                            <div>
+                                <label className="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">Rate Fixing</label>
+                                <p className="text-sm font-bold text-slate-600">{selectedIssue.rateFixing ? 'YES' : 'NO'}</p>
+                            </div>
                         </div>
 
                         {/* Items Table */}
@@ -580,8 +670,10 @@ export default function JobWorkIssue() {
                                         <th className="px-4 py-3 text-right">Net Wt</th>
                                         <th className="px-4 py-3 text-right">Touch</th>
                                         <th className="px-4 py-3 text-right">Pure Wt</th>
-                                        <th className="px-4 py-3 text-right">Metal Rate</th>
-                                        <th className="px-4 py-3 text-right">Line Total</th>
+                                        <th className="px-4 py-3 text-right">Rate</th>
+                                        <th className="px-4 py-3 text-right">GST %</th>
+                                        <th className="px-4 py-3 text-right">GST Amt</th>
+                                        <th className="px-4 py-3 text-right">Total</th>
                                     </tr>
                                 </thead>
                                 <tbody className="divide-y divide-slate-100 italic">
@@ -611,6 +703,12 @@ export default function JobWorkIssue() {
                                             <td className="px-4 py-3 text-right font-bold text-slate-600">
                                                 ₹{parseFloat(item.metalRate).toLocaleString()}
                                             </td>
+                                            <td className="px-4 py-3 text-right font-bold text-slate-500">
+                                                {parseFloat(item.gstPercent)}%
+                                            </td>
+                                            <td className="px-4 py-3 text-right font-bold text-slate-500">
+                                                ₹{parseFloat(item.gstAmount || 0).toFixed(2)}
+                                            </td>
                                             <td className="px-4 py-3 text-right font-black text-slate-900">
                                                 ₹{parseFloat(item.totalAmount).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
                                             </td>
@@ -634,6 +732,10 @@ export default function JobWorkIssue() {
                                             {selectedIssue.items?.reduce((sum, i) => sum + parseFloat(i.pureWeight), 0).toFixed(3)}g
                                         </td>
                                         <td className="px-4 py-4"></td>
+                                        <td className="px-4 py-4"></td>
+                                        <td className="px-4 py-4 text-right text-xs text-slate-400">
+                                            ₹{selectedIssue.items?.reduce((sum, i) => sum + parseFloat(i.gstAmount || 0), 0).toFixed(2)}
+                                        </td>
                                         <td className="px-4 py-4 text-right text-lg tracking-tighter">
                                             ₹{selectedIssue.totalAmount?.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
                                         </td>
@@ -651,7 +753,10 @@ export default function JobWorkIssue() {
                                 </div>
                             </div>
                             <div className="text-right">
-                                <button className="bg-slate-800 text-white px-6 py-2 rounded-lg font-black uppercase text-[10px] tracking-widest flex items-center gap-2 hover:bg-slate-900 transition-all">
+                                <button 
+                                    onClick={() => handlePrint(selectedIssue)}
+                                    className="bg-slate-800 text-white px-6 py-2 rounded-lg font-black uppercase text-[10px] tracking-widest flex items-center gap-2 hover:bg-slate-900 transition-all"
+                                >
                                     <FiPrinter /> Print Voucher
                                 </button>
                             </div>
@@ -659,6 +764,16 @@ export default function JobWorkIssue() {
                     </div>
                 )}
             </Modal>
+
+            {showPrint && printData && (
+                <JobWorkIssuePrint 
+                    issue={printData} 
+                    onClose={() => {
+                        setShowPrint(false);
+                        setPrintData(null);
+                    }} 
+                />
+            )}
         </div>
     );
 }

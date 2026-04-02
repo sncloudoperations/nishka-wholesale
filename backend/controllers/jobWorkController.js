@@ -18,6 +18,9 @@ exports.createJobWorkIssue = async (req, res) => {
         items, 
         rateFixing, 
         remarks, 
+        transactionMode,
+        deliveredBy,
+        vehicleNumber,
         branchId: bodyBranchId 
     } = req.body;
     
@@ -49,10 +52,13 @@ exports.createJobWorkIssue = async (req, res) => {
                 const touch = parseFloat(item.touch || 0);
                 const pureWeight = parseFloat(item.pureWeight || (netWeight * touch) / 100);
                 const metalRate = parseFloat(item.metalRate || 0);
+                const gstPercent = parseFloat(item.gstPercent || 3);
                 
-                // totalAmount += pureWeight * metalRate; // Requirement: "All calculations... must be persisted at save time"
-                const itemAmount = parseFloat((pureWeight * metalRate).toFixed(2));
-                totalAmount += itemAmount;
+                const taxableAmount = parseFloat((pureWeight * metalRate).toFixed(2));
+                const gstAmount = parseFloat((taxableAmount * gstPercent / 100).toFixed(2));
+                const itemTotalAmount = parseFloat((taxableAmount + gstAmount).toFixed(2));
+                
+                totalAmount += itemTotalAmount;
 
                 return {
                     productId: parseInt(item.productId),
@@ -64,8 +70,9 @@ exports.createJobWorkIssue = async (req, res) => {
                     pureWeight,
                     touch,
                     metalRate,
-                    totalAmount: itemAmount,
-                    gstPercent: parseFloat(item.gstPercent || 3)
+                    gstPercent,
+                    gstAmount,
+                    totalAmount: itemTotalAmount
                 };
             });
 
@@ -79,6 +86,9 @@ exports.createJobWorkIssue = async (req, res) => {
                     totalAmount: parseFloat(totalAmount.toFixed(2)),
                     rateFixing: !!rateFixing,
                     remarks,
+                    transactionMode,
+                    deliveredBy,
+                    vehicleNumber,
                     branchId,
                     status: 'PENDING',
                     items: {

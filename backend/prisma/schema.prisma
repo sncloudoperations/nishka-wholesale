@@ -1555,6 +1555,9 @@ model JobWorkIssue {
   remarks        String?
   voucherId      Int?
   branchId       Int
+  transactionMode String?
+  deliveredBy     String?
+  vehicleNumber   String?
   createdAt      DateTime           @default(now())
   updatedAt      DateTime           @updatedAt
   branch         Branch             @relation(fields: [branchId], references: [id])
@@ -1577,6 +1580,7 @@ model JobWorkIssueItem {
   touch           Decimal      @db.Decimal(10, 2)
   metalRate       Decimal      @db.Decimal(15, 2)
   gstPercent      Decimal      @default(3) @db.Decimal(5, 2)
+  gstAmount       Decimal      @default(0) @db.Decimal(15, 2)
   totalAmount     Decimal      @db.Decimal(15, 2)
   jobWorkIssue    JobWorkIssue @relation(fields: [jobWorkIssueId], references: [id], onDelete: Cascade)
   product         Product      @relation(fields: [productId], references: [id])
