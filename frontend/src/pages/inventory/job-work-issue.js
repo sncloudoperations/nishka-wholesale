@@ -628,10 +628,9 @@ export default function JobWorkIssue() {
                     </button>
                 )}
             >
-                {selectedIssue && (
+                {selectedIssue ? (
                     <div className="space-y-6">
-                        {/* Header Section */}
-                        {/* Header Section - High Density Horizontal Grid */}
+                        {/* Header Metrics Row */}
                         <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-8 gap-3 bg-slate-50 p-4 rounded-2xl border border-slate-200 shadow-sm">
                             <div className="bg-white p-3 rounded-xl border border-slate-100 shadow-sm transition-all hover:border-primary/20">
                                 <label className="block text-[9px] font-black text-slate-400 uppercase tracking-widest mb-0.5">Voucher</label>
@@ -667,7 +666,7 @@ export default function JobWorkIssue() {
                             </div>
                         </div>
 
-                        {/* Items Table */}
+                        {/* Items Table Container */}
                         <div className="rounded-2xl border border-slate-200 overflow-hidden shadow-sm max-h-[55vh] overflow-y-auto overflow-x-auto ring-1 ring-slate-100">
                             <table className="w-full text-xs min-w-[1400px]">
                                 <thead className="bg-slate-900 text-white font-black uppercase tracking-widest sticky top-0 z-10 border-b border-slate-800">
@@ -724,27 +723,30 @@ export default function JobWorkIssue() {
                                         </tr>
                                     ))}
                                 </tbody>
-                        {/* Highlighted Summary Section */}
+                            </table>
+                        </div>
+
+                        {/* Highlighted Totals Summary Card Group */}
                         <div className="grid grid-cols-1 md:grid-cols-4 gap-4 pb-2">
-                            <div className="bg-slate-800 text-white rounded-2xl p-6 shadow-xl flex flex-col items-center justify-center border border-slate-700 group hover:bg-slate-950 transition-all cursor-default">
+                            <div className="bg-slate-800 text-white rounded-2xl p-6 shadow-xl flex flex-col items-center justify-center border border-slate-700">
                                 <span className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 mb-1">Total Gross Weight</span>
-                                <span className="text-2xl font-black">{selectedIssue.items?.reduce((sum, i) => sum + parseFloat(i.grossWeight), 0).toFixed(3)}<span className="text-xs ml-1 text-slate-500 uppercase">g</span></span>
+                                <span className="text-2xl font-black">{selectedIssue.items?.reduce((sum, i) => sum + parseFloat(i.grossWeight), 0).toFixed(3)}<span className="text-xs ml-1 text-slate-500">g</span></span>
                             </div>
-                            <div className="bg-slate-100 text-slate-800 rounded-2xl p-6 shadow-sm flex flex-col items-center justify-center border border-slate-200 group hover:bg-white transition-all cursor-default">
+                            <div className="bg-slate-100 text-slate-800 rounded-2xl p-6 shadow-sm flex flex-col items-center justify-center border border-slate-200">
                                 <span className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-500 mb-1">Total Net Weight</span>
-                                <span className="text-2xl font-black">{selectedIssue.items?.reduce((sum, i) => sum + parseFloat(i.netWeight), 0).toFixed(3)}<span className="text-xs ml-1 text-slate-400 uppercase">g</span></span>
+                                <span className="text-2xl font-black">{selectedIssue.items?.reduce((sum, i) => sum + parseFloat(i.netWeight), 0).toFixed(3)}<span className="text-xs ml-1 text-slate-400">g</span></span>
                             </div>
-                            <div className="bg-amber-100 text-amber-900 rounded-2xl p-6 shadow-sm flex flex-col items-center justify-center border border-amber-200 group hover:bg-amber-50 transition-all cursor-default">
+                            <div className="bg-amber-100 text-amber-900 rounded-2xl p-6 shadow-sm flex flex-col items-center justify-center border border-amber-200">
                                 <span className="text-[10px] font-black uppercase tracking-[0.2em] text-amber-600/60 mb-1">Total Pure Weight</span>
-                                <span className="text-2xl font-black">{selectedIssue.items?.reduce((sum, i) => sum + parseFloat(i.pureWeight), 0).toFixed(3)}<span className="text-xs ml-1 text-amber-400 uppercase">g</span></span>
+                                <span className="text-2xl font-black">{selectedIssue.items?.reduce((sum, i) => sum + parseFloat(i.pureWeight), 0).toFixed(3)}<span className="text-xs ml-1 text-amber-400">g</span></span>
                             </div>
-                            <div className="bg-primary text-white rounded-2xl p-6 shadow-xl flex flex-col items-center justify-center border border-primary-dark group hover:ring-4 hover:ring-primary/20 transition-all cursor-default">
+                            <div className="bg-primary text-white rounded-2xl p-6 shadow-xl flex flex-col items-center justify-center border border-primary-dark">
                                 <span className="text-[10px] font-black uppercase tracking-[0.2em] text-primary-light/50 mb-1">Grand Total Amount</span>
                                 <span className="text-2xl font-black truncate w-full text-center">₹{selectedIssue.totalAmount?.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</span>
                             </div>
                         </div>
 
-                        {/* Footer - Remarks Section */}
+                        {/* Footer - Remarks & Audit Trail */}
                         <div className="pt-4 border-t border-slate-100">
                             <div className="flex flex-col gap-2">
                                 <label className="inline-flex items-center gap-2 text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">
@@ -759,7 +761,7 @@ export default function JobWorkIssue() {
                             </div>
                         </div>
                     </div>
-                )}
+                ) : null}
             </Modal>
 
             {showPrint && printData && (
