@@ -106,7 +106,8 @@ export default function JobWorkIssuePrint({ issue, onClose, autoPrint = true }) 
                         <div className="flex gap-4"><span className="w-32 font-bold text-slate-500 uppercase">Voucher Number</span><span className="font-black">{issue.issueNumber}</span></div>
                         <div className="flex gap-4"><span className="w-32 font-bold text-slate-500 uppercase">Issue Date</span><span className="font-bold">{new Date(issue.issueDate).toLocaleDateString('en-GB')}</span></div>
                         <div className="flex gap-4"><span className="w-32 font-bold text-slate-500 uppercase">Delivered By</span><span className="font-bold uppercase">{issue.deliveredBy || 'N/A'}</span></div>
-                        {issue.vehicleNumber && <div className="flex gap-4"><span className="w-32 font-bold text-slate-500 uppercase">Vehicle No</span><span className="font-black">{issue.vehicleNumber}</span></div>}
+                        <div className="flex gap-4"><span className="w-32 font-bold text-slate-500 uppercase">Rate Fixing</span><span className={`font-black uppercase ${issue.rateFixing ? 'text-emerald-600' : 'text-slate-400'}`}>{issue.rateFixing ? 'YES (FIXED)' : 'NO (NOT FIXED)'}</span></div>
+                        {issue.vehicleNumber && <div className="flex gap-4"><span className="w-32 font-bold text-slate-500 uppercase">Vehicle No</span><span className="font-black uppercase">{issue.vehicleNumber}</span></div>}
                     </div>
                 </div>
 
@@ -116,15 +117,16 @@ export default function JobWorkIssuePrint({ issue, onClose, autoPrint = true }) 
                         <thead className="bg-slate-100 border-y border-slate-300">
                             <tr>
                                 <th className="py-2 px-3 text-left font-black uppercase">Product</th>
-                                <th className="py-2 px-3 text-left font-black uppercase w-24">Barcode</th>
-                                <th className="py-2 px-3 text-right font-black uppercase w-20">Gross</th>
-                                <th className="py-2 px-3 text-right font-black uppercase w-20">Stone</th>
-                                <th className="py-2 px-3 text-right font-black uppercase w-20">Net</th>
-                                <th className="py-2 px-3 text-right font-black uppercase w-16">Touch</th>
-                                <th className="py-2 px-3 text-right font-black uppercase w-20">Pure</th>
-                                <th className="py-2 px-3 text-right font-black uppercase w-24">Rate</th>
-                                <th className="py-2 px-3 text-right font-black uppercase w-16">GST%</th>
-                                <th className="py-2 px-3 text-right font-black uppercase w-28">Total</th>
+                                <th className="py-2 px-3 text-left font-black uppercase w-20">Barcode</th>
+                                <th className="py-2 px-3 text-right font-black uppercase w-16">Gross</th>
+                                <th className="py-2 px-3 text-right font-black uppercase w-16">Stone</th>
+                                <th className="py-2 px-3 text-right font-black uppercase w-16">Net</th>
+                                <th className="py-2 px-3 text-right font-black uppercase w-12">Tch%</th>
+                                <th className="py-2 px-3 text-right font-black uppercase w-16">Pure</th>
+                                <th className="py-2 px-3 text-right font-black uppercase w-20">Rate</th>
+                                <th className="py-2 px-3 text-right font-black uppercase w-10">GST%</th>
+                                <th className="py-2 px-3 text-right font-black uppercase w-20">GST Amt</th>
+                                <th className="py-2 px-3 text-right font-black uppercase w-24">Total</th>
                             </tr>
                         </thead>
                         <tbody className="divide-y divide-slate-100">
@@ -137,22 +139,24 @@ export default function JobWorkIssuePrint({ issue, onClose, autoPrint = true }) 
                                     <td className="py-2.5 px-3 text-right font-bold">{parseFloat(item.netWeight).toFixed(3)}g</td>
                                     <td className="py-2.5 px-3 text-right">{parseFloat(item.touch)}%</td>
                                     <td className="py-2.5 px-3 text-right font-black text-slate-700">{parseFloat(item.pureWeight).toFixed(3)}g</td>
-                                    <td className="py-2.5 px-3 text-right">₹{parseFloat(item.metalRate).toLocaleString()}</td>
+                                    <td className="py-2.5 px-3 text-right">{parseFloat(item.metalRate).toLocaleString()}</td>
                                     <td className="py-2.5 px-3 text-right">{parseFloat(item.gstPercent)}%</td>
+                                    <td className="py-2.5 px-3 text-right font-bold">₹{parseFloat(item.gstAmount || 0).toFixed(2)}</td>
                                     <td className="py-2.5 px-3 text-right font-black">₹{parseFloat(item.totalAmount).toLocaleString('en-IN', { minimumFractionDigits: 2 })}</td>
                                 </tr>
                             ))}
                         </tbody>
-                        <tfoot className="border-t-2 border-slate-300 font-black bg-slate-50 uppercase text-[11px]">
+                        <tfoot className="border-t-2 border-slate-300 font-black bg-slate-50 uppercase text-[10px]">
                             <tr>
                                 <td colSpan="2" className="py-3 px-3">Grand Totals</td>
                                 <td className="py-3 px-3 text-right">{totalGross.toFixed(3)}g</td>
-                                <td className="py-3 px-3 text-right">-</td>
-                                <td className="py-3 px-3 text-right">{totalNet.toFixed(3)}g</td>
-                                <td className="py-3 px-3 text-right">-</td>
-                                <td className="py-3 px-3 text-right">{totalPure.toFixed(3)}g</td>
-                                <td colSpan="2" className="py-3 px-3 text-right text-[9px] font-bold text-slate-500">GST: ₹{totalGst.toFixed(2)}</td>
-                                <td className="py-3 px-3 text-right text-sm">₹{parseFloat(issue.totalAmount).toLocaleString('en-IN', { minimumFractionDigits: 2 })}</td>
+                                <td className="py-3 px-3 text-right border-x border-slate-200/50 opacity-30">-</td>
+                                <td className="py-3 px-3 text-right font-black">{totalNet.toFixed(3)}g</td>
+                                <td className="py-3 px-3 text-right border-x border-slate-200/50 opacity-30">-</td>
+                                <td className="py-3 px-3 text-right text-amber-700">{totalPure.toFixed(3)}g</td>
+                                <td colSpan="2" className="py-3 px-3 text-right border-x border-slate-200/50 opacity-30">-</td>
+                                <td className="py-3 px-3 text-right font-bold text-slate-500">₹{totalGst.toFixed(2)}</td>
+                                <td className="py-3 px-3 text-right text-xs">₹{parseFloat(issue.totalAmount).toLocaleString('en-IN', { minimumFractionDigits: 2 })}</td>
                             </tr>
                         </tfoot>
                     </table>

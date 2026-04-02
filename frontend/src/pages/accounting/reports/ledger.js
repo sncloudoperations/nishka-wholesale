@@ -21,7 +21,7 @@ export default function LedgerReport() {
     const [branches, setBranches] = useState([]);
     const [selectedBranch, setSelectedBranch] = useState('');
     const [user, setUser] = useState(null);
-    const [viewType, setViewType] = useState('FINANCIAL'); // 'FINANCIAL' or 'WEIGHT'
+    const [viewType, setViewType] = useState('FINANCIAL'); // 'FINANCIAL', 'WEIGHT' or 'CONSOLIDATED'
 
     // Date Filtering (Default to current month)
     const [startDate, setStartDate] = useState(new Date().toISOString().split('T')[0]);
@@ -143,7 +143,9 @@ export default function LedgerReport() {
 
         const headers = viewType === 'FINANCIAL' 
             ? ['Date', 'Voucher No', 'Particulars', 'Debit', 'Credit', 'Balance']
-            : ['Date', 'Voucher No', 'Particulars', 'Gross Weight', 'Stone Weight', 'Net Weight', 'Pure Weight', 'Balance Weight'];
+            : viewType === 'WEIGHT' 
+                ? ['Date', 'Voucher No', 'Particulars', 'Gross Weight', 'Stone Weight', 'Net Weight', 'Pure Weight', 'Balance Weight']
+                : ['Date', 'Voucher No', 'Particulars', 'Debit', 'Credit', 'Financial Balance', 'Gross', 'Net', 'Pure', 'Weight Balance'];
 
         const csvContent = [
             headers,
@@ -155,11 +157,22 @@ export default function LedgerReport() {
                 '-',
                 '-',
                 `${ledgerInfo?.openingBalance} ${ledgerInfo?.balanceType === 'DEBIT' ? 'Dr' : 'Cr'}`
-            ] : [
+            ] : viewType === 'WEIGHT' ? [
                 startDate,
                 '-',
                 'By Balance b/d (Opening Weights)',
                 '-',
+                '-',
+                '-',
+                ledgerInfo?.openingPureWeight || 0,
+                `${ledgerInfo?.openingPureWeight || 0} g`
+            ] : [
+                startDate,
+                '-',
+                'By Balance b/d (Opening)',
+                '-',
+                '-',
+                `${ledgerInfo?.openingBalance} ${ledgerInfo?.balanceType === 'DEBIT' ? 'Dr' : 'Cr'}`,
                 '-',
                 '-',
                 ledgerInfo?.openingPureWeight || 0,
@@ -173,12 +186,23 @@ export default function LedgerReport() {
                 tx.debit || 0,
                 tx.credit || 0,
                 `${Math.abs(tx.balance)} ${tx.balance >= 0 ? 'Dr' : 'Cr'}`
-            ] : [
+            ] : viewType === 'WEIGHT' ? [
                 new Date(tx.date).toLocaleDateString(),
                 tx.voucherNumber,
                 `"${tx.particulars} - ${tx.narration || ''}"`,
                 tx.grossWeight || 0,
                 tx.stoneWeight || 0,
+                tx.netWeight || 0,
+                tx.pureWeight || 0,
+                `${tx.pureWeightBalance || 0} g`
+            ] : [
+                new Date(tx.date).toLocaleDateString(),
+                tx.voucherNumber,
+                `"${tx.particulars} - ${tx.narration || ''}"`,
+                tx.debit || 0,
+                tx.credit || 0,
+                `${Math.abs(tx.balance)} ${tx.balance >= 0 ? 'Dr' : 'Cr'}`,
+                tx.grossWeight || 0,
                 tx.netWeight || 0,
                 tx.pureWeight || 0,
                 `${tx.pureWeightBalance || 0} g`
@@ -191,11 +215,22 @@ export default function LedgerReport() {
                 '-',
                 '-',
                 `${transactions.length > 0 ? Math.abs(transactions[transactions.length - 1].balance) : ledgerInfo?.openingBalance} ${transactions.length > 0 ? (transactions[transactions.length - 1].balance >= 0 ? 'Dr' : 'Cr') : (ledgerInfo?.balanceType === 'DEBIT' ? 'Dr' : 'Cr')}`
-            ] : [
+            ] : viewType === 'WEIGHT' ? [
                 endDate,
                 '-',
                 'Total Closing Weights',
                 '-',
+                '-',
+                '-',
+                '-',
+                `${transactions.length > 0 ? transactions[transactions.length - 1].pureWeightBalance : (ledgerInfo?.openingPureWeight || 0)} g`
+            ] : [
+                endDate,
+                '-',
+                'Total Closing Balance',
+                '-',
+                '-',
+                `${transactions.length > 0 ? Math.abs(transactions[transactions.length - 1].balance) : ledgerInfo?.openingBalance} ${transactions.length > 0 ? (transactions[transactions.length - 1].balance >= 0 ? 'Dr' : 'Cr') : (ledgerInfo?.balanceType === 'DEBIT' ? 'Dr' : 'Cr')}`,
                 '-',
                 '-',
                 '-',
@@ -285,18 +320,24 @@ export default function LedgerReport() {
                     </div>
                     <div>
                         <label className="block text-xs font-bold text-slate-500 mb-1">Report View</label>
-                        <div className="flex bg-slate-200 p-1 rounded">
+                        <div className="flex bg-slate-200 p-1 rounded-xl">
                             <button 
                                 onClick={() => setViewType('FINANCIAL')}
-                                className={`px-3 py-1 text-xs font-bold rounded transition-all ${viewType === 'FINANCIAL' ? 'bg-primary text-white shadow-sm' : 'text-slate-600 hover:text-slate-800'}`}
+                                className={`px-4 py-1.5 text-xs font-black uppercase rounded-lg transition-all ${viewType === 'FINANCIAL' ? 'bg-white text-primary shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}
                             >
                                 Financial
                             </button>
                             <button 
                                 onClick={() => setViewType('WEIGHT')}
-                                className={`px-3 py-1 text-xs font-bold rounded transition-all ${viewType === 'WEIGHT' ? 'bg-amber-600 text-white shadow-sm' : 'text-slate-600 hover:text-slate-800'}`}
+                                className={`px-4 py-1.5 text-xs font-black uppercase rounded-lg transition-all ${viewType === 'WEIGHT' ? 'bg-white text-amber-600 shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}
                             >
                                 Weight
+                            </button>
+                            <button 
+                                onClick={() => setViewType('CONSOLIDATED')}
+                                className={`px-4 py-1.5 text-xs font-black uppercase rounded-lg transition-all ${viewType === 'CONSOLIDATED' ? 'bg-white text-indigo-600 shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}
+                            >
+                                Consolidated
                             </button>
                         </div>
                     </div>
@@ -363,8 +404,8 @@ export default function LedgerReport() {
                         <h1 className="text-2xl font-bold text-slate-900 uppercase tracking-wide">{company?.companyName || 'Company Name'}</h1>
                         <p className="text-sm text-slate-600 mt-1">{company?.address}, {company?.city} - {company?.pincode}</p>
                         <div className="mt-4 border-t border-slate-300 pt-2 inline-block px-8">
-                            <h2 className="text-xl font-bold text-slate-800 underline decoration-2 underline-offset-4 decoration-slate-400">
-                                {ledgerInfo.name} {viewType === 'WEIGHT' ? 'Weight' : ''} Statement
+                            <h2 className="text-xl font-bold text-slate-800 underline decoration-2 underline-offset-4 decoration-slate-400 uppercase tracking-tighter">
+                                {ledgerInfo.name} {viewType === 'CONSOLIDATED' ? 'Consolidated' : viewType === 'WEIGHT' ? 'Weight' : ''} Statement
                             </h2>
                             <p className="text-xs text-slate-500 font-medium mt-1 uppercase">Period: {startDate} to {endDate}</p>
                         </div>
@@ -374,49 +415,64 @@ export default function LedgerReport() {
                     <div className="overflow-x-auto print:overflow-visible">
                         <table className="w-full border-collapse border border-slate-300 text-sm">
                             <thead>
-                                <tr className="bg-slate-100 text-slate-700">
-                                    <th className="border border-slate-300 px-3 py-2 text-left w-[12%]">Date</th>
-                                    <th className="border border-slate-300 px-3 py-2 text-left w-[15%]">Voucher No</th>
-                                    <th className="border border-slate-300 px-3 py-2 text-left w-[35%]">Particulars</th>
-                                    {viewType === 'FINANCIAL' ? (
+                                {viewType === 'CONSOLIDATED' && (
+                                    <tr className="bg-slate-200 text-slate-800 text-[10px] font-black uppercase tracking-widest border-b border-slate-300">
+                                        <th colSpan="3" className="border border-slate-300 px-3 py-1 text-center bg-slate-100">Transaction Details</th>
+                                        <th colSpan="3" className="border border-slate-300 px-3 py-1 text-center bg-blue-50/50">Financial Section (INR)</th>
+                                        <th colSpan="4" className="border border-slate-300 px-3 py-1 text-center bg-amber-50/50">Weight Section (Gold)</th>
+                                    </tr>
+                                )}
+                                <tr className="bg-slate-100 text-slate-700 text-[10px] font-black uppercase tracking-widest">
+                                    <th className="border border-slate-300 px-3 py-2 text-left w-[8%]">Date</th>
+                                    <th className="border border-slate-300 px-3 py-2 text-left w-[12%]">Voucher #</th>
+                                    <th className="border border-slate-300 px-3 py-2 text-left w-[25%]">Particulars</th>
+                                    
+                                    {/* Financial Columns */}
+                                    {(viewType === 'FINANCIAL' || viewType === 'CONSOLIDATED') && (
                                         <>
-                                            <th className="border border-slate-300 px-3 py-2 text-right w-[12%]">Debit (In)</th>
-                                            <th className="border border-slate-300 px-3 py-2 text-right w-[12%]">Credit (Out)</th>
-                                            <th className="border border-slate-300 px-3 py-2 text-right w-[14%] font-bold">Balance</th>
+                                            <th className="border border-slate-300 px-3 py-2 text-right">Debit</th>
+                                            <th className="border border-slate-300 px-3 py-2 text-right">Credit</th>
+                                            <th className="border border-slate-300 px-3 py-2 text-right font-black">Balance</th>
                                         </>
-                                    ) : (
+                                    )}
+
+                                    {/* Weight Columns */}
+                                    {(viewType === 'WEIGHT' || viewType === 'CONSOLIDATED') && (
                                         <>
                                             <th className="border border-slate-300 px-2 py-2 text-right">Gross</th>
-                                            <th className="border border-slate-300 px-2 py-2 text-right">Stone</th>
+                                            {viewType === 'WEIGHT' && <th className="border border-slate-300 px-2 py-2 text-right">Stone</th>}
                                             <th className="border border-slate-300 px-2 py-2 text-right">Net</th>
                                             <th className="border border-slate-300 px-2 py-2 text-right">Pure</th>
-                                            <th className="border border-slate-300 px-3 py-2 text-right font-bold w-[14%]">Pure Balance</th>
+                                            <th className="border border-slate-300 px-3 py-2 text-right font-black">Weight Bal</th>
                                         </>
                                     )}
                                 </tr>
                             </thead>
                             <tbody>
                                 {/* Opening Balance Row */}
-                                <tr className="bg-slate-50 font-medium text-slate-700">
+                                <tr className="bg-slate-50 font-bold text-slate-800 text-xs">
                                     <td className="border border-slate-300 px-3 py-2">{startDate}</td>
-                                    <td className="border border-slate-300 px-3 py-2">-</td>
-                                    <td className="border border-slate-300 px-3 py-2 italic">By Balance b/d (Opening)</td>
-                                    {viewType === 'FINANCIAL' ? (
+                                    <td className="border border-slate-300 px-3 py-2 text-center text-slate-300">-</td>
+                                    <td className="border border-slate-300 px-3 py-2 italic uppercase text-[10px] tracking-tight">By Balance b/d (Opening)</td>
+                                    
+                                    {(viewType === 'FINANCIAL' || viewType === 'CONSOLIDATED') && (
                                         <>
-                                            <td className="border border-slate-300 px-3 py-2 text-right">-</td>
-                                            <td className="border border-slate-300 px-3 py-2 text-right">-</td>
-                                            <td className="border border-slate-300 px-3 py-2 text-right font-bold text-slate-800">
+                                            <td className="border border-slate-300 px-3 py-2 text-right text-slate-300">-</td>
+                                            <td className="border border-slate-300 px-3 py-2 text-right text-slate-300">-</td>
+                                            <td className="border border-slate-300 px-3 py-2 text-right font-black text-slate-900">
                                                 ₹{ledgerInfo?.openingBalance?.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
-                                                <span className="text-[10px] ml-1 text-slate-500">{ledgerInfo?.balanceType === 'DEBIT' ? 'Dr' : 'Cr'}</span>
+                                                <span className="text-[10px] ml-1 text-slate-400 font-bold">{ledgerInfo?.balanceType === 'DEBIT' ? 'Dr' : 'Cr'}</span>
                                             </td>
                                         </>
-                                    ) : (
+                                    )}
+
+                                    {(viewType === 'WEIGHT' || viewType === 'CONSOLIDATED') && (
                                         <>
-                                            <td className="border border-slate-300 px-3 py-2 text-right">-</td>
-                                            <td className="border border-slate-300 px-3 py-2 text-right">-</td>
-                                            <td className="border border-slate-300 px-3 py-2 text-right">-</td>
-                                            <td className="border border-slate-300 px-3 py-2 text-right">-</td>
-                                            <td className="border border-slate-300 px-3 py-2 text-right font-bold text-slate-800">
+                                            <td className="border border-slate-300 px-3 py-2 text-right text-slate-300">-</td>
+                                            {viewType === 'WEIGHT' && <td className="border border-slate-300 px-3 py-2 text-right text-slate-300">-</td>}
+                                            <td className="border border-slate-300 px-3 py-2 text-right text-slate-300">-</td>
+                                            <td className="border border-slate-300 px-3 py-2 text-right text-slate-300">-</td>
+                                            <td className="border border-slate-300 px-3 py-2 text-right font-black text-amber-700 underline decoration-amber-200">
                                                 {ledgerInfo?.openingPureWeight?.toFixed(3)} g
                                             </td>
                                         </>
@@ -439,35 +495,39 @@ export default function LedgerReport() {
                                                 <div className="text-[11px] text-slate-500 font-normal italic mt-0.5">{tx.narration}</div>
                                             )}
                                         </td>
-                                        {viewType === 'FINANCIAL' ? (
+                                        {(viewType === 'FINANCIAL' || viewType === 'CONSOLIDATED') && (
                                             <>
-                                                <td className="border border-slate-300 px-3 py-2 text-right text-primary">
-                                                    {tx.debit > 0 ? `₹${tx.debit.toLocaleString('en-IN', { minimumFractionDigits: 2 })}` : '-'}
+                                                <td className="border border-slate-300 px-3 py-2 text-right text-primary font-bold">
+                                                    {tx.debit > 0 ? `${tx.debit.toLocaleString('en-IN', { minimumFractionDigits: 2 })}` : '-'}
                                                 </td>
-                                                <td className="border border-slate-300 px-3 py-2 text-right text-red-700">
-                                                    {tx.credit > 0 ? `₹${tx.credit.toLocaleString('en-IN', { minimumFractionDigits: 2 })}` : '-'}
+                                                <td className="border border-slate-300 px-3 py-2 text-right text-red-600 font-bold">
+                                                    {tx.credit > 0 ? `${tx.credit.toLocaleString('en-IN', { minimumFractionDigits: 2 })}` : '-'}
                                                 </td>
-                                                <td className="border border-slate-300 px-3 py-2 text-right font-mono text-slate-700 bg-slate-50/50">
-                                                    ₹{Math.abs(tx.balance).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
-                                                    <span className="text-[10px] ml-1 text-slate-400">{tx.balance >= 0 ? 'Dr' : 'Cr'}</span>
+                                                <td className="border border-slate-300 px-3 py-2 text-right font-mono text-slate-900 bg-slate-50/10 font-bold">
+                                                    {Math.abs(tx.balance).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+                                                    <span className="text-[10px] ml-1 text-slate-400 font-bold tracking-tighter">{tx.balance >= 0 ? 'Dr' : 'Cr'}</span>
                                                 </td>
                                             </>
-                                        ) : (
+                                        )}
+                                        
+                                        {(viewType === 'WEIGHT' || viewType === 'CONSOLIDATED') && (
                                             <>
                                                 <td className="border border-slate-300 px-2 py-2 text-right text-slate-600">
                                                     {tx.grossWeight > 0 ? tx.grossWeight.toFixed(3) : '-'}
                                                 </td>
-                                                <td className="border border-slate-300 px-2 py-2 text-right text-slate-400">
-                                                    {tx.stoneWeight > 0 ? tx.stoneWeight.toFixed(3) : '-'}
-                                                </td>
+                                                {viewType === 'WEIGHT' && (
+                                                    <td className="border border-slate-300 px-2 py-2 text-right text-slate-400">
+                                                        {tx.stoneWeight > 0 ? tx.stoneWeight.toFixed(3) : '-'}
+                                                    </td>
+                                                )}
                                                 <td className="border border-slate-300 px-2 py-2 text-right text-slate-600 font-medium">
                                                     {tx.netWeight > 0 ? tx.netWeight.toFixed(3) : '-'}
                                                 </td>
-                                                <td className="border border-slate-300 px-2 py-2 text-right text-amber-700 font-bold">
+                                                <td className="border border-slate-300 px-2 py-2 text-right text-amber-600 font-black">
                                                     {tx.pureWeight > 0 ? tx.pureWeight.toFixed(3) : '-'}
                                                 </td>
-                                                <td className="border border-slate-300 px-4 py-2 text-right font-mono text-slate-700 bg-amber-50/20">
-                                                    {tx.pureWeightBalance.toFixed(3)} g
+                                                <td className="border border-slate-300 px-4 py-2 text-right font-mono text-amber-900 bg-amber-50/10 font-black">
+                                                    {tx.pureWeightBalance.toFixed(3)}
                                                 </td>
                                             </>
                                         )}
@@ -477,7 +537,7 @@ export default function LedgerReport() {
                                 {/* Empty Row if no transactions */}
                                 {transactions.length === 0 && (
                                     <tr>
-                                        <td colSpan={viewType === 'FINANCIAL' ? 6 : 8} className="border border-slate-200 px-3 py-16 text-center text-slate-400 italic font-medium">
+                                        <td colSpan={viewType === 'CONSOLIDATED' ? 10 : viewType === 'FINANCIAL' ? 6 : 8} className="border border-slate-200 px-3 py-16 text-center text-slate-400 italic font-medium">
                                             No transactions found for the selected period.
                                         </td>
                                     </tr>
@@ -486,17 +546,18 @@ export default function LedgerReport() {
                             <tfoot>
                                 {/* Final Totals Row */}
                                 <tr className="bg-slate-100 font-bold border-t-2 border-slate-800 text-slate-900">
-                                    <td className="border border-slate-300 px-3 py-3" colSpan="3">Total Closing Statement</td>
-                                    {viewType === 'FINANCIAL' ? (
+                                    <td className="border border-slate-300 px-3 py-3" colSpan="3">Total Closing Balance Statement</td>
+                                    
+                                    {(viewType === 'FINANCIAL' || viewType === 'CONSOLIDATED') && (
                                         <>
-                                            <td className="border border-slate-300 px-3 py-3 text-right">-</td>
-                                            <td className="border border-slate-300 px-3 py-3 text-right">-</td>
-                                            <td className="border border-slate-300 px-3 py-3 text-right text-base">
+                                            <td className="border border-slate-300 px-3 py-3 text-right text-slate-300">-</td>
+                                            <td className="border border-slate-300 px-3 py-3 text-right text-slate-300">-</td>
+                                            <td className="border border-slate-300 px-3 py-3 text-right text-base font-black">
                                                 ₹{transactions.length > 0
                                                     ? Math.abs(transactions[transactions.length - 1].balance).toLocaleString('en-IN', { minimumFractionDigits: 2 })
                                                     : ledgerInfo?.openingBalance?.toLocaleString('en-IN', { minimumFractionDigits: 2 })
                                                 }
-                                                <span className="text-xs ml-1 text-slate-600">
+                                                <span className="text-xs ml-1 text-slate-500">
                                                     {transactions.length > 0
                                                         ? (transactions[transactions.length - 1].balance >= 0 ? 'Dr' : 'Cr')
                                                         : (ledgerInfo?.balanceType === 'DEBIT' ? 'Dr' : 'Cr')
@@ -504,13 +565,15 @@ export default function LedgerReport() {
                                                 </span>
                                             </td>
                                         </>
-                                    ) : (
+                                    )}
+
+                                    {(viewType === 'WEIGHT' || viewType === 'CONSOLIDATED') && (
                                         <>
-                                            <td className="border border-slate-300 px-2 py-3 text-right opacity-40 text-xs"></td>
-                                            <td className="border border-slate-300 px-2 py-3 text-right opacity-40">-</td>
-                                            <td className="border border-slate-300 px-2 py-3 text-right opacity-40 text-xs"></td>
-                                            <td className="border border-slate-300 px-2 py-3 text-right uppercase text-[9px] tracking-widest text-slate-500">Net Closing Weight</td>
-                                            <td className="border border-slate-300 px-4 py-3 text-right text-base">
+                                            <td className="border border-slate-300 px-2 py-3 text-right text-slate-300 opacity-40">-</td>
+                                            {viewType === 'WEIGHT' && <td className="border border-slate-300 px-2 py-3 text-right text-slate-300 opacity-40">-</td>}
+                                            <td className="border border-slate-300 px-2 py-3 text-right text-slate-300 opacity-40">-</td>
+                                            <td className="border border-slate-300 px-2 py-3 text-right text-slate-300 opacity-40">-</td>
+                                            <td className="border border-slate-300 px-4 py-3 text-right text-base font-black text-amber-700">
                                                 {transactions.length > 0
                                                     ? transactions[transactions.length - 1].pureWeightBalance.toFixed(3)
                                                     : (ledgerInfo?.openingPureWeight || 0).toFixed(3)
