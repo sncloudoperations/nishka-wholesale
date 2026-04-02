@@ -562,47 +562,157 @@ async function processPurchasePosting(tx, purchase, userId, cache = null) {
  * Centralized logic for Retail Purchase posting.
  */
 async function processRetailPurchasePosting(tx, purchase, userId, cache = null) {
-  const localCache = cache || {};
+  const FinancePostingEngine = require('./financePostingEngine');
+  const VoucherPostingService = require('../services/voucherPostingService');
+
   const reference = purchase.invoiceNumber || `RETP-${purchase.id}`;
-  
-  // 1. Dynamic Posting based on setup (Retail Purchase, Taxes, Round Off, Supplier)
-  const { postTransaction } = require('../services/dynamicPostingService');
-  const voucher = await postTransaction(tx, 'RETAIL_PURCHASE', purchase, userId, reference, `Retail Purchase Bill #${reference}`, localCache);
+  const effectiveDate = purchase.purchaseDate ? new Date(purchase.purchaseDate) : new Date();
+  const { branchId, supplier, items, totalAmount, roundOffAmount, paymentMethod, paidAmount } = purchase;
 
-  if (!voucher) {
-    throw new Error(`Accounting Posting failed for Retail Purchase #${reference}. Please verify Transaction Posting Rules for 'RETAIL_PURCHASE'.`);
-  }
+  console.log(`[Finance] Refining Posting for Retail Purchase: ${reference}`);
 
-  // 2. Handle Payment if paid
-  if (parseFloat(purchase.paidAmount) > 0) {
-    const payMethod = purchase.paymentMethod || 'Cash';
-    let role = 'CASH';
-    let defaultLedger = 'Cash';
-    let defaultGroup = 'Cash-in-Hand';
+  try {
+    const entries = [];
 
-    if (payMethod.toLowerCase().includes('online') || payMethod.toLowerCase().includes('bank') || payMethod.toLowerCase().includes('card')) {
-      role = 'BANK';
-      defaultLedger = 'Bank Account';
-      defaultGroup = 'Bank Accounts';
+    // 1. Group items by Category and Tax Percentage
+    const categoryGroups = {};
+    const gstGroups = {}; // { "3.00": { tax: 0 }, "18.00": { tax: 0 } }
+
+    for (const item of items) {
+      const catId = item.product?.categoryId || 1;
+      if (!categoryGroups[catId]) {
+        categoryGroups[catId] = { metal: 0, making: 0, stone: 0, taxable: 0, categoryId: catId };
+      }
+
+      const metal = parseFloat(item.metalValue || (parseFloat(item.unitCost) * parseFloat(item.netWeight)) || 0);
+      const making = parseFloat(item.makingCharges || 0);
+      const stone = parseFloat(item.stoneValue || 0);
+      const other = parseFloat(item.otherCharges || 0);
+      const tax = parseFloat(item.taxAmount || 0);
+      const rateStr = (parseFloat(item.taxPercent || 0) || 0).toFixed(2);
+
+      categoryGroups[catId].metal += metal;
+      categoryGroups[catId].making += making + other;
+      categoryGroups[catId].stone += stone;
+      categoryGroups[catId].taxable += (metal + making + other + stone);
+
+      if (!gstGroups[rateStr]) gstGroups[rateStr] = { tax: 0 };
+      gstGroups[rateStr].tax += tax;
     }
 
-    const assetLedger = await getLedgerByRole(tx, 'PAYMENT', role, defaultLedger, defaultGroup, localCache);
-    const supplierLedger = await ensureLedger(tx, purchase.supplier ? purchase.supplier.name : 'Unknown Supplier', 'Sundry Creditors', localCache);
+    // 2. Identify Interstate Logic
+    const company = await tx.companyProfile.findFirst();
+    const isInterState = await FinancePostingEngine.isInterState(tx, company?.state, supplier?.state);
 
-    await postVoucher(tx, {
-      type: 'PAYMENT',
-      date: purchase.purchaseDate ? new Date(purchase.purchaseDate) : new Date(),
-      amount: parseFloat(purchase.paidAmount),
-      narration: `Payment for Retail Purchase #${reference}`,
-      reference: reference,
-      createdBy: userId
-    }, [
-      { ledgerId: supplierLedger.id, type: 'DEBIT', amount: parseFloat(purchase.paidAmount) },
-      { ledgerId: assetLedger.id, type: 'CREDIT', amount: parseFloat(purchase.paidAmount) }
-    ]);
+    // 3. DEBITS (Purchase Expense/Asset split by roles and categories)
+    for (const catId in categoryGroups) {
+      const g = categoryGroups[catId];
+      const roles = [
+        { role: 'METAL_PURCHASE', amount: g.metal },
+        { role: 'MAKING_CHARGES_PURCHASE', amount: g.making },
+        { role: 'STONE_PURCHASE', amount: g.stone }
+      ];
+
+      for (const r of roles) {
+        if (parseFloat(r.amount.toFixed(2)) > 0) {
+          const l = await FinancePostingEngine.resolveLedger(tx, 'PURCHASE', r.role, parseInt(catId)).catch(() =>
+             FinancePostingEngine.resolveLedger(tx, 'PURCHASE', 'PURCHASE_ACCOUNT')
+          );
+          entries.push({ ledgerId: l.id, side: 'DEBIT', amount: parseFloat(r.amount.toFixed(2)), description: `${r.role} - Cat ${catId}` });
+        }
+      }
+    }
+
+    // 4. DEBITS (Input GST Split-up)
+    for (const rateStr in gstGroups) {
+      const g = gstGroups[rateStr];
+      const rate = parseFloat(rateStr);
+      if (parseFloat(g.tax.toFixed(2)) > 0) {
+        if (isInterState) {
+          const l = await FinancePostingEngine.resolveLedger(tx, 'PURCHASE', 'TAX_IGST_INPUT');
+          entries.push({ ledgerId: l.id, side: 'DEBIT', amount: parseFloat(g.tax.toFixed(2)), description: `Input IGST ${rate}%` });
+        } else {
+          const halfRate = (rate / 2).toFixed(2).replace(/\.00$/, '');
+          const halfTax = parseFloat((g.tax / 2).toFixed(2));
+          const otherHalfTax = parseFloat((g.tax - halfTax).toFixed(2));
+
+          const lC = await FinancePostingEngine.resolveLedger(tx, 'PURCHASE', 'TAX_CGST_INPUT');
+          const lS = await FinancePostingEngine.resolveLedger(tx, 'PURCHASE', 'TAX_SGST_INPUT');
+
+          entries.push({ ledgerId: lC.id, side: 'DEBIT', amount: halfTax, description: `Input CGST ${halfRate}%` });
+          entries.push({ ledgerId: lS.id, side: 'DEBIT', amount: otherHalfTax, description: `Input SGST ${halfRate}%` });
+        }
+      }
+    }
+
+    // 5. Round Off (Debit/Credit)
+    if (Math.abs(parseFloat(roundOffAmount)) > 0.001) {
+      const rl = await FinancePostingEngine.resolveLedger(tx, 'PURCHASE', 'ROUND_OFF');
+      entries.push({
+        ledgerId: rl.id,
+        side: roundOffAmount > 0 ? 'DEBIT' : 'CREDIT',
+        amount: Math.abs(parseFloat(roundOffAmount)),
+        description: 'Round Off'
+      });
+    }
+
+    // 6. CREDIT (Supplier Ledger)
+    const supplierLedger = await FinancePostingEngine.resolvePartyLedger(tx, supplier?.name || 'Unknown Supplier', 'Sundry Creditors');
+    entries.push({ 
+      ledgerId: supplierLedger.id, 
+      side: 'CREDIT', 
+      amount: parseFloat(parseFloat(totalAmount).toFixed(2)), 
+      description: `Purchase Invoice #${reference}` 
+    });
+
+    // 7. Post Main Purchase Voucher
+    const voucher = await VoucherPostingService.postVoucher(tx, {
+      type: 'PURCHASE', 
+      date: effectiveDate, 
+      reference: reference, 
+      branchId, 
+      userId,
+      narration: `Retail Purchase Bill #${reference} from ${supplier?.name || 'Unknown'}`
+    }, entries);
+
+    // 8. Handle Payment if immediate (Cash/Bank Purchase)
+    const payableAmount = parseFloat(purchase.payableAmount || purchase.totalAmount || 0); // Correct for TDS
+    if (parseFloat(purchase.paidAmount) > 0) {
+      const payMethod = purchase.paymentMethod || 'Cash';
+      let role = 'CASH';
+      let defaultLedger = 'Cash';
+      let defaultGroup = 'Cash-in-Hand';
+
+      if (payMethod.toLowerCase().includes('online') || payMethod.toLowerCase().includes('bank') || payMethod.toLowerCase().includes('card')) {
+        role = 'BANK';
+        defaultLedger = 'Bank Account';
+        defaultGroup = 'Bank Accounts';
+      }
+
+      const assetLedger = await FinancePostingEngine.resolveLedger(tx, 'PAYMENT', role).catch(() =>
+        FinancePostingEngine.resolvePartyLedger(tx, defaultLedger, defaultGroup)
+      );
+
+      await VoucherPostingService.postVoucher(tx, {
+        type: 'PAYMENT',
+        date: effectiveDate,
+        amount: parseFloat(purchase.paidAmount),
+        narration: `Payment for Retail Purchase #${reference}`,
+        reference: reference,
+        branchId,
+        userId
+      }, [
+        { ledgerId: supplierLedger.id, side: 'DEBIT', amount: parseFloat(purchase.paidAmount), description: `Payment settlement for #${reference}` },
+        { ledgerId: assetLedger.id, side: 'CREDIT', amount: parseFloat(purchase.paidAmount), description: `Payment via ${payMethod}` }
+      ]);
+    }
+
+    return voucher;
+
+  } catch (error) {
+    console.error(`[Finance Error] Retail Purchase Posting Failed for ${reference}:`, error.message);
+    throw error;
   }
-
-  return voucher;
 }
 
 module.exports = {
