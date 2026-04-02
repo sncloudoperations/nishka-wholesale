@@ -20,4 +20,7 @@ router.post('/report/goaml', controller.generateGoAMLReport);
 // Dashboard
 router.get('/dashboard', controller.getAMLDashboard);
 
+// Audit Logs
+router.get('/audit', controller.getAuditLogs);
+
 module.exports = router;

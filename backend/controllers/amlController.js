@@ -263,3 +263,54 @@ exports.approveFlaggedTransaction = async (req, res) => {
         res.status(500).json({ message: 'Failed to process decision' });
     }
 };
+
+// 7. Fetch Audit Logs
+exports.getAuditLogs = async (req, res) => {
+    try {
+        const { search, page = 1, limit = 50 } = req.query;
+        const skip = (parseInt(page) - 1) * parseInt(limit);
+
+        const where = search ? {
+            OR: [
+                { action: { contains: search, mode: 'insensitive' } },
+                { details: { contains: search, mode: 'insensitive' } }
+            ]
+        } : {};
+
+        const [logs, total] = await Promise.all([
+            prisma.aMLAuditLog.findMany({
+                where,
+                orderBy: { createdAt: 'desc' },
+                skip,
+                take: parseInt(limit)
+            }),
+            prisma.aMLAuditLog.count({ where })
+        ]);
+
+        // Enrich with user data (manual join since relation might be missing in some versions)
+        const userIds = [...new Set(logs.map(l => l.userId))];
+        const users = await prisma.user.findMany({
+            where: { id: { in: userIds } },
+            select: { id: true, username: true, name: true }
+        });
+
+        const userMap = users.reduce((acc, u) => ({ ...acc, [u.id]: u }), {});
+        const enrichedLogs = logs.map(log => ({
+            ...log,
+            user: userMap[log.userId] || { username: 'Unknown', name: 'System' }
+        }));
+
+        res.json({
+            logs: enrichedLogs,
+            pagination: {
+                total,
+                page: parseInt(page),
+                limit: parseInt(limit),
+                pages: Math.ceil(total / parseInt(limit))
+            }
+        });
+    } catch (error) {
+        console.error('Error fetching audit logs:', error);
+        res.status(500).json({ message: 'Failed to fetch audit logs' });
+    }
+};

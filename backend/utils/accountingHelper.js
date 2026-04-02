@@ -604,20 +604,46 @@ async function processRetailPurchasePosting(tx, purchase, userId, cache = null) 
     const company = await tx.companyProfile.findFirst();
     const isInterState = await FinancePostingEngine.isInterState(tx, company?.state, supplier?.state);
 
-    // 3. DEBITS (Purchase Expense/Asset split by roles and categories)
+    /**
+     * Helper to resolve ledger with multi-level fallback
+     */
+    const resolveSmart = async (role, catId = null) => {
+      // Try RETAIL_PURCHASE mapping first (most specific)
+      try {
+        return await FinancePostingEngine.resolveLedger(tx, 'RETAIL_PURCHASE', role, catId);
+      } catch (e) {
+        try {
+          // Try general PURCHASE mapping
+          return await FinancePostingEngine.resolveLedger(tx, 'PURCHASE', role, catId);
+        } catch (e2) {
+          // Try standard role names if custom ones fail
+          const fallbacks = {
+            'METAL_PURCHASE': 'Gold Purchase',
+            'MAKING_CHARGE': 'Making Charges Paid',
+            'STONE_PURCHASE': 'Stone Stock A/c',
+            'ROUND_OFF': 'Round Off Expense',
+            'TAX_CGST_INPUT': 'Input CGST',
+            'TAX_SGST_INPUT': 'Input SGST',
+            'TAX_IGST_INPUT': 'Input IGST'
+          };
+          
+          console.warn(`[Finance] No mapping found for ${role}. Using direct ledger lookup for: ${fallbacks[role] || role}`);
+          return await FinancePostingEngine.resolvePartyLedger(tx, fallbacks[role] || role, 'Purchase Accounts');
+        }
+      }
+    };
+
     for (const catId in categoryGroups) {
       const g = categoryGroups[catId];
       const roles = [
         { role: 'METAL_PURCHASE', amount: g.metal },
-        { role: 'MAKING_CHARGES_PURCHASE', amount: g.making },
+        { role: 'MAKING_CHARGE', amount: g.making },
         { role: 'STONE_PURCHASE', amount: g.stone }
       ];
 
       for (const r of roles) {
         if (parseFloat(r.amount.toFixed(2)) > 0) {
-          const l = await FinancePostingEngine.resolveLedger(tx, 'PURCHASE', r.role, parseInt(catId)).catch(() =>
-             FinancePostingEngine.resolveLedger(tx, 'PURCHASE', 'PURCHASE_ACCOUNT')
-          );
+          const l = await resolveSmart(r.role, parseInt(catId));
           entries.push({ ledgerId: l.id, side: 'DEBIT', amount: parseFloat(r.amount.toFixed(2)), description: `${r.role} - Cat ${catId}` });
         }
       }
@@ -629,15 +655,15 @@ async function processRetailPurchasePosting(tx, purchase, userId, cache = null) 
       const rate = parseFloat(rateStr);
       if (parseFloat(g.tax.toFixed(2)) > 0) {
         if (isInterState) {
-          const l = await FinancePostingEngine.resolveLedger(tx, 'PURCHASE', 'TAX_IGST_INPUT');
+          const l = await resolveSmart('TAX_IGST_INPUT');
           entries.push({ ledgerId: l.id, side: 'DEBIT', amount: parseFloat(g.tax.toFixed(2)), description: `Input IGST ${rate}%` });
         } else {
           const halfRate = (rate / 2).toFixed(2).replace(/\.00$/, '');
           const halfTax = parseFloat((g.tax / 2).toFixed(2));
           const otherHalfTax = parseFloat((g.tax - halfTax).toFixed(2));
 
-          const lC = await FinancePostingEngine.resolveLedger(tx, 'PURCHASE', 'TAX_CGST_INPUT');
-          const lS = await FinancePostingEngine.resolveLedger(tx, 'PURCHASE', 'TAX_SGST_INPUT');
+          const lC = await resolveSmart('TAX_CGST_INPUT');
+          const lS = await resolveSmart('TAX_SGST_INPUT');
 
           entries.push({ ledgerId: lC.id, side: 'DEBIT', amount: halfTax, description: `Input CGST ${halfRate}%` });
           entries.push({ ledgerId: lS.id, side: 'DEBIT', amount: otherHalfTax, description: `Input SGST ${halfRate}%` });
@@ -647,7 +673,7 @@ async function processRetailPurchasePosting(tx, purchase, userId, cache = null) 
 
     // 5. Round Off (Debit/Credit)
     if (Math.abs(parseFloat(roundOffAmount)) > 0.001) {
-      const rl = await FinancePostingEngine.resolveLedger(tx, 'PURCHASE', 'ROUND_OFF');
+      const rl = await resolveSmart('ROUND_OFF');
       entries.push({
         ledgerId: rl.id,
         side: roundOffAmount > 0 ? 'DEBIT' : 'CREDIT',
