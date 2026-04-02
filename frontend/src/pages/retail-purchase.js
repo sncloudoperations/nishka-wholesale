@@ -1789,20 +1789,39 @@ export default function RetailPurchase() {
                                 <h4 className="text-[11px] font-black text-slate-700 uppercase tracking-[2px]">Detailed Item Breakdown</h4>
                                 <span className="ml-auto text-[10px] font-bold text-slate-300 uppercase tracking-widest bg-slate-50 px-2 py-1 rounded-lg">INV: {p.invoiceNumber}</span>
                               </div>
-                              <table className="w-full text-left border-collapse">
+                              <div className="overflow-x-auto thin-scrollbar">
+                                <table className="w-full text-left border-collapse min-w-[1800px]">
                                 <thead>
                                   <tr className="bg-slate-50 border-y border-slate-200">
-                                    <th className="p-3 text-[9px] font-black text-slate-400 tracking-widest uppercase">Product</th>
-                                    <th className="p-3 text-center text-[9px] font-black text-slate-400 tracking-widest uppercase">Qty</th>
-                                    <th className="p-3 text-right text-[9px] font-black text-slate-400 tracking-widest uppercase">Net Wt</th>
-                                    <th className="p-3 text-right text-[9px] font-black text-slate-400 tracking-widest uppercase">Purity</th>
-                                    <th className="p-3 text-right text-[9px] font-black text-slate-400 tracking-widest uppercase">Metal Val</th>
-                                    <th className="p-3 text-right text-[9px] font-black text-slate-400 tracking-widest uppercase">Making</th>
-                                    <th className="p-3 text-right text-[9px] font-black text-slate-400 tracking-widest uppercase">Stone Val</th>
-                                    <th className="p-3 text-right text-[9px] font-black text-slate-400 tracking-widest uppercase">Other</th>
-                                    <th className="p-3 text-right text-[9px] font-black text-slate-400 tracking-widest uppercase text-primary">Taxable</th>
-                                    <th className="p-3 text-right text-[9px] font-black text-slate-400 tracking-widest uppercase">Tax</th>
-                                    <th className="p-3 text-right text-[9px] font-black text-slate-400 tracking-widest uppercase bg-primary/5 text-primary">Grand Total</th>
+                                    <th className="p-2 text-center text-[9px] font-black text-slate-400 tracking-widest uppercase border-r border-slate-100">#</th>
+                                    <th className="p-2 text-[9px] font-black text-slate-400 tracking-widest uppercase border-r border-slate-100">Category</th>
+                                    <th className="p-2 text-[9px] font-black text-slate-400 tracking-widest uppercase border-r border-slate-100">Product</th>
+                                    <th className="p-2 text-center text-[9px] font-black text-slate-400 tracking-widest uppercase border-r border-slate-100">HSN</th>
+                                    <th className="p-2 text-center text-[9px] font-black text-slate-400 tracking-widest uppercase border-r border-slate-100">Qty</th>
+                                    <th className="p-2 text-right text-[9px] font-black text-slate-400 tracking-widest uppercase border-r border-slate-100">Gross</th>
+                                    <th className="p-2 text-right text-[9px] font-black text-slate-400 tracking-widest uppercase border-r border-slate-100">Stone Wt</th>
+                                    <th className="p-2 text-right text-[9px] font-black text-slate-400 tracking-widest uppercase border-r border-slate-100">Plt Wt</th>
+                                    <th className="p-2 text-right text-[9px] font-black text-slate-400 tracking-widest uppercase border-r border-slate-100 bg-slate-100/30">Net Wt</th>
+                                    <th className="p-2 text-right text-[9px] font-black text-slate-400 tracking-widest uppercase border-r border-slate-100">B.Touch</th>
+                                    <th className="p-2 text-right text-[9px] font-black text-slate-400 tracking-widest uppercase border-r border-slate-100">Purity</th>
+                                    <th className="p-2 text-right text-[9px] font-black text-slate-400 tracking-widest uppercase border-r border-slate-100 bg-slate-100/30">Pure Wt</th>
+                                    <th className="p-2 text-right text-[9px] font-black text-slate-400 tracking-widest uppercase border-r border-slate-100">Itm Pure</th>
+                                    <th className="p-2 text-right text-[9px] font-black text-slate-400 tracking-widest uppercase border-r border-slate-100">P.Diff</th>
+                                    <th className="p-2 text-right text-[9px] font-black text-slate-400 tracking-widest uppercase border-r border-slate-100">Board</th>
+                                    <th className="p-2 text-right text-[9px] font-black text-slate-400 tracking-widest uppercase border-r border-slate-100">995 Rate</th>
+                                    <th className="p-2 text-right text-[9px] font-black text-slate-400 tracking-widest uppercase border-r border-slate-100 bg-primary/5 text-primary">Metal Val</th>
+                                    <th className="p-2 text-right text-[9px] font-black text-slate-400 tracking-widest uppercase border-r border-slate-100">MKG %</th>
+                                    <th className="p-2 text-right text-[9px] font-black text-slate-400 tracking-widest uppercase border-r border-slate-100">MKG/G</th>
+                                    <th className="p-2 text-right text-[9px] font-black text-slate-400 tracking-widest uppercase border-r border-slate-100">Pc Rate</th>
+                                    <th className="p-2 text-right text-[9px] font-black text-slate-400 tracking-widest uppercase border-r border-slate-100 italic">Conv %</th>
+                                    <th className="p-2 text-right text-[9px] font-black text-slate-400 tracking-widest uppercase border-r border-slate-100">Rate</th>
+                                    <th className="p-2 text-right text-[9px] font-black text-slate-400 tracking-widest uppercase border-r border-slate-100">MK/G</th>
+                                    <th className="p-2 text-right text-[9px] font-black text-slate-400 tracking-widest uppercase border-r border-slate-100">MK Amt</th>
+                                    <th className="p-2 text-right text-[9px] font-black text-slate-400 tracking-widest uppercase border-r border-slate-100">ST Val</th>
+                                    <th className="p-2 text-right text-[9px] font-black text-slate-400 tracking-widest uppercase border-r border-slate-100">Tax %</th>
+                                    <th className="p-2 text-right text-[9px] font-black text-slate-400 tracking-widest uppercase border-r border-slate-100">TDS %</th>
+                                    <th className="p-2 text-right text-[9px] font-black text-slate-400 tracking-widest uppercase border-r border-slate-100">Tax Amt</th>
+                                    <th className="p-2 text-right text-[9px] font-black text-white tracking-widest uppercase bg-primary">Total</th>
                                   </tr>
                                 </thead>
                                 <tbody className="divide-y divide-slate-50">
@@ -1816,26 +1835,49 @@ export default function RetailPurchase() {
                                     const total = taxable + tax;
 
                                     return (
-                                      <tr key={idx} className="hover:bg-slate-50/50 transition-colors">
-                                        <td className="p-3">
-                                          <p className="text-[11px] font-black text-slate-800 leading-none mb-1">{item.product?.name || 'Deleted Product'}</p>
-                                          <p className="text-[9px] font-bold text-slate-400 uppercase tracking-tighter self-start">{item.product?.code}</p>
+                                      <tr key={idx} className="hover:bg-slate-50/50 transition-colors border-b border-slate-100">
+                                        <td className="p-2 border-r border-slate-100 text-center text-[10px] font-semibold text-slate-400">{idx + 1}</td>
+                                        <td className="p-2 border-r border-slate-100">
+                                          <span className="px-1.5 py-0.5 bg-slate-100 text-slate-600 rounded text-[10px] font-black uppercase tracking-tighter">
+                                            {categories.find(c => c.id === item.product?.categoryId)?.name?.substring(0, 8) || '-'}
+                                          </span>
                                         </td>
-                                        <td className="p-3 text-center text-[11px] font-black text-slate-600">{item.quantity}</td>
-                                        <td className="p-3 text-right text-[11px] font-black text-slate-700">{parseFloat(item.netWeight || 0).toFixed(3)}g</td>
-                                        <td className="p-3 text-right text-[11px] font-bold text-slate-500">{parseFloat(item.purity || 0).toFixed(3)}%</td>
-                                        <td className="p-3 text-right text-[11px] font-bold text-slate-700">₹{metaValue.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
-                                        <td className="p-3 text-right text-[11px] font-bold text-slate-700">₹{making.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
-                                        <td className="p-3 text-right text-[11px] font-bold text-slate-700">₹{stone.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
-                                        <td className="p-3 text-right text-[11px] font-bold text-slate-400">₹{other.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
-                                        <td className="p-3 text-right text-[11px] font-black text-primary bg-primary/5">₹{taxable.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
-                                        <td className="p-3 text-right text-[11px] font-bold text-slate-500">₹{tax.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
-                                        <td className="p-3 text-right text-[12px] font-black text-primary-dark pr-6">₹{total.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
+                                        <td className="p-2 border-r border-slate-100">
+                                          <p className="text-[11px] font-black text-slate-800 leading-none mb-0.5 truncate max-w-[120px]" title={item.product?.name}>{item.product?.name || 'Deleted'}</p>
+                                          <p className="text-[9px] font-bold text-slate-400 uppercase tracking-tighter">{item.product?.code}</p>
+                                        </td>
+                                        <td className="p-2 border-r border-slate-100 text-center text-[10px] text-slate-500 italic">{item.hsn || '-'}</td>
+                                        <td className="p-2 border-r border-slate-100 text-center text-[11px] font-black text-slate-600">{item.quantity}</td>
+                                        <td className="p-2 border-r border-slate-100 text-right text-[11px] font-semibold text-slate-600">{parseFloat(item.grossWeight || 0).toFixed(3)}</td>
+                                        <td className="p-2 border-r border-slate-100 text-right text-[11px] font-semibold text-slate-600">{parseFloat(item.stoneWeight || 0).toFixed(3)}</td>
+                                        <td className="p-2 border-r border-slate-100 text-right text-[11px] font-semibold text-slate-400">{parseFloat(item.platinumWeight || 0).toFixed(3)}</td>
+                                        <td className="p-2 border-r border-slate-100 text-right text-[11px] font-black text-slate-800 bg-slate-50/50">{parseFloat(item.netWeight || 0).toFixed(3)}</td>
+                                        <td className="p-2 border-r border-slate-100 text-right text-[10px] text-slate-400 font-medium">{item.baseTouch || '-'}</td>
+                                        <td className="p-2 border-r border-slate-100 text-right text-[11px] font-bold text-slate-600">{parseFloat(item.purity || 0).toFixed(3)}%</td>
+                                        <td className="p-2 border-r border-slate-100 text-right text-[11px] font-semibold text-slate-900 bg-slate-50/50">{parseFloat(item.pureWeight || 0).toFixed(3)}</td>
+                                        <td className="p-2 border-r border-slate-100 text-right text-[11px] font-semibold text-slate-500">{parseFloat(item.itemPureWeight || 0).toFixed(3)}</td>
+                                        <td className="p-2 border-r border-slate-100 text-right text-[11px] font-medium text-slate-400">{parseFloat(item.pureDifference || 0).toFixed(3)}</td>
+                                        <td className="p-2 border-r border-slate-100 text-right text-[11px] font-medium text-slate-400">₹{parseFloat(item.boardRate || 0).toLocaleString()}</td>
+                                        <td className="p-2 border-r border-slate-100 text-right text-[11px] font-semibold text-slate-900">{parseFloat(item.rate995 || 0).toLocaleString()}</td>
+                                        <td className="p-2 border-r border-slate-100 text-right text-[11px] font-black text-primary bg-primary/5">₹{metaValue.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
+                                        <td className="p-2 border-r border-slate-100 text-right text-[11px] text-slate-600">{item.makingPercentage ? `${item.makingPercentage}%` : '-'}</td>
+                                        <td className="p-2 border-r border-slate-100 text-right text-[11px] text-slate-600">{item.makingGram || '-'}</td>
+                                        <td className="p-2 border-r border-slate-100 text-right text-[11px] text-slate-600">{item.pieceRate || '-'}</td>
+                                        <td className="p-2 border-r border-slate-100 text-right text-[10px] text-slate-400 italic">{parseFloat(item.conversionFactor || 0).toFixed(1)}%</td>
+                                        <td className="p-2 border-r border-slate-100 text-right text-[11px] font-semibold text-slate-900">₹{parseFloat(item.unitCost || 0).toLocaleString()}</td>
+                                        <td className="p-2 border-r border-slate-100 text-right text-[11px] text-slate-600">{parseFloat(item.makingChargePerGram || 0).toFixed(2)}</td>
+                                        <td className="p-2 border-r border-slate-100 text-right text-[11px] font-bold text-slate-700">₹{making.toLocaleString(undefined, { minimumFractionDigits: 0 })}</td>
+                                        <td className="p-2 border-r border-slate-100 text-right text-[11px] font-bold text-slate-700">₹{stone.toLocaleString(undefined, { minimumFractionDigits: 0 })}</td>
+                                        <td className="p-2 border-r border-slate-100 text-right text-[11px] font-bold text-slate-800">{item.taxPercent}%</td>
+                                        <td className="p-2 border-r border-slate-100 text-right text-[11px] text-slate-400">{item.tdsPercent || 0}%</td>
+                                        <td className="p-2 border-r border-slate-100 text-right text-[11px] font-bold text-slate-500">₹{tax.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
+                                        <td className="p-2 border-r border-slate-100 text-right text-[12px] font-black text-primary bg-primary/5">₹{total.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
                                       </tr>
                                     );
                                   })}
                                 </tbody>
                               </table>
+                              </div>
                             </div>
                           </td>
                         </tr>
