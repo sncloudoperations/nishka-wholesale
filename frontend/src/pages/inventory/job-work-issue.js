@@ -3,7 +3,7 @@ import Head from 'next/head';
 import { useTheme } from '@/context/ThemeContext';
 import api from '@/lib/api';
 import { toast } from 'react-toastify';
-import { FiPlus, FiTrash2, FiSave, FiInfo, FiTag, FiList, FiClock, FiEye, FiPrinter, FiSearch, FiChevronRight } from 'react-icons/fi';
+import { FiPlus, FiTrash2, FiSave, FiInfo, FiTag, FiList, FiClock, FiEye, FiPrinter, FiSearch, FiChevronRight, FiCalendar, FiActivity } from 'react-icons/fi';
 import SearchableSelect from '@/components/SearchableSelect';
 import Modal from '@/components/Modal';
 import { showConfirm } from '@/utils/sweetAlert';
