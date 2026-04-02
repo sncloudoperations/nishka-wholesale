@@ -1139,14 +1139,14 @@ export default function RetailPurchase() {
                     <ResizableHeader colKey="pureDiff" title="PURE DIFF" align="right" />
                     <ResizableHeader colKey="board" title="RATE" align="right" />
                     <ResizableHeader colKey="rate995" title="995 RATE" align="right" />
-                    <ResizableHeader colKey="metalVal" title="METAL VALUE" align="right" hidden={touchwise} />
+                    <ResizableHeader colKey="metalVal" title="METAL VALUE" align="right" />
                     <ResizableHeader colKey="mkgPct" title="MKG %" align="right" />
                     <ResizableHeader colKey="mkgGram" title="MKG/G" align="right" />
                     <ResizableHeader colKey="pcRate" title="PC RATE" align="right" />
-                    <ResizableHeader colKey="margin" title="MARGIN" align="right" hidden={!touchwise} />
+                    <ResizableHeader colKey="margin" title="MARGIN" align="right" hidden />
                     <ResizableHeader colKey="conv" title="CONV%" align="right" />
                     <ResizableHeader colKey="final" title="FINAL" align="right" />
-                    <ResizableHeader colKey="metalVal" title="METAL VAL" align="right" hidden={!touchwise} />
+                    <ResizableHeader colKey="metalVal_old" title="METAL VAL" align="right" hidden />
                     <ResizableHeader colKey="stRate" title="ST RATE" align="right" hidden />
                     <ResizableHeader colKey="makeRate" title="MK/G" align="right" />
                     <ResizableHeader colKey="makeAmt" title="MK AMT" align="right" />
@@ -1296,14 +1296,14 @@ export default function RetailPurchase() {
                       />
                     </td>
                     <td className="border-r border-slate-100 p-0"><input type="number" className="w-full h-7 px-2 text-right text-[11px] border-0 bg-slate-50 text-slate-900 font-semibold cursor-not-allowed" value={entry.rate995 || 0} disabled /></td>
-                    {!touchwise && <td className="border-r border-slate-100 p-0"><input type="number" className="w-full h-7 px-2 text-right text-[11px] border-0 bg-slate-100/50 text-primary font-black cursor-not-allowed" value={entry.metalValue || 0} disabled title="Metal Value = Pure x Final Rate" /></td>}
+                    <td className="border-r border-slate-100 p-0"><input type="number" className="w-full h-7 px-2 text-right text-[11px] border-0 bg-slate-100/50 text-primary font-black cursor-not-allowed" value={entry.metalValue || 0} disabled title="Metal Value = Pure x Final Rate" /></td>
                     <td className="border-r border-slate-100 p-0"><input type="number" className="w-full h-7 px-2 text-right text-[11px] border-0 focus:ring-1 focus:ring-inset focus:ring-primary bg-white font-semibold" placeholder="0" value={entry.makingPercentage || ''} onChange={e => handleEntryChange('makingPercentage', e.target.value)} /></td>
                     <td className="border-r border-slate-100 p-0"><input type="number" className="w-full h-7 px-2 text-right text-[11px] border-0 focus:ring-1 focus:ring-inset focus:ring-primary bg-white font-semibold" placeholder="0" value={entry.makingGram || ''} onChange={e => handleEntryChange('makingGram', e.target.value)} /></td>
                     <td className="border-r border-slate-100 p-0"><input type="number" className="w-full h-7 px-2 text-right text-[11px] border-0 focus:ring-1 focus:ring-inset focus:ring-primary bg-white font-semibold" placeholder="0" value={entry.pieceRate || ''} onChange={e => handleEntryChange('pieceRate', e.target.value)} /></td>
-                    {touchwise && <td className="border-r border-slate-100 p-0"><input type="number" className="w-full h-7 px-2 text-right text-[11px] border-0 focus:ring-1 focus:ring-inset focus:ring-primary bg-white font-semibold text-slate-600" placeholder="0.00" value={entry.marginPerGram || 0} onChange={e => handleEntryChange('marginPerGram', e.target.value)} /></td>}
+                    <td className="border-r border-slate-100 p-0 hidden leading-none"><input type="number" className="w-full h-7 px-2 text-right text-[11px] border-0 focus:ring-1 focus:ring-inset focus:ring-primary bg-white font-semibold text-slate-600" placeholder="0.00" value={entry.marginPerGram || 0} onChange={e => handleEntryChange('marginPerGram', e.target.value)} /></td>
                     <td className="border-r border-slate-100 p-0"><input type="number" className="w-full h-7 px-2 text-right text-[11px] border-0 focus:ring-1 focus:ring-inset focus:ring-primary bg-white" placeholder="0.00" value={entry.conversionFactor || 99.5} onChange={e => handleEntryChange('conversionFactor', e.target.value)} /></td>
                     <td className="border-r border-slate-100 p-0"><input type="number" className="w-full h-7 px-2 text-right text-[11px] border-0 bg-slate-50 text-slate-900 font-semibold cursor-not-allowed" value={entry.metalRate ? parseFloat(entry.metalRate).toFixed(2) : '0.00'} disabled /></td>
-                    {touchwise && <td className="border-r border-slate-100 p-0"><input type="number" className="w-full h-7 px-2 text-right text-[11px] border-0 bg-slate-50 text-slate-900 font-semibold cursor-not-allowed" value={entry.metalValue || 0} disabled /></td>}
+                    <td className="border-r border-slate-100 p-0 hidden leading-none"><input type="number" className="w-full h-7 px-2 text-right text-[11px] border-0 bg-slate-50 text-slate-900 font-semibold cursor-not-allowed" value={entry.metalValue || 0} disabled /></td>
                     <td className="border-r border-slate-100 p-0 hidden"><input type="number" className="w-full h-7 px-2 text-right text-[11px] border-0 focus:ring-1 focus:ring-inset focus:ring-primary bg-white" placeholder="0.00" value={entry.stoneRate || 0} onChange={e => handleEntryChange('stoneRate', e.target.value)} /></td>
                     <td className="border-r border-slate-100 p-0"><input type="number" className="w-full h-7 px-2 text-right text-[11px] border-0 focus:ring-1 focus:ring-inset focus:ring-primary bg-white font-semibold" placeholder="0.00" value={entry.makingChargePerGram || 0} onChange={e => handleEntryChange('makingChargePerGram', e.target.value)} /></td>
                     <td className="border-r border-slate-100 p-0"><input type="number" className="w-full h-7 px-2 text-right text-[11px] border-0 bg-slate-50 text-slate-500 cursor-not-allowed font-medium" value={entry.makingTotal || 0} disabled /></td>
@@ -1361,19 +1361,18 @@ export default function RetailPurchase() {
                             
                             {/* 14: RATE */}
                             <td className="border-r border-slate-100 text-right px-2 py-1 text-[11px] text-slate-900 font-black">₹{(parseFloat(row.metalRate) || 0).toLocaleString()}</td>
-                            
-                            {/* 15-21: Additional Calculations (Empty for Charges) */}
+                                            {/* 16-21: Additional Calculations (Empty for Charges) */}
                             <td className="border-r border-slate-100 bg-slate-50"></td> {/* 995 RATE */}
-                            {!touchwise && <td className="border-r border-slate-100 bg-slate-50"></td>} {/* METAL VALUE */}
+                            <td className="border-r border-slate-100 bg-slate-50 font-black text-primary/40"></td> {/* METAL VALUE */}
                             <td className="border-r border-slate-100 bg-slate-50"></td> {/* MKG % */}
                             <td className="border-r border-slate-100 bg-slate-50"></td> {/* MKG/G */}
                             <td className="border-r border-slate-100 bg-slate-50"></td> {/* PC RATE */}
-                            {touchwise && <td className="border-r border-slate-100 bg-slate-50"></td>} {/* MARGIN */}
+                            <td className="border-r border-slate-100 bg-slate-50 hidden leading-none"></td> {/* MARGIN */}
                             <td className="border-r border-slate-100 bg-slate-50"></td> {/* CONV% */}
                             <td className="border-r border-slate-100 bg-slate-50"></td> {/* FINAL */}
 
-                            {/* 22: METAL VAL (Charge Amount) */}
-                            {touchwise && <td className="border-r border-slate-100 text-right px-2 py-1 text-[11px] text-slate-900 font-semibold bg-slate-50/30">₹{(parseFloat(row.metalValue) || 0).toLocaleString()}</td>}
+                            {/* 22: METAL VAL (Charge Amount) - HIDDEN HERE, SHOWN AT START POSITION */}
+                            <td className="border-r border-slate-100 bg-slate-50 hidden leading-none"></td>
                             
                             {/* 23: ST RATE (Hidden) */}
                             <td className="border-r border-slate-100 text-right px-2 py-1 text-[11px] text-slate-600 font-medium hidden"></td>
@@ -1445,14 +1444,14 @@ export default function RetailPurchase() {
                           <td className="border-r border-slate-100 text-right px-2 py-1 text-[11px] text-slate-900 font-semibold bg-slate-50/30">{(parseFloat(row.pureDifference) || 0).toFixed(3)}</td>
                           <td className="border-r border-slate-100 text-right px-2 py-1 text-[11px] text-slate-400 font-medium">{(parseFloat(row.boardRate) || 0).toLocaleString()}</td>
                           <td className="border-r border-slate-100 text-right px-2 py-1 text-[11px] text-slate-900 font-semibold bg-slate-50/30">{(parseFloat(row.rate995) || 0).toLocaleString()}</td>
-                          {!touchwise && <td className="border-r border-slate-100 text-right px-2 py-1 text-[11px] text-primary font-black bg-primary-light/10">₹{(parseFloat(row.metalValue) || 0).toLocaleString()}</td>}
+                          <td className="border-r border-slate-100 text-right px-2 py-1 text-[11px] text-primary font-black bg-primary-light/10">₹{(parseFloat(row.metalValue) || 0).toLocaleString()}</td>
                           <td className="border-r border-slate-100 text-right px-2 py-1 text-[11px] text-slate-600 font-medium">{row.makingPercentage ? `${row.makingPercentage}%` : '-'}</td>
                           <td className="border-r border-slate-100 text-right px-2 py-1 text-[11px] text-slate-600 font-medium">{row.makingGram ? row.makingGram : '-'}</td>
                           <td className="border-r border-slate-100 text-right px-2 py-1 text-[11px] text-slate-600 font-medium">{row.pieceRate ? row.pieceRate : '-'}</td>
-                          {touchwise && <td className="border-r border-slate-100 text-right px-2 py-1 text-[11px] text-slate-600 font-medium">{(parseFloat(row.marginPerGram) || 0).toFixed(2)}</td>}
+                          <td className="border-r border-slate-100 text-right px-2 py-1 text-[11px] text-slate-600 font-medium hidden">{(parseFloat(row.marginPerGram) || 0).toFixed(2)}</td>
                           <td className="border-r border-slate-100 text-right px-2 py-1 text-[10px] text-slate-400 italic">{(parseFloat(row.conversionFactor) || 0).toFixed(1)}%</td>
                           <td className="border-r border-slate-100 text-right px-2 py-1 text-[11px] text-slate-900 font-semibold">{(parseFloat(row.metalRate) || 0).toLocaleString()}</td>
-                          {touchwise && <td className="border-r border-slate-100 text-right px-2 py-1 text-[11px] text-slate-900 font-semibold bg-slate-50/30">₹{(parseFloat(row.metalValue) || 0).toLocaleString()}</td>}
+                          <td className="border-r border-slate-100 text-right px-2 py-1 text-[11px] text-slate-900 font-semibold bg-slate-50/30 hidden">₹{(parseFloat(row.metalValue) || 0).toLocaleString()}</td>
                           <td className="border-r border-slate-100 text-right px-2 py-1 text-[11px] text-slate-600 font-medium hidden">{(parseFloat(row.stoneRate) || 0).toFixed(0)}</td>
                           <td className="border-r border-slate-100 text-right px-2 py-1 text-[11px] text-slate-600 font-semibold">{(parseFloat(row.makingChargePerGram) || 0).toFixed(2)}</td>
                           <td className="border-r border-slate-100 text-right px-2 py-1 text-[11px] text-slate-500 font-medium">{(parseFloat(row.makingTotal) || 0).toFixed(0)}</td>
@@ -1512,6 +1511,21 @@ export default function RetailPurchase() {
                 <div className="flex border border-yellow-400/30 rounded overflow-hidden h-9 shadow-inner bg-yellow-400/10">
                   <div className="bg-yellow-400/20 px-2.5 flex items-center border-r border-yellow-400/20 text-[10px] font-black uppercase tracking-tighter text-yellow-100">Pure</div>
                   <div className="px-3 flex items-center text-sm font-black font-mono text-white">{rows.reduce((sum, r) => sum + (parseFloat(r.pureWeight) || 0), 0).toFixed(3)}</div>
+                </div>
+
+                <div className="flex border border-white/20 rounded overflow-hidden h-9 shadow-inner bg-black/5">
+                  <div className="bg-white/10 px-2.5 flex items-center border-r border-white/10 text-[10px] font-black uppercase tracking-tighter text-white/70">Metal Val</div>
+                  <div className="px-3 flex items-center text-sm font-black font-mono text-white">₹{rows.reduce((sum, r) => sum + (parseFloat(r.metalValue) || 0), 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
+                </div>
+
+                <div className="flex border border-white/20 rounded overflow-hidden h-9 shadow-inner bg-black/5">
+                  <div className="bg-white/10 px-2.5 flex items-center border-r border-white/10 text-[10px] font-black uppercase tracking-tighter text-white/70">MK Amt</div>
+                  <div className="px-3 flex items-center text-sm font-black font-mono text-white">₹{rows.reduce((sum, r) => sum + (parseFloat(r.makingTotal) || 0), 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
+                </div>
+
+                <div className="flex border border-white/20 rounded overflow-hidden h-9 shadow-inner bg-black/5">
+                  <div className="bg-white/10 px-2.5 flex items-center border-r border-white/10 text-[10px] font-black uppercase tracking-tighter text-white/70">ST Val</div>
+                  <div className="px-3 flex items-center text-sm font-black font-mono text-white">₹{rows.reduce((sum, r) => sum + (parseFloat(r.stoneValue) || 0), 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
                 </div>
 
                 <div className="h-8 w-px bg-white/10 mx-1 hidden lg:block" />
