@@ -9,14 +9,9 @@ const getSwalTarget = () => {
                      document.mozFullScreenElement || 
                      document.msFullscreenElement;
     
-    if (fsElement) {
-        // If the fullscreen element has an ID, return it as a selector for better stability
-        if (fsElement.id) return `#${fsElement.id}`;
-        // Otherwise return the element itself
-        return fsElement;
-    }
-    
-    return 'body';
+    // Return the fullscreen element itself if it exists, otherwise fallback to body.
+    // Returning the element object directly is more robust than a selector string.
+    return fsElement || document.body || 'body';
 };
 
 export const showDeleteConfirm = async (title = 'Are you sure?', text = "You won't be able to revert this!") => {
