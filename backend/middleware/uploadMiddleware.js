@@ -22,14 +22,14 @@ const storage = multer.diskStorage({
 
 // File Filter
 const fileFilter = (req, file, cb) => {
-  const allowedTypes = /jpeg|jpg|png|webp|gif|svg/;
+  const allowedTypes = /jpeg|jpg|png|webp|gif|svg|pdf/;
   const extname = allowedTypes.test(path.extname(file.originalname).toLowerCase());
-  const mimetype = allowedTypes.test(file.mimetype);
+  const mimetype = allowedTypes.test(file.mimetype) || file.mimetype === 'application/pdf';
 
   if (extname && mimetype) {
     return cb(null, true);
   } else {
-    cb(new Error('Images only (jpeg, jpg, png, webp)!'));
+    cb(new Error('Images and PDFs only (jpeg, jpg, png, webp, pdf)!'));
   }
 };
 

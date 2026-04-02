@@ -96,6 +96,7 @@ model User {
   createdVisits               CRMVisit[]                  @relation("VisitCreator")
   createdSalesReturns         SalesReturn[]               @relation("ReturnCreator")
   approvedSalesReturns        SalesReturn[]               @relation("ReturnApprover")
+  assignedSuppliers           Supplier[]                  @relation("AssignedToUser")
 }
 
 model Branch {
@@ -421,6 +422,8 @@ model Supplier {
   email           String?
   address         String?
   state           String?
+  city            String?
+  pincode         String?
   gstNumber       String?
   contactPerson   String?
   createdAt       DateTime            @default(now())
@@ -441,7 +444,16 @@ model Supplier {
   approvalVouchers ApprovalVoucher[]
   oldGoldSales     OldGoldSale[]
   kycStatus        String              @default("Pending") // Pending, Verified, Rejected
+  gstCertificate   String?
+  panCard          String?
+  idProof          String?
+  approvalStatus   String              @default("Pending") // Pending, Approved, Rejected
+  approvalNote     String?
+  isActive         Boolean             @default(false)
+  assignedTo       Int?
+  assignedUser     User?               @relation("AssignedToUser", fields: [assignedTo], references: [id])
 }
+
 
 model Category {
   id               Int                  @id @default(autoincrement())

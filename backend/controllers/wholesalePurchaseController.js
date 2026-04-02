@@ -60,6 +60,19 @@ exports.createPurchase = async (req, res) => {
         throw new Error('Supplier is required. Please select or enter a supplier.');
       }
 
+      // 2.1 Vendor Compliance & Approval Validation
+      if (supplier) {
+        if (supplier.kycStatus !== 'Verified') {
+          throw new Error(`Supplier "${supplier.name}" KYC is ${supplier.kycStatus}. Wholesale purchase is only allowed for Verified suppliers.`);
+        }
+        if (supplier.approvalStatus !== 'Approved') {
+          throw new Error(`Supplier "${supplier.name}" onboarding is ${supplier.approvalStatus}. Wholesale purchase is only allowed for Approved suppliers.`);
+        }
+        if (!supplier.isActive) {
+          throw new Error(`Supplier "${supplier.name}" is currently Inactive. Please contact the administrator.`);
+        }
+      }
+
       // 3. Process Items with Valuation Engine
       let totals = { metal: 0, making: 0, stone: 0, tax: 0, taxable: 0, pureWt: 0, itemOtherCharges: 0 };
       const categoryTotals = {}; // { categoryId: { metal: 0, making: 0, stone: 0 } }

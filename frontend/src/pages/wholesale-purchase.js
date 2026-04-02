@@ -360,7 +360,7 @@ export default function WholesalePurchase() {
 
       const [prodRes, supRes, rateRes, branchRes, catRes] = await Promise.all([
         api.get('/products', { params: { branchId } }),
-        api.get('/suppliers'),
+        api.get('/suppliers', { params: { isActive: 'true', kycStatus: 'Verified', approvalStatus: 'Approved' } }),
         api.get('/metal-prices'),
         api.get('/branches'),
         api.get('/categories'),
@@ -758,10 +758,10 @@ export default function WholesalePurchase() {
     setIsSubmittingSupplier(true);
     try {
       const response = await api.post('/suppliers', supplierFormData);
-      toast.success("Supplier added successfully");
+      toast.success("Supplier onboarding submitted. They must be approved before selection.");
 
-      // Refresh suppliers list
-      const supRes = await api.get('/suppliers');
+      // Refresh filtered suppliers list
+      const supRes = await api.get('/suppliers', { params: { isActive: 'true', kycStatus: 'Verified', approvalStatus: 'Approved' } });
       setSuppliers(supRes.data);
 
       // Select the newly created supplier

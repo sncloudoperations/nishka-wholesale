@@ -376,7 +376,7 @@ export default function RetailPurchase() {
 
       const [prodRes, supRes, rateRes, branchRes, catRes] = await Promise.all([
         api.get('/products', { params: { branchId } }),
-        api.get('/suppliers'),
+        api.get('/suppliers', { params: { isActive: 'true', kycStatus: 'Verified', approvalStatus: 'Approved' } }),
         api.get('/metal-prices'),
         api.get('/branches'),
         api.get('/categories'),

@@ -60,9 +60,17 @@ exports.createPurchase = async (req, res) => {
         throw new Error('Supplier is required. Please select or enter a supplier.');
       }
 
-      // 2.1 KYC Validation
-      if (supplier && supplier.kycStatus !== 'Verified') {
-        throw new Error(`Supplier "${supplier.name}" is not KYC verified. Status: ${supplier.kycStatus}. Retail purchase is only allowed for verified suppliers.`);
+      // 2.1 Vendor Compliance & Approval Validation
+      if (supplier) {
+        if (supplier.kycStatus !== 'Verified') {
+          throw new Error(`Supplier "${supplier.name}" KYC is ${supplier.kycStatus}. Retail purchase is only allowed for Verified suppliers.`);
+        }
+        if (supplier.approvalStatus !== 'Approved') {
+          throw new Error(`Supplier "${supplier.name}" onboarding is ${supplier.approvalStatus}. Retail purchase is only allowed for Approved suppliers.`);
+        }
+        if (!supplier.isActive) {
+          throw new Error(`Supplier "${supplier.name}" is currently Inactive. Please contact the administrator.`);
+        }
       }
 
       // 3. Process Items with Valuation Engine
