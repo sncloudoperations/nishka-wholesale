@@ -254,12 +254,12 @@ export default function LedgerReport() {
             `}</style>
 
             {/* Controls (Hidden in Print) */}
-            <div className="mb-6 flex flex-wrap justify-between items-end gap-4 print:hidden bg-slate-50 p-4 rounded-lg border border-slate-200 shadow-sm">
+            <div className="mb-6 flex flex-wrap justify-between items-end gap-2 print:hidden">
                 <div className="flex flex-wrap gap-4 items-end">
                     <div>
-                        <label className="block text-xs font-bold text-slate-500 mb-1 uppercase tracking-tight">Branch</label>
+                        <label className="block text-xs font-bold text-slate-500 mb-1">Branch</label>
                         <select
-                            className="border border-slate-300 rounded px-3 py-1.5 text-sm w-48 focus:ring-2 focus:ring-primary focus:outline-none disabled:opacity-50 font-medium"
+                            className="border border-slate-300 rounded px-3 py-1.5 text-sm w-48 focus:ring-2 focus:ring-primary focus:outline-none disabled:opacity-50"
                             value={selectedBranch}
                             onChange={(e) => setSelectedBranch(e.target.value)}
                             disabled={user?.role !== 'admin' && user?.branchType !== 'HEAD_OFFICE'}
@@ -271,7 +271,7 @@ export default function LedgerReport() {
                         </select>
                     </div>
                     <div>
-                        <label className="block text-xs font-bold text-slate-500 mb-1 uppercase tracking-tight">Select Ledger</label>
+                        <label className="block text-xs font-bold text-slate-500 mb-1">Select Ledger</label>
                         <select
                             className="border border-slate-300 rounded px-3 py-1.5 text-sm w-64 focus:ring-2 focus:ring-primary focus:outline-none font-medium"
                             value={selectedLedgerId}
@@ -284,7 +284,7 @@ export default function LedgerReport() {
                         </select>
                     </div>
                     <div>
-                        <label className="block text-xs font-bold text-slate-500 mb-1 uppercase tracking-tight">Report View</label>
+                        <label className="block text-xs font-bold text-slate-500 mb-1">Report View</label>
                         <div className="flex bg-slate-200 p-1 rounded">
                             <button 
                                 onClick={() => setViewType('FINANCIAL')}
@@ -301,33 +301,33 @@ export default function LedgerReport() {
                         </div>
                     </div>
                     <div>
-                        <label className="block text-xs font-bold text-slate-500 mb-1 uppercase tracking-tight">From Date</label>
+                        <label className="block text-xs font-bold text-slate-500 mb-1">From Date</label>
                         <input
                             type="date"
-                            className="border border-slate-300 rounded px-3 py-1.5 text-sm font-medium"
+                            className="border border-slate-300 rounded px-3 py-1.5 text-sm"
                             value={startDate}
                             onChange={(e) => setStartDate(e.target.value)}
                         />
                     </div>
                     <div>
-                        <label className="block text-xs font-bold text-slate-500 mb-1 uppercase tracking-tight">To Date</label>
+                        <label className="block text-xs font-bold text-slate-500 mb-1">To Date</label>
                         <input
                             type="date"
-                            className="border border-slate-300 rounded px-3 py-1.5 text-sm font-medium"
+                            className="border border-slate-300 rounded px-3 py-1.5 text-sm"
                             value={endDate}
                             onChange={(e) => setEndDate(e.target.value)}
                         />
                     </div>
                     <button
                         onClick={fetchReport}
-                        className="bg-primary text-white px-5 py-1.5 rounded text-sm font-bold hover:brightness-110 flex items-center gap-2 shadow-sm transition-all active:scale-95"
+                        className="bg-primary text-white px-4 py-1.5 rounded text-sm font-semibold hover:bg-primary-dark flex items-center gap-2"
                     >
-                        <FiFilter /> Generate
+                        <FiFilter /> Filter
                     </button>
                     {transactions.length > 0 && (
                         <button
                             onClick={handleExport}
-                            className="border border-slate-300 text-slate-700 bg-white px-4 py-1.5 rounded text-sm font-bold hover:bg-slate-50 flex items-center gap-2 shadow-sm transition-all"
+                            className="border border-slate-300 text-slate-700 px-4 py-1.5 rounded text-sm font-semibold hover:bg-slate-50 flex items-center gap-2"
                         >
                             <FiDownload /> Excel
                         </button>
@@ -336,9 +336,9 @@ export default function LedgerReport() {
                 <div>
                     <button
                         onClick={handlePrint}
-                        className="bg-slate-800 text-white px-4 py-1.5 rounded text-sm font-bold hover:bg-slate-900 flex items-center gap-2 shadow-md transition-all active:scale-95"
+                        className="bg-slate-800 text-white px-4 py-2 rounded text-sm font-semibold hover:bg-slate-900 flex items-center gap-2 shadow-sm"
                     >
-                        <FiPrinter /> Print
+                        <FiPrinter /> Print Report
                     </button>
                 </div>
             </div>
@@ -359,64 +359,64 @@ export default function LedgerReport() {
             ) : (
                 <div className="bg-white">
                     {/* Report Header */}
-                    <div className="text-center border-b-[3px] border-slate-900 pb-6 mb-8 relative">
-                        <h1 className="text-3xl font-black text-slate-900 uppercase tracking-tighter leading-none">{company?.companyName || 'Company Name'}</h1>
-                        <p className="text-sm font-bold text-slate-500 mt-2 uppercase tracking-widest">{company?.address}, {company?.city} - {company?.pincode}</p>
-                        <div className="mt-6 inline-block px-12 py-2 bg-slate-900 text-white rounded-full">
-                            <h2 className="text-lg font-black uppercase tracking-widest">
+                    <div className="text-center border-b-2 border-slate-800 pb-4 mb-6">
+                        <h1 className="text-2xl font-bold text-slate-900 uppercase tracking-wide">{company?.companyName || 'Company Name'}</h1>
+                        <p className="text-sm text-slate-600 mt-1">{company?.address}, {company?.city} - {company?.pincode}</p>
+                        <div className="mt-4 border-t border-slate-300 pt-2 inline-block px-8">
+                            <h2 className="text-xl font-bold text-slate-800 underline decoration-2 underline-offset-4 decoration-slate-400">
                                 {ledgerInfo.name} {viewType === 'WEIGHT' ? 'Weight' : ''} Statement
                             </h2>
+                            <p className="text-xs text-slate-500 font-medium mt-1 uppercase">Period: {startDate} to {endDate}</p>
                         </div>
-                        <p className="text-xs text-slate-400 font-black mt-3 uppercase tracking-[0.2em]">Period: {startDate} to {endDate}</p>
                     </div>
 
                     {/* Report Content */}
                     <div className="overflow-x-auto print:overflow-visible">
-                        <table className="w-full border-collapse border-b border-slate-300 text-[13px]">
+                        <table className="w-full border-collapse border border-slate-300 text-sm">
                             <thead>
-                                <tr className="bg-slate-900 text-white uppercase tracking-wider text-[11px] font-black">
-                                    <th className="border border-slate-800 px-3 py-3 text-left w-[10%]">Date</th>
-                                    <th className="border border-slate-800 px-3 py-3 text-left w-[15%]">Voucher No</th>
-                                    <th className="border border-slate-800 px-3 py-3 text-left w-[30%]">Particulars</th>
+                                <tr className="bg-slate-100 text-slate-700">
+                                    <th className="border border-slate-300 px-3 py-2 text-left w-[12%]">Date</th>
+                                    <th className="border border-slate-300 px-3 py-2 text-left w-[15%]">Voucher No</th>
+                                    <th className="border border-slate-300 px-3 py-2 text-left w-[35%]">Particulars</th>
                                     {viewType === 'FINANCIAL' ? (
                                         <>
-                                            <th className="border border-slate-800 px-3 py-3 text-right w-[15%]">Debit (In)</th>
-                                            <th className="border border-slate-800 px-3 py-3 text-right w-[15%]">Credit (Out)</th>
-                                            <th className="border border-slate-800 px-3 py-3 text-right w-[15%]">Balance</th>
+                                            <th className="border border-slate-300 px-3 py-2 text-right w-[12%]">Debit (In)</th>
+                                            <th className="border border-slate-300 px-3 py-2 text-right w-[12%]">Credit (Out)</th>
+                                            <th className="border border-slate-300 px-3 py-2 text-right w-[14%] font-bold">Balance</th>
                                         </>
                                     ) : (
                                         <>
-                                            <th className="border border-slate-800 px-2 py-3 text-right">Gross</th>
-                                            <th className="border border-slate-800 px-2 py-3 text-right">Stone</th>
-                                            <th className="border border-slate-800 px-2 py-3 text-right">Net</th>
-                                            <th className="border border-slate-800 px-2 py-3 text-right">Pure</th>
-                                            <th className="border border-slate-800 px-4 py-3 text-right font-black bg-slate-800">Pure Balance</th>
+                                            <th className="border border-slate-300 px-2 py-2 text-right">Gross</th>
+                                            <th className="border border-slate-300 px-2 py-2 text-right">Stone</th>
+                                            <th className="border border-slate-300 px-2 py-2 text-right">Net</th>
+                                            <th className="border border-slate-300 px-2 py-2 text-right">Pure</th>
+                                            <th className="border border-slate-300 px-3 py-2 text-right font-bold w-[14%]">Pure Balance</th>
                                         </>
                                     )}
                                 </tr>
                             </thead>
                             <tbody>
                                 {/* Opening Balance Row */}
-                                <tr className="bg-slate-800 text-white font-bold h-10">
-                                    <td className="border border-slate-700 px-3 py-2 opacity-70">{startDate}</td>
-                                    <td className="border border-slate-700 px-3 py-2 text-center">-</td>
-                                    <td className="border border-slate-700 px-3 py-2 uppercase tracking-widest text-[11px]">Opening Balance b/d</td>
+                                <tr className="bg-slate-50 font-medium text-slate-700">
+                                    <td className="border border-slate-300 px-3 py-2">{startDate}</td>
+                                    <td className="border border-slate-300 px-3 py-2">-</td>
+                                    <td className="border border-slate-300 px-3 py-2 italic">By Balance b/d (Opening)</td>
                                     {viewType === 'FINANCIAL' ? (
                                         <>
-                                            <td className="border border-slate-700 px-3 py-2 text-right opacity-40">-</td>
-                                            <td className="border border-slate-700 px-3 py-2 text-right opacity-40">-</td>
-                                            <td className="border border-slate-700 px-3 py-2 text-right font-black text-amber-400">
+                                            <td className="border border-slate-300 px-3 py-2 text-right">-</td>
+                                            <td className="border border-slate-300 px-3 py-2 text-right">-</td>
+                                            <td className="border border-slate-300 px-3 py-2 text-right font-bold text-slate-800">
                                                 ₹{ledgerInfo?.openingBalance?.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
-                                                <span className="text-[10px] ml-1 opacity-70">{ledgerInfo?.balanceType === 'DEBIT' ? 'Dr' : 'Cr'}</span>
+                                                <span className="text-[10px] ml-1 text-slate-500">{ledgerInfo?.balanceType === 'DEBIT' ? 'Dr' : 'Cr'}</span>
                                             </td>
                                         </>
                                     ) : (
                                         <>
-                                            <td className="border border-slate-700 px-2 py-2 text-right opacity-40">-</td>
-                                            <td className="border border-slate-700 px-2 py-2 text-right opacity-40">-</td>
-                                            <td className="border border-slate-700 px-2 py-2 text-right opacity-40">-</td>
-                                            <td className="border border-slate-700 px-2 py-2 text-right opacity-40">-</td>
-                                            <td className="border border-slate-700 px-4 py-2 text-right font-black text-amber-400 bg-slate-700">
+                                            <td className="border border-slate-300 px-3 py-2 text-right">-</td>
+                                            <td className="border border-slate-300 px-3 py-2 text-right">-</td>
+                                            <td className="border border-slate-300 px-3 py-2 text-right">-</td>
+                                            <td className="border border-slate-300 px-3 py-2 text-right">-</td>
+                                            <td className="border border-slate-300 px-3 py-2 text-right font-bold text-slate-800">
                                                 {ledgerInfo?.openingPureWeight?.toFixed(3)} g
                                             </td>
                                         </>
@@ -425,54 +425,48 @@ export default function LedgerReport() {
 
                                 {/* Transactions */}
                                 {transactions.map((tx, idx) => (
-                                    <tr key={idx} className={`hover:bg-slate-50 transition-colors ${idx % 2 === 0 ? 'bg-white' : 'bg-slate-50/30'}`}>
-                                        <td className="border border-slate-200 px-3 py-3 text-slate-500 font-medium">
+                                    <tr key={idx} className="hover:bg-slate-50">
+                                        <td className="border border-slate-300 px-3 py-2 text-slate-600">
                                             {new Date(tx.date).toLocaleDateString()}
                                         </td>
-                                        <td className="border border-slate-200 px-3 py-3 text-slate-700 font-bold text-xs">
+                                        <td className="border border-slate-300 px-3 py-2 text-slate-600 text-xs">
                                             {tx.voucherNumber}
-                                            <span className="block text-[10px] text-slate-400 font-black uppercase tracking-tighter">{tx.voucherType}</span>
+                                            <span className="block text-[10px] text-slate-400 capitalize">{tx.voucherType.toLowerCase()}</span>
                                         </td>
-                                        <td className="border border-slate-200 px-3 py-3">
-                                            <div className="text-slate-900 font-black uppercase tracking-tight">{tx.particulars}</div>
+                                        <td className="border border-slate-300 px-3 py-2 text-slate-800 font-medium">
+                                            {tx.particulars}
                                             {tx.narration && (
-                                                <div className="text-[11px] text-slate-500 font-medium italic mt-1 leading-tight">{tx.narration}</div>
-                                            )}
-                                            {viewType === 'WEIGHT' && tx.touch > 0 && (
-                                                <div className="mt-1 flex gap-2">
-                                                    <span className="px-1.5 py-0.5 bg-slate-100 text-slate-600 rounded text-[9px] font-black uppercase">Touch: {tx.touch}%</span>
-                                                </div>
+                                                <div className="text-[11px] text-slate-500 font-normal italic mt-0.5">{tx.narration}</div>
                                             )}
                                         </td>
                                         {viewType === 'FINANCIAL' ? (
                                             <>
-                                                <td className="border border-slate-200 px-3 py-3 text-right font-bold text-primary">
-                                                    {tx.debit > 0 ? `₹${tx.debit.toLocaleString('en-IN', { minimumFractionDigits: 2 })}` : '—'}
+                                                <td className="border border-slate-300 px-3 py-2 text-right text-primary">
+                                                    {tx.debit > 0 ? `₹${tx.debit.toLocaleString('en-IN', { minimumFractionDigits: 2 })}` : '-'}
                                                 </td>
-                                                <td className="border border-slate-200 px-3 py-3 text-right font-bold text-red-600">
-                                                    {tx.credit > 0 ? `₹${tx.credit.toLocaleString('en-IN', { minimumFractionDigits: 2 })}` : '—'}
+                                                <td className="border border-slate-300 px-3 py-2 text-right text-red-700">
+                                                    {tx.credit > 0 ? `₹${tx.credit.toLocaleString('en-IN', { minimumFractionDigits: 2 })}` : '-'}
                                                 </td>
-                                                <td className="border border-slate-200 px-3 py-3 text-right font-black text-slate-900 bg-slate-50/80">
+                                                <td className="border border-slate-300 px-3 py-2 text-right font-mono text-slate-700 bg-slate-50/50">
                                                     ₹{Math.abs(tx.balance).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
-                                                    <span className="text-[10px] ml-1 text-slate-400 font-black tracking-tighter uppercase">{tx.balance >= 0 ? 'Dr' : 'Cr'}</span>
+                                                    <span className="text-[10px] ml-1 text-slate-400">{tx.balance >= 0 ? 'Dr' : 'Cr'}</span>
                                                 </td>
                                             </>
                                         ) : (
                                             <>
-                                                <td className="border border-slate-200 px-2 py-3 text-right font-medium text-slate-600">
-                                                    {tx.grossWeight > 0 ? tx.grossWeight.toFixed(3) : '—'}
+                                                <td className="border border-slate-300 px-2 py-2 text-right text-slate-600">
+                                                    {tx.grossWeight > 0 ? tx.grossWeight.toFixed(3) : '-'}
                                                 </td>
-                                                <td className="border border-slate-200 px-2 py-3 text-right font-medium text-slate-400">
-                                                    {tx.stoneWeight > 0 ? tx.stoneWeight.toFixed(3) : '—'}
+                                                <td className="border border-slate-300 px-2 py-2 text-right text-slate-400">
+                                                    {tx.stoneWeight > 0 ? tx.stoneWeight.toFixed(3) : '-'}
                                                 </td>
-                                                <td className="border border-slate-200 px-2 py-3 text-right font-bold text-slate-800">
-                                                    {tx.netWeight > 0 ? tx.netWeight.toFixed(3) : '—'}
+                                                <td className="border border-slate-300 px-2 py-2 text-right text-slate-600 font-medium">
+                                                    {tx.netWeight > 0 ? tx.netWeight.toFixed(3) : '-'}
                                                 </td>
-                                                <td className="border border-slate-200 px-2 py-3 text-right font-black text-amber-700">
-                                                    {tx.pureWeight > 0 ? tx.pureWeight.toFixed(3) : '—'}
-                                                    <span className="text-[9px] ml-1 opacity-50">{tx.weightSide === 'DEBIT' ? '(In)' : '(Out)'}</span>
+                                                <td className="border border-slate-300 px-2 py-2 text-right text-amber-700 font-bold">
+                                                    {tx.pureWeight > 0 ? tx.pureWeight.toFixed(3) : '-'}
                                                 </td>
-                                                <td className="border border-slate-200 px-4 py-3 text-right font-black text-slate-900 bg-amber-50/50">
+                                                <td className="border border-slate-300 px-4 py-2 text-right font-mono text-slate-700 bg-amber-50/20">
                                                     {tx.pureWeightBalance.toFixed(3)} g
                                                 </td>
                                             </>
@@ -491,20 +485,18 @@ export default function LedgerReport() {
                             </tbody>
                             <tfoot>
                                 {/* Final Totals Row */}
-                                <tr className="bg-slate-900 text-white font-black h-14 border-t-4 border-slate-950">
-                                    <td className="border border-slate-800 px-3 py-3 uppercase tracking-tighter" colSpan="3">
-                                        Statement Summary
-                                    </td>
+                                <tr className="bg-slate-100 font-bold border-t-2 border-slate-800 text-slate-900">
+                                    <td className="border border-slate-300 px-3 py-3" colSpan="3">Total Closing Statement</td>
                                     {viewType === 'FINANCIAL' ? (
                                         <>
-                                            <td className="border border-slate-800 px-3 py-3 text-right opacity-40">-</td>
-                                            <td className="border border-slate-800 px-3 py-3 text-right opacity-40">-</td>
-                                            <td className="border border-slate-800 px-3 py-3 text-right text-lg text-amber-400 underline decoration-double underline-offset-4 decoration-amber-600/50">
+                                            <td className="border border-slate-300 px-3 py-3 text-right">-</td>
+                                            <td className="border border-slate-300 px-3 py-3 text-right">-</td>
+                                            <td className="border border-slate-300 px-3 py-3 text-right text-base">
                                                 ₹{transactions.length > 0
                                                     ? Math.abs(transactions[transactions.length - 1].balance).toLocaleString('en-IN', { minimumFractionDigits: 2 })
                                                     : ledgerInfo?.openingBalance?.toLocaleString('en-IN', { minimumFractionDigits: 2 })
                                                 }
-                                                <span className="text-xs ml-1 opacity-60">
+                                                <span className="text-xs ml-1 text-slate-600">
                                                     {transactions.length > 0
                                                         ? (transactions[transactions.length - 1].balance >= 0 ? 'Dr' : 'Cr')
                                                         : (ledgerInfo?.balanceType === 'DEBIT' ? 'Dr' : 'Cr')
@@ -514,11 +506,11 @@ export default function LedgerReport() {
                                         </>
                                     ) : (
                                         <>
-                                            <td className="border border-slate-800 px-2 py-3 text-right opacity-40 text-xs">Gross Bal: {(transactions[transactions.length-1]?.grossWeightBalance || 0).toFixed(3)}</td>
-                                            <td className="border border-slate-800 px-2 py-3 text-right opacity-40">-</td>
-                                            <td className="border border-slate-800 px-2 py-3 text-right opacity-40 text-xs">Net Bal: {(transactions[transactions.length-1]?.netWeightBalance || 0).toFixed(3)}</td>
-                                            <td className="border border-slate-800 px-2 py-3 text-right uppercase text-[9px] tracking-widest text-amber-500/80">Net Closing Pure</td>
-                                            <td className="border border-slate-800 px-4 py-3 text-right text-xl text-amber-400 bg-slate-950 shadow-inner">
+                                            <td className="border border-slate-300 px-2 py-3 text-right opacity-40 text-xs"></td>
+                                            <td className="border border-slate-300 px-2 py-3 text-right opacity-40">-</td>
+                                            <td className="border border-slate-300 px-2 py-3 text-right opacity-40 text-xs"></td>
+                                            <td className="border border-slate-300 px-2 py-3 text-right uppercase text-[9px] tracking-widest text-slate-500">Net Closing Weight</td>
+                                            <td className="border border-slate-300 px-4 py-3 text-right text-base">
                                                 {transactions.length > 0
                                                     ? transactions[transactions.length - 1].pureWeightBalance.toFixed(3)
                                                     : (ledgerInfo?.openingPureWeight || 0).toFixed(3)
