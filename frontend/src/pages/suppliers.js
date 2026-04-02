@@ -46,6 +46,7 @@ export default function Suppliers() {
   });
 
   const [searchQuery, setSearchQuery] = useState('');
+  const [empSearchQuery, setEmpSearchQuery] = useState('');
   const [verifyingGST, setVerifyingGST] = useState(false);
   const [gstVerified, setGstVerified] = useState(false);
   const [states, setStates] = useState([]);
@@ -256,11 +257,28 @@ export default function Suppliers() {
 
   const validateStep = (step) => {
     switch(step) {
-      case 1: return formData.name.trim() !== '';
-      case 2: return formData.address.trim() !== '' && formData.state !== '';
-      case 3: return true; // Optional validation
-      case 4: return true; // Files are optional in edit, required in create? (User didn't specify)
-      case 5: return formData.assignedTo !== '';
+      case 1: 
+        if (!formData.name?.trim()) {
+          toast.error("Supplier/Company Name is mandatory");
+          return false;
+        }
+        return true;
+      case 2: 
+        if (!formData.address?.trim()) {
+          toast.error("Registered Office Address is required");
+          return false;
+        }
+        if (!formData.state) {
+          toast.error("Please select a State");
+          return false;
+        }
+        return true;
+      case 5: 
+        if (!formData.assignedTo) {
+          toast.error("Please assign an Approval Manager");
+          return false;
+        }
+        return true;
       default: return true;
     }
   };
@@ -268,22 +286,22 @@ export default function Suppliers() {
   const nextStep = () => {
     if (validateStep(currentStep)) {
       setCurrentStep(prev => prev + 1);
-    } else {
-      toast.warning('Please fill all required fields');
     }
   };
 
   const prevStep = () => setCurrentStep(prev => prev - 1);
 
-  const getStatusBadge = (status, type = 'kyc') => {
-    const colors = {
-      'Verified': 'bg-emerald-100 text-emerald-700 border-emerald-200',
-      'Approved': 'bg-emerald-100 text-emerald-700 border-emerald-200',
-      'Rejected': 'bg-rose-100 text-rose-700 border-rose-200',
-      'Pending': 'bg-amber-100 text-amber-700 border-amber-200'
+  const getStatusBadge = (status) => {
+    const statusLower = status?.toLowerCase();
+    const styles = {
+      'verified': 'bg-emerald-50 text-emerald-600 border-emerald-100 ring-emerald-500/10',
+      'approved': 'bg-emerald-50 text-emerald-600 border-emerald-100 ring-emerald-500/10',
+      'rejected': 'bg-rose-50 text-rose-600 border-rose-100 ring-rose-500/10',
+      'pending': 'bg-amber-50 text-amber-600 border-amber-100 ring-amber-500/10'
     };
+    
     return (
-      <span className={`px-2.5 py-1 rounded-full text-[10px] font-bold border ${colors[status] || colors.Pending}`}>
+      <span className={`inline-flex items-center px-2.5 py-1 rounded-lg text-[10px] font-black border ring-1 tracking-tight ${styles[statusLower] || styles.pending}`}>
         {status?.toUpperCase()}
       </span>
     );
@@ -379,15 +397,15 @@ export default function Suppliers() {
                     </span>
                   </td>
                   <td className="text-right">
-                    <div className="flex justify-end gap-1.5 opacity-0 group-hover:opacity-100 transition-opacity">
+                    <div className="flex justify-end gap-1 items-center">
                       {supplier.approvalStatus === 'Pending' && (
-                        <>
-                          <button onClick={() => handleApprove(supplier.id, 'Approved')} className="p-2 text-emerald-600 hover:bg-emerald-50 rounded-xl transition-colors" title="Approve"><FiCheckCircle size={18}/></button>
-                          <button onClick={() => handleApprove(supplier.id, 'Rejected')} className="p-2 text-rose-600 hover:bg-rose-50 rounded-xl transition-colors" title="Reject"><FiX size={18}/></button>
-                        </>
+                        <div className="flex bg-slate-50 p-1 rounded-xl border border-slate-100 mr-2">
+                          <button onClick={() => handleApprove(supplier.id, 'Approved')} className="p-1.5 text-emerald-600 hover:bg-white hover:shadow-sm rounded-lg transition-all" title="Approve"><FiCheckCircle size={16}/></button>
+                          <button onClick={() => handleApprove(supplier.id, 'Rejected')} className="p-1.5 text-rose-600 hover:bg-white hover:shadow-sm rounded-lg transition-all" title="Reject"><FiX size={16}/></button>
+                        </div>
                       )}
-                      <button onClick={() => openEdit(supplier)} className="p-2 text-slate-400 hover:text-primary rounded-xl hover:bg-slate-100 transition-colors"><FiEdit2 size={18}/></button>
-                      <button onClick={() => handleDelete(supplier.id)} className="p-2 text-slate-400 hover:text-rose-600 rounded-xl hover:bg-rose-50 transition-colors"><FiTrash2 size={18}/></button>
+                      <button onClick={() => openEdit(supplier)} className="w-9 h-9 flex items-center justify-center text-slate-400 hover:text-primary hover:bg-primary/5 rounded-xl transition-all" title="Edit"><FiEdit2 size={16}/></button>
+                      <button onClick={() => handleDelete(supplier.id)} className="w-9 h-9 flex items-center justify-center text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-xl transition-all" title="Delete"><FiTrash2 size={16}/></button>
                     </div>
                   </td>
                 </tr>
@@ -407,27 +425,35 @@ export default function Suppliers() {
       </div>
 
       {showModal && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-900/60 backdrop-blur-md p-4">
-          <div className="bg-white rounded-[2.5rem] shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-hidden flex flex-col border border-white/20 animate-in fade-in zoom-in duration-300">
+        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4 overflow-hidden">
+          <div className="bg-white rounded-[2.5rem] shadow-[0_32px_64px_-16px_rgba(0,0,0,0.2)] w-full max-w-2xl max-h-[95vh] overflow-hidden flex flex-col border border-white/20 animate-in fade-in zoom-in duration-300">
             
             {/* Header */}
-            <div className="p-8 border-b border-slate-100 flex justify-between items-center bg-slate-50/50">
+            <div className="p-8 pb-6 border-b border-slate-100 flex justify-between items-start bg-slate-50/30 backdrop-blur-md sticky top-0 z-10">
               <div className="flex flex-col">
-                <h2 className="text-2xl font-black text-slate-800 leading-tight">
+                <h2 className="text-2xl font-black text-slate-800 leading-tight tracking-tight">
                   {isEdit ? 'Update Onboarding' : 'Supplier Onboarding'}
                 </h2>
-                <div className="flex items-center gap-2 mt-1">
+                <div className="flex items-center gap-3 mt-3">
                   {[1, 2, 3, 4, 5].map(step => (
-                    <div 
-                      key={step} 
-                      className={`h-1.5 w-8 rounded-full transition-all duration-500 ${step <= currentStep ? 'bg-primary' : 'bg-slate-200'}`}
-                    />
+                    <div key={step} className="flex items-center">
+                      <div 
+                        className={`h-2 w-10 rounded-full transition-all duration-700 ${step <= currentStep ? 'bg-primary shadow-[0_0_12px_rgba(var(--primary-rgb),0.4)]' : 'bg-slate-200'}`}
+                      />
+                      {step < 5 && <div className="w-1 h-1 rounded-full bg-slate-200 mx-1" />}
+                    </div>
                   ))}
-                  <span className="text-[10px] font-black text-slate-400 ml-2 uppercase tracking-tighter">Step {currentStep} of 5</span>
+                </div>
+                <div className="flex items-center gap-2 mt-3">
+                   <span className="bg-primary/10 text-primary text-[10px] font-black px-2.5 py-1 rounded-lg uppercase tracking-wider">Step {currentStep} of 5</span>
+                   <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">{currentStep === 5 ? 'Final Review' : 'In Progress'}</span>
                 </div>
               </div>
-              <button onClick={() => setShowModal(false)} className="w-10 h-10 rounded-full bg-white border border-slate-100 flex items-center justify-center text-slate-400 hover:text-rose-500 hover:rotate-90 transition-all duration-300 shadow-sm">
-                <FiX size={20}/>
+              <button 
+                onClick={() => setShowModal(false)} 
+                className="w-11 h-11 rounded-2xl bg-white border border-slate-100 flex items-center justify-center text-slate-400 hover:text-rose-500 hover:rotate-90 hover:bg-rose-50 transition-all duration-300 shadow-sm group"
+              >
+                <FiX size={22} className="group-hover:scale-110 transition-transform"/>
               </button>
             </div>
 
@@ -437,35 +463,44 @@ export default function Suppliers() {
                 
                 {/* Step 1: Basic Details */}
                 {currentStep === 1 && (
-                  <div className="space-y-6 animate-in slide-in-from-right-8 duration-500">
-                    <div className="bg-primary/5 p-6 rounded-3xl border border-primary/10 mb-8">
-                       <h3 className="text-lg font-bold text-primary flex items-center gap-2">
-                        <FiUserCheck /> Step 1: Basic Information
+                  <div className="space-y-6 animate-in slide-in-from-right-8 duration-500 pb-10">
+                    <div className="bg-primary/5 p-8 rounded-[2rem] border border-primary/10 mb-2 relative overflow-hidden group">
+                       <div className="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity">
+                         <FiUserCheck size={64} className="text-primary" />
+                       </div>
+                       <h3 className="text-xl font-black text-primary flex items-center gap-3">
+                        <span className="w-10 h-10 rounded-2xl bg-primary text-white flex items-center justify-center shadow-lg shadow-primary/20"><FiUserCheck /></span>
+                        Basic Information
                        </h3>
-                       <p className="text-sm text-slate-500 mt-1">Provide the core identity of the vendor organization.</p>
+                       <p className="text-sm font-medium text-slate-500 mt-2">Identify the core identity and contact persona of the vendor organization.</p>
                     </div>
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                      <div className="md:col-span-2">
-                        <label className="text-xs font-bold text-slate-400 uppercase ml-1 mb-2 block">Supplier / Company Name <span className="text-rose-500">*</span></label>
-                        <input 
-                          required 
-                          className="w-full px-6 py-4 rounded-2xl bg-slate-50 border-0 focus:ring-4 focus:ring-primary/10 transition-all font-medium text-slate-700" 
-                          value={formData.name} 
-                          onChange={e => setFormData({ ...formData, name: e.target.value })} 
-                          placeholder="Legal Business Name" 
-                        />
-                      </div>
-                      <div>
-                        <label className="text-xs font-bold text-slate-400 uppercase ml-1 mb-2 block">Primary Contact Person</label>
-                        <input className="w-full px-6 py-4 rounded-2xl bg-slate-50 border-0 focus:ring-4 focus:ring-primary/10 transition-all font-medium text-slate-700" value={formData.contactPerson} onChange={e => setFormData({ ...formData, contactPerson: e.target.value })} placeholder="Full Name" />
-                      </div>
-                      <div>
-                        <label className="text-xs font-bold text-slate-400 uppercase ml-1 mb-2 block">Phone Number</label>
-                        <input className="w-full px-6 py-4 rounded-2xl bg-slate-50 border-0 focus:ring-4 focus:ring-primary/10 transition-all font-medium text-slate-700 font-mono" value={formData.phone} onChange={e => setFormData({ ...formData, phone: e.target.value })} placeholder="+91 ..." />
-                      </div>
-                      <div className="md:col-span-2">
-                        <label className="text-xs font-bold text-slate-400 uppercase ml-1 mb-2 block">Email Address</label>
-                        <input type="email" className="w-full px-6 py-4 rounded-2xl bg-slate-50 border-0 focus:ring-4 focus:ring-primary/10 transition-all font-medium text-slate-700" value={formData.email} onChange={e => setFormData({ ...formData, email: e.target.value })} placeholder="vendor@example.com" />
+
+                    <div className="bg-white p-8 rounded-[2rem] border border-slate-100 shadow-sm space-y-6">
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div className="md:col-span-2">
+                          <label className="text-[11px] font-black text-slate-400 uppercase tracking-widest ml-1 mb-2 block">
+                            Supplier / Company Name <span className="text-rose-500 font-black">*</span>
+                          </label>
+                          <input 
+                            required 
+                            className="w-full h-14 px-6 rounded-2xl bg-slate-50 border-2 border-transparent focus:border-primary/20 focus:bg-white focus:ring-4 focus:ring-primary/5 transition-all font-bold text-slate-700 placeholder:text-slate-300 shadow-inner" 
+                            value={formData.name} 
+                            onChange={e => setFormData({ ...formData, name: e.target.value })} 
+                            placeholder="e.g. Acme Gold Refining Ltd." 
+                          />
+                        </div>
+                        <div>
+                          <label className="text-[11px] font-black text-slate-400 uppercase tracking-widest ml-1 mb-2 block">Primary Contact Person</label>
+                          <input className="w-full h-14 px-6 rounded-2xl bg-slate-50 border-2 border-transparent focus:border-primary/20 focus:bg-white focus:ring-4 focus:ring-primary/5 transition-all font-bold text-slate-700 placeholder:text-slate-300 shadow-inner" value={formData.contactPerson} onChange={e => setFormData({ ...formData, contactPerson: e.target.value })} placeholder="Full Name" />
+                        </div>
+                        <div>
+                          <label className="text-[11px] font-black text-slate-400 uppercase tracking-widest ml-1 mb-2 block">Phone Number</label>
+                          <input className="w-full h-14 px-6 rounded-2xl bg-slate-50 border-2 border-transparent focus:border-primary/20 focus:bg-white focus:ring-4 focus:ring-primary/5 transition-all font-bold text-slate-700 font-mono placeholder:text-slate-300 shadow-inner" value={formData.phone} onChange={e => setFormData({ ...formData, phone: e.target.value })} placeholder="+91 ..." />
+                        </div>
+                        <div className="md:col-span-2">
+                          <label className="text-[11px] font-black text-slate-400 uppercase tracking-widest ml-1 mb-2 block">Email Address</label>
+                          <input type="email" className="w-full h-14 px-6 rounded-2xl bg-slate-50 border-2 border-transparent focus:border-primary/20 focus:bg-white focus:ring-4 focus:ring-primary/5 transition-all font-bold text-slate-700 placeholder:text-slate-300 shadow-inner" value={formData.email} onChange={e => setFormData({ ...formData, email: e.target.value })} placeholder="vendor@collaboration.com" />
+                        </div>
                       </div>
                     </div>
                   </div>
@@ -473,32 +508,46 @@ export default function Suppliers() {
 
                 {/* Step 2: Address Details */}
                 {currentStep === 2 && (
-                  <div className="space-y-6 animate-in slide-in-from-right-8 duration-500">
-                    <div className="bg-primary/5 p-6 rounded-3xl border border-primary/10 mb-8">
-                       <h3 className="text-lg font-bold text-primary flex items-center gap-2">
-                        <FiMapPin /> Step 2: Logistics & HQ Address
+                  <div className="space-y-6 animate-in slide-in-from-right-8 duration-500 pb-10">
+                    <div className="bg-primary/5 p-8 rounded-[2rem] border border-primary/10 mb-2 relative overflow-hidden group">
+                       <div className="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity">
+                         <FiMapPin size={64} className="text-primary" />
+                       </div>
+                       <h3 className="text-xl font-black text-primary flex items-center gap-3">
+                        <span className="w-10 h-10 rounded-2xl bg-primary text-white flex items-center justify-center shadow-lg shadow-primary/20"><FiMapPin /></span>
+                        Logistics & HQ Address
                        </h3>
-                       <p className="text-sm text-slate-500 mt-1">Specify where the supplier is headquartered.</p>
+                       <p className="text-sm font-medium text-slate-500 mt-2">Specify where the supplier is headquartered to ensure logistical tracking.</p>
                     </div>
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                      <div className="md:col-span-2">
-                        <label className="text-xs font-bold text-slate-400 uppercase ml-1 mb-2 block">Registered Office Address <span className="text-rose-500">*</span></label>
-                        <textarea className="w-full px-6 py-4 rounded-3xl bg-slate-50 border-0 focus:ring-4 focus:ring-primary/10 transition-all font-medium text-slate-700 resize-none" rows="3" value={formData.address} onChange={e => setFormData({ ...formData, address: e.target.value })} placeholder="Building, Street, Area..."></textarea>
-                      </div>
-                      <div>
-                        <label className="text-xs font-bold text-slate-400 uppercase ml-1 mb-2 block">City</label>
-                        <input className="w-full px-6 py-4 rounded-2xl bg-slate-50 border-0 focus:ring-4 focus:ring-primary/10 transition-all font-medium text-slate-700" value={formData.city} onChange={e => setFormData({ ...formData, city: e.target.value })} placeholder="City" />
-                      </div>
-                      <div>
-                        <label className="text-xs font-bold text-slate-400 uppercase ml-1 mb-2 block">State <span className="text-rose-500">*</span></label>
-                        <select className="w-full px-6 py-4 rounded-2xl bg-slate-50 border-0 focus:ring-4 focus:ring-primary/10 transition-all font-medium text-slate-700 appearance-none" value={formData.state} onChange={e => setFormData({ ...formData, state: e.target.value })}>
-                          <option value="">Choose State</option>
-                          {states.map(state => <option key={state.id} value={state.name}>{state.name}</option>)}
-                        </select>
-                      </div>
-                      <div>
-                        <label className="text-xs font-bold text-slate-400 uppercase ml-1 mb-2 block">Pincode</label>
-                        <input className="w-full px-6 py-4 rounded-2xl bg-slate-50 border-0 focus:ring-4 focus:ring-primary/10 transition-all font-medium text-slate-700 font-mono" value={formData.pincode} onChange={e => setFormData({ ...formData, pincode: e.target.value })} placeholder="600 ..." maxLength={6} />
+
+                    <div className="bg-white p-8 rounded-[2rem] border border-slate-100 shadow-sm space-y-6">
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div className="md:col-span-2">
+                          <label className="text-[11px] font-black text-slate-400 uppercase tracking-widest ml-1 mb-2 block">
+                            Registered Office Address <span className="text-rose-500 font-black">*</span>
+                          </label>
+                          <textarea className="w-full p-6 h-32 rounded-3xl bg-slate-50 border-2 border-transparent focus:border-primary/20 focus:bg-white focus:ring-4 focus:ring-primary/5 transition-all font-bold text-slate-700 placeholder:text-slate-300 resize-none shadow-inner" value={formData.address} onChange={e => setFormData({ ...formData, address: e.target.value })} placeholder="Building, Street, Area..."></textarea>
+                        </div>
+                        <div>
+                          <label className="text-[11px] font-black text-slate-400 uppercase tracking-widest ml-1 mb-2 block">City</label>
+                          <input className="w-full h-14 px-6 rounded-2xl bg-slate-50 border-2 border-transparent focus:border-primary/20 focus:bg-white focus:ring-4 focus:ring-primary/5 transition-all font-bold text-slate-700 placeholder:text-slate-300 shadow-inner" value={formData.city} onChange={e => setFormData({ ...formData, city: e.target.value })} placeholder="City" />
+                        </div>
+                        <div>
+                          <label className="text-[11px] font-black text-slate-400 uppercase tracking-widest ml-1 mb-2 block">
+                            State <span className="text-rose-500 font-black">*</span>
+                          </label>
+                          <div className="relative">
+                            <select className="w-full h-14 px-6 rounded-2xl bg-slate-50 border-2 border-transparent focus:border-primary/20 focus:bg-white focus:ring-4 focus:ring-primary/5 transition-all font-bold text-slate-700 appearance-none shadow-inner" value={formData.state} onChange={e => setFormData({ ...formData, state: e.target.value })}>
+                              <option value="">Choose State</option>
+                              {states.map(state => <option key={state.id} value={state.name}>{state.name}</option>)}
+                            </select>
+                            <FiMapPin className="absolute right-6 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
+                          </div>
+                        </div>
+                        <div className="md:col-span-2">
+                          <label className="text-[11px] font-black text-slate-400 uppercase tracking-widest ml-1 mb-2 block">Pincode</label>
+                          <input className="w-full h-14 px-6 rounded-2xl bg-slate-50 border-2 border-transparent focus:border-primary/20 focus:bg-white focus:ring-4 focus:ring-primary/5 transition-all font-bold text-slate-700 font-mono placeholder:text-slate-300 shadow-inner" value={formData.pincode} onChange={e => setFormData({ ...formData, pincode: e.target.value })} placeholder="600001" maxLength={6} />
+                        </div>
                       </div>
                     </div>
                   </div>
@@ -506,42 +555,65 @@ export default function Suppliers() {
 
                 {/* Step 3: Business & Tax */}
                 {currentStep === 3 && (
-                  <div className="space-y-6 animate-in slide-in-from-right-8 duration-500">
-                    <div className="bg-primary/5 p-6 rounded-3xl border border-primary/10 mb-8">
-                       <h3 className="text-lg font-bold text-primary flex items-center gap-2">
-                        <FiFileText /> Step 3: Tax & Compliance
+                  <div className="space-y-6 animate-in slide-in-from-right-8 duration-500 pb-10">
+                    <div className="bg-primary/5 p-8 rounded-[2rem] border border-primary/10 mb-2 relative overflow-hidden group">
+                       <div className="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity">
+                         <FiFileText size={64} className="text-primary" />
+                       </div>
+                       <h3 className="text-xl font-black text-primary flex items-center gap-3">
+                        <span className="w-10 h-10 rounded-2xl bg-primary text-white flex items-center justify-center shadow-lg shadow-primary/20"><FiFileText /></span>
+                        Tax & Compliance
                        </h3>
-                       <p className="text-sm text-slate-500 mt-1">Verify business legitimacy via GST and PAN.</p>
+                       <p className="text-sm font-medium text-slate-500 mt-2">Verify business legitimacy via real-time GSTN and PAN authentication.</p>
                     </div>
                     
-                    <div className="p-8 rounded-[2rem] border-2 border-dashed border-primary/20 bg-primary/5 transition-all">
-                      <label className="text-xs font-bold text-primary uppercase mb-3 block">GSTIN Smart Lookup</label>
-                      <div className="flex gap-3">
+                    <div className="p-8 rounded-[2.5rem] bg-slate-900 border border-slate-800 shadow-2xl relative overflow-hidden">
+                      <div className="absolute top-0 right-0 w-32 h-32 bg-primary/20 blur-[64px]" />
+                      <label className="text-[11px] font-black text-primary uppercase tracking-[0.2em] mb-4 block">GSTIN Smart Lookup</label>
+                      <div className="flex gap-4">
                         <input 
-                          className="flex-1 px-6 py-4 rounded-2xl bg-white border-primary/20 focus:ring-4 focus:ring-primary/10 transition-all font-mono uppercase font-bold text-primary" 
+                          className="flex-1 h-16 px-6 rounded-2xl bg-white/5 border border-white/10 focus:border-primary/50 focus:bg-white/10 focus:ring-4 focus:ring-primary/10 transition-all font-mono uppercase font-black text-white text-xl tracking-widest placeholder:text-slate-600" 
                           placeholder="15-Digit GSTIN" 
                           value={formData.gstin} 
                           onChange={e => setFormData({ ...formData, gstin: e.target.value.toUpperCase() })} 
                           maxLength={15} 
                         />
-                        <button type="button" onClick={verifyGSTIN} disabled={verifyingGST || formData.gstin.length !== 15} className="px-8 bg-primary text-white rounded-2xl font-bold hover:shadow-lg hover:shadow-primary/30 transition-all flex items-center gap-2 disabled:opacity-50">
-                          {verifyingGST ? <FiLoader className="animate-spin"/> : gstVerified ? <FiCheckCircle/> : 'Verify'}
+                        <button 
+                          type="button" 
+                          onClick={verifyGSTIN} 
+                          disabled={verifyingGST || formData.gstin.length !== 15} 
+                          className="px-10 bg-primary text-white rounded-2xl font-black hover:shadow-[0_0_32px_rgba(var(--primary-rgb),0.4)] hover:-translate-y-0.5 transition-all flex items-center gap-2 disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:translate-y-0"
+                        >
+                          {verifyingGST ? <FiLoader className="animate-spin"/> : gstVerified ? <FiCheckCircle size={20}/> : 'Verify Now'}
                         </button>
                       </div>
-                      <p className="text-[10px] text-slate-400 mt-3 flex items-center gap-1"><FiLoader size={10}/> Fetching data from GSTN real-time APIs...</p>
+                      <div className="flex items-center gap-2 mt-4">
+                        <div className="flex -space-x-2">
+                           {[1,2,3].map(i => <div key={i} className="w-5 h-5 rounded-full border-2 border-slate-900 bg-slate-800" />)}
+                        </div>
+                        <p className="text-[10px] font-bold text-slate-500 uppercase tracking-widest flex items-center gap-2">
+                          <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                          Authenticated via GSTN Real-time API Gateway
+                        </p>
+                      </div>
                     </div>
 
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                      <div>
-                        <label className="text-xs font-bold text-slate-400 uppercase ml-1 mb-2 block">PAN Number</label>
-                        <input className="w-full px-6 py-4 rounded-2xl bg-slate-50 border-0 focus:ring-4 focus:ring-primary/10 transition-all font-mono uppercase font-bold text-slate-700" value={formData.panNumber} onChange={e => setFormData({ ...formData, panNumber: e.target.value.toUpperCase() })} placeholder="ABCDE1234F" maxLength={10} />
-                      </div>
-                      <div>
-                        <label className="text-xs font-bold text-slate-400 uppercase ml-1 mb-2 block">TDS Applicability</label>
-                        <select className="w-full px-6 py-4 rounded-2xl bg-slate-50 border-0 focus:ring-4 focus:ring-primary/10 transition-all font-medium text-slate-700 appearance-none" value={formData.tdsId} onChange={e => setFormData({ ...formData, tdsId: e.target.value })}>
-                          <option value="">Exempt / No TDS</option>
-                          {tdsRules.map(rule => <option key={rule.id} value={rule.id}>{rule.sectionCode} - {rule.rateWithPan}%</option>)}
-                        </select>
+                    <div className="bg-white p-8 rounded-[2rem] border border-slate-100 shadow-sm space-y-6">
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                          <label className="text-[11px] font-black text-slate-400 uppercase tracking-widest ml-1 mb-2 block">PAN Number</label>
+                          <input className="w-full h-14 px-6 rounded-2xl bg-slate-50 border-2 border-transparent focus:border-primary/20 focus:bg-white focus:ring-4 focus:ring-primary/5 transition-all font-black uppercase text-slate-700 font-mono placeholder:text-slate-300 shadow-inner" value={formData.panNumber} onChange={e => setFormData({ ...formData, panNumber: e.target.value.toUpperCase() })} placeholder="ABCDE1234F" maxLength={10} />
+                        </div>
+                        <div>
+                          <label className="text-[11px] font-black text-slate-400 uppercase tracking-widest ml-1 mb-2 block">TDS Applicability</label>
+                          <div className="relative">
+                            <select className="w-full h-14 px-6 rounded-2xl bg-slate-50 border-2 border-transparent focus:border-primary/20 focus:bg-white focus:ring-4 focus:ring-primary/5 transition-all font-bold text-slate-700 appearance-none shadow-inner" value={formData.tdsId} onChange={e => setFormData({ ...formData, tdsId: e.target.value })}>
+                              <option value="">Exempt / No TDS</option>
+                              {tdsRules.map(rule => <option key={rule.id} value={rule.id}>{rule.sectionCode} - {rule.rateWithPan}%</option>)}
+                            </select>
+                            <FiCheckCircle className="absolute right-6 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
+                          </div>
+                        </div>
                       </div>
                     </div>
                   </div>
@@ -549,28 +621,35 @@ export default function Suppliers() {
 
                 {/* Step 4: KYC Uploads */}
                 {currentStep === 4 && (
-                  <div className="space-y-6 animate-in slide-in-from-right-8 duration-500">
-                    <div className="bg-primary/5 p-6 rounded-3xl border border-primary/10 mb-8">
-                       <h3 className="text-lg font-bold text-primary flex items-center gap-2">
-                        <FiUpload /> Step 4: KYC Vault
+                  <div className="space-y-6 animate-in slide-in-from-right-8 duration-500 pb-10">
+                    <div className="bg-primary/5 p-8 rounded-[2rem] border border-primary/10 mb-2 relative overflow-hidden group">
+                       <div className="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity">
+                         <FiUpload size={64} className="text-primary" />
+                       </div>
+                       <h3 className="text-xl font-black text-primary flex items-center gap-3">
+                        <span className="w-10 h-10 rounded-2xl bg-primary text-white flex items-center justify-center shadow-lg shadow-primary/20"><FiUpload /></span>
+                        KYC Digital Vault
                        </h3>
-                       <p className="text-sm text-slate-500 mt-1">Securely upload scanned legal documentation.</p>
+                       <p className="text-sm font-medium text-slate-500 mt-2">Securely upload scanned business and tax compliance documentation.</p>
                     </div>
                     
                     <div className="grid grid-cols-1 gap-4">
                       {['gstCertificate', 'panCard', 'idProof'].map(field => (
-                        <div key={field} className="relative group p-6 border-2 border-dashed border-slate-200 rounded-[2rem] hover:border-primary/50 transition-all flex items-center justify-between bg-slate-50/50">
-                           <div className="flex items-center gap-4">
-                              <div className="w-12 h-12 rounded-2xl bg-white shadow-sm flex items-center justify-center text-slate-400">
-                                <FiFileText size={24}/>
+                        <div key={field} className="relative group p-8 bg-slate-50 border-2 border-dashed border-slate-200 rounded-[2.5rem] hover:border-primary/50 hover:bg-white hover:shadow-xl transition-all flex items-center justify-between">
+                           <div className="flex items-center gap-6">
+                              <div className={`w-16 h-16 rounded-[1.5rem] shadow-sm flex items-center justify-center transition-all ${files[field] ? 'bg-emerald-50 text-emerald-500' : 'bg-white text-slate-300 group-hover:text-primary group-hover:scale-110'}`}>
+                                {files[field] ? <FiCheckCircle size={32}/> : <FiFileText size={32}/>}
                               </div>
                               <div>
-                                <h4 className="text-[10px] font-black uppercase text-slate-400 tracking-widest">{field.replace(/([A-Z])/g, ' $1')}</h4>
-                                <p className="text-sm font-bold text-slate-700">{files[field] ? files[field].name : 'No file selected'}</p>
+                                <h4 className="text-[10px] font-black uppercase text-slate-400 tracking-[0.2em]">{field.replace(/([A-Z])/g, ' $1')}</h4>
+                                <p className={`text-base font-black mt-1 ${files[field] ? 'text-emerald-700' : 'text-slate-500'}`}>
+                                  {files[field] ? files[field].name : 'Click to upload document'}
+                                </p>
+                                <p className="text-[11px] font-bold text-slate-400 mt-1">Accepted: PDF, JPEG, PNG (Max 5MB)</p>
                               </div>
                            </div>
-                           <label className="cursor-pointer bg-white px-4 py-2 rounded-xl text-xs font-bold text-primary hover:bg-primary hover:text-white transition-all shadow-sm border border-primary/10">
-                              Choose File
+                           <label className="cursor-pointer bg-white px-8 h-12 rounded-xl text-[11px] font-black uppercase tracking-widest text-primary hover:bg-primary hover:text-white transition-all shadow-md border-2 border-primary/5 hover:border-transparent flex items-center justify-center">
+                              Select File
                              <input type="file" className="hidden" accept=".pdf,.jpeg,.jpg,.png" onChange={e => handleFileChange(e, field)} />
                            </label>
                         </div>
@@ -581,33 +660,63 @@ export default function Suppliers() {
 
                 {/* Step 5: Approval Assignment */}
                 {currentStep === 5 && (
-                  <div className="space-y-6 animate-in slide-in-from-right-8 duration-500">
-                    <div className="bg-emerald-50 p-6 rounded-3xl border border-emerald-100 mb-8 text-center">
-                       <FiUserCheck size={48} className="mx-auto text-emerald-500 mb-4" />
-                       <h3 className="text-lg font-bold text-emerald-800">Final Step: Ownership & Approval</h3>
-                       <p className="text-sm text-emerald-600 mt-2">Assign an internal manager to verify and approve this vendor onboarding.</p>
+                  <div className="space-y-6 animate-in slide-in-from-right-8 duration-500 pb-10">
+                    <div className="bg-emerald-50/50 p-8 rounded-[2rem] border border-emerald-100 mb-2 text-center relative overflow-hidden group">
+                       <FiUserCheck size={96} className="absolute -bottom-4 -right-4 text-emerald-500 opacity-5 group-hover:opacity-10 transition-opacity" />
+                       <h3 className="text-xl font-black text-emerald-800">Assign for Approval</h3>
+                       <p className="text-sm font-medium text-emerald-600 mt-2">Select an internal manager to verify and activate this vendor profile.</p>
                     </div>
                     
-                    <div className="space-y-4">
-                       <label className="text-xs font-bold text-slate-400 uppercase ml-1 mb-2 block text-center">Responsible Approval Manager <span className="text-rose-500">*</span></label>
-                       <div className="grid grid-cols-2 gap-3">
-                          {employees.map(emp => (
-                            <button
-                              key={emp.id}
-                              type="button"
-                              onClick={() => setFormData({ ...formData, assignedTo: emp.id })}
-                              className={`p-4 rounded-2xl text-left border-2 transition-all flex items-center gap-3 ${formData.assignedTo === emp.id ? 'border-primary bg-primary/5' : 'border-slate-100 bg-slate-50 hover:border-primary/30'}`}
-                            >
-                               <div className="w-10 h-10 rounded-xl bg-white shadow-sm flex items-center justify-center font-bold text-primary">
-                                  {emp.name.charAt(0)}
+                    <div className="bg-white p-8 rounded-[2.5rem] border border-slate-100 shadow-sm space-y-6">
+                      <div className="relative mb-2">
+                        <FiSearch className="absolute left-6 top-1/2 -translate-y-1/2 text-slate-400" />
+                        <input 
+                          type="text"
+                          placeholder="Search Approver by Name or Role..."
+                          className="w-full h-14 pl-14 pr-6 rounded-2xl bg-slate-50 border-2 border-transparent focus:border-primary/20 focus:bg-white transition-all text-sm font-black shadow-inner tracking-tight placeholder:text-slate-300"
+                          value={empSearchQuery}
+                          onChange={(e) => setEmpSearchQuery(e.target.value)}
+                        />
+                      </div>
+
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 max-h-[360px] overflow-y-auto pr-2 custom-scrollbar p-1">
+                        {employees.filter(emp => 
+                          emp.name.toLowerCase().includes(empSearchQuery.toLowerCase()) || 
+                          emp.role.toLowerCase().includes(empSearchQuery.toLowerCase())
+                        ).map(emp => (
+                          <button
+                            key={emp.id}
+                            type="button"
+                            onClick={() => setFormData({ ...formData, assignedTo: emp.id })}
+                            className={`p-5 rounded-[2rem] text-left border-3 transition-all flex items-center gap-4 relative group ${formData.assignedTo === emp.id ? 'border-primary bg-primary/5 shadow-2xl shadow-primary/20 scale-[1.02]' : 'border-slate-50 bg-slate-50 hover:border-primary/20 hover:bg-white hover:shadow-xl hover:scale-[1.01]'}`}
+                          >
+                             <div className={`w-14 h-14 rounded-2xl flex items-center justify-center font-black text-xl transition-all ${formData.assignedTo === emp.id ? 'bg-primary text-white rotate-6' : 'bg-white shadow-md text-slate-400 group-hover:text-primary group-hover:-rotate-3'}`}>
+                                {emp.name.charAt(0)}
+                             </div>
+                             <div className="flex flex-col min-w-0">
+                                <span className={`text-base font-black truncate tracking-tight ${formData.assignedTo === emp.id ? 'text-primary' : 'text-slate-700'}`}>{emp.name}</span>
+                                <div className="flex flex-wrap gap-1.5 mt-1">
+                                   <span className={`text-[9px] font-black uppercase px-2 py-1 rounded-lg tracking-widest ${formData.assignedTo === emp.id ? 'bg-primary text-white shadow-sm' : 'bg-slate-200 text-slate-500'}`}>{emp.role}</span>
+                                   {emp.branch?.name && <span className="text-[9px] font-black text-slate-400 uppercase tracking-widest bg-slate-100 px-2 py-1 rounded-lg">@{emp.branch.name}</span>}
+                                </div>
+                             </div>
+                             {formData.assignedTo === emp.id && (
+                               <div className="absolute top-4 right-4 w-6 h-6 bg-emerald-500 text-white rounded-full flex items-center justify-center shadow-lg shadow-emerald-500/30 animate-in zoom-in duration-300">
+                                 <FiCheck size={14} />
                                </div>
-                               <div className="flex flex-col">
-                                  <span className={`text-sm font-bold ${formData.assignedTo === emp.id ? 'text-primary' : 'text-slate-700'}`}>{emp.name}</span>
-                                  <span className="text-[10px] text-slate-400 uppercase">{emp.role}</span>
-                               </div>
-                            </button>
-                          ))}
-                       </div>
+                             )}
+                          </button>
+                        ))}
+                      </div>
+                      {employees.length > 0 && employees.filter(emp => 
+                        emp.name.toLowerCase().includes(empSearchQuery.toLowerCase()) || 
+                        emp.role.toLowerCase().includes(empSearchQuery.toLowerCase())
+                      ).length === 0 && (
+                        <div className="text-center py-16 bg-slate-50 rounded-[2.5rem] border border-dashed border-slate-200">
+                          <FiSearch size={48} className="mx-auto text-slate-200 mb-4" />
+                          <p className="text-slate-400 font-black uppercase tracking-[0.2em] text-xs">No matching approver discovered</p>
+                        </div>
+                      )}
                     </div>
                   </div>
                 )}
@@ -615,11 +724,11 @@ export default function Suppliers() {
             </div>
 
             {/* Footer */}
-            <div className="p-8 bg-slate-50/50 border-top border-slate-100 flex justify-between gap-4">
+            <div className="p-8 bg-slate-50/50 border-t border-slate-100 flex justify-between gap-4 sticky bottom-0 backdrop-blur-md">
               {currentStep > 1 && (
                 <button 
                   onClick={prevStep} 
-                  className="px-8 py-4 rounded-2xl bg-white border border-slate-200 text-slate-600 font-bold flex items-center gap-2 hover:bg-slate-100 transition-all active:scale-95"
+                  className="px-8 h-14 rounded-2xl bg-white border border-slate-200 text-slate-600 font-bold flex items-center gap-2 hover:bg-slate-50 hover:border-slate-300 transition-all active:scale-95 shadow-sm"
                 >
                   <FiArrowLeft/> Previous
                 </button>
@@ -628,14 +737,14 @@ export default function Suppliers() {
               {currentStep < 5 ? (
                 <button 
                   onClick={nextStep} 
-                  className="px-10 py-4 rounded-2xl bg-primary text-white font-black flex items-center gap-2 hover:shadow-xl hover:shadow-primary/30 transition-all active:scale-95"
+                  className="px-10 h-14 rounded-2xl bg-primary text-white font-black flex items-center gap-2 hover:shadow-2xl hover:shadow-primary/30 transition-all hover:-translate-y-0.5 active:scale-95"
                 >
-                  Continue <FiArrowRight/>
+                  Continue Journey <FiArrowRight/>
                 </button>
               ) : (
                 <button 
                   onClick={handleSubmit} 
-                  className="px-12 py-4 rounded-2xl bg-emerald-500 text-white font-black flex items-center gap-2 hover:shadow-xl hover:shadow-emerald-500/30 transition-all active:scale-95"
+                  className="px-12 h-14 rounded-2xl bg-emerald-500 text-white font-black flex items-center gap-2 hover:shadow-2xl hover:shadow-emerald-500/30 transition-all hover:-translate-y-0.5 active:scale-95"
                 >
                    Finalize Onboarding <FiCheck/>
                 </button>
