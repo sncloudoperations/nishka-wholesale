@@ -465,7 +465,7 @@ export default function RetailPurchase() {
     const pStoneWt = p.items?.reduce((s, i) => s + (parseFloat(i.stoneWeight) || 0), 0) || 0;
     const pPlatinumWt = p.items?.reduce((s, i) => s + (parseFloat(i.platinumWeight || 0) || 0), 0) || 0;
     const pNet = p.items?.reduce((s, i) => s + (parseFloat(i.netWeight) || 0), 0) || 0;
-    const pMetalVal = p.items?.reduce((s, i) => s + (parseFloat(i.unitCost) * parseFloat(i.netWeight) || 0), 0) || 0;
+    const pMetalVal = p.items?.reduce((s, i) => s + (parseFloat(i.metalValue || (parseFloat(i.unitCost) * parseFloat(i.netWeight))) || 0), 0) || 0;
     const pMaking = p.items?.reduce((s, i) => s + (parseFloat(i.makingCharges) || 0), 0) || 0;
     const pStoneAmt = p.items?.reduce((s, i) => s + (parseFloat(i.stoneValue) || 0), 0) || 0;
     const pPlatinumAmt = p.items?.reduce((s, i) => s + (parseFloat(i.platinumAmount || 0) || 0), 0) || 0;
@@ -1679,17 +1679,13 @@ export default function RetailPurchase() {
                     const grossWt = p.items?.reduce((s, i) => s + (parseFloat(i.grossWeight) || 0), 0) || 0;
                     const stoneWt = p.items?.reduce((s, i) => s + (parseFloat(i.stoneWeight) || 0), 0) || 0;
                     const netWt = p.items?.reduce((s, i) => s + (parseFloat(i.netWeight) || 0), 0) || 0;
-                    const metalValue = p.items?.reduce((s, i) => {
-                       const cost = parseFloat(i.unitCost) || 0;
-                       const wt = p.touchwise === false ? (parseFloat(i.pureWeight) || 0) : (parseFloat(i.netWeight) || 0);
-                       return s + (cost * wt);
-                    }, 0) || 0;
+                    const metalValue = p.items?.reduce((s, i) => s + (parseFloat(i.metalValue || (parseFloat(i.unitCost) * (p.touchwise === false ? parseFloat(i.pureWeight || 0) : parseFloat(i.netWeight || 0)))) || 0), 0) || 0;
                     const making = p.items?.reduce((s, i) => s + (parseFloat(i.makingCharges) || 0), 0) || 0;
                     const stoneAmt = p.items?.reduce((s, i) => s + (parseFloat(i.stoneValue) || 0), 0) || 0;
                     const otherChgAmt = p.items?.reduce((s, i) => s + (parseFloat(i.otherCharges) || 0), 0) || 0;
                     const tds = p.items?.reduce((s, i) => s + (parseFloat(i.tdsAmount) || 0), 0) || 0;
                     const tax = p.items?.reduce((s, i) => s + (parseFloat(i.taxAmount) || 0), 0) || 0;
-                    const total = p.items?.reduce((s, i) => s + (parseFloat(i.totalAmount) || 0), 0) || 0;
+                    const total = parseFloat(p.totalAmount) || 0;
 
                     return (
                       <tr key={p.id} className="hover:bg-slate-50/50">
@@ -1877,9 +1873,9 @@ export default function RetailPurchase() {
                         const lineTax = parseFloat(item.taxAmount) || 0;
                         const lineTotal = lineTaxable + lineTax;
 
-                        // Fallback calculations for legacy records
-                        const metalValue = parseFloat(item.metalValue) || (parseFloat(item.unitCost || 0) * (selectedPurchase.touchwise === false ? (parseFloat(item.pureWeight) || 0) : (parseFloat(item.netWeight) || 0)));
-                        const makingCharges = parseFloat(item.makingCharges) || (lineTaxable - metalValue - (parseFloat(item.stoneValue) || 0));
+                        // Use stored values if available, else fallback for legacy
+                        const metalValue = parseFloat(item.metalValue || (parseFloat(item.unitCost || 0) * (selectedPurchase.touchwise === false ? (parseFloat(item.pureWeight) || 0) : (parseFloat(item.netWeight) || 0))));
+                        const makingCharges = parseFloat(item.makingCharges || (lineTaxable - metalValue - (parseFloat(item.stoneValue) || 0)));
 
                         return (
                           <React.Fragment key={item.id}>
@@ -2231,12 +2227,7 @@ export default function RetailPurchase() {
                     <div className="flex flex-col text-right">
                       <span className="text-[9px] text-white/50 font-black uppercase tracking-[3px] leading-none mb-1.5">Maturity Value [INR]</span>
                       <div className="text-xl font-black font-mono tracking-tighter text-white drop-shadow-md">
-                        ₹ {(() => {
-                          const taxable = selectedPurchase.items?.reduce((s, i) => s + (parseFloat(i.totalCost) || 0), 0) || 0;
-                          const tax = selectedPurchase.items?.reduce((s, i) => s + (parseFloat(i.taxAmount) || 0), 0) || 0;
-                          const roundOff = parseFloat(selectedPurchase.roundOffAmount) || 0;
-                          return (taxable + tax + roundOff).toLocaleString('en-IN', { minimumFractionDigits: 2 });
-                        })()}
+                        ₹ {parseFloat(selectedPurchase.totalAmount || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
                       </div>
                     </div>
                   </div>

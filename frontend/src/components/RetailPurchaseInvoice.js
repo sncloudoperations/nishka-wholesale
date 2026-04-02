@@ -232,12 +232,12 @@ export default function RetailPurchaseInvoice({ purchase, onClose }) {
                                 );
                             }
 
-                            const netWt = parseFloat(item.netWeight) || 0;
+                            const netWeight = parseFloat(item.netWeight) || 0;
                             const purity = parseFloat(item.purity) || 0;
-                            const pureWt = (netWt * purity) / 100;
+                            const pureWt = parseFloat(item.itemPureWeight || item.pureWeight || ((netWeight * purity) / 100));
                             const totalCost = parseFloat(item.totalCost) || 0;
-                            const savedRate = parseFloat(item.unitCost) || 0;
-                            const displayRate = purchase.touchwise === false ? savedRate : (netWt > 0 ? (totalCost / netWt) : 0);
+                            const metalValue = parseFloat(item.metalValue || 0);
+                            const displayRate = parseFloat(item.unitCost || 0); // unitCost in Purchase is the Metal Rate per gram (touch/pure)
 
                             return (
                                 <tr key={idx} className="font-bold border-b border-slate-50 last:border-0 hover:bg-slate-50/50 transition-colors">
@@ -251,9 +251,9 @@ export default function RetailPurchaseInvoice({ purchase, onClose }) {
                                     <td className="py-1.5 px-1 text-right text-slate-600">{(parseFloat(item.purity) || 0).toFixed(2)}%</td>
                                     <td className="py-1.5 px-1 text-right text-slate-900 font-bold">{pureWt.toFixed(3)}</td>
                                     <td className="py-1.5 px-1 text-right text-primary-dark font-bold">{displayRate.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
-                                    <td className="py-1.5 px-1 text-right text-slate-600">{(parseFloat(item.makingCharges) || 0).toLocaleString()}</td>
-                                    <td className="py-1.5 px-1 text-right text-slate-600">{(parseFloat(item.stoneValue) || 0).toLocaleString()}</td>
-                                    <td className="py-1.5 px-1 text-right text-slate-400">{(parseFloat(item.otherCharges) || 0).toLocaleString()}</td>
+                                    <td className="py-1.5 px-1 text-right text-slate-600">{(parseFloat(item.makingCharges || 0)).toLocaleString()}</td>
+                                    <td className="py-1.5 px-1 text-right text-slate-600">{(parseFloat(item.stoneValue || 0)).toLocaleString()}</td>
+                                    <td className="py-1.5 px-1 text-right text-slate-400">{(parseFloat(item.otherCharges || 0)).toLocaleString()}</td>
                                     <td className="py-1.5 px-1 text-right text-slate-900">₹{totalCost.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
                                 </tr>
                             );
@@ -268,7 +268,7 @@ export default function RetailPurchaseInvoice({ purchase, onClose }) {
                             <td className="py-2 px-1 text-right text-slate-600">{(purchase.items?.reduce((s, i) => s + (parseFloat(i.platinumWeight) || 0), 0) || 0).toFixed(3)}</td>
                             <td className="py-2 px-1 text-right text-slate-900">{(purchase.items?.reduce((s, i) => s + (parseFloat(i.netWeight) || 0), 0) || 0).toFixed(3)}</td>
                             <td className="py-2 px-1"></td>
-                            <td className="py-2 px-1 text-right text-slate-900">{(purchase.items?.reduce((s, i) => s + (parseFloat(i.netWeight) * parseFloat(i.purity) / 100), 0) || 0).toFixed(3)}</td>
+                             <td className="py-2 px-1 text-right text-slate-900">{(purchase.items?.reduce((s, i) => s + (parseFloat(i.itemPureWeight || i.pureWeight || 0)), 0) || 0).toFixed(3)}</td>
                             <td className="py-2 px-1"></td>
                             <td className="py-2 px-1 text-right text-slate-600">{(purchase.items?.reduce((s, i) => s + (parseFloat(i.makingCharges) || 0), 0) || 0).toLocaleString()}</td>
                             <td className="py-2 px-1 text-right text-slate-600">{(purchase.items?.reduce((s, i) => s + (parseFloat(i.stoneValue) || 0), 0) || 0).toLocaleString()}</td>

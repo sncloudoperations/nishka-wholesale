@@ -114,7 +114,7 @@ const DynamicInvoice = forwardRef(({ printData, companyProfile, invoiceSettings 
 
                       {/* Pure Wt (Purchase Only) */}
                       {activeTab === 'purchase' && (
-                        <td style={{ textAlign: 'right', padding: '8px 4px' }}>{((parseFloat(item.netWeight) || 0) * (parseFloat(item.purity) || 0) / 100).toFixed(3)}</td>
+                        <td style={{ textAlign: 'right', padding: '8px 4px' }}>{(parseFloat(item.itemPureWeight || item.pureWeight || 0) || ((parseFloat(item.netWeight) || 0) * (parseFloat(item.purity) || 0) / 100)).toFixed(3)}</td>
                       )}
 
                       {/* HSN */}
