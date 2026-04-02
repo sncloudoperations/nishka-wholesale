@@ -618,7 +618,7 @@ export default function JobWorkIssue() {
                     setSelectedIssue(null);
                 }}
                 title={`Job Work Issue Detail: ${selectedIssue?.issueNumber}`}
-                width="max-w-[85vw]"
+                maxWidth="max-w-[95vw]"
                 headerActions={selectedIssue && (
                     <button 
                         onClick={() => handlePrint(selectedIssue)}
