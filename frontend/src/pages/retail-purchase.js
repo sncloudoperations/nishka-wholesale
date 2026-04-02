@@ -221,6 +221,14 @@ export default function RetailPurchase() {
   const [lensPos, setLensPos] = useState({ x: 0, y: 0 });
   const zoomImgRef = useRef(null);
 
+  // History Tab Expansion State
+  const [expandedHistoryRows, setExpandedHistoryRows] = useState([]);
+  const toggleHistoryRow = (id) => {
+    setExpandedHistoryRows(prev => 
+      prev.includes(id) ? prev.filter(rid => rid !== id) : [...prev, id]
+    );
+  };
+
   const handleZoomMouseMove = (e) => {
     if (!zoomImgRef.current) return;
     const { left, top, width, height } = zoomImgRef.current.getBoundingClientRect();
@@ -1656,6 +1664,7 @@ export default function RetailPurchase() {
             <table className="w-full text-sm text-left table-auto min-w-[1200px]">
               <thead className="bg-slate-50 text-slate-700 border-b border-slate-200">
                 <tr>
+                  <th className="p-3 w-8 text-center border-b border-slate-200"></th>
                   <th className="p-3 text-center text-[10px] font-bold uppercase whitespace-nowrap">Actions</th>
                   <th className="p-3 text-[10px] font-bold uppercase whitespace-nowrap">Date</th>
                   <th className="p-3 text-[10px] font-bold uppercase whitespace-nowrap">Voucher #</th>
@@ -1693,7 +1702,16 @@ export default function RetailPurchase() {
                     const total = parseFloat(p.totalAmount) || 0;
 
                     return (
-                      <tr key={p.id} className="hover:bg-slate-50/50">
+                      <React.Fragment key={p.id}>
+                      <tr className={`hover:bg-slate-50 transition-all ${expandedHistoryRows.includes(p.id) ? 'bg-slate-50 border-l-4 border-l-primary' : ''}`}>
+                        <td className="p-3 text-center">
+                          <button 
+                            onClick={() => toggleHistoryRow(p.id)}
+                            className={`p-1.5 rounded-lg transition-all ${expandedHistoryRows.includes(p.id) ? 'bg-primary text-white scale-110 shadow-md' : 'text-slate-400 hover:bg-slate-100 hover:text-slate-800'}`}
+                          >
+                            {expandedHistoryRows.includes(p.id) ? <FiChevronUp /> : <FiChevronDown />}
+                          </button>
+                        </td>
                         <td className="p-3 text-center flex justify-center gap-1">
                           <button
                             onClick={() => {
@@ -1760,13 +1778,76 @@ export default function RetailPurchase() {
                           <span className={`px-2 py-1 rounded-full text-[10px] font-bold uppercase ${p.status === 'CANCELLED' ? 'bg-red-100 text-red-700' : 'bg-primary-light text-primary-dark'}`}>{p.status}</span>
                         </td>
                       </tr>
+                      {expandedHistoryRows.includes(p.id) && (
+                        <tr>
+                          <td colSpan={19} className="p-0 border-b border-slate-200 bg-slate-50/30 shadow-inner">
+                            <div className="p-6 bg-white border mx-4 my-3 rounded-2xl shadow-sm border-slate-200 overflow-hidden animate-in fade-in slide-in-from-top-2 duration-300">
+                              <div className="flex items-center gap-2 mb-4 pb-2 border-b border-slate-100">
+                                <div className="p-1.5 bg-primary text-white rounded-lg shadow-sm">
+                                  <FiLayers size={14} />
+                                </div>
+                                <h4 className="text-[11px] font-black text-slate-700 uppercase tracking-[2px]">Detailed Item Breakdown</h4>
+                                <span className="ml-auto text-[10px] font-bold text-slate-300 uppercase tracking-widest bg-slate-50 px-2 py-1 rounded-lg">INV: {p.invoiceNumber}</span>
+                              </div>
+                              <table className="w-full text-left border-collapse">
+                                <thead>
+                                  <tr className="bg-slate-50 border-y border-slate-200">
+                                    <th className="p-3 text-[9px] font-black text-slate-400 tracking-widest uppercase">Product</th>
+                                    <th className="p-3 text-center text-[9px] font-black text-slate-400 tracking-widest uppercase">Qty</th>
+                                    <th className="p-3 text-right text-[9px] font-black text-slate-400 tracking-widest uppercase">Net Wt</th>
+                                    <th className="p-3 text-right text-[9px] font-black text-slate-400 tracking-widest uppercase">Purity</th>
+                                    <th className="p-3 text-right text-[9px] font-black text-slate-400 tracking-widest uppercase">Metal Val</th>
+                                    <th className="p-3 text-right text-[9px] font-black text-slate-400 tracking-widest uppercase">Making</th>
+                                    <th className="p-3 text-right text-[9px] font-black text-slate-400 tracking-widest uppercase">Stone Val</th>
+                                    <th className="p-3 text-right text-[9px] font-black text-slate-400 tracking-widest uppercase">Other</th>
+                                    <th className="p-3 text-right text-[9px] font-black text-slate-400 tracking-widest uppercase text-primary">Taxable</th>
+                                    <th className="p-3 text-right text-[9px] font-black text-slate-400 tracking-widest uppercase">Tax</th>
+                                    <th className="p-3 text-right text-[9px] font-black text-slate-400 tracking-widest uppercase bg-primary/5 text-primary">Grand Total</th>
+                                  </tr>
+                                </thead>
+                                <tbody className="divide-y divide-slate-50">
+                                  {p.items?.map((item, idx) => {
+                                    const metaValue = parseFloat(item.metalValue || 0);
+                                    const making = parseFloat(item.makingCharges || 0);
+                                    const stone = parseFloat(item.stoneValue || 0);
+                                    const other = parseFloat(item.otherCharges || 0);
+                                    const taxable = parseFloat(item.totalCost || 0);
+                                    const tax = parseFloat(item.taxAmount || 0);
+                                    const total = taxable + tax;
+
+                                    return (
+                                      <tr key={idx} className="hover:bg-slate-50/50 transition-colors">
+                                        <td className="p-3">
+                                          <p className="text-[11px] font-black text-slate-800 leading-none mb-1">{item.product?.name || 'Deleted Product'}</p>
+                                          <p className="text-[9px] font-bold text-slate-400 uppercase tracking-tighter self-start">{item.product?.code}</p>
+                                        </td>
+                                        <td className="p-3 text-center text-[11px] font-black text-slate-600">{item.quantity}</td>
+                                        <td className="p-3 text-right text-[11px] font-black text-slate-700">{parseFloat(item.netWeight || 0).toFixed(3)}g</td>
+                                        <td className="p-3 text-right text-[11px] font-bold text-slate-500">{parseFloat(item.purity || 0).toFixed(3)}%</td>
+                                        <td className="p-3 text-right text-[11px] font-bold text-slate-700">₹{metaValue.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
+                                        <td className="p-3 text-right text-[11px] font-bold text-slate-700">₹{making.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
+                                        <td className="p-3 text-right text-[11px] font-bold text-slate-700">₹{stone.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
+                                        <td className="p-3 text-right text-[11px] font-bold text-slate-400">₹{other.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
+                                        <td className="p-3 text-right text-[11px] font-black text-primary bg-primary/5">₹{taxable.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
+                                        <td className="p-3 text-right text-[11px] font-bold text-slate-500">₹{tax.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
+                                        <td className="p-3 text-right text-[12px] font-black text-primary-dark pr-6">₹{total.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
+                                      </tr>
+                                    );
+                                  })}
+                                </tbody>
+                              </table>
+                            </div>
+                          </td>
+                        </tr>
+                      )}
+                      </React.Fragment>
                     );
                   })
                 )}
               </tbody>
               <tfoot className="bg-primary text-white font-black uppercase text-[13px]">
                 <tr>
-                  <td className="p-4 border-t border-slate-800" colSpan="5">TOTALS ({filteredPurchases.length} Records)</td>
+                  <td className="p-4 border-t border-slate-800" colSpan="6">TOTALS ({filteredPurchases.length} Records)</td>
                   <td className="p-3 text-right border-t border-slate-800">{historyTotals.gross.toFixed(3)}</td>
                   <td className="p-3 text-right border-t border-slate-800 text-red-200">{historyTotals.stoneWt.toFixed(3)}</td>
                   <td className="p-3 text-right border-t border-slate-800 text-slate-300">{historyTotals.platinumWt.toFixed(3)}</td>
