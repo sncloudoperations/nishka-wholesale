@@ -194,7 +194,7 @@ async function processSalePosting(tx, sale, userId, payments = null) {
 
       const catId = item.product?.categoryId || 1;
       if (!categoryGroups[catId]) {
-        categoryGroups[catId] = { metal: 0, making: 0, stone: 0, tax: 0, taxable: 0, categoryId: catId };
+        categoryGroups[catId] = { metal: 0, making: 0, stone: 0, tax: 0, taxable: 0, categoryId: catId, grossWeight: 0, netWeight: 0, pureWeight: 0, stoneWeight: 0 };
       }
 
       // USE PRE-CALCULATED TOTALS to ensure accounting balances exactly
@@ -203,7 +203,12 @@ async function processSalePosting(tx, sale, userId, payments = null) {
       let stone = parseFloat(item.stoneCharges || item.stoneValue || 0);
       const tax = parseFloat(item.taxAmount || 0);
 
-      console.log(`[Finance] Item: ${prodName}, Total: ${total}, Tax: ${tax}`);
+      const grossWeight = parseFloat(item.grossWeight || 0);
+      const netWeight = parseFloat(item.netWeight || 0);
+      const pureWeight = parseFloat(item.pureWeight || 0);
+      const stoneWeight = parseFloat(item.stoneWeight || 0);
+
+      console.log(`[Finance] Item: ${prodName}, Total: ${total}, Tax: ${tax}, Wt: ${pureWeight}`);
 
       // CRITICAL: For MRP items, making charge can be negative if (Rate * Wt) > MRP.
       // We must cap Making and Stone at [0, Total] and let Metal be the remainder.
@@ -221,10 +226,23 @@ async function processSalePosting(tx, sale, userId, payments = null) {
       categoryGroups[catId].making += making;
       categoryGroups[catId].stone += stone;
       categoryGroups[catId].tax += tax;
+      categoryGroups[catId].grossWeight += grossWeight;
+      categoryGroups[catId].netWeight += netWeight;
+      categoryGroups[catId].pureWeight += pureWeight;
+      categoryGroups[catId].stoneWeight += stoneWeight;
 
       if (!gstGroups[rate]) gstGroups[rate] = { tax: 0 };
       gstGroups[rate].tax += tax;
     }
+
+    // 1.1 Calculate Transaction Totals for Weights
+    const totalWeights = Object.values(categoryGroups).reduce((acc, g) => {
+        acc.gross += g.grossWeight;
+        acc.net += g.netWeight;
+        acc.pure += g.pureWeight;
+        acc.stone += g.stoneWeight;
+        return acc;
+    }, { gross: 0, net: 0, pure: 0, stone: 0 });
 
     // 2. Identify Hallmarking in Other Charges
     if (sale.otherChargeDetails && Array.isArray(sale.otherChargeDetails)) {
@@ -279,7 +297,20 @@ async function processSalePosting(tx, sale, userId, payments = null) {
       for (const r of roles) {
         if (parseFloat(r.amount.toFixed(2)) > 0) {
           const l = await FinancePostingEngine.resolveLedger(tx, 'SALES', r.role, parseInt(catId));
-          entries.push({ ledgerId: l.id, side: 'CREDIT', amount: parseFloat(r.amount.toFixed(2)), description: `${r.role} - Cat ${catId}` });
+          const weightData = (r.role === 'METAL_SALES') ? {
+            grossWeight: g.grossWeight,
+            netWeight: g.netWeight,
+            pureWeight: g.pureWeight,
+            stoneWeight: g.stoneWeight
+          } : {};
+
+          entries.push({ 
+            ledgerId: l.id, 
+            side: 'CREDIT', 
+            amount: parseFloat(r.amount.toFixed(2)), 
+            description: `${r.role} - Cat ${catId}`,
+            ...weightData
+          });
         }
       }
     }
@@ -413,7 +444,22 @@ async function processSalePosting(tx, sale, userId, payments = null) {
             );
             entries.push({ ledgerId: advanceLedger.id, side: 'CREDIT', amount: Math.abs(amt), description: `Balance converted to Advance (#${invoiceNumber})` });
           } else {
-            entries.push({ ledgerId: assetLedger.id, side: 'DEBIT', amount: amt, description: `Payment via ${p.mode}` });
+            // Attach weights to the primary payment entry if it equals the total, or handle proportionally?
+            // Usually, attaching to the first asset entry is a safe bet for weight accountability in reports if needed.
+            // Or only attach weights if it's the master Customer entry (handled below for remaining balance).
+            entries.push({ 
+                ledgerId: assetLedger.id, 
+                side: 'DEBIT', 
+                amount: amt, 
+                description: `Payment via ${p.mode}`,
+                // If this is the only payment, attach all weights
+                ...(payments.length === 1 ? {
+                    grossWeight: totalWeights.gross,
+                    netWeight: totalWeights.net,
+                    pureWeight: totalWeights.pure,
+                    stoneWeight: totalWeights.stone
+                } : {})
+            });
           }
         }
 
@@ -426,7 +472,13 @@ async function processSalePosting(tx, sale, userId, payments = null) {
             ledgerId: customerLedger.id,
             side: 'DEBIT',
             amount: parseFloat((totalToDebit - paymentTotal).toFixed(2)),
-            description: `Balance on Credit (#${invoiceNumber})`
+            description: `Balance on Credit (#${invoiceNumber})`,
+            // If we have a remaining balance, we attach the weights here too (or a copy of them) 
+            // so they appear in the customer's weight-aware ledger.
+            grossWeight: totalWeights.gross,
+            netWeight: totalWeights.net,
+            pureWeight: totalWeights.pure,
+            stoneWeight: totalWeights.stone
           });
         }
       } else {
@@ -438,12 +490,30 @@ async function processSalePosting(tx, sale, userId, payments = null) {
           FinancePostingEngine.resolvePartyLedger(tx, role === 'BANK' ? 'Bank Account' : 'Cash', role === 'BANK' ? 'Bank Accounts' : 'Cash-in-Hand')
         );
 
-        entries.push({ ledgerId: assetLedger.id, side: 'DEBIT', amount: totalToDebit, description: `Payment via ${paymentMethod}` });
+        entries.push({ 
+            ledgerId: assetLedger.id, 
+            side: 'DEBIT', 
+            amount: totalToDebit, 
+            description: `Payment via ${paymentMethod}`,
+            grossWeight: totalWeights.gross,
+            netWeight: totalWeights.net,
+            pureWeight: totalWeights.pure,
+            stoneWeight: totalWeights.stone
+        });
       }
     } else {
       // CREDIT SALE: Debit the Customer Ledger directly
       const customerLedger = await FinancePostingEngine.resolvePartyLedger(tx, customer?.name || 'Walk-in Customer', 'Sundry Debtors');
-      entries.push({ ledgerId: customerLedger.id, side: 'DEBIT', amount: totalToDebit, description: `Sales Invoice #${invoiceNumber}` });
+      entries.push({ 
+        ledgerId: customerLedger.id, 
+        side: 'DEBIT', 
+        amount: totalToDebit, 
+        description: `Sales Invoice #${invoiceNumber}`,
+        grossWeight: totalWeights.gross,
+        netWeight: totalWeights.net,
+        pureWeight: totalWeights.pure,
+        stoneWeight: totalWeights.stone
+      });
     }
 
     // 7. Post Main Sale Voucher
@@ -581,7 +651,7 @@ async function processRetailPurchasePosting(tx, purchase, userId, cache = null) 
     for (const item of items) {
       const catId = item.product?.categoryId || 1;
       if (!categoryGroups[catId]) {
-        categoryGroups[catId] = { metal: 0, making: 0, stone: 0, taxable: 0, categoryId: catId };
+        categoryGroups[catId] = { metal: 0, making: 0, stone: 0, taxable: 0, categoryId: catId, grossWeight: 0, netWeight: 0, pureWeight: 0, stoneWeight: 0 };
       }
 
       const metal = parseFloat(item.metalValue || (parseFloat(item.unitCost) * parseFloat(item.netWeight)) || 0);
@@ -591,14 +661,32 @@ async function processRetailPurchasePosting(tx, purchase, userId, cache = null) 
       const tax = parseFloat(item.taxAmount || 0);
       const rateStr = (parseFloat(item.taxPercent || 0) || 0).toFixed(2);
 
+      const grossWeight = parseFloat(item.grossWeight || 0);
+      const netWeight = parseFloat(item.netWeight || 0);
+      const pureWeight = parseFloat(item.pureWeight || 0);
+      const stoneWeight = parseFloat(item.stoneWeight || 0);
+
       categoryGroups[catId].metal += metal;
       categoryGroups[catId].making += making + other;
       categoryGroups[catId].stone += stone;
       categoryGroups[catId].taxable += (metal + making + other + stone);
+      categoryGroups[catId].grossWeight += grossWeight;
+      categoryGroups[catId].netWeight += netWeight;
+      categoryGroups[catId].pureWeight += pureWeight;
+      categoryGroups[catId].stoneWeight += stoneWeight;
 
       if (!gstGroups[rateStr]) gstGroups[rateStr] = { tax: 0 };
       gstGroups[rateStr].tax += tax;
     }
+
+    // 1.1 Calculate Transaction Totals for Weights
+    const totalWeights = Object.values(categoryGroups).reduce((acc, g) => {
+        acc.gross += g.grossWeight;
+        acc.net += g.netWeight;
+        acc.pure += g.pureWeight;
+        acc.stone += g.stoneWeight;
+        return acc;
+    }, { gross: 0, net: 0, pure: 0, stone: 0 });
 
     // 2. Identify Interstate Logic
     const company = await tx.companyProfile.findFirst();
@@ -644,7 +732,20 @@ async function processRetailPurchasePosting(tx, purchase, userId, cache = null) 
       for (const r of roles) {
         if (parseFloat(r.amount.toFixed(2)) > 0) {
           const l = await resolveSmart(r.role, parseInt(catId));
-          entries.push({ ledgerId: l.id, side: 'DEBIT', amount: parseFloat(r.amount.toFixed(2)), description: `${r.role} - Cat ${catId}` });
+          const weightData = (r.role === 'METAL_PURCHASE') ? {
+            grossWeight: g.grossWeight,
+            netWeight: g.netWeight,
+            pureWeight: g.pureWeight,
+            stoneWeight: g.stoneWeight
+          } : {};
+
+          entries.push({ 
+            ledgerId: l.id, 
+            side: 'DEBIT', 
+            amount: parseFloat(r.amount.toFixed(2)), 
+            description: `${r.role} - Cat ${catId}`,
+            ...weightData
+          });
         }
       }
     }
@@ -687,8 +788,12 @@ async function processRetailPurchasePosting(tx, purchase, userId, cache = null) 
     entries.push({ 
       ledgerId: supplierLedger.id, 
       side: 'CREDIT', 
-      amount: parseFloat(parseFloat(totalAmount).toFixed(2)), 
-      description: `Purchase Invoice #${reference}` 
+      amount: parseFloat(totalAmount.toFixed(2)), 
+      description: `Purchase Invoice #${reference}`,
+      grossWeight: totalWeights.gross,
+      netWeight: totalWeights.net,
+      pureWeight: totalWeights.pure,
+      stoneWeight: totalWeights.stone
     });
 
     // 7. Post Main Purchase Voucher

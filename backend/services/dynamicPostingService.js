@@ -181,7 +181,11 @@ async function postTransaction(tx, transactionType, data, userId, reference = ''
                     debitLedgerId: e.side === 'DEBIT' ? e.ledgerId : null,
                     creditLedgerId: e.side === 'CREDIT' ? e.ledgerId : null,
                     amount: e.amount,
-                    description: e.description
+                    description: e.description,
+                    grossWeight: e.grossWeight || null,
+                    netWeight: e.netWeight || null,
+                    pureWeight: e.pureWeight || null,
+                    stoneWeight: e.stoneWeight || null
                 }))
             }
         }

@@ -15,6 +15,8 @@ export default function JobWorkIssue() {
     const [suppliers, setSuppliers] = useState([]);
     const [processTypes, setProcessTypes] = useState([]);
     const [products, setProducts] = useState([]);
+    const [branches, setBranches] = useState([]);
+    const [user, setUser] = useState(null);
 
     const [activeTab, setActiveTab] = useState('entry'); // 'entry' | 'history'
     const [history, setHistory] = useState([]);
@@ -26,6 +28,7 @@ export default function JobWorkIssue() {
     const [printData, setPrintData] = useState(null);
 
     const [form, setForm] = useState({
+        branchId: '',
         supplierId: '',
         processTypeId: '',
         issueDate: new Date().toISOString().split('T')[0],
@@ -52,6 +55,17 @@ export default function JobWorkIssue() {
     });
 
     useEffect(() => {
+        // Fetch User and branches
+        const storedUser = localStorage.getItem('user');
+        if (storedUser) {
+            const userData = JSON.parse(storedUser);
+            setUser(userData);
+            setForm(prev => ({ ...prev, branchId: userData.branchId }));
+            if (userData.role === 'admin') {
+                fetchBranches();
+            }
+        }
+
         fetchSuppliers();
         fetchProcessTypes();
         fetchProducts();
@@ -99,6 +113,15 @@ export default function JobWorkIssue() {
             setProducts(res.data.map(p => ({ value: p.id, label: p.name, category: p.category?.name })));
         } catch (err) {
             toast.error("Failed to load products");
+        }
+    };
+
+    const fetchBranches = async () => {
+        try {
+            const res = await api.get('/branches');
+            setBranches(res.data.map(b => ({ value: b.id, label: b.name })));
+        } catch (err) {
+            toast.error("Failed to load branches");
         }
     };
 
@@ -168,6 +191,7 @@ export default function JobWorkIssue() {
     const handleSubmit = async (e) => {
         e.preventDefault();
         if (!form.supplierId) return toast.error("Please select a supplier");
+        if (user?.role === 'admin' && !form.branchId) return toast.error("Please select a branch");
         if (form.items.some(item => !item.productId || !item.grossWeight)) {
             return toast.error("Please fill all item details");
         }
@@ -178,6 +202,7 @@ export default function JobWorkIssue() {
             toast.success("Job Work Issue created successfully!");
             // Reset form
             setForm({
+                branchId: user?.branchId || '',
                 supplierId: '',
                 processTypeId: '',
                 issueDate: new Date().toISOString().split('T')[0],
@@ -260,6 +285,27 @@ export default function JobWorkIssue() {
                                             placeholder="Search Worker..."
                                         />
                                     </div>
+                                    {user?.role === 'admin' ? (
+                                        <div>
+                                            <label className="block text-xs font-black text-slate-500 mb-2 uppercase tracking-widest">Branch</label>
+                                            <SearchableSelect 
+                                                options={branches}
+                                                value={form.branchId}
+                                                onChange={(val) => setForm({ ...form, branchId: val })}
+                                                placeholder="Select Branch..."
+                                            />
+                                        </div>
+                                    ) : (
+                                        <div>
+                                            <label className="block text-xs font-black text-slate-500 mb-2 uppercase tracking-widest">Branch</label>
+                                            <input 
+                                                type="text"
+                                                readOnly
+                                                className="w-full bg-slate-50 border border-slate-200 rounded-lg px-4 py-2 text-sm font-bold text-slate-500 outline-none"
+                                                value={user?.branchName || 'Default Branch'}
+                                            />
+                                        </div>
+                                    )}
                                     <div>
                                         <label className="block text-xs font-black text-slate-500 mb-2 uppercase tracking-widest">Process Type</label>
                                         <SearchableSelect 
@@ -520,6 +566,7 @@ export default function JobWorkIssue() {
                                     <tr className="bg-slate-50 text-slate-400 text-[10px] uppercase font-black tracking-widest border-b border-slate-100">
                                         <th className="px-6 py-4 text-left">Date</th>
                                         <th className="px-6 py-4 text-left">Voucher #</th>
+                                        <th className="px-6 py-4 text-left">Branch</th>
                                         <th className="px-6 py-4 text-left">Worker / Supplier</th>
                                         <th className="px-6 py-4 text-left">Process</th>
                                         <th className="px-6 py-4 text-right">Issue Wt</th>
@@ -557,6 +604,9 @@ export default function JobWorkIssue() {
                                                         <span className="bg-slate-100 text-slate-700 px-2.5 py-1 rounded-md text-[11px] font-black uppercase tracking-tighter">
                                                             {issue.issueNumber}
                                                         </span>
+                                                    </td>
+                                                    <td className="px-6 py-4">
+                                                        <span className="text-[11px] font-bold text-slate-500 uppercase">{issue.branch?.name || 'N/A'}</span>
                                                     </td>
                                                     <td className="px-6 py-4 font-black text-slate-800">
                                                         {issue.supplier?.name}
@@ -652,6 +702,9 @@ export default function JobWorkIssue() {
                                     </span>
                                     <span className="px-3 py-1.5 bg-indigo-50 border border-indigo-100 rounded-lg text-[10px] font-black text-indigo-600 uppercase tracking-wider flex items-center gap-2">
                                         Process: {selectedIssue.processType?.name || 'N/A'}
+                                    </span>
+                                    <span className="px-3 py-1.5 bg-amber-50 border border-amber-100 rounded-lg text-[10px] font-black text-amber-600 uppercase tracking-wider flex items-center gap-2">
+                                        Branch: {selectedIssue.branch?.name || 'N/A'}
                                     </span>
                                     <span className="px-3 py-1.5 bg-slate-800 text-white rounded-lg text-[10px] font-black uppercase tracking-wider flex items-center gap-2">
                                         Mode: {selectedIssue.transactionMode || 'N/A'}

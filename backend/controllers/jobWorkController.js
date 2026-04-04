@@ -25,9 +25,14 @@ exports.createJobWorkIssue = async (req, res) => {
     } = req.body;
     
     const user = req.user;
-    let branchId = user?.role === 'admin' 
-        ? (bodyBranchId ? parseInt(bodyBranchId) : user?.branchId)
-        : user?.branchId;
+    let branchId;
+    
+    if (user?.role === 'admin') {
+        if (!bodyBranchId) return res.status(400).json({ error: 'Branch is required for Admin' });
+        branchId = parseInt(bodyBranchId);
+    } else {
+        branchId = user?.branchId;
+    }
 
     if (!branchId) return res.status(400).json({ error: 'Branch is required' });
     if (!supplierId) return res.status(400).json({ error: 'Supplier is required' });
@@ -210,6 +215,7 @@ exports.getJobWorkIssues = async (req, res) => {
             include: {
                 supplier: true,
                 processType: true,
+                branch: true,
                 voucher: true,
                 items: {
                     include: {
@@ -234,6 +240,7 @@ exports.getJobWorkIssueById = async (req, res) => {
             include: {
                 supplier: true,
                 processType: true,
+                branch: true,
                 voucher: true,
                 items: {
                     include: {

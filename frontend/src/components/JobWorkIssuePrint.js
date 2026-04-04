@@ -99,6 +99,7 @@ export default function JobWorkIssuePrint({ issue, onClose, autoPrint = true }) 
                 <div className="grid grid-cols-2 gap-8 mb-6 text-[11px]">
                     <div className="space-y-2">
                         <div className="flex gap-4"><span className="w-24 font-bold text-slate-500 uppercase">Worker/Supplier</span><span className="font-black uppercase">{issue.supplier?.name}</span></div>
+                        <div className="flex gap-4"><span className="w-24 font-bold text-slate-500 uppercase">Branch</span><span className="font-bold uppercase">{issue.branch?.name || 'N/A'}</span></div>
                         <div className="flex gap-4"><span className="w-24 font-bold text-slate-500 uppercase">Process Type</span><span className="font-bold">{issue.processType?.name || 'N/A'}</span></div>
                         <div className="flex gap-4"><span className="w-24 font-bold text-slate-500 uppercase">Transaction</span><span className="font-bold">{issue.transactionMode || 'N/A'}</span></div>
                     </div>
