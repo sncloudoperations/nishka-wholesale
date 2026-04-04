@@ -197,6 +197,7 @@ exports.getTrialBalance = async (req, res) => {
       const calcBal = (dr, cr, type) => type === 'DEBIT' ? (dr - cr) : (cr - dr);
 
       // Weight Calculations (Trial Balance) - Include Static Openings
+      let staticOp = 0;
       let staticGrossOp = 0;
       let staticNetOp = 0;
       let staticPureOp = 0;
@@ -205,41 +206,35 @@ exports.getTrialBalance = async (req, res) => {
       if (targetBranchId) {
         const branchOp = ledger.branchBalances.find(b => b.branchId === targetBranchId);
         if (branchOp) {
+          staticOp = (branchOp.balanceType === ledger.balanceType) ? parseFloat(branchOp.openingBalance || 0) : -parseFloat(branchOp.openingBalance || 0);
           staticGrossOp = (branchOp.balanceType === ledger.balanceType) ? parseFloat(branchOp.openingGrossWeight || 0) : -parseFloat(branchOp.openingGrossWeight || 0);
           staticNetOp = (branchOp.balanceType === ledger.balanceType) ? parseFloat(branchOp.openingNetWeight || 0) : -parseFloat(branchOp.openingNetWeight || 0);
           staticPureOp = (branchOp.balanceType === ledger.balanceType) ? parseFloat(branchOp.openingPureWeight || 0) : -parseFloat(branchOp.openingPureWeight || 0);
           staticStoneOp = (branchOp.balanceType === ledger.balanceType) ? parseFloat(branchOp.openingStoneWeight || 0) : -parseFloat(branchOp.openingStoneWeight || 0);
         }
       } else {
-        const branchGrossSum = ledger.branchBalances.reduce((sum, bb) => {
-          const amt = (bb.balanceType === ledger.balanceType) ? parseFloat(bb.openingGrossWeight || 0) : -parseFloat(bb.openingGrossWeight || 0);
-          return sum + amt;
-        }, 0);
-        const branchNetSum = ledger.branchBalances.reduce((sum, bb) => {
-          const amt = (bb.balanceType === ledger.balanceType) ? parseFloat(bb.openingNetWeight || 0) : -parseFloat(bb.openingNetWeight || 0);
-          return sum + amt;
-        }, 0);
-        const branchPureSum = ledger.branchBalances.reduce((sum, bb) => {
-          const amt = (bb.balanceType === ledger.balanceType) ? parseFloat(bb.openingPureWeight || 0) : -parseFloat(bb.openingPureWeight || 0);
-          return sum + amt;
-        }, 0);
-        const branchStoneSum = ledger.branchBalances.reduce((sum, bb) => {
-          const amt = (bb.balanceType === ledger.balanceType) ? parseFloat(bb.openingStoneWeight || 0) : -parseFloat(bb.openingStoneWeight || 0);
-          return sum + amt;
-        }, 0);
+        const branchSum = ledger.branchBalances.reduce((acc, bb) => {
+          const typeMatch = (bb.balanceType === ledger.balanceType);
+          acc.amount += typeMatch ? parseFloat(bb.openingBalance || 0) : -parseFloat(bb.openingBalance || 0);
+          acc.gross += typeMatch ? parseFloat(bb.openingGrossWeight || 0) : -parseFloat(bb.openingGrossWeight || 0);
+          acc.net += typeMatch ? parseFloat(bb.openingNetWeight || 0) : -parseFloat(bb.openingNetWeight || 0);
+          acc.pure += typeMatch ? parseFloat(bb.openingPureWeight || 0) : -parseFloat(bb.openingPureWeight || 0);
+          acc.stone += typeMatch ? parseFloat(bb.openingStoneWeight || 0) : -parseFloat(bb.openingStoneWeight || 0);
+          return acc;
+        }, { amount: 0, gross: 0, net: 0, pure: 0, stone: 0 });
 
-        staticGrossOp = parseFloat(ledger.openingGrossWeight || 0) + branchGrossSum;
-        staticNetOp = parseFloat(ledger.openingNetWeight || 0) + branchNetSum;
-        staticPureOp = parseFloat(ledger.openingPureWeight || 0) + branchPureSum;
-        staticStoneOp = parseFloat(ledger.openingStoneWeight || 0) + branchStoneSum;
+        staticOp = parseFloat(ledger.openingBalance || 0) + branchSum.amount;
+        staticGrossOp = parseFloat(ledger.openingGrossWeight || 0) + branchSum.gross;
+        staticNetOp = parseFloat(ledger.openingNetWeight || 0) + branchSum.net;
+        staticPureOp = parseFloat(ledger.openingPureWeight || 0) + branchSum.pure;
+        staticStoneOp = parseFloat(ledger.openingStoneWeight || 0) + branchSum.stone;
       }
 
+      const opBal = staticOp + calcBal(opStats.total.debit, opStats.total.credit, ledger.balanceType);
       const opGross = staticGrossOp + calcBal(opStats.total.grossDebit, opStats.total.grossCredit, ledger.balanceType);
       const opNet = staticNetOp + calcBal(opStats.total.netDebit, opStats.total.netCredit, ledger.balanceType);
       const opPure = staticPureOp + calcBal(opStats.total.pureDebit, opStats.total.pureCredit, ledger.balanceType);
       const opStone = staticStoneOp + calcBal(opStats.total.stoneDebit, opStats.total.stoneCredit, ledger.balanceType);
-
-      const opBal = staticOp + calcBal(opStats.total.debit, opStats.total.credit, ledger.balanceType);
       const perDr = perStats.total.debit;
       const perCr = perStats.total.credit;
       const clBal = opBal + calcBal(perDr, perCr, ledger.balanceType);
