@@ -136,19 +136,22 @@ async function postTransaction(tx, transactionType, data, userId, reference = ''
         if (ptId) {
             const pt = await tx.purchaseType.findUnique({ where: { id: ptId } });
             isWeightTx = pt?.weightTransaction || false;
+            console.log(`[Finance Debug] Purchase Type found: ${pt?.name}, Weight Tx: ${isWeightTx}`);
         } else {
             isWeightTx = false; // Default OFF as per requirement
+            console.log(`[Finance Debug] No Purchase Type ID, Weight Tx: ${isWeightTx}`);
         }
     }
 
     if (isWeightTx) {
         // Extract common weight fields
         const weights = {
-            grossWeight: parseFloat(data.totalGrossWeight || data.grossWeight || 0),
-            netWeight: parseFloat(data.totalNetWeight || data.netWeight || 0),
-            pureWeight: parseFloat(data.totalPureWeight || data.pureWeight || 0),
-            stoneWeight: parseFloat(data.totalStoneWeight || data.stoneWeight || 0)
+            grossWeight: parseFloat(data.grossWeight || data.totalGrossWeight || 0),
+            netWeight: parseFloat(data.netWeight || data.totalNetWeight || 0),
+            pureWeight: parseFloat(data.pureWeight || data.totalPureWeight || 0),
+            stoneWeight: parseFloat(data.stoneWeight || data.totalStoneWeight || 0)
         };
+        console.log(`[Finance Debug] Weights to Post:`, weights);
 
         if (weights.grossWeight > 0 || weights.pureWeight > 0) {
             // Assign weights to Main Metal Account and Supplier/Customer Account

@@ -770,6 +770,7 @@ exports.getCategoryStockRegister = async (req, res) => {
         opening: { qty: 0, gw: 0, sw: 0, nw: 0 },
         inward: {
           purchase: { qty: 0, gw: 0, sw: 0, nw: 0 },
+          retailPurchase: { qty: 0, gw: 0, sw: 0, nw: 0 },
           receipt: { qty: 0, gw: 0, sw: 0, nw: 0 },
           transferIn: { qty: 0, gw: 0, sw: 0, nw: 0 },
           saleReturn: { qty: 0, gw: 0, sw: 0, nw: 0 },
@@ -777,9 +778,11 @@ exports.getCategoryStockRegister = async (req, res) => {
         },
         outward: {
           sale: { qty: 0, gw: 0, sw: 0, nw: 0 },
+          wholesaleSale: { qty: 0, gw: 0, sw: 0, nw: 0 },
           issue: { qty: 0, gw: 0, sw: 0, nw: 0 },
           transferOut: { qty: 0, gw: 0, sw: 0, nw: 0 },
           purchaseReturn: { qty: 0, gw: 0, sw: 0, nw: 0 },
+          retailReturn: { qty: 0, gw: 0, sw: 0, nw: 0 },
           melting: { qty: 0, gw: 0, sw: 0, nw: 0 },
           oldGoldSale: { qty: 0, gw: 0, sw: 0, nw: 0 }
         },
@@ -1026,20 +1029,71 @@ exports.getCategoryStockRegister = async (req, res) => {
       else if (dbIso <= endIso) addData(cId, 'outward', 'oldGoldSale', 1, gw, sw, nw);
     });
 
+    // Retail Purchases (Inward)
+    const retailPurchases = await prisma.retailPurchaseItem.findMany({
+      where: { purchase: { status: { notIn: ['cancelled', 'CANCELLED'] }, ...bWhere } },
+      select: { productId: true, quantity: true, grossWeight: true, stoneWeight: true, netWeight: true, purchase: { select: { purchaseDate: true } } }
+    });
+    retailPurchases.forEach(i => {
+      const cId = prodToCat[i.productId];
+      const qty = parseNum(i.quantity) || 0;
+      const prodWt = prodNetWts[i.productId] || 0;
+      const nw = parseNum(i.netWeight) ?? (qty * prodWt);
+      const gw = parseNum(i.grossWeight) ?? nw;
+      const sw = parseNum(i.stoneWeight) ?? 0;
+      const dbIso = getLocalIso(i.purchase.purchaseDate);
+      if (dbIso < startIso) addData(cId, 'opening', null, qty, gw, sw, nw);
+      else if (dbIso <= endIso) addData(cId, 'inward', 'retailPurchase', qty, gw, sw, nw);
+    });
+
+    // Retail Purchase Returns (Outward)
+    const retailPReturns = await prisma.retailPurchaseReturnItem.findMany({
+      where: { purchaseReturn: { status: { notIn: ['cancelled', 'CANCELLED'] }, ...bWhere } },
+      select: { productId: true, quantity: true, grossWeight: true, stoneWeight: true, netWeight: true, purchaseReturn: { select: { returnDate: true } } }
+    });
+    retailPReturns.forEach(i => {
+      const cId = prodToCat[i.productId];
+      const qty = parseNum(i.quantity) || 0;
+      const prodWt = prodNetWts[i.productId] || 0;
+      const nw = parseNum(i.netWeight) ?? (qty * prodWt);
+      const gw = parseNum(i.grossWeight) ?? nw;
+      const sw = parseNum(i.stoneWeight) ?? 0;
+      const dbIso = getLocalIso(i.purchaseReturn.returnDate);
+      if (dbIso < startIso) addData(cId, 'opening', null, -qty, -gw, -sw, -nw);
+      else if (dbIso <= endIso) addData(cId, 'outward', 'retailReturn', qty, gw, sw, nw);
+    });
+
+    // Wholesale Invoice Sales (Outward)
+    const wholesaleItems = await prisma.wholesaleInvoiceItem.findMany({
+      where: { invoice: { status: { notIn: ['cancelled', 'CANCELLED'] }, ...bWhere } },
+      select: { itemId: true, qty: true, grossWeight: true, stoneWeightPS: true, stoneWeightCS: true, netWeight: true, invoice: { select: { invoiceDate: true } } }
+    });
+    wholesaleItems.forEach(i => {
+      const cId = prodToCat[i.itemId];
+      const qty = parseNum(i.qty) || 0;
+      const prodWt = prodNetWts[i.itemId] || 0;
+      const nw = parseNum(i.netWeight) ?? (qty * prodWt);
+      const gw = parseNum(i.grossWeight) ?? nw;
+      const sw = (parseNum(i.stoneWeightPS) ?? 0) + (parseNum(i.stoneWeightCS) ?? 0);
+      const dbIso = getLocalIso(i.invoice.invoiceDate);
+      if (dbIso < startIso) addData(cId, 'opening', null, -qty, -gw, -sw, -nw);
+      else if (dbIso <= endIso) addData(cId, 'outward', 'wholesaleSale', qty, gw, sw, nw);
+    });
+
     // Calculate Closings
     const result = Object.values(catMap).map(cat => {
       const In = cat.inward;
       const Out = cat.outward;
 
-      const totInQty = In.purchase.qty + In.receipt.qty + In.transferIn.qty + In.saleReturn.qty + In.oldGold.qty;
-      const totInGw = In.purchase.gw + In.receipt.gw + In.transferIn.gw + In.saleReturn.gw + In.oldGold.gw;
-      const totInSw = In.purchase.sw + In.receipt.sw + In.transferIn.sw + In.saleReturn.sw + In.oldGold.sw;
-      const totInNw = In.purchase.nw + In.receipt.nw + In.transferIn.nw + In.saleReturn.nw + In.oldGold.nw;
+      const totInQty = In.purchase.qty + In.retailPurchase.qty + In.receipt.qty + In.transferIn.qty + In.saleReturn.qty + In.oldGold.qty;
+      const totInGw = In.purchase.gw + In.retailPurchase.gw + In.receipt.gw + In.transferIn.gw + In.saleReturn.gw + In.oldGold.gw;
+      const totInSw = In.purchase.sw + In.retailPurchase.sw + In.receipt.sw + In.transferIn.sw + In.saleReturn.sw + In.oldGold.sw;
+      const totInNw = In.purchase.nw + In.retailPurchase.nw + In.receipt.nw + In.transferIn.nw + In.saleReturn.nw + In.oldGold.nw;
 
-      const totOutQty = Out.sale.qty + Out.issue.qty + Out.transferOut.qty + Out.purchaseReturn.qty + Out.melting.qty + Out.oldGoldSale.qty;
-      const totOutGw = Out.sale.gw + Out.issue.gw + Out.transferOut.gw + Out.purchaseReturn.gw + Out.melting.gw + Out.oldGoldSale.gw;
-      const totOutSw = Out.sale.sw + Out.issue.sw + Out.transferOut.sw + Out.purchaseReturn.sw + Out.melting.sw + Out.oldGoldSale.sw;
-      const totOutNw = Out.sale.nw + Out.issue.nw + Out.transferOut.nw + Out.purchaseReturn.nw + Out.melting.nw + Out.oldGoldSale.nw;
+      const totOutQty = Out.sale.qty + Out.wholesaleSale.qty + Out.issue.qty + Out.transferOut.qty + Out.purchaseReturn.qty + Out.retailReturn.qty + Out.melting.qty + Out.oldGoldSale.qty;
+      const totOutGw = Out.sale.gw + Out.wholesaleSale.gw + Out.issue.gw + Out.transferOut.gw + Out.purchaseReturn.gw + Out.retailReturn.gw + Out.melting.gw + Out.oldGoldSale.gw;
+      const totOutSw = Out.sale.sw + Out.wholesaleSale.sw + Out.issue.sw + Out.transferOut.sw + Out.purchaseReturn.sw + Out.retailReturn.sw + Out.melting.sw + Out.oldGoldSale.sw;
+      const totOutNw = Out.sale.nw + Out.wholesaleSale.nw + Out.issue.nw + Out.transferOut.nw + Out.purchaseReturn.nw + Out.retailReturn.nw + Out.melting.nw + Out.oldGoldSale.nw;
 
       cat.closing = {
         qty: cat.opening.qty + totInQty - totOutQty,

@@ -649,6 +649,14 @@ async function processRetailPurchasePosting(tx, purchase, userId, cache = null) 
         where: { id: purchase.purchaseTypeId }
     }) : null;
     const isWeightTx = purchaseType?.weightTransaction || false;
+    
+    console.log(`[Finance Debug] Purchase Type: ${purchaseType?.name || 'None'}, Weight Transaction Enabled: ${isWeightTx}`);
+    console.log(`[Finance Debug] Weights to Post:`, {
+        gross: purchase.grossWeight,
+        net: purchase.netWeight,
+        pure: purchase.pureWeight,
+        stone: purchase.stoneWeight
+    });
 
     // 1. Group items by Category and Tax Percentage
     const categoryGroups = {};

@@ -7,7 +7,7 @@ const { ensureLedger, processPurchasePosting, processRetailPurchasePosting } = r
 
 // Create Purchase (Inward Stock)
 exports.createPurchase = async (req, res) => {
-  const { supplierId, supplierName, items, paymentMethod, branchId: bodyBranchId, roundOffAmount, otherCharges, otherChargeDetails } = req.body;
+  const { supplierId, supplierName, items, paymentMethod, branchId: bodyBranchId, roundOffAmount, otherCharges, otherChargeDetails, purchaseTypeId } = req.body;
   const user = req.user;
 
   // 1. Branch Context
@@ -74,7 +74,7 @@ exports.createPurchase = async (req, res) => {
       }
 
       // 3. Process Items with Valuation Engine
-      let totals = { metal: 0, making: 0, stone: 0, tax: 0, taxable: 0, pureWt: 0, itemOtherCharges: 0 };
+      let totals = { metal: 0, making: 0, stone: 0, tax: 0, taxable: 0, pureWt: 0, itemOtherCharges: 0, grossWt: 0, netWt: 0, stoneWt: 0 };
       const categoryTotals = {}; // { categoryId: { metal: 0, making: 0, stone: 0 } }
 
       // Fetch products to get categories and category names
@@ -143,6 +143,9 @@ exports.createPurchase = async (req, res) => {
         totals.tax += row.gstAmount;
         totals.taxable += row.taxableAmount;
         totals.pureWt += row.pureWeight;
+        totals.grossWt += parseFloat(item.grossWeight || 0);
+        totals.netWt += parseFloat(item.netWeight || 0);
+        totals.stoneWt += parseFloat(item.stoneWeight || 0);
 
         // Group by category
         categoryTotals[categoryId].metal += row.metalAmount;
@@ -239,6 +242,7 @@ exports.createPurchase = async (req, res) => {
           paymentMethod: paymentMethod || 'Cash',
           boardRate: parseFloat(req.body.boardRate) || 0,
           branchId,
+          purchaseTypeId: purchaseTypeId ? parseInt(purchaseTypeId) : null,
           otherCharges: parseFloat(req.body.otherCharges) || 0,
           otherChargeDetails: req.body.otherChargeDetails || [], // Store details as JSON
           touchwise: req.body.touchwise === true,
@@ -287,7 +291,11 @@ exports.createPurchase = async (req, res) => {
         metalAmt: totals.metal, 
         makingAmt: totals.making, 
         stoneAmt: totals.stone,
-        taxAmt: totals.tax 
+        taxAmt: totals.tax,
+        grossWeight: totals.grossWt,
+        netWeight: totals.netWt,
+        pureWeight: totals.pureWt,
+        stoneWeight: totals.stoneWt
       }, user.id, postingCache);
 
       // Link voucher to purchase

@@ -18,7 +18,11 @@ const fetchLedgerMovements = async (startDate, endDate) => {
 
   // 1. Debits
   const debits = await prisma.$queryRawUnsafe(`
-    SELECT je."debitLedgerId" as id, v."branchId", SUM(je."amount") as amount
+    SELECT je."debitLedgerId" as id, v."branchId", 
+           SUM(je."amount") as amount,
+           SUM(COALESCE(je."grossWeight", 0)) as "grossWeight",
+           SUM(COALESCE(je."netWeight", 0)) as "netWeight",
+           SUM(COALESCE(je."pureWeight", 0)) as "pureWeight"
     FROM "JournalEntry" je
     JOIN "Voucher" v ON je."voucherId" = v."id"
     WHERE je."debitLedgerId" IS NOT NULL AND v."status" = 'POSTED' ${startExpr} ${endExpr}
@@ -27,7 +31,11 @@ const fetchLedgerMovements = async (startDate, endDate) => {
 
   // 2. Credits
   const credits = await prisma.$queryRawUnsafe(`
-    SELECT je."creditLedgerId" as id, v."branchId", SUM(je."amount") as amount
+    SELECT je."creditLedgerId" as id, v."branchId", 
+           SUM(je."amount") as amount,
+           SUM(COALESCE(je."grossWeight", 0)) as "grossWeight",
+           SUM(COALESCE(je."netWeight", 0)) as "netWeight",
+           SUM(COALESCE(je."pureWeight", 0)) as "pureWeight"
     FROM "JournalEntry" je
     JOIN "Voucher" v ON je."voucherId" = v."id"
     WHERE je."creditLedgerId" IS NOT NULL AND v."status" = 'POSTED' ${startExpr} ${endExpr}
@@ -41,16 +49,36 @@ const fetchLedgerMovements = async (startDate, endDate) => {
       const id = r.id;
       const bId = r.branchId || 'null';
       const amt = parseFloat(r.amount || 0);
+      const gross = parseFloat(r.grossWeight || 0);
+      const net = parseFloat(r.netWeight || 0);
+      const pure = parseFloat(r.pureWeight || 0);
 
-      if (!map[id]) map[id] = { total: { debit: 0, credit: 0 }, branches: {} };
-      if (!map[id].branches[bId]) map[id].branches[bId] = { debit: 0, credit: 0 };
+      if (!map[id]) map[id] = { 
+        total: { debit: 0, credit: 0, grossDebit: 0, grossCredit: 0, netDebit: 0, netCredit: 0, pureDebit: 0, pureCredit: 0 }, 
+        branches: {} 
+      };
+      if (!map[id].branches[bId]) map[id].branches[bId] = { 
+        debit: 0, credit: 0, grossDebit: 0, grossCredit: 0, netDebit: 0, netCredit: 0, pureDebit: 0, pureCredit: 0 
+      };
 
       if (type === 'DEBIT') {
         map[id].total.debit += amt;
+        map[id].total.grossDebit += gross;
+        map[id].total.netDebit += net;
+        map[id].total.pureDebit += pure;
         map[id].branches[bId].debit += amt;
+        map[id].branches[bId].grossDebit += gross;
+        map[id].branches[bId].netDebit += net;
+        map[id].branches[bId].pureDebit += pure;
       } else {
         map[id].total.credit += amt;
+        map[id].total.grossCredit += gross;
+        map[id].total.netCredit += net;
+        map[id].total.pureCredit += pure;
         map[id].branches[bId].credit += amt;
+        map[id].branches[bId].grossCredit += gross;
+        map[id].branches[bId].netCredit += net;
+        map[id].branches[bId].pureCredit += pure;
       }
     });
   };
@@ -143,11 +171,14 @@ exports.getTrialBalance = async (req, res) => {
       // Helper to extract data
       const getStats = (map, id) => {
         const data = map[id];
-        if (!data) return { total: { debit: 0, credit: 0 }, branches: {} };
+        if (!data) return { 
+          total: { debit: 0, credit: 0, grossDebit: 0, grossCredit: 0, netDebit: 0, netCredit: 0, pureDebit: 0, pureCredit: 0 }, 
+          branches: {} 
+        };
 
         if (targetBranchId) {
           const bId = targetBranchId.toString();
-          const bData = data.branches[bId] || { debit: 0, credit: 0 };
+          const bData = data.branches[bId] || { debit: 0, credit: 0, grossDebit: 0, grossCredit: 0, netDebit: 0, netCredit: 0, pureDebit: 0, pureCredit: 0 };
           return { total: bData, branches: { [bId]: bData } };
         }
         return data;
@@ -178,10 +209,18 @@ exports.getTrialBalance = async (req, res) => {
       const opCr = opStats.total.credit;
       const opBal = staticOp + calcBal(opDr, opCr, ledger.balanceType);
 
+      // Weight Calculations (Trial Balance)
+      const opGross = calcBal(opStats.total.grossDebit, opStats.total.grossCredit, ledger.balanceType);
+      const opNet = calcBal(opStats.total.netDebit, opStats.total.netCredit, ledger.balanceType);
+      const opPure = calcBal(opStats.total.pureDebit, opStats.total.pureCredit, ledger.balanceType);
+
       const perDr = perStats.total.debit;
       const perCr = perStats.total.credit;
-
       const clBal = opBal + calcBal(perDr, perCr, ledger.balanceType);
+
+      const clGross = opGross + calcBal(perStats.total.grossDebit, perStats.total.grossCredit, ledger.balanceType);
+      const clNet = opNet + calcBal(perStats.total.netDebit, perStats.total.netCredit, ledger.balanceType);
+      const clPure = opPure + calcBal(perStats.total.pureDebit, perStats.total.pureCredit, ledger.balanceType);
 
       // Branch Breakdowns (Closing Balances)
       const branchClosing = {};
@@ -223,10 +262,22 @@ exports.getTrialBalance = async (req, res) => {
         ledgerName: ledger.name,
         openingBalance: opBal,
         opening: opBal,
+        openingGross: opGross,
+        openingNet: opNet,
+        openingPure: opPure,
         debit: perDr,
         credit: perCr,
+        grossDebit: perStats.total.grossDebit,
+        grossCredit: perStats.total.grossCredit,
+        netDebit: perStats.total.netDebit,
+        netCredit: perStats.total.netCredit,
+        pureDebit: perStats.total.pureDebit,
+        pureCredit: perStats.total.pureCredit,
         closingBalance: clBal,
         closing: clBal,
+        closingGross: clGross,
+        closingNet: clNet,
+        closingPure: clPure,
         branches: branchClosing,
         type: 'LEDGER',
         groupType: ledger.groupType
@@ -433,11 +484,14 @@ exports.getGroupReport = async (req, res) => {
       // Helper to extract data
       const getStats = (map, lId) => {
         const data = map[lId];
-        if (!data) return { total: { debit: 0, credit: 0 }, branches: {} };
+        if (!data) return { 
+          total: { debit: 0, credit: 0, grossDebit: 0, grossCredit: 0, netDebit: 0, netCredit: 0, pureDebit: 0, pureCredit: 0 }, 
+          branches: {} 
+        };
 
         if (targetBranchId) {
           const bId = targetBranchId.toString();
-          const bData = data.branches[bId] || { debit: 0, credit: 0 };
+          const bData = data.branches[bId] || { debit: 0, credit: 0, grossDebit: 0, grossCredit: 0, netDebit: 0, netCredit: 0, pureDebit: 0, pureCredit: 0 };
           return { total: bData, branches: { [bId]: bData } };
         }
         return data;
@@ -454,10 +508,18 @@ exports.getGroupReport = async (req, res) => {
       const opCr = opStats.total.credit;
       const opBal = staticOp + calcBal(opDr, opCr, ledger.balanceType);
 
+      // Weight Calculations (Group Report)
+      const opGross = calcBal(opStats.total.grossDebit, opStats.total.grossCredit, ledger.balanceType);
+      const opNet = calcBal(opStats.total.netDebit, opStats.total.netCredit, ledger.balanceType);
+      const opPure = calcBal(opStats.total.pureDebit, opStats.total.pureCredit, ledger.balanceType);
+
       const perDr = perStats.total.debit;
       const perCr = perStats.total.credit;
-
       const clBal = opBal + calcBal(perDr, perCr, ledger.balanceType);
+
+      const clGross = opGross + calcBal(perStats.total.grossDebit, perStats.total.grossCredit, ledger.balanceType);
+      const clNet = opNet + calcBal(perStats.total.netDebit, perStats.total.netCredit, ledger.balanceType);
+      const clPure = opPure + calcBal(perStats.total.pureDebit, perStats.total.pureCredit, ledger.balanceType);
 
       // Branch Breakdowns (Closing Balances)
       const branchClosing = {};
@@ -484,10 +546,22 @@ exports.getGroupReport = async (req, res) => {
         ledgerName: ledger.name,
         openingBalance: opBal,
         opening: opBal,
+        openingGross: opGross,
+        openingNet: opNet,
+        openingPure: opPure,
         debit: perDr,
         credit: perCr,
+        grossDebit: perStats.total.grossDebit,
+        grossCredit: perStats.total.grossCredit,
+        netDebit: perStats.total.netDebit,
+        netCredit: perStats.total.netCredit,
+        pureDebit: perStats.total.pureDebit,
+        pureCredit: perStats.total.pureCredit,
         closingBalance: clBal,
         closing: clBal,
+        closingGross: clGross,
+        closingNet: clNet,
+        closingPure: clPure,
         branches: branchClosing,
         type: 'LEDGER',
         groupType: ledger.groupType
