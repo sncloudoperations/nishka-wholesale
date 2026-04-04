@@ -1503,7 +1503,11 @@ exports.getLedgerStatement = async (req, res) => {
         weightSide: 'CREDIT',
         narration: e.voucher.narration
       }))
-    ].sort((a, b) => new Date(a.date) - new Date(b.date));
+    ].sort((a, b) => {
+      const dateDiff = new Date(a.date) - new Date(b.date);
+      if (dateDiff !== 0) return dateDiff;
+      return a.id - b.id; // Stable secondary sort
+    });
 
     // 5. Calculate running balance
     let runningBalance = calculatedOpeningBalance;

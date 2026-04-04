@@ -151,22 +151,28 @@ exports.createJobWorkIssue = async (req, res) => {
                     side: 'DEBIT', // We issued to them, they are now "invested" with our gold
                     amount: totalAmount,
                     description: `Job Work Issue #${issueNumber} to ${supplier.name}`,
-                    grossWeight: totalWeights.gross,
-                    stoneWeight: totalWeights.stone,
-                    netWeight: totalWeights.net,
-                    pureWeight: totalWeights.pure,
-                    touch: processedItems.length === 1 ? processedItems[0].touch : null
+                    // Only include weights if NOT rate fixing
+                    ...(!rateFixing ? {
+                        grossWeight: totalWeights.gross,
+                        stoneWeight: totalWeights.stone,
+                        netWeight: totalWeights.net,
+                        pureWeight: totalWeights.pure,
+                        touch: processedItems.length === 1 ? processedItems[0].touch : null
+                    } : {})
                 },
                 {
                     ledgerId: controlLedger.id,
                     side: 'CREDIT',
                     amount: totalAmount,
                     description: `Job Work Issue #${issueNumber}`,
-                    grossWeight: totalWeights.gross,
-                    stoneWeight: totalWeights.stone,
-                    netWeight: totalWeights.net,
-                    pureWeight: totalWeights.pure,
-                    touch: processedItems.length === 1 ? processedItems[0].touch : null
+                    // Only include weights if NOT rate fixing
+                    ...(!rateFixing ? {
+                        grossWeight: totalWeights.gross,
+                        stoneWeight: totalWeights.stone,
+                        netWeight: totalWeights.net,
+                        pureWeight: totalWeights.pure,
+                        touch: processedItems.length === 1 ? processedItems[0].touch : null
+                    } : {})
                 }
             ];
 

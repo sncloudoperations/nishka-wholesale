@@ -846,6 +846,106 @@ async function processRetailPurchasePosting(tx, purchase, userId, cache = null) 
   }
 }
 
+/**
+ * Handle Sales Return Posting (Approved Returns)
+ */
+async function processReturnPosting(tx, salesReturn, userId) {
+  const FinancePostingEngine = require('./financePostingEngine');
+  const VoucherPostingService = require('../services/voucherPostingService');
+
+  const reference = salesReturn.returnNo || `SR-${salesReturn.id}`;
+  const effectiveDate = new Date();
+  const { customerId, items, totalAmount, discountAmount } = salesReturn;
+
+  try {
+    const entries = [];
+    const customer = await tx.customer.findUnique({ where: { id: customerId } });
+
+    // 1. Group items/categories for reversing Sales Revenue
+    // Since Returns are based on original Invoice items, we need to find their categories
+    const categoryGroups = {};
+    const totalWeights = { gross: 0, net: 0, pure: 0, stone: 0 };
+
+    for (const item of items) {
+      const originalItem = await tx.saleItem.findFirst({
+        where: { productId: item.productId, sale: { id: salesReturn.invoiceId } },
+        include: { product: true }
+      });
+
+      const catId = originalItem?.product?.categoryId || 1;
+      if (!categoryGroups[catId]) {
+        categoryGroups[catId] = { amount: 0, gross: 0, net: 0, pure: 0, stone: 0 };
+      }
+
+      // Re-calculate weights based on returned Qty Proportionally
+      const qtyRatio = item.qty / (originalItem?.quantity || 1);
+      const gross = parseFloat((originalItem?.grossWeight || 0) * qtyRatio);
+      const net = parseFloat((originalItem?.netWeight || 0) * qtyRatio);
+      const pure = parseFloat((originalItem?.pureWeight || 0) * qtyRatio);
+      const stone = parseFloat((originalItem?.stoneWeight || 0) * qtyRatio);
+
+      categoryGroups[catId].amount += parseFloat(item.total);
+      categoryGroups[catId].gross += gross;
+      categoryGroups[catId].net += net;
+      categoryGroups[catId].pure += pure;
+      categoryGroups[catId].stone += stone;
+
+      totalWeights.gross += gross;
+      totalWeights.net += net;
+      totalWeights.pure += pure;
+      totalWeights.stone += stone;
+    }
+
+    // 2. Resolve Ledgers and create Entries
+    // Debit Sales Return (or Sales Revenue)
+    for (const catId in categoryGroups) {
+      const g = categoryGroups[catId];
+      const l = await FinancePostingEngine.resolveLedger(tx, 'SALES_RETURN', 'MAIN_ACCOUNT', parseInt(catId)).catch(() =>
+        FinancePostingEngine.resolveLedger(tx, 'SALES', 'METAL_SALES', parseInt(catId))
+      );
+
+      entries.push({
+        ledgerId: l.id,
+        side: 'DEBIT',
+        amount: parseFloat(g.amount.toFixed(2)),
+        description: `Sales Return Cat ${catId} (INV #${salesReturn.invoiceId})`,
+        grossWeight: g.gross,
+        netWeight: g.net,
+        pureWeight: g.pure,
+        stoneWeight: g.stone
+      });
+    }
+
+    // 3. CREDIT Customer (Reversing their debt)
+    const customerLedger = await FinancePostingEngine.resolvePartyLedger(tx, customer?.name || 'Walk-in Customer', 'Sundry Debtors');
+    entries.push({
+      ledgerId: customerLedger.id,
+      side: 'CREDIT',
+      amount: parseFloat(totalAmount.toFixed(2)),
+      description: `Sales Return Approved #${reference}`,
+      // Reversing weights in Customer Ledger
+      grossWeight: totalWeights.gross,
+      netWeight: totalWeights.net,
+      pureWeight: totalWeights.pure,
+      stoneWeight: totalWeights.stone
+    });
+
+    // 4. Post Voucher
+    await VoucherPostingService.postVoucher(tx, {
+      type: 'SALES_RETURN',
+      date: effectiveDate,
+      reference: reference,
+      branchId: salesReturn.branchId,
+      userId,
+      narration: `Sales Return #${reference} for INV #${salesReturn.invoiceId}`
+    }, entries);
+
+  } catch (error) {
+    console.error(`[Finance Error] Sales Return Posting Failed:`, error.message);
+    throw error;
+  }
+}
+
 module.exports = {
   ensureLedger,
   postVoucher,
@@ -853,5 +953,6 @@ module.exports = {
   evaluateFormula,
   processSalePosting,
   processPurchasePosting,
-  processRetailPurchasePosting
+  processRetailPurchasePosting,
+  processReturnPosting
 };

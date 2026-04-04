@@ -22,6 +22,8 @@ export default function LedgerReport() {
     const [selectedBranch, setSelectedBranch] = useState('');
     const [user, setUser] = useState(null);
     const [viewType, setViewType] = useState('FINANCIAL'); // 'FINANCIAL', 'WEIGHT' or 'CONSOLIDATED'
+    const [searchTerm, setSearchTerm] = useState('');
+    const [isDropdownOpen, setIsDropdownOpen] = useState(false);
 
     // Date Filtering (Default to current month)
     const [startDate, setStartDate] = useState(new Date().toISOString().split('T')[0]);
@@ -305,18 +307,68 @@ export default function LedgerReport() {
                             ))}
                         </select>
                     </div>
-                    <div>
+                    <div className="relative">
                         <label className="block text-xs font-bold text-slate-500 mb-1">Select Ledger</label>
-                        <select
-                            className="border border-slate-300 rounded px-3 py-1.5 text-sm w-64 focus:ring-2 focus:ring-primary focus:outline-none font-medium"
-                            value={selectedLedgerId}
-                            onChange={(e) => setSelectedLedgerId(e.target.value)}
-                        >
-                            <option value="">-- Choose Ledger --</option>
-                            {ledgers.map(l => (
-                                <option key={l.id} value={l.id}>{l.name} ({l.group?.name})</option>
-                            ))}
-                        </select>
+                        <div className="relative">
+                            <div 
+                                className="border border-slate-300 rounded px-3 py-1.5 text-sm w-72 bg-white flex justify-between items-center cursor-pointer focus-within:ring-2 focus-within:ring-primary h-[34px]"
+                                onClick={() => setIsDropdownOpen(!isDropdownOpen)}
+                            >
+                                <span className={selectedLedgerId ? "font-semibold text-slate-800 truncate" : "text-slate-400"}>
+                                    {selectedLedgerId 
+                                        ? ledgers.find(l => l.id.toString() === selectedLedgerId.toString())?.name || 'Select Ledger'
+                                        : '-- Choose Ledger --'
+                                    }
+                                </span>
+                                <FiSearch className="text-slate-400" />
+                            </div>
+
+                            {isDropdownOpen && (
+                                <div className="absolute z-50 mt-1 w-80 bg-white border border-slate-200 shadow-2xl rounded-xl overflow-hidden animate-in fade-in zoom-in duration-200">
+                                    <div className="p-2 border-b border-slate-100 bg-slate-50">
+                                        <input 
+                                            type="text"
+                                            autoFocus
+                                            placeholder="Search ledger or group..."
+                                            className="w-full px-3 py-2 text-sm border-none focus:ring-0 bg-transparent font-medium"
+                                            value={searchTerm}
+                                            onChange={(e) => setSearchTerm(e.target.value)}
+                                            onKeyDown={(e) => {
+                                                if (e.key === 'Escape') setIsDropdownOpen(false);
+                                            }}
+                                        />
+                                    </div>
+                                    <div className="max-h-64 overflow-y-auto custom-scrollbar">
+                                        {ledgers
+                                            .filter(l => 
+                                                l.name.toLowerCase().includes(searchTerm.toLowerCase()) || 
+                                                l.group?.name.toLowerCase().includes(searchTerm.toLowerCase())
+                                            )
+                                            .map(l => (
+                                                <div 
+                                                    key={l.id}
+                                                    className={`px-4 py-2.5 text-sm cursor-pointer hover:bg-slate-50 border-b border-slate-50 last:border-none flex flex-col ${selectedLedgerId.toString() === l.id.toString() ? 'bg-primary/5 border-l-4 border-l-primary' : ''}`}
+                                                    onClick={() => {
+                                                        setSelectedLedgerId(l.id.toString());
+                                                        setIsDropdownOpen(false);
+                                                        setSearchTerm('');
+                                                    }}
+                                                >
+                                                    <span className="font-bold text-slate-800">{l.name}</span>
+                                                    <span className="text-[10px] text-slate-400 uppercase font-black tracking-tight">{l.group?.name}</span>
+                                                </div>
+                                            ))
+                                        }
+                                        {ledgers.filter(l => 
+                                            l.name.toLowerCase().includes(searchTerm.toLowerCase()) || 
+                                            l.group?.name.toLowerCase().includes(searchTerm.toLowerCase())
+                                        ).length === 0 && (
+                                            <div className="p-4 text-center text-slate-400 text-xs italic">No matching ledgers found</div>
+                                        )}
+                                    </div>
+                                </div>
+                            )}
+                        </div>
                     </div>
                     <div>
                         <label className="block text-xs font-bold text-slate-500 mb-1">Report View</label>
