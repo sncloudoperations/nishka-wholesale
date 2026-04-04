@@ -30,10 +30,12 @@ exports.getStockBalance = async (req, res) => {
             }
 
             const cat = reportMap[catName];
-            const isBarcoded = item.hasBarcode;
+            const isBarcoded = item.hasBarcode && !item.isLooseStock;
+            const isLoose = item.isLooseStock === true;
             cat.products.push({
                 id: item.productId,
                 name: item.productName,
+                isLooseStock: isLoose,
                 totalQty: item.quantity,
                 totalGw: item.grossWeight,
                 totalSw: item.stoneWeight,
@@ -47,12 +49,12 @@ exports.getStockBalance = async (req, res) => {
                 barcodedPlt: isBarcoded ? (item.platinumWeight || 0) : 0,
                 barcodedNw: isBarcoded ? item.netWeight : 0,
                 barcodedPw: isBarcoded ? item.pureWeight : 0,
-                nonBarcodedQty: !isBarcoded ? item.quantity : 0,
-                nonBarcodedGw: !isBarcoded ? item.grossWeight : 0,
-                nonBarcodedSw: !isBarcoded ? item.stoneWeight : 0,
-                nonBarcodedPlt: !isBarcoded ? (item.platinumWeight || 0) : 0,
-                nonBarcodedNw: !isBarcoded ? item.netWeight : 0,
-                nonBarcodedPw: !isBarcoded ? item.pureWeight : 0
+                nonBarcodedQty: !isBarcoded && !isLoose ? item.quantity : 0,
+                nonBarcodedGw: !isBarcoded && !isLoose ? item.grossWeight : 0,
+                nonBarcodedSw: !isBarcoded && !isLoose ? item.stoneWeight : 0,
+                nonBarcodedPlt: !isBarcoded && !isLoose ? (item.platinumWeight || 0) : 0,
+                nonBarcodedNw: !isBarcoded && !isLoose ? item.netWeight : 0,
+                nonBarcodedPw: !isBarcoded && !isLoose ? item.pureWeight : 0
             });
 
             cat.totals.qty += item.quantity;

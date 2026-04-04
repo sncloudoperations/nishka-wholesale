@@ -276,34 +276,58 @@ export default function StockBalanceReport() {
                                         </tr>
                                     </thead>
                                     <tbody className="divide-y divide-slate-100">
-                                        {cat.products.map(p => (
-                                            <tr key={p.id} className="hover:bg-blue-50/30 even:bg-slate-50/50 transition-colors group">
-                                                <td className="px-6 py-3 font-bold text-slate-700">
-                                                    {p.name}
-                                                    <div className="text-[10px] font-medium text-slate-500 mt-1 flex flex-col gap-0.5">
-                                                        {p.barcodedQty > 0 && (
-                                                            <span className="text-emerald-600 flex items-center gap-1">
-                                                                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-                                                                Barcoded: {p.barcodedQty} pcs ({p.barcodedNw.toFixed(3)}g)
-                                                            </span>
-                                                        )}
-                                                        {p.nonBarcodedQty > 0 && (
-                                                            <span className="text-amber-600 flex items-center gap-1">
-                                                                <span className="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
-                                                                Loose: {p.nonBarcodedQty.toFixed(3)} pcs ({p.nonBarcodedNw.toFixed(3)}g)
-                                                            </span>
-                                                        )}
-                                                    </div>
-                                                </td>
-                                                <td className="px-6 py-3 text-right font-bold text-blue-600 bg-blue-50/10">{p.totalQty.toFixed(3)}</td>
-                                                <td className="px-6 py-3 text-right font-medium text-slate-500">{(p.totalTagWeight || 0).toFixed(3)}</td>
-                                                <td className="px-6 py-3 text-right font-medium text-slate-600">{p.totalGw.toFixed(3)}</td>
-                                                <td className="px-6 py-3 text-right font-medium text-slate-600">{p.totalSw.toFixed(3)}</td>
-                                                <td className="px-6 py-3 text-right font-medium text-slate-400">{(p.totalPlt || 0).toFixed(3)}</td>
-                                                <td className="px-6 py-3 text-right font-bold text-purple-600 bg-purple-50/10">{(p.totalGw + (p.totalTagWeight || 0)).toFixed(3)}</td>
-                                                <td className="px-6 py-3 text-right font-bold text-slate-800">{p.totalNw.toFixed(3)}</td>
-                                                <td className="px-6 py-3 text-right font-black text-slate-900 bg-slate-50/30">{p.totalPw.toFixed(3)}</td>
-                                            </tr>
+                                        {cat.products.map((p, idx) => (
+                                            p.isLooseStock ? (
+                                                // ── Loose / Untagged Stock Row ─────────────────
+                                                <tr key={`${p.id}-loose-${idx}`} className="bg-amber-50/60 border-l-4 border-amber-400 hover:bg-amber-50 transition-colors">
+                                                    <td className="px-6 py-3 font-bold text-amber-700">
+                                                        <div className="flex items-center gap-2">
+                                                            <span className="text-base">🔓</span>
+                                                            <div>
+                                                                <span className="text-sm font-black">{p.name}</span>
+                                                                <div className="text-[10px] font-medium text-amber-500 mt-0.5 uppercase tracking-wider">Untagged Loose Stock</div>
+                                                            </div>
+                                                        </div>
+                                                    </td>
+                                                    <td className="px-6 py-3 text-right font-bold text-amber-500">—</td>
+                                                    <td className="px-6 py-3 text-right font-medium text-amber-600">—</td>
+                                                    <td className="px-6 py-3 text-right font-medium text-amber-600">{p.totalGw.toFixed(3)}</td>
+                                                    <td className="px-6 py-3 text-right font-medium text-amber-600">{p.totalSw.toFixed(3)}</td>
+                                                    <td className="px-6 py-3 text-right font-medium text-amber-400">—</td>
+                                                    <td className="px-6 py-3 text-right font-bold text-amber-700">{p.totalGw.toFixed(3)}</td>
+                                                    <td className="px-6 py-3 text-right font-bold text-amber-700">{p.totalNw.toFixed(3)}</td>
+                                                    <td className="px-6 py-3 text-right font-black text-amber-800 bg-amber-100/60">{p.totalPw.toFixed(3)}</td>
+                                                </tr>
+                                            ) : (
+                                                // ── Normal Barcoded / Non-Barcoded Row ────────
+                                                <tr key={`${p.id}-${idx}`} className="hover:bg-blue-50/30 even:bg-slate-50/50 transition-colors group">
+                                                    <td className="px-6 py-3 font-bold text-slate-700">
+                                                        {p.name}
+                                                        <div className="text-[10px] font-medium text-slate-500 mt-1 flex flex-col gap-0.5">
+                                                            {p.barcodedQty > 0 && (
+                                                                <span className="text-emerald-600 flex items-center gap-1">
+                                                                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                                                                    Barcoded: {p.barcodedQty} pcs ({p.barcodedNw.toFixed(3)}g)
+                                                                </span>
+                                                            )}
+                                                            {p.nonBarcodedQty > 0 && (
+                                                                <span className="text-amber-600 flex items-center gap-1">
+                                                                    <span className="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
+                                                                    Loose: {p.nonBarcodedQty.toFixed(3)} pcs ({p.nonBarcodedNw.toFixed(3)}g)
+                                                                </span>
+                                                            )}
+                                                        </div>
+                                                    </td>
+                                                    <td className="px-6 py-3 text-right font-bold text-blue-600 bg-blue-50/10">{p.totalQty.toFixed(3)}</td>
+                                                    <td className="px-6 py-3 text-right font-medium text-slate-500">{(p.totalTagWeight || 0).toFixed(3)}</td>
+                                                    <td className="px-6 py-3 text-right font-medium text-slate-600">{p.totalGw.toFixed(3)}</td>
+                                                    <td className="px-6 py-3 text-right font-medium text-slate-600">{p.totalSw.toFixed(3)}</td>
+                                                    <td className="px-6 py-3 text-right font-medium text-slate-400">{(p.totalPlt || 0).toFixed(3)}</td>
+                                                    <td className="px-6 py-3 text-right font-bold text-purple-600 bg-purple-50/10">{(p.totalGw + (p.totalTagWeight || 0)).toFixed(3)}</td>
+                                                    <td className="px-6 py-3 text-right font-bold text-slate-800">{p.totalNw.toFixed(3)}</td>
+                                                    <td className="px-6 py-3 text-right font-black text-slate-900 bg-slate-50/30">{p.totalPw.toFixed(3)}</td>
+                                                </tr>
+                                            )
                                         ))}
                                         <tr className="bg-slate-50 font-black text-slate-800 border-t-2 border-slate-100">
                                             <td className="px-6 py-3 uppercase tracking-wider text-xs">Sub Total</td>
