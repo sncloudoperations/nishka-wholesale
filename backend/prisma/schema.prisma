@@ -1805,8 +1805,9 @@ model PurchaseType {
   name            String           @unique
   documentNumber  Int              @default(0)
   prefix          String?
-  isActive        Boolean          @default(true)
-  createdAt       DateTime         @default(now())
+  isActive          Boolean          @default(true)
+  weightTransaction Boolean          @default(false)
+  createdAt         DateTime         @default(now())
   updatedAt       DateTime         @updatedAt
   purchases       Purchase[]
   purchaseReturns PurchaseReturn[]

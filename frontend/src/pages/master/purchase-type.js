@@ -20,9 +20,10 @@ export default function PurchaseTypeMaster() {
 
     const [formData, setFormData] = useState({
         name: '',
-        documentNumber: '', // Corresponds to 'Document'
+        documentNumber: '',
         prefix: '',
-        isActive: true
+        isActive: true,
+        weightTransaction: false
     });
 
     const fetchPurchaseTypes = async () => {
@@ -45,7 +46,8 @@ export default function PurchaseTypeMaster() {
             name: '',
             documentNumber: '',
             prefix: '',
-            isActive: true
+            isActive: true,
+            weightTransaction: false
         });
         setEditingType(null);
     };
@@ -81,7 +83,8 @@ export default function PurchaseTypeMaster() {
             name: pt.name,
             documentNumber: pt.documentNumber || '',
             prefix: pt.prefix || '',
-            isActive: pt.isActive
+            isActive: pt.isActive,
+            weightTransaction: pt.weightTransaction || false
         });
         setIsModalOpen(true);
     };
@@ -109,13 +112,14 @@ export default function PurchaseTypeMaster() {
 
     const handleExport = () => {
         const csvContent = [
-            ['ID', 'Purchase Type', 'Document', 'Prefix', 'Active'],
+            ['ID', 'Purchase Type', 'Document', 'Prefix', 'Active', 'Weight Transaction'],
             ...filteredTypes.map(pt => [
                 pt.id,
                 pt.name,
                 pt.documentNumber || 0,
                 pt.prefix || '',
-                pt.isActive ? 'YES' : 'NO'
+                pt.isActive ? 'YES' : 'NO',
+                pt.weightTransaction ? 'YES' : 'NO'
             ])
         ].map(row => row.join(',')).join('\n');
 
@@ -190,10 +194,11 @@ export default function PurchaseTypeMaster() {
                             <thead>
                                 <tr className="bg-slate-50 text-left text-slate-600 uppercase text-xs font-bold tracking-wider">
                                     <th className="px-6 py-4">ID</th>
-                                    <th className="px-6 py-4">Purchase Type</th> {/* Matches 'Purchsetype' in screenshot */}
+                                    <th className="px-6 py-4">Purchase Type</th>
                                     <th className="px-6 py-4 text-center">Document</th>
                                     <th className="px-6 py-4 text-center">Prefix</th>
                                     <th className="px-6 py-4 text-center">Active</th>
+                                    <th className="px-6 py-4 text-center">Weight Tx</th>
                                     <th className="px-6 py-4 text-center">Actions</th>
                                 </tr>
                             </thead>
@@ -227,6 +232,14 @@ export default function PurchaseTypeMaster() {
                                                 >
                                                     {pt.isActive ? <FiCheckCircle /> : <FiXCircle />}
                                                 </button>
+                                            </td>
+                                            <td className="px-6 py-4 text-center">
+                                                <div
+                                                    className={`text-2xl transition-all ${pt.weightTransaction ? 'text-green-600' : 'text-slate-200'}`}
+                                                    title={pt.weightTransaction ? 'Weight Transaction Enabled' : 'Weight Transaction Disabled'}
+                                                >
+                                                    {pt.weightTransaction ? <FiCheckCircle /> : <FiXCircle />}
+                                                </div>
                                             </td>
                                             <td className="px-6 py-4 text-center">
                                                 <div className="flex items-center justify-center gap-2">
@@ -311,6 +324,47 @@ export default function PurchaseTypeMaster() {
                                         onChange={e => setFormData({ ...formData, prefix: e.target.value.toUpperCase() })}
                                     />
                                 </div>
+                            </div>
+
+                            {/* Weight Transaction Toggle */}
+                            <div className="flex items-center justify-between p-4 bg-slate-50 rounded-xl border border-slate-100">
+                                <div>
+                                    <p className="text-sm font-bold text-slate-800">Weight Transaction</p>
+                                    <p className="text-[10px] uppercase font-black tracking-widest text-slate-400 mt-0.5">
+                                        Impacts Weight Ledger
+                                    </p>
+                                </div>
+                                <button
+                                    type="button"
+                                    onClick={() => setFormData({ ...formData, weightTransaction: !formData.weightTransaction })}
+                                    className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none ${formData.weightTransaction ? 'bg-green-500' : 'bg-slate-300'
+                                        }`}
+                                >
+                                    <span
+                                        className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${formData.weightTransaction ? 'translate-x-6' : 'translate-x-1'
+                                            }`}
+                                    />
+                                </button>
+                            </div>
+
+                            <div className="flex items-center justify-between p-4 bg-slate-50 rounded-xl border border-slate-100">
+                                <div>
+                                    <p className="text-sm font-bold text-slate-800">Active Status</p>
+                                    <p className="text-[10px] uppercase font-black tracking-widest text-slate-400 mt-0.5">
+                                        Module Availability
+                                    </p>
+                                </div>
+                                <button
+                                    type="button"
+                                    onClick={() => setFormData({ ...formData, isActive: !formData.isActive })}
+                                    className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none ${formData.isActive ? 'bg-blue-500' : 'bg-slate-300'
+                                        }`}
+                                >
+                                    <span
+                                        className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${formData.isActive ? 'translate-x-6' : 'translate-x-1'
+                                            }`}
+                                    />
+                                </button>
                             </div>
 
                             <div className="flex gap-3 pt-4">

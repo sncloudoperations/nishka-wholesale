@@ -644,6 +644,12 @@ async function processRetailPurchasePosting(tx, purchase, userId, cache = null) 
   try {
     const entries = [];
 
+    // Fetch Purchase Type to check weight ledger toggle
+    const purchaseType = purchase.purchaseTypeId ? await tx.purchaseType.findUnique({
+        where: { id: purchase.purchaseTypeId }
+    }) : null;
+    const isWeightTx = purchaseType?.weightTransaction || false;
+
     // 1. Group items by Category and Tax Percentage
     const categoryGroups = {};
     const gstGroups = {}; // { "3.00": { tax: 0 }, "18.00": { tax: 0 } }
@@ -732,7 +738,7 @@ async function processRetailPurchasePosting(tx, purchase, userId, cache = null) 
       for (const r of roles) {
         if (parseFloat(r.amount.toFixed(2)) > 0) {
           const l = await resolveSmart(r.role, parseInt(catId));
-          const weightData = (r.role === 'METAL_PURCHASE') ? {
+          const weightData = (r.role === 'METAL_PURCHASE' && isWeightTx) ? {
             grossWeight: g.grossWeight,
             netWeight: g.netWeight,
             pureWeight: g.pureWeight,
@@ -790,10 +796,12 @@ async function processRetailPurchasePosting(tx, purchase, userId, cache = null) 
       side: 'CREDIT', 
       amount: parseFloat(totalAmount.toFixed(2)), 
       description: `Purchase Invoice #${reference}`,
-      grossWeight: totalWeights.gross,
-      netWeight: totalWeights.net,
-      pureWeight: totalWeights.pure,
-      stoneWeight: totalWeights.stone
+      ...(isWeightTx ? {
+        grossWeight: totalWeights.gross,
+        netWeight: totalWeights.net,
+        pureWeight: totalWeights.pure,
+        stoneWeight: totalWeights.stone
+      } : {})
     });
 
     // 7. Post Main Purchase Voucher
@@ -860,6 +868,17 @@ async function processReturnPosting(tx, salesReturn, userId) {
   try {
     const entries = [];
     const customer = await tx.customer.findUnique({ where: { id: customerId } });
+
+    // Fetch Purchase Type from original invoice (if available) for weight logic
+    const originalInvoice = salesReturn.invoiceId ? await tx.sale.findUnique({
+        where: { id: salesReturn.invoiceId }
+    }) : null;
+    // Sales usually don't have purchase types, but the user asked for weight mapping in Sales too.
+    // For now, for Returns, we follow standard weight reversal unless told otherwise.
+    // However, if the user wants Sales also to be conditional, we would need a Sale Type Master.
+    // For now, I'll keep Returns as is unless a specific "weight" toggle exists globally or per sale.
+    // Wait, the user specifically mentioned "Retail Purchase" in the requirement.
+    const isWeightTx = true; // Sales Returns usually always impact stock/weight.
 
     // 1. Group items/categories for reversing Sales Revenue
     // Since Returns are based on original Invoice items, we need to find their categories

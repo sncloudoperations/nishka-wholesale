@@ -129,6 +129,51 @@ async function postTransaction(tx, transactionType, data, userId, reference = ''
 
     if (entries.length === 0) return null;
 
+    // 3. Weight Handling for Purchases/Sales (Specialized for Weight Ledger)
+    let isWeightTx = true; // Default for non-purchase types
+    if (transactionType === 'PURCHASE' || transactionType === 'RETAIL_PURCHASE') {
+        const ptId = data.purchaseTypeId;
+        if (ptId) {
+            const pt = await tx.purchaseType.findUnique({ where: { id: ptId } });
+            isWeightTx = pt?.weightTransaction || false;
+        } else {
+            isWeightTx = false; // Default OFF as per requirement
+        }
+    }
+
+    if (isWeightTx) {
+        // Extract common weight fields
+        const weights = {
+            grossWeight: parseFloat(data.totalGrossWeight || data.grossWeight || 0),
+            netWeight: parseFloat(data.totalNetWeight || data.netWeight || 0),
+            pureWeight: parseFloat(data.totalPureWeight || data.pureWeight || 0),
+            stoneWeight: parseFloat(data.totalStoneWeight || data.stoneWeight || 0)
+        };
+
+        if (weights.grossWeight > 0 || weights.pureWeight > 0) {
+            // Assign weights to Main Metal Account and Supplier/Customer Account
+            for (const entry of entries) {
+                const rule = rules.find(r => r.ledgerId === entry.ledgerId);
+                const isMainOrParty = rule && (
+                    rule.role === 'METAL_PURCHASE' || 
+                    rule.role === 'METAL_SALES' || 
+                    rule.role === 'SUPPLIER' || 
+                    rule.role === 'CUSTOMER' ||
+                    rule.role === 'MAIN_ACCOUNT'
+                );
+
+                if (isMainOrParty) {
+                    entry.grossWeight = weights.grossWeight;
+                    entry.netWeight = weights.netWeight;
+                    entry.pureWeight = weights.pureWeight;
+                    entry.stoneWeight = weights.stoneWeight;
+                }
+            }
+        }
+    }
+
+    if (entries.length === 0) return null;
+
     // 3. Balancing Check
     const totalDebit = parseFloat(entries.filter(e => e.side === 'DEBIT').reduce((sum, e) => sum + e.amount, 0).toFixed(2));
     const totalCredit = parseFloat(entries.filter(e => e.side === 'CREDIT').reduce((sum, e) => sum + e.amount, 0).toFixed(2));

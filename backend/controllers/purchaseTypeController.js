@@ -13,7 +13,7 @@ exports.getPurchaseTypes = async (req, res) => {
 
 exports.createPurchaseType = async (req, res) => {
     try {
-        const { name, documentNumber, prefix, isActive } = req.body;
+        const { name, documentNumber, prefix, isActive, weightTransaction } = req.body;
         const existing = await prisma.purchaseType.findUnique({ where: { name } });
         if (existing) {
             return res.status(400).json({ error: 'Purchase type already exists' });
@@ -24,7 +24,8 @@ exports.createPurchaseType = async (req, res) => {
                 name,
                 documentNumber: parseInt(documentNumber) || 0,
                 prefix,
-                isActive: isActive !== undefined ? isActive : true
+                isActive: isActive !== undefined ? isActive : true,
+                weightTransaction: weightTransaction !== undefined ? weightTransaction : false
             }
         });
         res.status(201).json(purchaseType);
@@ -37,7 +38,7 @@ exports.createPurchaseType = async (req, res) => {
 exports.updatePurchaseType = async (req, res) => {
     try {
         const { id } = req.params;
-        const { name, documentNumber, prefix, isActive } = req.body;
+        const { name, documentNumber, prefix, isActive, weightTransaction } = req.body;
 
         // Check if name exists for another record
         if (name) {
@@ -55,7 +56,8 @@ exports.updatePurchaseType = async (req, res) => {
                 name,
                 documentNumber: documentNumber !== undefined ? parseInt(documentNumber) : undefined,
                 prefix,
-                isActive
+                isActive,
+                weightTransaction
             }
         });
         res.json(purchaseType);

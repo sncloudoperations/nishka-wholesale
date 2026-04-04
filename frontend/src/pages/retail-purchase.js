@@ -621,6 +621,18 @@ export default function RetailPurchase() {
       return;
     }
 
+    if (!invoiceNo) {
+      console.warn('VALIDATION FAILED: No invoice number entered');
+      toast.error('Please enter the Invoice Number');
+      return;
+    }
+
+    if (!invoiceDate) {
+      console.warn('VALIDATION FAILED: No invoice date selected');
+      toast.error('Please select the Invoice Date');
+      return;
+    }
+
     if (rows.length === 0) {
       console.warn('VALIDATION FAILED: No products added');
       toast.error('Please add at least one product before saving');
@@ -683,7 +695,7 @@ export default function RetailPurchase() {
 
         branchId: parseInt(branchIdToUse),
         invoiceNumber: invoiceNo,
-        purchaseDate: date ? new Date(date) : new Date(),
+        purchaseDate: invoiceDate ? new Date(invoiceDate) : new Date(),
         paymentMethod: paymentMethod,
         roundOffAmount: parseFloat(finalRoundOff) || 0,
         touchwise,
@@ -1011,7 +1023,9 @@ export default function RetailPurchase() {
 
                 {/* Row 1: Supplier (4), Invoice No (4), Date (2), Payment (2) */}
                 <div className="md:col-span-4">
-                  <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-widest mb-1.5 ml-1">Supplier</label>
+                  <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-widest mb-1.5 ml-1">
+                    Supplier <span className="text-red-500">*</span>
+                  </label>
                   <div className="flex gap-2">
                     <div className="flex-1">
                       <TableSearchableSelect
@@ -1044,7 +1058,9 @@ export default function RetailPurchase() {
                 </div>
 
                 <div className="md:col-span-4">
-                  <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-widest mb-1.5 ml-1">Invoice Number</label>
+                  <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-widest mb-1.5 ml-1">
+                    Invoice Number <span className="text-red-500">*</span>
+                  </label>
                   <input
                     className="w-full h-10 px-3 text-[11px] border border-slate-200 rounded-lg focus:ring-2 focus:ring-primary/10 focus:border-primary outline-none transition-all font-bold text-slate-700 bg-slate-50 focus:bg-white shadow-sm"
                     value={invoiceNo}
@@ -1054,7 +1070,9 @@ export default function RetailPurchase() {
                 </div>
 
                 <div className="md:col-span-2">
-                  <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-widest mb-1.5 ml-1">Invoice Date</label>
+                  <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-widest mb-1.5 ml-1">
+                    Invoice Date <span className="text-red-500">*</span>
+                  </label>
                   <div className="relative">
                     <DatePicker
                       selected={invoiceDate ? new Date(invoiceDate) : null}
