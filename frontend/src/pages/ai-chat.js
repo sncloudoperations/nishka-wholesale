@@ -8,6 +8,7 @@ import api from '@/lib/api';
 import { useTheme } from '@/context/ThemeContext';
 import ReactMarkdown from 'react-markdown';
 import { useRouter } from 'next/router';
+import { ToastContainer } from 'react-toastify';
 
 export default function AIChat() {
     const router = useRouter();
@@ -248,7 +249,19 @@ export default function AIChat() {
                     </button>
                 </form>
             </div>
-        </div>
+        <ToastContainer
+          position="top-center"
+          autoClose={3000}
+          hideProgressBar={false}
+          newestOnTop={false}
+          closeOnClick
+          rtl={false}
+          pauseOnFocusLoss={false}
+          draggable
+          pauseOnHover
+          theme="light"
+        />
+      </div>
     );
 }
 

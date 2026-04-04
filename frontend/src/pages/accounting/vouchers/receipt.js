@@ -171,7 +171,8 @@ export default function ReceiptVoucher() {
             incomeAccount: creditEntry?.creditLedgerId || '',
             amount: v.totalAmount,
             narration: v.narration || '',
-            reference: v.reference || ''
+            reference: v.reference || '',
+            branchId: v.branchId?.toString() || ''
         });
         setActiveTab('create');
     };

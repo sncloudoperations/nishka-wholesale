@@ -85,18 +85,6 @@ export default function App({ Component, pageProps }) {
                 background: var(--primary-color, #3b82f6) !important;
             }
           `}</style>
-          <ToastContainer 
-            position="bottom-right"
-            autoClose={3000}
-            hideProgressBar={false}
-            newestOnTop
-            closeOnClick
-            rtl={false}
-            pauseOnFocusLoss
-            draggable
-            pauseOnHover
-            theme="colored"
-          />
           {getLayout(<Component {...pageProps} />)}
         </CartProvider>
       </TabProvider>

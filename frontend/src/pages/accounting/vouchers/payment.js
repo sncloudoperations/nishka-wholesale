@@ -168,7 +168,8 @@ export default function PaymentVoucher() {
             expenseAccount: debitEntry?.debitLedgerId || '',
             amount: v.totalAmount,
             narration: v.narration || '',
-            reference: v.reference || ''
+            reference: v.reference || '',
+            branchId: v.branchId?.toString() || ''
         });
         setActiveTab('create');
     };

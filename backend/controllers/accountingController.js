@@ -1179,7 +1179,12 @@ exports.updateVoucher = async (req, res) => {
     fromAccount, toAccount          // Contra
   } = req.body;
 
-  const finalAmount = totalAmount ? parseFloat(totalAmount) : (req.body.amount ? parseFloat(req.body.amount) : undefined);
+  // Robustly determine finalAmount from body or totalAmount, ensuring it is a valid number.
+  let finalAmount = undefined;
+  const rawAmt = totalAmount !== undefined ? totalAmount : req.body.amount;
+  if (rawAmt !== undefined && rawAmt !== null && rawAmt !== '') {
+    finalAmount = parseFloat(rawAmt);
+  }
 
   try {
     const result = await prisma.$transaction(async (tx) => {
@@ -1191,24 +1196,32 @@ exports.updateVoucher = async (req, res) => {
       // 2. Construct entries to create
       let entriesToCreate = [];
 
-      if (entries && Array.isArray(entries)) {
-        entriesToCreate = entries.map(e => ({
-          debitLedgerId: e.debitLedgerId ? parseInt(e.debitLedgerId) : (e.type === 'DEBIT' ? parseInt(e.ledgerId) : null),
-          creditLedgerId: e.creditLedgerId ? parseInt(e.creditLedgerId) : (e.type === 'CREDIT' ? parseInt(e.ledgerId) : null),
-          amount: parseFloat(e.amount),
-          description: e.description || narration
-        }));
+      if (entries && Array.isArray(entries) && entries.length > 0) {
+        entriesToCreate = entries.map(e => {
+          const amt = parseFloat(e.amount);
+          if (isNaN(amt)) throw new Error(`Invalid amount in entry for ledger: ${e.ledgerId || 'unknown'}`);
+          
+          return {
+            debitLedgerId: e.debitLedgerId ? parseInt(e.debitLedgerId) : (e.type === 'DEBIT' ? parseInt(e.ledgerId) : null),
+            creditLedgerId: e.creditLedgerId ? parseInt(e.creditLedgerId) : (e.type === 'CREDIT' ? parseInt(e.ledgerId) : null),
+            amount: amt,
+            description: e.description || narration
+          };
+        });
       } else if (receiptAccount && incomeAccount) {
+        if (isNaN(parseFloat(finalAmount))) throw new Error('Receipt amount is required and must be a number');
         entriesToCreate = [
           { debitLedgerId: parseInt(receiptAccount), amount: finalAmount, description: narration },
           { creditLedgerId: parseInt(incomeAccount), amount: finalAmount, description: narration }
         ];
       } else if (paymentAccount && expenseAccount) {
+        if (isNaN(parseFloat(finalAmount))) throw new Error('Payment amount is required and must be a number');
         entriesToCreate = [
           { debitLedgerId: parseInt(expenseAccount), amount: finalAmount, description: narration },
           { creditLedgerId: parseInt(paymentAccount), amount: finalAmount, description: narration }
         ];
       } else if (fromAccount && toAccount) {
+        if (isNaN(parseFloat(finalAmount))) throw new Error('Contra amount is required and must be a number');
         entriesToCreate = [
           { debitLedgerId: parseInt(toAccount), amount: finalAmount, description: narration },
           { creditLedgerId: parseInt(fromAccount), amount: finalAmount, description: narration }
@@ -1216,22 +1229,34 @@ exports.updateVoucher = async (req, res) => {
       }
 
       if (entriesToCreate.length === 0) {
-        throw new Error('No valid entries or account mapping found for update');
+        throw new Error('No valid entries or account mapping found for update. Please ensure all required accounts are selected.');
+      }
+
+      // Validating IDs to prevent NaN in DB
+      for (const entry of entriesToCreate) {
+        if (entry.debitLedgerId && isNaN(entry.debitLedgerId)) throw new Error('Invalid Debit Ledger ID');
+        if (entry.creditLedgerId && isNaN(entry.creditLedgerId)) throw new Error('Invalid Credit Ledger ID');
       }
 
       // 3. Update voucher record and create new entries
+      const voucherUpdateData = {
+        date: date ? new Date(date) : undefined,
+        narration,
+        reference,
+        totalAmount: isNaN(parseFloat(finalAmount)) ? undefined : parseFloat(finalAmount),
+        entries: {
+          create: entriesToCreate
+        }
+      };
+
+      if (req.body.branchId) {
+        const bId = parseInt(req.body.branchId);
+        if (!isNaN(bId)) voucherUpdateData.branchId = bId;
+      }
+
       const voucher = await tx.voucher.update({
         where: { id: parseInt(id) },
-        data: {
-          date: date ? new Date(date) : undefined,
-          narration,
-          reference,
-          totalAmount: finalAmount,
-          branchId: req.body.branchId ? parseInt(req.body.branchId) : undefined,
-          entries: {
-            create: entriesToCreate
-          }
-        },
+        data: voucherUpdateData,
         include: {
           entries: true
         }
@@ -1243,7 +1268,7 @@ exports.updateVoucher = async (req, res) => {
     res.json(result);
   } catch (err) {
     console.error('Voucher update failed:', err.message);
-    res.status(500).json({ error: err.message });
+    res.status(400).json({ error: err.message }); // Changed to 400 for validation errors
   }
 };
 

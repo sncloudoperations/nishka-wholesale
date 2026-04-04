@@ -22,6 +22,7 @@ const fetchLedgerMovements = async (startDate, endDate) => {
            SUM(je."amount") as amount,
            SUM(COALESCE(je."grossWeight", 0)) as "grossWeight",
            SUM(COALESCE(je."netWeight", 0)) as "netWeight",
+           SUM(COALESCE(je."stoneWeight", 0)) as "stoneWeight",
            SUM(COALESCE(je."pureWeight", 0)) as "pureWeight"
     FROM "JournalEntry" je
     JOIN "Voucher" v ON je."voucherId" = v."id"
@@ -35,6 +36,7 @@ const fetchLedgerMovements = async (startDate, endDate) => {
            SUM(je."amount") as amount,
            SUM(COALESCE(je."grossWeight", 0)) as "grossWeight",
            SUM(COALESCE(je."netWeight", 0)) as "netWeight",
+           SUM(COALESCE(je."stoneWeight", 0)) as "stoneWeight",
            SUM(COALESCE(je."pureWeight", 0)) as "pureWeight"
     FROM "JournalEntry" je
     JOIN "Voucher" v ON je."voucherId" = v."id"
@@ -51,33 +53,38 @@ const fetchLedgerMovements = async (startDate, endDate) => {
       const amt = parseFloat(r.amount || 0);
       const gross = parseFloat(r.grossWeight || 0);
       const net = parseFloat(r.netWeight || 0);
+      const stone = parseFloat(r.stoneWeight || 0);
       const pure = parseFloat(r.pureWeight || 0);
 
       if (!map[id]) map[id] = { 
-        total: { debit: 0, credit: 0, grossDebit: 0, grossCredit: 0, netDebit: 0, netCredit: 0, pureDebit: 0, pureCredit: 0 }, 
+        total: { debit: 0, credit: 0, grossDebit: 0, grossCredit: 0, netDebit: 0, netCredit: 0, stoneDebit: 0, stoneCredit: 0, pureDebit: 0, pureCredit: 0 }, 
         branches: {} 
       };
       if (!map[id].branches[bId]) map[id].branches[bId] = { 
-        debit: 0, credit: 0, grossDebit: 0, grossCredit: 0, netDebit: 0, netCredit: 0, pureDebit: 0, pureCredit: 0 
+        debit: 0, credit: 0, grossDebit: 0, grossCredit: 0, netDebit: 0, netCredit: 0, stoneDebit: 0, stoneCredit: 0, pureDebit: 0, pureCredit: 0 
       };
 
       if (type === 'DEBIT') {
         map[id].total.debit += amt;
         map[id].total.grossDebit += gross;
         map[id].total.netDebit += net;
+        map[id].total.stoneDebit += stone;
         map[id].total.pureDebit += pure;
         map[id].branches[bId].debit += amt;
         map[id].branches[bId].grossDebit += gross;
         map[id].branches[bId].netDebit += net;
+        map[id].branches[bId].stoneDebit += stone;
         map[id].branches[bId].pureDebit += pure;
       } else {
         map[id].total.credit += amt;
         map[id].total.grossCredit += gross;
         map[id].total.netCredit += net;
+        map[id].total.stoneCredit += stone;
         map[id].total.pureCredit += pure;
         map[id].branches[bId].credit += amt;
         map[id].branches[bId].grossCredit += gross;
         map[id].branches[bId].netCredit += net;
+        map[id].branches[bId].stoneCredit += stone;
         map[id].branches[bId].pureCredit += pure;
       }
     });
@@ -172,13 +179,13 @@ exports.getTrialBalance = async (req, res) => {
       const getStats = (map, id) => {
         const data = map[id];
         if (!data) return { 
-          total: { debit: 0, credit: 0, grossDebit: 0, grossCredit: 0, netDebit: 0, netCredit: 0, pureDebit: 0, pureCredit: 0 }, 
+          total: { debit: 0, credit: 0, grossDebit: 0, grossCredit: 0, netDebit: 0, netCredit: 0, stoneDebit: 0, stoneCredit: 0, pureDebit: 0, pureCredit: 0 }, 
           branches: {} 
         };
 
         if (targetBranchId) {
           const bId = targetBranchId.toString();
-          const bData = data.branches[bId] || { debit: 0, credit: 0, grossDebit: 0, grossCredit: 0, netDebit: 0, netCredit: 0, pureDebit: 0, pureCredit: 0 };
+          const bData = data.branches[bId] || { debit: 0, credit: 0, grossDebit: 0, grossCredit: 0, netDebit: 0, netCredit: 0, stoneDebit: 0, stoneCredit: 0, pureDebit: 0, pureCredit: 0 };
           return { total: bData, branches: { [bId]: bData } };
         }
         return data;
@@ -193,6 +200,7 @@ exports.getTrialBalance = async (req, res) => {
       let staticGrossOp = 0;
       let staticNetOp = 0;
       let staticPureOp = 0;
+      let staticStoneOp = 0;
 
       if (targetBranchId) {
         const branchOp = ledger.branchBalances.find(b => b.branchId === targetBranchId);
@@ -200,6 +208,7 @@ exports.getTrialBalance = async (req, res) => {
           staticGrossOp = (branchOp.balanceType === ledger.balanceType) ? parseFloat(branchOp.openingGrossWeight || 0) : -parseFloat(branchOp.openingGrossWeight || 0);
           staticNetOp = (branchOp.balanceType === ledger.balanceType) ? parseFloat(branchOp.openingNetWeight || 0) : -parseFloat(branchOp.openingNetWeight || 0);
           staticPureOp = (branchOp.balanceType === ledger.balanceType) ? parseFloat(branchOp.openingPureWeight || 0) : -parseFloat(branchOp.openingPureWeight || 0);
+          staticStoneOp = (branchOp.balanceType === ledger.balanceType) ? parseFloat(branchOp.openingStoneWeight || 0) : -parseFloat(branchOp.openingStoneWeight || 0);
         }
       } else {
         const branchGrossSum = ledger.branchBalances.reduce((sum, bb) => {
@@ -214,16 +223,23 @@ exports.getTrialBalance = async (req, res) => {
           const amt = (bb.balanceType === ledger.balanceType) ? parseFloat(bb.openingPureWeight || 0) : -parseFloat(bb.openingPureWeight || 0);
           return sum + amt;
         }, 0);
+        const branchStoneSum = ledger.branchBalances.reduce((sum, bb) => {
+          const amt = (bb.balanceType === ledger.balanceType) ? parseFloat(bb.openingStoneWeight || 0) : -parseFloat(bb.openingStoneWeight || 0);
+          return sum + amt;
+        }, 0);
 
         staticGrossOp = parseFloat(ledger.openingGrossWeight || 0) + branchGrossSum;
         staticNetOp = parseFloat(ledger.openingNetWeight || 0) + branchNetSum;
         staticPureOp = parseFloat(ledger.openingPureWeight || 0) + branchPureSum;
+        staticStoneOp = parseFloat(ledger.openingStoneWeight || 0) + branchStoneSum;
       }
 
       const opGross = staticGrossOp + calcBal(opStats.total.grossDebit, opStats.total.grossCredit, ledger.balanceType);
       const opNet = staticNetOp + calcBal(opStats.total.netDebit, opStats.total.netCredit, ledger.balanceType);
       const opPure = staticPureOp + calcBal(opStats.total.pureDebit, opStats.total.pureCredit, ledger.balanceType);
+      const opStone = staticStoneOp + calcBal(opStats.total.stoneDebit, opStats.total.stoneCredit, ledger.balanceType);
 
+      const opBal = staticOp + calcBal(opStats.total.debit, opStats.total.credit, ledger.balanceType);
       const perDr = perStats.total.debit;
       const perCr = perStats.total.credit;
       const clBal = opBal + calcBal(perDr, perCr, ledger.balanceType);
@@ -231,6 +247,7 @@ exports.getTrialBalance = async (req, res) => {
       const clGross = opGross + calcBal(perStats.total.grossDebit, perStats.total.grossCredit, ledger.balanceType);
       const clNet = opNet + calcBal(perStats.total.netDebit, perStats.total.netCredit, ledger.balanceType);
       const clPure = opPure + calcBal(perStats.total.pureDebit, perStats.total.pureCredit, ledger.balanceType);
+      const clStone = opStone + calcBal(perStats.total.stoneDebit, perStats.total.stoneCredit, ledger.balanceType);
 
       // Branch Breakdowns (Closing Balances)
       const branchClosing = {};
@@ -275,6 +292,7 @@ exports.getTrialBalance = async (req, res) => {
         openingGross: opGross,
         openingNet: opNet,
         openingPure: opPure,
+        openingStone: opStone,
         debit: perDr,
         credit: perCr,
         grossDebit: perStats.total.grossDebit,
@@ -283,11 +301,14 @@ exports.getTrialBalance = async (req, res) => {
         netCredit: perStats.total.netCredit,
         pureDebit: perStats.total.pureDebit,
         pureCredit: perStats.total.pureCredit,
+        stoneDebit: perStats.total.stoneDebit,
+        stoneCredit: perStats.total.stoneCredit,
         closingBalance: clBal,
         closing: clBal,
         closingGross: clGross,
         closingNet: clNet,
         closingPure: clPure,
+        closingStone: clStone,
         branches: branchClosing,
         type: 'LEDGER',
         groupType: ledger.groupType
@@ -1501,6 +1522,7 @@ exports.getLedgerStatement = async (req, res) => {
           amount: true,
           grossWeight: true,
           netWeight: true,
+          stoneWeight: true,
           pureWeight: true
         },
         where: {
@@ -1519,6 +1541,7 @@ exports.getLedgerStatement = async (req, res) => {
           amount: true,
           grossWeight: true,
           netWeight: true,
+          stoneWeight: true,
           pureWeight: true
         },
         where: {
