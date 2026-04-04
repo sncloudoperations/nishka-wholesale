@@ -266,35 +266,58 @@ const StockService = {
         });
 
 
-        // 7. Compute Loose Stock from Retail Purchases (Barcoded Products) ------------------
+        // 7. Compute Loose Stock from both Wholesale and Retail Purchases (Barcoded Products) ------------------
         // For products with hasBarcode=true, staff may tag only part of the purchased weight.
         // Remaining (purchased - tagged) appears as invisible inventory unless we surface it here.
-        const retailPurchaseItems = await prisma.retailPurchaseItem.findMany({
-            where: {
-                purchase: {
-                    status: { notIn: ['cancelled', 'CANCELLED'] },
-                    ...(bId && { branchId: bId })
+        const [retailPurchaseItems, wholesalePurchaseItems] = await Promise.all([
+            prisma.retailPurchaseItem.findMany({
+                where: {
+                    purchase: {
+                        status: { notIn: ['cancelled', 'CANCELLED'] },
+                        ...(bId && { branchId: bId })
+                    },
+                    product: {
+                        hasBarcode: true,
+                        ...(categoryId && { categoryId: parseInt(categoryId) })
+                    },
+                    ...(productId && { productId: parseInt(productId) })
                 },
-                product: {
-                    hasBarcode: true,
-                    ...(categoryId && { categoryId: parseInt(categoryId) })
-                },
-                ...(productId && { productId: parseInt(productId) })
-            },
-            include: {
-                product: {
-                    include: {
-                        category: true,
-                        productModels: true
+                include: {
+                    product: {
+                        include: {
+                            category: true,
+                            productModels: true
+                        }
                     }
+                }
+            }),
+            prisma.purchaseItem.findMany({
+                where: {
+                    purchase: {
+                        status: { notIn: ['cancelled', 'CANCELLED'] },
+                        ...(bId && { branchId: bId })
+                    },
+                    product: {
+                        hasBarcode: true,
+                        ...(categoryId && { categoryId: parseInt(categoryId) })
+                    },
+                    ...(productId && { productId: parseInt(productId) })
                 },
-                purchase: { select: { branchId: true } }
-            }
-        });
+                include: {
+                    product: {
+                        include: {
+                            category: true,
+                            productModels: true
+                        }
+                    }
+                }
+            })
+        ]);
 
         // Aggregate loose stock per product (purchased − barcoded)
+        const allPurchaseItems = [...retailPurchaseItems, ...wholesalePurchaseItems];
         const looseStockMap = {};
-        retailPurchaseItems.forEach(item => {
+        allPurchaseItems.forEach(item => {
             const p = item.product;
             if (!p) return;
             const pid = p.id;
@@ -304,6 +327,8 @@ const StockService = {
             const looseGw = Math.max(0, parseFloat(item.grossWeight || 0) - parseFloat(item.barcodedGrossWeight || 0));
             const looseNw = Math.max(0, parseFloat(item.netWeight || 0) - parseFloat(item.barcodedWeight || 0));
             const looseSw = Math.max(0, parseFloat(item.stoneWeight || 0) - parseFloat(item.barcodedStoneWeight || 0));
+
+            if (looseNw < 0.001) return; // Skip if no meaningful untagged weight
 
             if (!looseStockMap[key]) {
                 const model = p.productModels?.[0];
@@ -342,12 +367,12 @@ const StockService = {
             row.stoneWeight += looseSw;
         });
 
-        // Compute pureWeight and filter out entries with negligible loose weight
+        // Compute pureWeight
         Object.values(looseStockMap).forEach(row => {
             row.pureWeight = row.netWeight * (row.touch / 100);
         });
 
-        const looseStockEntries = Object.values(looseStockMap).filter(row => row.grossWeight > 0.001);
+        const looseStockEntries = Object.values(looseStockMap);
 
         return [
             ...Object.values(productsMap).filter(row => row.quantity >= 0 || row.netWeight > 0.001),

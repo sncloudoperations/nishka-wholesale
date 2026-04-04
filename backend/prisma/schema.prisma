@@ -1426,8 +1426,12 @@ model Ledger {
   id             Int                   @id @default(autoincrement())
   name           String                @unique
   groupId        Int
-  openingBalance Decimal               @default(0) @db.Decimal(15, 2)
-  balanceType    String                @default("DEBIT")
+  openingBalance      Decimal               @default(0) @db.Decimal(15, 2)
+  openingGrossWeight  Decimal               @default(0) @db.Decimal(15, 3)
+  openingNetWeight    Decimal               @default(0) @db.Decimal(15, 3)
+  openingStoneWeight  Decimal               @default(0) @db.Decimal(15, 3)
+  openingPureWeight   Decimal               @default(0) @db.Decimal(15, 3)
+  balanceType         String                @default("DEBIT")
   isActive       Boolean               @default(true)
   isSystem       Boolean               @default(false)
   description    String?
@@ -1447,8 +1451,12 @@ model BranchLedgerBalance {
   id             Int     @id @default(autoincrement())
   branchId       Int
   ledgerId       Int
-  openingBalance Decimal @default(0) @db.Decimal(15, 2)
-  balanceType    String  @default("DEBIT")
+  openingBalance      Decimal @default(0) @db.Decimal(15, 2)
+  openingGrossWeight  Decimal @default(0) @db.Decimal(15, 3)
+  openingNetWeight    Decimal @default(0) @db.Decimal(15, 3)
+  openingStoneWeight  Decimal @default(0) @db.Decimal(15, 3)
+  openingPureWeight   Decimal @default(0) @db.Decimal(15, 3)
+  balanceType         String  @default("DEBIT")
   branch         Branch  @relation(fields: [branchId], references: [id])
   ledger         Ledger  @relation(fields: [ledgerId], references: [id])
 

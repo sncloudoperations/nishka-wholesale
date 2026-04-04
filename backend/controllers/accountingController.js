@@ -1171,32 +1171,65 @@ exports.cancelVoucher = async (req, res) => {
 // Update Voucher
 exports.updateVoucher = async (req, res) => {
   const { id } = req.params;
-  const { date, narration, reference, totalAmount, entries } = req.body;
+  const { 
+    date, narration, reference, totalAmount, 
+    entries,
+    receiptAccount, incomeAccount, // Receipt
+    paymentAccount, expenseAccount, // Payment
+    fromAccount, toAccount          // Contra
+  } = req.body;
+
+  const finalAmount = totalAmount ? parseFloat(totalAmount) : (req.body.amount ? parseFloat(req.body.amount) : undefined);
 
   try {
     const result = await prisma.$transaction(async (tx) => {
-      // 1. Delete existing entries (Cascade is on schema, but explicit delete entries if needed)
-      // Actually with onDelete: Cascade, we just need to replace them.
-      // But Prisma doesn't have a "replace" for relations in update unless using disconnect/connect or deleteMany.
+      // 1. Delete existing entries (Explicitly delete journal entries for this voucher)
       await tx.journalEntry.deleteMany({
         where: { voucherId: parseInt(id) }
       });
 
-      // 2. Update voucher record and create new entries
+      // 2. Construct entries to create
+      let entriesToCreate = [];
+
+      if (entries && Array.isArray(entries)) {
+        entriesToCreate = entries.map(e => ({
+          debitLedgerId: e.debitLedgerId ? parseInt(e.debitLedgerId) : (e.type === 'DEBIT' ? parseInt(e.ledgerId) : null),
+          creditLedgerId: e.creditLedgerId ? parseInt(e.creditLedgerId) : (e.type === 'CREDIT' ? parseInt(e.ledgerId) : null),
+          amount: parseFloat(e.amount),
+          description: e.description || narration
+        }));
+      } else if (receiptAccount && incomeAccount) {
+        entriesToCreate = [
+          { debitLedgerId: parseInt(receiptAccount), amount: finalAmount, description: narration },
+          { creditLedgerId: parseInt(incomeAccount), amount: finalAmount, description: narration }
+        ];
+      } else if (paymentAccount && expenseAccount) {
+        entriesToCreate = [
+          { debitLedgerId: parseInt(expenseAccount), amount: finalAmount, description: narration },
+          { creditLedgerId: parseInt(paymentAccount), amount: finalAmount, description: narration }
+        ];
+      } else if (fromAccount && toAccount) {
+        entriesToCreate = [
+          { debitLedgerId: parseInt(toAccount), amount: finalAmount, description: narration },
+          { creditLedgerId: parseInt(fromAccount), amount: finalAmount, description: narration }
+        ];
+      }
+
+      if (entriesToCreate.length === 0) {
+        throw new Error('No valid entries or account mapping found for update');
+      }
+
+      // 3. Update voucher record and create new entries
       const voucher = await tx.voucher.update({
         where: { id: parseInt(id) },
         data: {
           date: date ? new Date(date) : undefined,
           narration,
           reference,
-          totalAmount: totalAmount ? parseFloat(totalAmount) : undefined,
+          totalAmount: finalAmount,
+          branchId: req.body.branchId ? parseInt(req.body.branchId) : undefined,
           entries: {
-            create: entries.map(e => ({
-              debitLedgerId: e.debitLedgerId ? parseInt(e.debitLedgerId) : (e.type === 'DEBIT' ? parseInt(e.ledgerId) : null),
-              creditLedgerId: e.creditLedgerId ? parseInt(e.creditLedgerId) : (e.type === 'CREDIT' ? parseInt(e.ledgerId) : null),
-              amount: parseFloat(e.amount),
-              description: e.description || narration
-            }))
+            create: entriesToCreate
           }
         },
         include: {
@@ -1209,6 +1242,7 @@ exports.updateVoucher = async (req, res) => {
 
     res.json(result);
   } catch (err) {
+    console.error('Voucher update failed:', err.message);
     res.status(500).json({ error: err.message });
   }
 };
