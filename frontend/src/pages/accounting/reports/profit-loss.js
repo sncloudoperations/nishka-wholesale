@@ -345,52 +345,6 @@ export default function ProfitLoss() {
                     </div>
 
                     <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
-                        {/* INCOME */}
-                        <div className="border border-slate-300 shadow-xl shadow-slate-200/50 bg-white rounded-lg overflow-x-auto">
-                            <div className="px-4 py-3 border-b-2 border-primary text-xs text-primary bg-slate-50 uppercase font-bold tracking-wider">
-                                Income Analysis (Credits)
-                            </div>
-                            <table className="w-full border-collapse">
-                                <thead className="bg-slate-50 text-[11px] uppercase text-slate-400 border-b border-slate-200">
-                                    <tr>
-                                        <th className="px-4 py-2 text-left font-normal border-r border-slate-200 min-w-[200px]">Particulars</th>
-                                        <th className="px-4 py-2 text-right font-normal border-r border-slate-200 min-w-[100px] bg-slate-100/50">Total (₹)</th>
-                                        {displayBranches.map(b => (
-                                            <th key={b.id} className="px-4 py-2 text-right font-normal border-r border-slate-200 min-w-[100px] text-slate-500 whitespace-nowrap">{b.name}</th>
-                                        ))}
-                                    </tr>
-                                </thead>
-                                <tbody className="divide-y divide-slate-100 font-normal">
-                                    {data.income && data.income.map(item => (
-                                        <PLRow
-                                            key={item.id}
-                                            item={item}
-                                            level={0}
-                                            expanded={expanded}
-                                            toggleExpand={toggleExpand}
-                                            branchColumns={displayBranches}
-                                        />
-                                    ))}
-                                    {(!data.income || data.income.length === 0) && (
-                                        <tr><td colSpan={2 + displayBranches.length} className="px-4 py-10 text-center text-slate-300 text-xs uppercase tracking-widest font-normal">No Income Recorded</td></tr>
-                                    )}
-                                </tbody>
-                                <tfoot>
-                                    <tr className="bg-slate-50 border-t border-slate-300">
-                                        <td className="px-4 py-3 font-medium text-slate-600 border-r border-slate-100 uppercase text-xs">Total Income</td>
-                                        <td className="px-4 py-3 text-right tabular-nums text-slate-800 font-bold text-sm border-r border-slate-200">
-                                            {data.totalIncome.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
-                                        </td>
-                                        {displayBranches.map(b => (
-                                            <td key={b.id} className="px-4 py-3 text-right tabular-nums text-slate-600 font-medium border-r border-slate-200 text-[11px]">
-                                                {((data.branchesTotalIncome && data.branchesTotalIncome[b.id]) || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
-                                            </td>
-                                        ))}
-                                    </tr>
-                                </tfoot>
-                            </table>
-                        </div>
-
                         {/* EXPENSES */}
                         <div className="border border-slate-300 shadow-xl shadow-slate-200/50 bg-white rounded-lg overflow-x-auto">
                             <div className="px-4 py-3 border-b-2 border-primary text-xs text-primary bg-slate-50 uppercase font-bold tracking-wider">
@@ -430,6 +384,52 @@ export default function ProfitLoss() {
                                         {displayBranches.map(b => (
                                             <td key={b.id} className="px-4 py-3 text-right tabular-nums text-slate-600 font-medium border-r border-slate-200 text-[11px]">
                                                 {((data.branchesTotalExpenses && data.branchesTotalExpenses[b.id]) || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+                                            </td>
+                                        ))}
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </div>
+
+                        {/* INCOME */}
+                        <div className="border border-slate-300 shadow-xl shadow-slate-200/50 bg-white rounded-lg overflow-x-auto">
+                            <div className="px-4 py-3 border-b-2 border-primary text-xs text-primary bg-slate-50 uppercase font-bold tracking-wider">
+                                Income Analysis (Credits)
+                            </div>
+                            <table className="w-full border-collapse">
+                                <thead className="bg-slate-50 text-[11px] uppercase text-slate-400 border-b border-slate-200">
+                                    <tr>
+                                        <th className="px-4 py-2 text-left font-normal border-r border-slate-200 min-w-[200px]">Particulars</th>
+                                        <th className="px-4 py-2 text-right font-normal border-r border-slate-200 min-w-[100px] bg-slate-100/50">Total (₹)</th>
+                                        {displayBranches.map(b => (
+                                            <th key={b.id} className="px-4 py-2 text-right font-normal border-r border-slate-200 min-w-[100px] text-slate-500 whitespace-nowrap">{b.name}</th>
+                                        ))}
+                                    </tr>
+                                </thead>
+                                <tbody className="divide-y divide-slate-100 font-normal">
+                                    {data.income && data.income.map(item => (
+                                        <PLRow
+                                            key={item.id}
+                                            item={item}
+                                            level={0}
+                                            expanded={expanded}
+                                            toggleExpand={toggleExpand}
+                                            branchColumns={displayBranches}
+                                        />
+                                    ))}
+                                    {(!data.income || data.income.length === 0) && (
+                                        <tr><td colSpan={2 + displayBranches.length} className="px-4 py-10 text-center text-slate-300 text-xs uppercase tracking-widest font-normal">No Income Recorded</td></tr>
+                                    )}
+                                </tbody>
+                                <tfoot>
+                                    <tr className="bg-slate-50 border-t border-slate-300">
+                                        <td className="px-4 py-3 font-medium text-slate-600 border-r border-slate-100 uppercase text-xs">Total Income</td>
+                                        <td className="px-4 py-3 text-right tabular-nums text-slate-800 font-bold text-sm border-r border-slate-200">
+                                            {data.totalIncome.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+                                        </td>
+                                        {displayBranches.map(b => (
+                                            <td key={b.id} className="px-4 py-3 text-right tabular-nums text-slate-600 font-medium border-r border-slate-200 text-[11px]">
+                                                {((data.branchesTotalIncome && data.branchesTotalIncome[b.id]) || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
                                             </td>
                                         ))}
                                     </tr>
