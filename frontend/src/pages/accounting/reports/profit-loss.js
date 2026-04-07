@@ -379,7 +379,7 @@ export default function ProfitLoss() {
                                     <tr className="bg-slate-50 border-t border-slate-300">
                                         <td className="px-4 py-3 font-medium text-slate-600 border-r border-slate-100 uppercase text-xs">Total Expenses</td>
                                         <td className="px-4 py-3 text-right tabular-nums text-slate-800 font-bold text-sm border-r border-slate-200">
-                                            {data.totalExpenses.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+                                            {(data.totalExpenses || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
                                         </td>
                                         {displayBranches.map(b => (
                                             <td key={b.id} className="px-4 py-3 text-right tabular-nums text-slate-600 font-medium border-r border-slate-200 text-[11px]">
@@ -425,7 +425,7 @@ export default function ProfitLoss() {
                                     <tr className="bg-slate-50 border-t border-slate-300">
                                         <td className="px-4 py-3 font-medium text-slate-600 border-r border-slate-100 uppercase text-xs">Total Income</td>
                                         <td className="px-4 py-3 text-right tabular-nums text-slate-800 font-bold text-sm border-r border-slate-200">
-                                            {data.totalIncome.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+                                            {(data.totalIncome || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
                                         </td>
                                         {displayBranches.map(b => (
                                             <td key={b.id} className="px-4 py-3 text-right tabular-nums text-slate-600 font-medium border-r border-slate-200 text-[11px]">
@@ -441,19 +441,49 @@ export default function ProfitLoss() {
                     {/* FINAL SUMMARY ROW */}
                     <div className="mt-6 p-0.5 rounded-xl overflow-hidden shadow-lg border border-primary bg-white">
                         <div className="px-8 py-6 flex flex-col gap-4">
-                            <div className="flex justify-between items-center border-b border-slate-100 pb-4">
-                                <div>
-                                    <span className="block text-slate-400 uppercase text-[10px] tracking-[0.2em] font-bold mb-1">Statement Summary</span>
-                                    <h3 className="text-primary text-xl font-bold tracking-tight">
-                                        {data.isProfitable ? 'Operational Surplus (Net Profit)' : 'Operational Deficit (Net Loss)'}
-                                    </h3>
+                            <div className="flex flex-col gap-4">
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-6 border-b border-slate-100 pb-6">
+                                    <div className="flex justify-between items-center p-4 bg-slate-50 rounded-lg">
+                                        <div>
+                                            <span className="block text-slate-400 uppercase text-[10px] tracking-wider font-bold">Gross Profit</span>
+                                            <span className="text-xl font-bold text-slate-700">₹{(data.grossProfit || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}</span>
+                                        </div>
+                                        <div className="text-right">
+                                            <span className="block text-slate-400 text-[10px] uppercase font-medium">Margin: {(((data.grossProfit || 0) / (data.directIncome || 1)) * 100).toFixed(2)}%</span>
+                                        </div>
+                                    </div>
+                                    <div className="flex justify-between items-center p-4 bg-primary/5 rounded-lg border border-primary/20">
+                                        <div>
+                                            <span className="block text-primary/60 uppercase text-[10px] tracking-wider font-bold">Net Profit</span>
+                                            <span className={`text-xl font-bold ${(data.netProfit || 0) >= 0 ? 'text-green-600' : 'text-red-600'}`}>
+                                                ₹{(data.netProfit || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+                                            </span>
+                                        </div>
+                                        <div className="text-right">
+                                            <span className="block text-slate-400 text-[10px] uppercase font-medium">Net Margin: {(((data.netProfit || 0) / (data.totalIncome || 1)) * 100).toFixed(2)}%</span>
+                                        </div>
+                                    </div>
                                 </div>
-                                <div className="text-right">
-                                    <span className="text-3xl font-black text-primary tabular-nums tracking-tighter">
-                                        <span className="text-sm mr-2 opacity-40">₹</span>
-                                        {Math.abs(data.netProfit).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
-                                    </span>
-                                    <p className="text-[10px] text-slate-400 uppercase font-bold tracking-widest mt-1">Reflected in Retained Earnings</p>
+
+                                <div className="flex justify-between items-center">
+                                    <div>
+                                        <span className="block text-slate-400 uppercase text-[10px] tracking-[0.2em] font-bold mb-1">Statement Summary</span>
+                                        <h3 className="text-primary text-xl font-bold tracking-tight">
+                                            {data.isProfitable ? 'Operational Surplus' : 'Operational Deficit'}
+                                        </h3>
+                                    </div>
+                                    <div className="flex gap-4">
+                                        <div className="text-right border-r border-slate-200 pr-6">
+                                            <span className="block text-slate-400 uppercase text-[10px] tracking-widest font-bold">Total Revenue</span>
+                                            <span className="text-2xl font-black text-slate-800 tracking-tighter">₹{(data.totalIncome || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}</span>
+                                        </div>
+                                        <div className="text-right">
+                                            <span className="block text-slate-400 uppercase text-[10px] tracking-widest font-bold">Final Net Result</span>
+                                            <span className={`text-2xl font-black tracking-tighter ${data.isProfitable ? 'text-primary' : 'text-red-600'}`}>
+                                                ₹{(data.netProfit || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+                                            </span>
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
 

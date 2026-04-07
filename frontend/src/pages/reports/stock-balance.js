@@ -123,15 +123,35 @@ export default function StockBalanceReport() {
                 p.totalPw.toFixed(3)
             ]);
 
-            // Add Subtotal Row
+            // Add Subtotal Rows
             tableData.push([
-                { content: 'Sub Total', styles: { fontStyle: 'bold' } },
-                { content: cat.totals.qty, styles: { fontStyle: 'bold' } },
-                { content: cat.totals.gw.toFixed(3), styles: { fontStyle: 'bold' } },
-                { content: cat.totals.sw.toFixed(3), styles: { fontStyle: 'bold' } },
-                { content: (cat.totals.plt || 0).toFixed(3), styles: { fontStyle: 'bold' } },
-                { content: cat.totals.nw.toFixed(3), styles: { fontStyle: 'bold' } },
-                { content: cat.totals.pw.toFixed(3), styles: { fontStyle: 'bold' } },
+                { content: 'Sub Total (Barcoded)', styles: { fontStyle: 'bold', textColor: [41, 128, 185] } },
+                { content: (cat.barcoded?.qty || 0).toFixed(3), styles: { fontStyle: 'bold' } },
+                { content: (cat.barcoded?.gw || 0).toFixed(3), styles: { fontStyle: 'bold' } },
+                { content: (cat.barcoded?.sw || 0).toFixed(3), styles: { fontStyle: 'bold' } },
+                { content: (cat.barcoded?.plt || 0).toFixed(3), styles: { fontStyle: 'bold' } },
+                { content: (cat.barcoded?.nw || 0).toFixed(3), styles: { fontStyle: 'bold' } },
+                { content: (cat.barcoded?.pw || 0).toFixed(3), styles: { fontStyle: 'bold' } },
+            ]);
+
+            tableData.push([
+                { content: 'Sub Total (Untagged)', styles: { fontStyle: 'bold', textColor: [217, 119, 6] } },
+                { content: (cat.untagged?.qty || 0).toFixed(3), styles: { fontStyle: 'bold' } },
+                { content: (cat.untagged?.gw || 0).toFixed(3), styles: { fontStyle: 'bold' } },
+                { content: (cat.untagged?.sw || 0).toFixed(3), styles: { fontStyle: 'bold' } },
+                { content: (cat.untagged?.plt || 0).toFixed(3), styles: { fontStyle: 'bold' } },
+                { content: (cat.untagged?.nw || 0).toFixed(3), styles: { fontStyle: 'bold' } },
+                { content: (cat.untagged?.pw || 0).toFixed(3), styles: { fontStyle: 'bold' } },
+            ]);
+
+            tableData.push([
+                { content: 'Category Grand Total', styles: { fontStyle: 'bold', fillColor: [241, 245, 249] } },
+                { content: (cat.totals?.qty || 0).toFixed(3), styles: { fontStyle: 'bold' } },
+                { content: (cat.totals?.gw || 0).toFixed(3), styles: { fontStyle: 'bold' } },
+                { content: (cat.totals?.sw || 0).toFixed(3), styles: { fontStyle: 'bold' } },
+                { content: (cat.totals?.plt || 0).toFixed(3), styles: { fontStyle: 'bold' } },
+                { content: (cat.totals?.nw || 0).toFixed(3), styles: { fontStyle: 'bold' } },
+                { content: (cat.totals?.pw || 0).toFixed(3), styles: { fontStyle: 'bold' } },
             ]);
 
             autoTable(doc, {
@@ -149,14 +169,28 @@ export default function StockBalanceReport() {
         doc.save(`Stock_Balance_${date}.pdf`);
     };
 
-    const grandTotal = data.reduce((acc, cat) => ({
-        qty: acc.qty + cat.totals.qty,
-        gw: acc.gw + cat.totals.gw,
-        sw: acc.sw + cat.totals.sw,
-        nw: acc.nw + cat.totals.nw,
-        pw: acc.pw + cat.totals.pw,
-        plt: acc.plt + (cat.totals.plt || 0)
-    }), { qty: 0, gw: 0, sw: 0, nw: 0, pw: 0, plt: 0 });
+    const initialTotals = { qty: 0, gw: 0, sw: 0, nw: 0, pw: 0, plt: 0, tag: 0 };
+    const grandTotal = data.reduce((acc, cat) => {
+        const add = (a, b) => ({
+            qty: (a?.qty || 0) + (b?.qty || 0),
+            gw: (a?.gw || 0) + (b?.gw || 0),
+            sw: (a?.sw || 0) + (b?.sw || 0),
+            nw: (a?.nw || 0) + (b?.nw || 0),
+            pw: (a?.pw || 0) + (b?.pw || 0),
+            plt: (a?.plt || 0) + (b?.plt || 0),
+            tag: (a?.tag || 0) + (b?.tag || 0)
+        });
+
+        return {
+            barcoded: add(acc.barcoded, cat.barcoded),
+            untagged: add(acc.untagged, cat.untagged),
+            total: add(acc.total, cat.totals)
+        };
+    }, {
+        barcoded: { ...initialTotals },
+        untagged: { ...initialTotals },
+        total: { ...initialTotals }
+    });
 
     return (
         <div className="p-6 bg-slate-50 min-h-screen">
@@ -329,16 +363,43 @@ export default function StockBalanceReport() {
                                                 </tr>
                                             )
                                         ))}
-                                        <tr className="bg-slate-50 font-black text-slate-800 border-t-2 border-slate-100">
-                                            <td className="px-6 py-3 uppercase tracking-wider text-xs">Sub Total</td>
-                                            <td className="px-6 py-3 text-right text-blue-700">{cat.totals.qty.toFixed(3)}</td>
-                                            <td className="px-6 py-3 text-right">{(cat.totals.tagWeight || 0).toFixed(3)}</td>
-                                            <td className="px-6 py-3 text-right">{cat.totals.gw.toFixed(3)}</td>
-                                            <td className="px-6 py-3 text-right">{cat.totals.sw.toFixed(3)}</td>
-                                            <td className="px-6 py-3 text-right text-slate-400">{(cat.totals.plt || 0).toFixed(3)}</td>
-                                            <td className="px-6 py-3 text-right text-purple-700">{(cat.totals.gw + (cat.totals.tagWeight || 0)).toFixed(3)}</td>
-                                            <td className="px-6 py-3 text-right">{cat.totals.nw.toFixed(3)}</td>
-                                            <td className="px-6 py-3 text-right">{cat.totals.pw.toFixed(3)}</td>
+                                        {/* Row 1: Barcoded Total */}
+                                        <tr className="bg-blue-50/20 font-bold text-blue-800 border-t border-slate-100">
+                                            <td className="px-6 py-2 uppercase tracking-tight text-[10px] pl-10 border-l-4 border-blue-400">Sub Total (Barcoded)</td>
+                                            <td className="px-6 py-2 text-right">{cat.barcoded?.qty?.toFixed(3)}</td>
+                                            <td className="px-6 py-2 text-right">{(cat.barcoded?.tag || 0).toFixed(3)}</td>
+                                            <td className="px-6 py-2 text-right">{cat.barcoded?.gw?.toFixed(3)}</td>
+                                            <td className="px-6 py-2 text-right">{cat.barcoded?.sw?.toFixed(3)}</td>
+                                            <td className="px-6 py-2 text-right text-slate-400">{(cat.barcoded?.plt || 0).toFixed(3)}</td>
+                                            <td className="px-6 py-2 text-right text-blue-600">{(cat.barcoded?.gw + (cat.barcoded?.tag || 0)).toFixed(3)}</td>
+                                            <td className="px-6 py-2 text-right">{cat.barcoded?.nw?.toFixed(3)}</td>
+                                            <td className="px-6 py-2 text-right">{cat.barcoded?.pw?.toFixed(3)}</td>
+                                        </tr>
+
+                                        {/* Row 2: Untagged Total */}
+                                        <tr className="bg-amber-50/20 font-bold text-amber-800 border-t border-slate-100">
+                                            <td className="px-6 py-2 uppercase tracking-tight text-[10px] pl-10 border-l-4 border-amber-400">Sub Total (Untagged)</td>
+                                            <td className="px-6 py-2 text-right">{cat.untagged?.qty?.toFixed(3)}</td>
+                                            <td className="px-6 py-2 text-right">{(cat.untagged?.tag || 0).toFixed(3)}</td>
+                                            <td className="px-6 py-2 text-right">{cat.untagged?.gw?.toFixed(3)}</td>
+                                            <td className="px-6 py-2 text-right">{cat.untagged?.sw?.toFixed(3)}</td>
+                                            <td className="px-6 py-2 text-right text-slate-400">{(cat.untagged?.plt || 0).toFixed(3)}</td>
+                                            <td className="px-6 py-2 text-right text-amber-600">{(cat.untagged?.gw + (cat.untagged?.tag || 0)).toFixed(3)}</td>
+                                            <td className="px-6 py-2 text-right">{cat.untagged?.nw?.toFixed(3)}</td>
+                                            <td className="px-6 py-2 text-right">{cat.untagged?.pw?.toFixed(3)}</td>
+                                        </tr>
+
+                                        {/* Row 3: Grand Total for Category */}
+                                        <tr className="bg-slate-100 font-black text-slate-900 border-t-2 border-slate-200">
+                                            <td className="px-6 py-4 uppercase tracking-wider text-xs">Category Grand Total</td>
+                                            <td className="px-6 py-4 text-right text-blue-700">{cat.totals?.qty?.toFixed(3)}</td>
+                                            <td className="px-6 py-4 text-right">{(cat.totals?.tag || 0).toFixed(3)}</td>
+                                            <td className="px-6 py-4 text-right">{cat.totals?.gw?.toFixed(3)}</td>
+                                            <td className="px-6 py-4 text-right">{cat.totals?.sw?.toFixed(3)}</td>
+                                            <td className="px-6 py-4 text-right text-slate-400">{(cat.totals?.plt || 0).toFixed(3)}</td>
+                                            <td className="px-6 py-4 text-right text-purple-700">{(cat.totals?.gw + (cat.totals?.tag || 0)).toFixed(3)}</td>
+                                            <td className="px-6 py-4 text-right">{cat.totals?.nw?.toFixed(3)}</td>
+                                            <td className="px-6 py-4 text-right">{cat.totals?.pw?.toFixed(3)}</td>
                                         </tr>
                                     </tbody>
                                 </table>
@@ -347,46 +408,87 @@ export default function StockBalanceReport() {
                     ))}
 
                     <div className="mt-12 mb-12">
-                                        <div className="flex items-center gap-3 mb-6">
-                                            <div className="h-8 w-1.5 rounded-full bg-primary" style={{ backgroundColor: 'rgb(97, 22, 61)' }}></div>
-                                            <h2 className="text-xl font-black text-slate-800 tracking-tight uppercase">Grand Total Inventory</h2>
-                                        </div>
-                                        
-                                        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
-                                            <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition-all">
-                                                <span className="block text-[11px] font-black uppercase tracking-widest text-slate-400 mb-2">Total Pieces</span>
-                                                <span className="text-2xl font-black text-slate-800">{grandTotal.qty.toFixed(3)}</span>
-                                            </div>
-
-                                            <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition-all">
-                                                <span className="block text-[11px] font-black uppercase tracking-widest text-slate-400 mb-2">Gross Weight</span>
-                                                <span className="text-2xl font-black text-slate-700">{grandTotal.gw.toFixed(3)}g</span>
-                                            </div>
-
-                                            <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition-all">
-                                                <span className="block text-[11px] font-black uppercase tracking-widest text-slate-400 mb-2">Stone Weight</span>
-                                                <span className="text-2xl font-black text-slate-700">{grandTotal.sw.toFixed(3)}g</span>
-                                            </div>
-
-                                            <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition-all">
-                                                <span className="block text-[11px] font-black uppercase tracking-widest text-slate-400 mb-2">Platinum Weight</span>
-                                                <span className="text-2xl font-black text-slate-600">{(grandTotal.plt || 0).toFixed(3)}g</span>
-                                            </div>
-
-                                            <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition-all border-b-4" style={{ borderBottomColor: 'rgb(97, 22, 61)' }}>
-                                                <span className="block text-[11px] font-black uppercase tracking-widest text-slate-400 mb-2">Net Weight</span>
-                                                <span className="text-2xl font-black" style={{ color: 'rgb(97, 22, 61)' }}>{grandTotal.nw.toFixed(3)}g</span>
-                                            </div>
-
-                                            <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition-all border-b-4 border-amber-500">
-                                                <span className="block text-[11px] font-black uppercase tracking-widest text-amber-600 mb-2">Pure Weight</span>
-                                                <div className="flex items-baseline gap-1">
-                                                    <span className="text-3xl font-black text-slate-900">{grandTotal.pw.toFixed(3)}</span>
-                                                    <span className="text-sm font-bold text-amber-500">g</span>
-                                                </div>
-                                            </div>
-                                        </div>
+                        <div className="flex items-center gap-3 mb-6">
+                            <div className="h-8 w-1.5 rounded-full bg-primary" style={{ backgroundColor: 'rgb(97, 22, 61)' }}></div>
+                            <h2 className="text-xl font-black text-slate-800 tracking-tight uppercase">Grand Total Inventory</h2>
+                        </div>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                            {/* Quantity Card */}
+                            <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition-all">
+                                <div className="flex justify-between items-start mb-4">
+                                    <span className="text-[11px] font-black uppercase tracking-widest text-slate-400">Total Pieces</span>
+                                    <span className="text-2xl font-black text-slate-800">{grandTotal.total.qty.toFixed(3)}</span>
+                                </div>
+                                <div className="space-y-2 pt-4 border-t border-slate-50">
+                                    <div className="flex justify-between text-xs font-bold">
+                                        <span className="text-blue-500 uppercase tracking-tighter">Barcoded</span>
+                                        <span className="text-slate-700">{grandTotal.barcoded.qty.toFixed(3)}</span>
                                     </div>
+                                    <div className="flex justify-between text-xs font-bold">
+                                        <span className="text-amber-500 uppercase tracking-tighter">Untagged</span>
+                                        <span className="text-slate-700">{grandTotal.untagged.qty.toFixed(3)}</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            {/* Gross Weight Card */}
+                            <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition-all">
+                                <div className="flex justify-between items-start mb-4">
+                                    <span className="text-[11px] font-black uppercase tracking-widest text-slate-400">Gross Weight</span>
+                                    <span className="text-2xl font-black text-slate-700">{grandTotal.total.gw.toFixed(3)}g</span>
+                                </div>
+                                <div className="space-y-2 pt-4 border-t border-slate-50">
+                                    <div className="flex justify-between text-xs font-bold">
+                                        <span className="text-blue-500 uppercase tracking-tighter">Barcoded</span>
+                                        <span className="text-slate-700">{grandTotal.barcoded.gw.toFixed(3)}g</span>
+                                    </div>
+                                    <div className="flex justify-between text-xs font-bold">
+                                        <span className="text-amber-500 uppercase tracking-tighter">Untagged</span>
+                                        <span className="text-slate-700">{grandTotal.untagged.gw.toFixed(3)}g</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            {/* Net Weight Card */}
+                            <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm border-b-4 hover:shadow-md transition-all" style={{ borderBottomColor: 'rgb(97, 22, 61)' }}>
+                                <div className="flex justify-between items-start mb-4">
+                                    <span className="text-[11px] font-black uppercase tracking-widest text-slate-400">Net Weight</span>
+                                    <span className="text-2xl font-black" style={{ color: 'rgb(97, 22, 61)' }}>{grandTotal.total.nw.toFixed(3)}g</span>
+                                </div>
+                                <div className="space-y-2 pt-4 border-t border-slate-50">
+                                    <div className="flex justify-between text-xs font-bold">
+                                        <span className="text-blue-500 uppercase tracking-tighter">Barcoded</span>
+                                        <span className="text-slate-700">{grandTotal.barcoded.nw.toFixed(3)}g</span>
+                                    </div>
+                                    <div className="flex justify-between text-xs font-bold">
+                                        <span className="text-amber-500 uppercase tracking-tighter">Untagged</span>
+                                        <span className="text-slate-700">{grandTotal.untagged.nw.toFixed(3)}g</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            {/* Pure Weight Card */}
+                            <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm border-b-4 border-amber-500 hover:shadow-md transition-all">
+                                <div className="flex justify-between items-baseline mb-4">
+                                    <span className="text-[11px] font-black uppercase tracking-widest text-amber-600">Pure Weight</span>
+                                    <div className="flex items-baseline gap-1">
+                                        <span className="text-3xl font-black text-slate-900">{grandTotal.total.pw.toFixed(3)}</span>
+                                        <span className="text-sm font-bold text-amber-500">g</span>
+                                    </div>
+                                </div>
+                                <div className="space-y-2 pt-4 border-t border-slate-50">
+                                    <div className="flex justify-between text-xs font-bold">
+                                        <span className="text-blue-500 uppercase tracking-tighter">Barcoded</span>
+                                        <span className="text-slate-700">{grandTotal.barcoded.pw.toFixed(3)}g</span>
+                                    </div>
+                                    <div className="flex justify-between text-xs font-bold">
+                                        <span className="text-amber-500 uppercase tracking-tighter">Untagged</span>
+                                        <span className="text-slate-700">{grandTotal.untagged.pw.toFixed(3)}g</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             )}
         </div>

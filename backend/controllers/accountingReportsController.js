@@ -931,7 +931,11 @@ exports.getProfitLoss = async (req, res) => {
     // 1. Fetch Groups (INCOME, EXPENSES)
     const groups = await prisma.accountGroup.findMany({
       where: {
-        groupType: { in: ['INCOME', 'EXPENSES'] }
+        OR: [
+          { groupType: { in: ['INCOME', 'EXPENSES', 'DIRECT_INCOME', 'INDIRECT_INCOME', 'DIRECT_EXPENSES', 'INDIRECT_EXPENSES'] } },
+          { groupType: { contains: 'income', mode: 'insensitive' } },
+          { groupType: { contains: 'expense', mode: 'insensitive' } }
+        ]
       },
       include: {
         ledgers: true
@@ -979,8 +983,11 @@ exports.getProfitLoss = async (req, res) => {
     const buildTree = (parentId, rootType) => {
       const childrenGroups = groups.filter(g => g.parentId === parentId);
 
+      const isIncomeLike = (type) => ['INCOME', 'DIRECT_INCOME', 'INDIRECT_INCOME'].includes(type) || type.toLowerCase().includes('income');
+      const isExpenseLike = (type) => ['EXPENSES', 'DIRECT_EXPENSES', 'INDIRECT_EXPENSES'].includes(type) || type.toLowerCase().includes('expense');
+
       const relevantGroups = parentId === null
-        ? childrenGroups.filter(g => g.groupType === rootType)
+        ? childrenGroups.filter(g => rootType === 'INCOME' ? isIncomeLike(g.groupType) : isExpenseLike(g.groupType))
         : childrenGroups;
 
       return relevantGroups.map(group => {
@@ -1105,6 +1112,17 @@ exports.getProfitLoss = async (req, res) => {
     sumBranches(incomeTree, branchesTotalIncome);
     sumBranches(expenseTree, branchesTotalExpenses);
 
+    // Categorize for Gross Profit
+    const isDirect = (type) => ['DIRECT_INCOME', 'DIRECT_EXPENSES', 'TRADING'].includes(type) || type.toLowerCase().includes('direct');
+    
+    const directIncome = incomeTree.filter(g => isDirect(g.groupType)).reduce((s, g) => s + g.total, 0);
+    const indirectIncome = incomeTree.filter(g => !isDirect(g.groupType)).reduce((s, g) => s + g.total, 0);
+    
+    const directExpense = expenseTree.filter(g => isDirect(g.groupType)).reduce((s, g) => s + g.total, 0);
+    const indirectExpense = expenseTree.filter(g => !isDirect(g.groupType)).reduce((s, g) => s + g.total, 0);
+
+    const grossProfit = directIncome - directExpense;
+
     // Net Profit per branch
     allBranches.forEach(b => {
       const bId = b.id.toString();
@@ -1112,7 +1130,7 @@ exports.getProfitLoss = async (req, res) => {
       const exp = branchesTotalExpenses[bId] || 0;
       branchesNetProfit[bId] = inc - exp;
     });
-    // Handle null branch
+    // Handle null branch (entries without branch ID)
     const nullInc = branchesTotalIncome['null'] || 0;
     const nullExp = branchesTotalExpenses['null'] || 0;
     branchesNetProfit['null'] = nullInc - nullExp;
@@ -1124,6 +1142,11 @@ exports.getProfitLoss = async (req, res) => {
       expenses: expenseTree,
       totalIncome,
       totalExpenses,
+      directIncome,
+      indirectIncome,
+      directExpense,
+      indirectExpense,
+      grossProfit,
       netProfit,
       branchesTotalIncome,
       branchesTotalExpenses,

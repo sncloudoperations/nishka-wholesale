@@ -25,7 +25,9 @@ exports.getStockBalance = async (req, res) => {
                 reportMap[catName] = {
                     categoryName: catName,
                     products: [],
-                    totals: { qty: 0, gw: 0, sw: 0, nw: 0, pw: 0, plt: 0 }
+                    barcoded: { qty: 0, gw: 0, sw: 0, nw: 0, pw: 0, plt: 0, tag: 0 },
+                    untagged: { qty: 0, gw: 0, sw: 0, nw: 0, pw: 0, plt: 0, tag: 0 },
+                    totals: { qty: 0, gw: 0, sw: 0, nw: 0, pw: 0, plt: 0, tag: 0 }
                 };
             }
 
@@ -57,12 +59,34 @@ exports.getStockBalance = async (req, res) => {
                 nonBarcodedPw: !isBarcoded && !isLoose ? item.pureWeight : 0
             });
 
+            const tagWt = parseFloat(item.tagWeight || 0);
+
             cat.totals.qty += item.quantity;
             cat.totals.gw += item.grossWeight;
             cat.totals.sw += item.stoneWeight;
             cat.totals.nw += item.netWeight;
             cat.totals.pw += item.pureWeight;
             cat.totals.plt += (item.platinumWeight || 0);
+            cat.totals.tag += tagWt;
+
+            if (isBarcoded) {
+                cat.barcoded.qty += item.quantity;
+                cat.barcoded.gw += item.grossWeight;
+                cat.barcoded.sw += item.stoneWeight;
+                cat.barcoded.nw += item.netWeight;
+                cat.barcoded.pw += item.pureWeight;
+                cat.barcoded.plt += (item.platinumWeight || 0);
+                cat.barcoded.tag += tagWt;
+            } else {
+                // If it's loose stock OR a non-barcoded product category
+                cat.untagged.qty += item.quantity;
+                cat.untagged.gw += item.grossWeight;
+                cat.untagged.sw += item.stoneWeight;
+                cat.untagged.nw += item.netWeight;
+                cat.untagged.pw += item.pureWeight;
+                cat.untagged.plt += (item.platinumWeight || 0);
+                cat.untagged.tag += tagWt;
+            }
         });
 
         // Transform to array for frontend
