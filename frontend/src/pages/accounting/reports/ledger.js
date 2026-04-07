@@ -13,21 +13,146 @@ export default function LedgerReport() {
     const [ledgerInfo, setLedgerInfo] = useState(null);
     const [company, setCompany] = useState(null);
     const [loading, setLoading] = useState(false);
+    const [allLedgersReport, setAllLedgersReport] = useState(null);
 
     // Ledger Selection
     const [ledgers, setLedgers] = useState([]);
     const [selectedLedgerId, setSelectedLedgerId] = useState('');
+    const [isDropdownOpen, setIsDropdownOpen] = useState(false);
+    const [searchTerm, setSearchTerm] = useState('');
 
     const [branches, setBranches] = useState([]);
     const [selectedBranch, setSelectedBranch] = useState('');
     const [user, setUser] = useState(null);
     const [viewType, setViewType] = useState('FINANCIAL'); // 'FINANCIAL', 'WEIGHT' or 'CONSOLIDATED'
-    const [searchTerm, setSearchTerm] = useState('');
-    const [isDropdownOpen, setIsDropdownOpen] = useState(false);
 
     // Date Filtering (Default to current month)
     const [startDate, setStartDate] = useState(new Date().toISOString().split('T')[0]);
     const [endDate, setEndDate] = useState(new Date().toISOString().split('T')[0]);
+
+    const LedgerTable = ({ lInfo, tList, cBal, cPure }) => (
+        <table className="w-full border-collapse border border-slate-300 text-sm mb-8">
+            <thead>
+                {viewType === 'CONSOLIDATED' && (
+                    <tr className="bg-slate-200 text-slate-800 text-[10px] font-black uppercase tracking-widest border-b border-slate-300">
+                        <th colSpan="3" className="border border-slate-300 px-3 py-1 text-center bg-slate-100">Transaction Details</th>
+                        <th colSpan="3" className="border border-slate-300 px-3 py-1 text-center bg-blue-50/50">Financial Section (INR)</th>
+                        <th colSpan="4" className="border border-slate-300 px-3 py-1 text-center bg-amber-50/50">Weight Section (Gold)</th>
+                    </tr>
+                )}
+                <tr className="bg-slate-100 text-slate-700 text-[10px] font-black uppercase tracking-widest">
+                    <th className="border border-slate-300 px-3 py-2 text-left w-[8%]">Date</th>
+                    <th className="border border-slate-300 px-3 py-2 text-left w-[12%]">Voucher #</th>
+                    <th className="border border-slate-300 px-3 py-2 text-left w-[25%]">Particulars</th>
+                    {(viewType === 'FINANCIAL' || viewType === 'CONSOLIDATED') && (
+                        <>
+                            <th className="border border-slate-300 px-3 py-2 text-right">Debit</th>
+                            <th className="border border-slate-300 px-3 py-2 text-right">Credit</th>
+                            <th className="border border-slate-300 px-3 py-2 text-right font-black">Balance</th>
+                        </>
+                    )}
+                    {(viewType === 'WEIGHT' || viewType === 'CONSOLIDATED') && (
+                        <>
+                            <th className="border border-slate-300 px-2 py-2 text-right">Gross</th>
+                            {viewType === 'WEIGHT' && <th className="border border-slate-300 px-2 py-2 text-right">Stone</th>}
+                            <th className="border border-slate-300 px-2 py-2 text-right">Net</th>
+                            <th className="border border-slate-300 px-2 py-2 text-right">Pure</th>
+                            <th className="border border-slate-300 px-3 py-2 text-right font-black">Weight Bal</th>
+                        </>
+                    )}
+                </tr>
+            </thead>
+            <tbody>
+                <tr className="bg-slate-50 font-bold text-slate-800 text-xs text-uppercase tracking-tighter">
+                    <td className="border border-slate-300 px-3 py-2">{startDate}</td>
+                    <td className="border border-slate-300 px-3 py-2 text-center text-slate-300">-</td>
+                    <td className="border border-slate-300 px-3 py-2 italic uppercase text-[10px] tracking-tight">By Balance b/d (Opening)</td>
+                    {(viewType === 'FINANCIAL' || viewType === 'CONSOLIDATED') && (
+                        <>
+                            <td className="border border-slate-300 px-3 py-2 text-right text-slate-300">-</td>
+                            <td className="border border-slate-300 px-3 py-2 text-right text-slate-300">-</td>
+                            <td className="border border-slate-300 px-3 py-2 text-right font-black text-slate-900">
+                                ₹{lInfo?.openingBalance?.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+                                <span className="text-[10px] ml-1 text-slate-400 font-bold">{lInfo?.balanceType === 'DEBIT' ? 'Dr' : 'Cr'}</span>
+                            </td>
+                        </>
+                    )}
+                    {(viewType === 'WEIGHT' || viewType === 'CONSOLIDATED') && (
+                        <>
+                            <td className="border border-slate-300 px-3 py-2 text-right text-slate-300">-</td>
+                            {viewType === 'WEIGHT' && <td className="border border-slate-300 px-3 py-2 text-right text-slate-300">-</td>}
+                            <td className="border border-slate-300 px-3 py-2 text-right text-slate-300">-</td>
+                            <td className="border border-slate-300 px-3 py-2 text-right text-slate-300">-</td>
+                            <td className="border border-slate-300 px-3 py-2 text-right font-black text-amber-700">
+                                {lInfo?.openingPureWeight?.toFixed(3)} g
+                            </td>
+                        </>
+                    )}
+                </tr>
+                {tList.map((tx, idx) => (
+                    <tr key={idx} className="hover:bg-slate-50">
+                        <td className="border border-slate-300 px-3 py-2 text-slate-600 font-medium">{new Date(tx.date).toLocaleDateString()}</td>
+                        <td className="border border-slate-300 px-3 py-2 text-slate-600 text-xs">
+                            {tx.voucherNumber}
+                            <span className="block text-[10px] text-slate-400 capitalize">{tx.voucherType.toLowerCase()}</span>
+                        </td>
+                        <td className="border border-slate-300 px-3 py-2 text-slate-800 font-medium">
+                            {tx.particulars}
+                            {tx.narration && <div className="text-[11px] text-slate-500 font-normal italic mt-0.5">{tx.narration}</div>}
+                        </td>
+                        {(viewType === 'FINANCIAL' || viewType === 'CONSOLIDATED') && (
+                            <>
+                                <td className="border border-slate-300 px-3 py-2 text-right text-primary font-bold">{tx.debit > 0 ? tx.debit.toLocaleString('en-IN', { minimumFractionDigits: 2 }) : '-'}</td>
+                                <td className="border border-slate-300 px-3 py-2 text-right text-red-600 font-bold">{tx.credit > 0 ? tx.credit.toLocaleString('en-IN', { minimumFractionDigits: 2 }) : '-'}</td>
+                                <td className="border border-slate-300 px-3 py-2 text-right font-mono text-slate-900 bg-slate-50/10 font-bold">
+                                    {Math.abs(tx.balance).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+                                    <span className="text-[10px] ml-1 text-slate-400 font-bold tracking-tighter">{tx.balance >= 0 ? 'Dr' : 'Cr'}</span>
+                                </td>
+                            </>
+                        )}
+                        {(viewType === 'WEIGHT' || viewType === 'CONSOLIDATED') && (
+                            <>
+                                <td className="border border-slate-300 px-2 py-2 text-right text-slate-600">{tx.grossWeight > 0 ? tx.grossWeight.toFixed(3) : '-'}</td>
+                                {viewType === 'WEIGHT' && <td className="border border-slate-300 px-2 py-2 text-right text-slate-400">{tx.stoneWeight > 0 ? tx.stoneWeight.toFixed(3) : '-'}</td>}
+                                <td className="border border-slate-300 px-2 py-2 text-right text-slate-600 font-medium">{tx.netWeight > 0 ? tx.netWeight.toFixed(3) : '-'}</td>
+                                <td className="border border-slate-300 px-2 py-2 text-right text-amber-600 font-black">{tx.pureWeight > 0 ? tx.pureWeight.toFixed(3) : '-'}</td>
+                                <td className="border border-slate-300 px-4 py-2 text-right font-mono text-amber-900 bg-amber-50/10 font-black">{tx.pureWeightBalance.toFixed(3)}</td>
+                            </>
+                        )}
+                    </tr>
+                ))}
+                {tList.length === 0 && (
+                    <tr>
+                        <td colSpan={viewType === 'CONSOLIDATED' ? 10 : viewType === 'FINANCIAL' ? 6 : 8} className="border border-slate-200 px-3 py-16 text-center text-slate-400 italic">No transactions found for the selected period.</td>
+                    </tr>
+                )}
+            </tbody>
+            <tfoot>
+                <tr className="bg-slate-100 font-bold border-t-2 border-slate-800 text-slate-900">
+                    <td className="border border-slate-300 px-3 py-3" colSpan="3">Ledger Closing Balance</td>
+                    {(viewType === 'FINANCIAL' || viewType === 'CONSOLIDATED') && (
+                        <>
+                            <td className="border border-slate-300 px-3 py-3 text-right text-slate-300">-</td>
+                            <td className="border border-slate-300 px-3 py-3 text-right text-slate-300">-</td>
+                            <td className="border border-slate-300 px-3 py-3 text-right text-base font-black">
+                                ₹{Math.abs(cBal).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+                                <span className="text-xs ml-1 text-slate-500 font-bold">{cBal >= 0 ? 'Dr' : 'Cr'}</span>
+                            </td>
+                        </>
+                    )}
+                    {(viewType === 'WEIGHT' || viewType === 'CONSOLIDATED') && (
+                        <>
+                            <td className="border border-slate-300 px-2 py-3 text-right text-slate-300 opacity-40">-</td>
+                            {viewType === 'WEIGHT' && <td className="border border-slate-300 px-2 py-3 text-right text-slate-300 opacity-40">-</td>}
+                            <td className="border border-slate-300 px-2 py-3 text-right text-slate-300 opacity-40">-</td>
+                            <td className="border border-slate-300 px-2 py-3 text-right text-slate-300 opacity-40">-</td>
+                            <td className="border border-slate-300 px-4 py-3 text-right text-base font-black text-amber-700">{cPure.toFixed(3)} g</td>
+                        </>
+                    )}
+                </tr>
+            </tfoot>
+        </table>
+    );
 
     useEffect(() => {
         const storedUser = localStorage.getItem('user');
@@ -64,8 +189,9 @@ export default function LedgerReport() {
     const fetchLedgers = async () => {
         try {
             const res = await api.get('/accounting/ledgers');
-            setLedgers(res.data);
-            return res.data; // Return for immediately using in auto-fetch
+            const enhancedLedgers = [{ id: 'ALL', name: 'All Ledgers', group: { name: 'SYSTEM' } }, ...res.data];
+            setLedgers(enhancedLedgers);
+            return enhancedLedgers;
         } catch (err) {
             console.error(err);
             toast.error("Failed to load ledgers");
@@ -117,6 +243,10 @@ export default function LedgerReport() {
         }
 
         setLoading(true);
+        setAllLedgersReport(null);
+        setLedgerInfo(null);
+        setTransactions([]);
+
         try {
             const res = await api.get('/accounting/reports/ledger-statement', {
                 params: {
@@ -127,8 +257,12 @@ export default function LedgerReport() {
                 }
             });
 
-            setLedgerInfo(res.data.ledger);
-            setTransactions(res.data.statement);
+            if (res.data.isAllLedgers) {
+                setAllLedgersReport(res.data);
+            } else {
+                setLedgerInfo(res.data.ledger);
+                setTransactions(res.data.statement);
+            }
         } catch (err) {
             console.error(err);
             toast.error('Failed to load Ledger Report');
@@ -136,18 +270,51 @@ export default function LedgerReport() {
             setLoading(false);
         }
     };
-
     const handleExport = () => {
-        if (!transactions.length) {
-            toast.error("No data to export");
-            return;
-        }
-
         const headers = viewType === 'FINANCIAL' 
             ? ['Date', 'Voucher No', 'Particulars', 'Debit', 'Credit', 'Balance']
             : viewType === 'WEIGHT' 
                 ? ['Date', 'Voucher No', 'Particulars', 'Gross Weight', 'Stone Weight', 'Net Weight', 'Pure Weight', 'Balance Weight']
                 : ['Date', 'Voucher No', 'Particulars', 'Debit', 'Credit', 'Financial Balance', 'Gross', 'Net', 'Pure', 'Weight Balance'];
+
+        const downloadCSV = (content, filename) => {
+            const blob = new Blob([content], { type: 'text/csv' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            a.click();
+        };
+
+        if (allLedgersReport) {
+            let fullCsv = '';
+            allLedgersReport.reports.forEach((report, index) => {
+                const lines = [
+                    [`LEDGER: ${report.ledger.name} (${report.ledger.groupName})`],
+                    headers,
+                    // Opening
+                    viewType === 'FINANCIAL' ? [startDate, '-', 'Opening Balance', '-', '-', `${report.ledger.openingBalance} ${report.ledger.balanceType === 'DEBIT' ? 'Dr' : 'Cr'}`] : 
+                    viewType === 'WEIGHT' ? [startDate, '-', 'Opening Weights', '-', '-', '-', report.ledger.openingPureWeight || 0, `${report.ledger.openingPureWeight || 0} g`] : 
+                    [startDate, '-', 'Opening Balance', '-', '-', `${report.ledger.openingBalance} ${report.ledger.balanceType === 'DEBIT' ? 'Dr' : 'Cr'}`, '-', '-', report.ledger.openingPureWeight || 0, `${report.ledger.openingPureWeight || 0} g`],
+                    // Transactions
+                    ...report.statement.map(tx => viewType === 'FINANCIAL' ? [new Date(tx.date).toLocaleDateString(), tx.voucherNumber, `"${tx.particulars} - ${tx.narration || ''}"`, tx.debit || 0, tx.credit || 0, `${Math.abs(tx.balance)} ${tx.balance >= 0 ? 'Dr' : 'Cr'}`] : 
+                    viewType === 'WEIGHT' ? [new Date(tx.date).toLocaleDateString(), tx.voucherNumber, `"${tx.particulars} - ${tx.narration || ''}"`, tx.grossWeight || 0, tx.stoneWeight || 0, tx.netWeight || 0, tx.pureWeight || 0, `${tx.pureWeightBalance || 0} g`] : 
+                    [new Date(tx.date).toLocaleDateString(), tx.voucherNumber, `"${tx.particulars} - ${tx.narration || ''}"`, tx.debit || 0, tx.credit || 0, `${Math.abs(tx.balance)} ${tx.balance >= 0 ? 'Dr' : 'Cr'}`, tx.grossWeight || 0, tx.netWeight || 0, tx.pureWeight || 0, `${tx.pureWeightBalance || 0} g`]),
+                    // Closing
+                    viewType === 'FINANCIAL' ? [endDate, '-', 'Closing Balance', '-', '-', `${report.closingBalance} ${report.closingBalance >= 0 ? 'Dr' : 'Cr'}`] : 
+                    viewType === 'WEIGHT' ? [endDate, '-', 'Closing Weights', '-', '-', '-', '-', `${report.closingPureWeight} g`] : 
+                    [endDate, '-', 'Closing Balance', '-', '-', `${report.closingBalance} ${report.closingBalance >= 0 ? 'Dr' : 'Cr'}`, '-', '-', '-', `${report.closingPureWeight} g`],
+                    [''], // Empty row between ledgers
+                ];
+                fullCsv += lines.map(row => row.join(',')).join('\n') + '\n';
+            });
+            
+            // Grand Total Row
+            fullCsv += `\nGRAND TOTAL,,, ${allLedgersReport.grandTotalDebit}, ${allLedgersReport.grandTotalCredit}\n`;
+            
+            downloadCSV(fullCsv, `All_Ledgers_${viewType}_${startDate}_to_${endDate}.csv`);
+            return;
+        }
 
         const csvContent = [
             headers,
@@ -240,12 +407,7 @@ export default function LedgerReport() {
             ]
         ].map(row => row.join(',')).join('\n');
 
-        const blob = new Blob([csvContent], { type: 'text/csv' });
-        const url = window.URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `Ledger_${viewType}_${ledgerInfo?.name || 'Report'}_${startDate}_to_${endDate}.csv`;
-        a.click();
+        downloadCSV(csvContent, `Ledger_${viewType}_${ledgerInfo?.name || 'Report'}_${startDate}_to_${endDate}.csv`);
     };
 
     const handlePrint = () => {
@@ -417,7 +579,7 @@ export default function LedgerReport() {
                     >
                         <FiFilter /> Filter
                     </button>
-                    {transactions.length > 0 && (
+                    {(transactions.length > 0 || allLedgersReport?.reports?.length > 0) && (
                         <button
                             onClick={handleExport}
                             className="border border-slate-300 text-slate-700 px-4 py-1.5 rounded text-sm font-semibold hover:bg-slate-50 flex items-center gap-2"
@@ -436,12 +598,12 @@ export default function LedgerReport() {
                 </div>
             </div>
 
-            {loading && !ledgerInfo ? (
+            {loading && !ledgerInfo && !allLedgersReport ? (
                 <div className="p-12 text-center text-slate-400 flex flex-col items-center gap-4">
                     <div className="w-8 h-8 border-4 border-primary border-t-transparent rounded-full animate-spin"></div>
                     <p className="font-semibold text-slate-500">Loading Report...</p>
                 </div>
-            ) : !ledgerInfo ? (
+            ) : (!ledgerInfo && !allLedgersReport) ? (
                 <div className="p-20 text-center text-slate-400 bg-slate-50 rounded-xl border-4 border-dotted border-slate-200">
                     <div className="mb-4 flex justify-center">
                         <FiSearch className="text-5xl text-slate-300" />
@@ -457,7 +619,7 @@ export default function LedgerReport() {
                         <p className="text-sm text-slate-600 mt-1">{company?.address}, {company?.city} - {company?.pincode}</p>
                         <div className="mt-4 border-t border-slate-300 pt-2 inline-block px-8">
                             <h2 className="text-xl font-bold text-slate-800 underline decoration-2 underline-offset-4 decoration-slate-400 uppercase tracking-tighter">
-                                {ledgerInfo.name} {viewType === 'CONSOLIDATED' ? 'Consolidated' : viewType === 'WEIGHT' ? 'Weight' : ''} Statement
+                                {allLedgersReport ? 'All Ledgers Statement' : `${ledgerInfo?.name} Statement`}
                             </h2>
                             <p className="text-xs text-slate-500 font-medium mt-1 uppercase">Period: {startDate} to {endDate}</p>
                         </div>
@@ -465,177 +627,67 @@ export default function LedgerReport() {
 
                     {/* Report Content */}
                     <div className="overflow-x-auto print:overflow-visible">
-                        <table className="w-full border-collapse border border-slate-300 text-sm">
-                            <thead>
-                                {viewType === 'CONSOLIDATED' && (
-                                    <tr className="bg-slate-200 text-slate-800 text-[10px] font-black uppercase tracking-widest border-b border-slate-300">
-                                        <th colSpan="3" className="border border-slate-300 px-3 py-1 text-center bg-slate-100">Transaction Details</th>
-                                        <th colSpan="3" className="border border-slate-300 px-3 py-1 text-center bg-blue-50/50">Financial Section (INR)</th>
-                                        <th colSpan="4" className="border border-slate-300 px-3 py-1 text-center bg-amber-50/50">Weight Section (Gold)</th>
-                                    </tr>
-                                )}
-                                <tr className="bg-slate-100 text-slate-700 text-[10px] font-black uppercase tracking-widest">
-                                    <th className="border border-slate-300 px-3 py-2 text-left w-[8%]">Date</th>
-                                    <th className="border border-slate-300 px-3 py-2 text-left w-[12%]">Voucher #</th>
-                                    <th className="border border-slate-300 px-3 py-2 text-left w-[25%]">Particulars</th>
-                                    
-                                    {/* Financial Columns */}
-                                    {(viewType === 'FINANCIAL' || viewType === 'CONSOLIDATED') && (
-                                        <>
-                                            <th className="border border-slate-300 px-3 py-2 text-right">Debit</th>
-                                            <th className="border border-slate-300 px-3 py-2 text-right">Credit</th>
-                                            <th className="border border-slate-300 px-3 py-2 text-right font-black">Balance</th>
-                                        </>
-                                    )}
-
-                                    {/* Weight Columns */}
-                                    {(viewType === 'WEIGHT' || viewType === 'CONSOLIDATED') && (
-                                        <>
-                                            <th className="border border-slate-300 px-2 py-2 text-right">Gross</th>
-                                            {viewType === 'WEIGHT' && <th className="border border-slate-300 px-2 py-2 text-right">Stone</th>}
-                                            <th className="border border-slate-300 px-2 py-2 text-right">Net</th>
-                                            <th className="border border-slate-300 px-2 py-2 text-right">Pure</th>
-                                            <th className="border border-slate-300 px-3 py-2 text-right font-black">Weight Bal</th>
-                                        </>
-                                    )}
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {/* Opening Balance Row */}
-                                <tr className="bg-slate-50 font-bold text-slate-800 text-xs">
-                                    <td className="border border-slate-300 px-3 py-2">{startDate}</td>
-                                    <td className="border border-slate-300 px-3 py-2 text-center text-slate-300">-</td>
-                                    <td className="border border-slate-300 px-3 py-2 italic uppercase text-[10px] tracking-tight">By Balance b/d (Opening)</td>
-                                    
-                                    {(viewType === 'FINANCIAL' || viewType === 'CONSOLIDATED') && (
-                                        <>
-                                            <td className="border border-slate-300 px-3 py-2 text-right text-slate-300">-</td>
-                                            <td className="border border-slate-300 px-3 py-2 text-right text-slate-300">-</td>
-                                            <td className="border border-slate-300 px-3 py-2 text-right font-black text-slate-900">
-                                                ₹{ledgerInfo?.openingBalance?.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
-                                                <span className="text-[10px] ml-1 text-slate-400 font-bold">{ledgerInfo?.balanceType === 'DEBIT' ? 'Dr' : 'Cr'}</span>
-                                            </td>
-                                        </>
-                                    )}
-
-                                    {(viewType === 'WEIGHT' || viewType === 'CONSOLIDATED') && (
-                                        <>
-                                            <td className="border border-slate-300 px-3 py-2 text-right text-slate-300">-</td>
-                                            {viewType === 'WEIGHT' && <td className="border border-slate-300 px-3 py-2 text-right text-slate-300">-</td>}
-                                            <td className="border border-slate-300 px-3 py-2 text-right text-slate-300">-</td>
-                                            <td className="border border-slate-300 px-3 py-2 text-right text-slate-300">-</td>
-                                            <td className="border border-slate-300 px-3 py-2 text-right font-black text-amber-700 underline decoration-amber-200">
-                                                {ledgerInfo?.openingPureWeight?.toFixed(3)} g
-                                            </td>
-                                        </>
-                                    )}
-                                </tr>
-
-                                {/* Transactions */}
-                                {transactions.map((tx, idx) => (
-                                    <tr key={idx} className="hover:bg-slate-50">
-                                        <td className="border border-slate-300 px-3 py-2 text-slate-600">
-                                            {new Date(tx.date).toLocaleDateString()}
-                                        </td>
-                                        <td className="border border-slate-300 px-3 py-2 text-slate-600 text-xs">
-                                            {tx.voucherNumber}
-                                            <span className="block text-[10px] text-slate-400 capitalize">{tx.voucherType.toLowerCase()}</span>
-                                        </td>
-                                        <td className="border border-slate-300 px-3 py-2 text-slate-800 font-medium">
-                                            {tx.particulars}
-                                            {tx.narration && (
-                                                <div className="text-[11px] text-slate-500 font-normal italic mt-0.5">{tx.narration}</div>
-                                            )}
-                                        </td>
-                                        {(viewType === 'FINANCIAL' || viewType === 'CONSOLIDATED') && (
-                                            <>
-                                                <td className="border border-slate-300 px-3 py-2 text-right text-primary font-bold">
-                                                    {tx.debit > 0 ? `${tx.debit.toLocaleString('en-IN', { minimumFractionDigits: 2 })}` : '-'}
-                                                </td>
-                                                <td className="border border-slate-300 px-3 py-2 text-right text-red-600 font-bold">
-                                                    {tx.credit > 0 ? `${tx.credit.toLocaleString('en-IN', { minimumFractionDigits: 2 })}` : '-'}
-                                                </td>
-                                                <td className="border border-slate-300 px-3 py-2 text-right font-mono text-slate-900 bg-slate-50/10 font-bold">
-                                                    {Math.abs(tx.balance).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
-                                                    <span className="text-[10px] ml-1 text-slate-400 font-bold tracking-tighter">{tx.balance >= 0 ? 'Dr' : 'Cr'}</span>
-                                                </td>
-                                            </>
-                                        )}
-                                        
-                                        {(viewType === 'WEIGHT' || viewType === 'CONSOLIDATED') && (
-                                            <>
-                                                <td className="border border-slate-300 px-2 py-2 text-right text-slate-600">
-                                                    {tx.grossWeight > 0 ? tx.grossWeight.toFixed(3) : '-'}
-                                                </td>
-                                                {viewType === 'WEIGHT' && (
-                                                    <td className="border border-slate-300 px-2 py-2 text-right text-slate-400">
-                                                        {tx.stoneWeight > 0 ? tx.stoneWeight.toFixed(3) : '-'}
-                                                    </td>
-                                                )}
-                                                <td className="border border-slate-300 px-2 py-2 text-right text-slate-600 font-medium">
-                                                    {tx.netWeight > 0 ? tx.netWeight.toFixed(3) : '-'}
-                                                </td>
-                                                <td className="border border-slate-300 px-2 py-2 text-right text-amber-600 font-black">
-                                                    {tx.pureWeight > 0 ? tx.pureWeight.toFixed(3) : '-'}
-                                                </td>
-                                                <td className="border border-slate-300 px-4 py-2 text-right font-mono text-amber-900 bg-amber-50/10 font-black">
-                                                    {tx.pureWeightBalance.toFixed(3)}
-                                                </td>
-                                            </>
-                                        )}
-                                    </tr>
+                        {allLedgersReport ? (
+                            <div className="flex flex-col gap-10">
+                                {allLedgersReport.reports.map((report, idx) => (
+                                    <div key={idx} className="border-b border-slate-200 pb-6 last:border-none">
+                                        <div className="mb-4 bg-slate-900 text-white p-3 rounded-lg flex justify-between items-center shadow-lg">
+                                            <div>
+                                                <h3 className="text-lg font-black uppercase tracking-tight">{report.ledger.name}</h3>
+                                                <p className="text-[10px] opacity-70 font-bold uppercase tracking-widest">{report.ledger.groupName}</p>
+                                            </div>
+                                            <div className="text-right">
+                                                <p className="text-[10px] opacity-70 uppercase font-black">Final Balance</p>
+                                                <p className="text-sm font-black tracking-tighter">
+                                                    ₹{Math.abs(report.closingBalance).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+                                                    <span className="ml-1 text-[10px]">{report.closingBalance >= 0 ? 'Dr' : 'Cr'}</span>
+                                                </p>
+                                            </div>
+                                        </div>
+                                        <LedgerTable 
+                                            lInfo={report.ledger} 
+                                            tList={report.statement} 
+                                            cBal={report.closingBalance} 
+                                            cPure={report.closingPureWeight} 
+                                        />
+                                    </div>
                                 ))}
 
-                                {/* Empty Row if no transactions */}
-                                {transactions.length === 0 && (
-                                    <tr>
-                                        <td colSpan={viewType === 'CONSOLIDATED' ? 10 : viewType === 'FINANCIAL' ? 6 : 8} className="border border-slate-200 px-3 py-16 text-center text-slate-400 italic font-medium">
-                                            No transactions found for the selected period.
-                                        </td>
-                                    </tr>
-                                )}
-                            </tbody>
-                            <tfoot>
-                                {/* Final Totals Row */}
-                                <tr className="bg-slate-100 font-bold border-t-2 border-slate-800 text-slate-900">
-                                    <td className="border border-slate-300 px-3 py-3" colSpan="3">Total Closing Balance Statement</td>
-                                    
-                                    {(viewType === 'FINANCIAL' || viewType === 'CONSOLIDATED') && (
-                                        <>
-                                            <td className="border border-slate-300 px-3 py-3 text-right text-slate-300">-</td>
-                                            <td className="border border-slate-300 px-3 py-3 text-right text-slate-300">-</td>
-                                            <td className="border border-slate-300 px-3 py-3 text-right text-base font-black">
-                                                ₹{transactions.length > 0
-                                                    ? Math.abs(transactions[transactions.length - 1].balance).toLocaleString('en-IN', { minimumFractionDigits: 2 })
-                                                    : ledgerInfo?.openingBalance?.toLocaleString('en-IN', { minimumFractionDigits: 2 })
-                                                }
-                                                <span className="text-xs ml-1 text-slate-500">
-                                                    {transactions.length > 0
-                                                        ? (transactions[transactions.length - 1].balance >= 0 ? 'Dr' : 'Cr')
-                                                        : (ledgerInfo?.balanceType === 'DEBIT' ? 'Dr' : 'Cr')
-                                                    }
+                                {/* Grand Total Summary */}
+                                <div className="mt-8 p-6 bg-slate-50 border-2 border-slate-800 rounded-2xl shadow-xl">
+                                    <div className="flex justify-between items-center mb-6 border-b border-slate-200 pb-4">
+                                        <h3 className="text-xl font-black uppercase tracking-tighter text-slate-900">Consolidated Grand Totals</h3>
+                                        <span className="bg-primary text-white text-[10px] font-black px-3 py-1 rounded-full uppercase tracking-widest">Summary</span>
+                                    </div>
+                                    <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
+                                        <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+                                            <p className="text-[10px] text-slate-400 font-black uppercase tracking-widest mb-1">Total Debit</p>
+                                            <p className="text-xl font-black text-primary tracking-tighter">₹{allLedgersReport.grandTotalDebit.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</p>
+                                        </div>
+                                        <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+                                            <p className="text-[10px] text-slate-400 font-black uppercase tracking-widest mb-1">Total Credit</p>
+                                            <p className="text-xl font-black text-red-600 tracking-tighter">₹{allLedgersReport.grandTotalCredit.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</p>
+                                        </div>
+                                        <div className="bg-slate-900 p-4 rounded-xl shadow-inner col-span-2">
+                                            <p className="text-[10px] text-slate-400 font-black uppercase tracking-widest mb-1">Net Balance Difference</p>
+                                            <p className="text-2xl font-black text-white tracking-tighter">
+                                                ₹{Math.abs(allLedgersReport.grandTotalDebit - allLedgersReport.grandTotalCredit).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+                                                <span className="ml-2 text-xs font-bold text-slate-400">
+                                                    {(allLedgersReport.grandTotalDebit - allLedgersReport.grandTotalCredit) >= 0 ? 'Dr Preference' : 'Cr Preference'}
                                                 </span>
-                                            </td>
-                                        </>
-                                    )}
-
-                                    {(viewType === 'WEIGHT' || viewType === 'CONSOLIDATED') && (
-                                        <>
-                                            <td className="border border-slate-300 px-2 py-3 text-right text-slate-300 opacity-40">-</td>
-                                            {viewType === 'WEIGHT' && <td className="border border-slate-300 px-2 py-3 text-right text-slate-300 opacity-40">-</td>}
-                                            <td className="border border-slate-300 px-2 py-3 text-right text-slate-300 opacity-40">-</td>
-                                            <td className="border border-slate-300 px-2 py-3 text-right text-slate-300 opacity-40">-</td>
-                                            <td className="border border-slate-300 px-4 py-3 text-right text-base font-black text-amber-700">
-                                                {transactions.length > 0
-                                                    ? transactions[transactions.length - 1].pureWeightBalance.toFixed(3)
-                                                    : (ledgerInfo?.openingPureWeight || 0).toFixed(3)
-                                                } g
-                                            </td>
-                                        </>
-                                    )}
-                                </tr>
-                            </tfoot>
-                        </table>
+                                            </p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        ) : (
+                            <LedgerTable 
+                                lInfo={ledgerInfo} 
+                                tList={transactions} 
+                                cBal={transactions.length > 0 ? transactions[transactions.length - 1].balance : ledgerInfo?.openingBalance} 
+                                cPure={transactions.length > 0 ? transactions[transactions.length - 1].pureWeightBalance : (ledgerInfo?.openingPureWeight || 0)} 
+                            />
+                        )}
 
                         <div className="mt-16 grid grid-cols-2 gap-20 print:mt-24">
                             <div className="text-center">
@@ -651,9 +703,8 @@ export default function LedgerReport() {
                         </div>
 
                         <div className="mt-12 text-[10px] text-slate-400 font-bold border-t border-slate-100 pt-4 flex justify-between">
-                            <span>* System Generated Ledger Statement</span>
-                            <span>Printed on: {new Date().toLocaleString()}</span>
-                            <span>Document ID: GL-{selectedLedgerId}-{Date.now().toString().slice(-6)}</span>
+                            <span>* System Generated Ledger Statement | Generated on {new Date().toLocaleString()}</span>
+                            <span>Page 1 of 1</span>
                         </div>
                     </div>
                 </div>

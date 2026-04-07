@@ -299,8 +299,9 @@ export default function RetailPurchase() {
     if (storedUser) {
       u = JSON.parse(storedUser);
       setUser(u);
-      // Defaults if no persistence
-      setSelectedBranch(u.branchId?.toString() || '');
+      // ALWAYS default to user's assigned branch on page load
+      const initialBranchId = u.branchId?.toString() || '';
+      setSelectedBranch(initialBranchId);
       setCostCenter(u.branchName || 'Main');
       const isGlobal = u.role === 'admin' || u.branchType === 'HEAD_OFFICE';
       if (isGlobal) {
@@ -320,7 +321,8 @@ export default function RetailPurchase() {
         if (parsed.invoiceNo) setInvoiceNo(parsed.invoiceNo);
         if (parsed.invoiceDate) setInvoiceDate(parsed.invoiceDate);
         if (parsed.costCenter) setCostCenter(parsed.costCenter);
-        if (parsed.selectedBranch) setSelectedBranch(parsed.selectedBranch);
+        // Do NOT restore selectedBranch from persistence to ensure it defaults to user's branch every time
+        // if (parsed.selectedBranch) setSelectedBranch(parsed.selectedBranch);
         if (parsed.purchaseTypeId) setPurchaseTypeId(parsed.purchaseTypeId);
         if (parsed.transactionType) setTransactionType(parsed.transactionType);
         if (parsed.boardRate) setBoardRate(parsed.boardRate);
@@ -345,7 +347,7 @@ export default function RetailPurchase() {
       invoiceNo,
       invoiceDate,
       costCenter,
-      selectedBranch,
+      // selectedBranch removed from persistence
       purchaseTypeId,
       transactionType,
       boardRate,
@@ -353,7 +355,7 @@ export default function RetailPurchase() {
       otherCharges
     };
     localStorage.setItem('retailPurchaseEntryState', JSON.stringify(stateToSave));
-  }, [supplier, date, rows, paymentMethod, invoiceNo, invoiceDate, costCenter, selectedBranch, purchaseTypeId, transactionType, boardRate, manualRoundOff, isLoaded]);
+  }, [supplier, date, rows, paymentMethod, invoiceNo, invoiceDate, costCenter, purchaseTypeId, transactionType, boardRate, manualRoundOff, isLoaded]);
 
   useEffect(() => {
     function handleClickOutside(event) {
@@ -645,24 +647,10 @@ export default function RetailPurchase() {
       stones: [], platinum: []
     });
 
-    // 3. Re-initialize Branch
-    if (user) {
-      const isGlobal = user.role === 'admin' || user.branchType === 'HEAD_OFFICE';
-      if (isGlobal) {
-        // For Admin: Reset to assigned branch or first branch
-        const defaultBranch = branches.find(b => b.id === user.branchId) || branches[0];
-        if (defaultBranch) {
-          setSelectedBranch(defaultBranch.id.toString());
-          setCostCenter(defaultBranch.name);
-        }
-      } else {
-        // For Non-Admin: Strict assigned branch
-        const userBranch = branches.find(b => b.id === user.branchId);
-        if (userBranch) {
-          setSelectedBranch(userBranch.id.toString());
-          setCostCenter(userBranch.name);
-        }
-      }
+    // 3. Re-initialize Branch to strictly the user's assigned branch
+    if (user && user.branchId) {
+      setSelectedBranch(user.branchId.toString());
+      setCostCenter(user.branchName || 'Main');
     }
 
     // 4. Clear Persistence
