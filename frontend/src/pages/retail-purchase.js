@@ -19,7 +19,7 @@ import PlatinumSplitupModal from '@/components/PlatinumSplitupModal';
 import { useReactToPrint } from 'react-to-print';
 import { useRef } from 'react';
 import Toggle from '@/components/Toggle';
-
+import ExcelImportModal from '@/components/ExcelImportModal';
 
 export default function RetailPurchase() {
   const { theme } = useTheme();
@@ -265,7 +265,7 @@ export default function RetailPurchase() {
     { value: '100.000', label: 'Pure (100)' }
   ];
   const [user, setUser] = useState(null);
-
+  const [showImportModal, setShowImportModal] = useState(false);
 
 
 
@@ -942,6 +942,13 @@ export default function RetailPurchase() {
 
         <div className="flex items-center gap-3">
           <button
+            onClick={() => setShowImportModal(true)}
+            className="flex items-center gap-2 px-4 py-2 bg-slate-900 text-white rounded-xl shadow-md hover:bg-slate-800 transition-all font-bold text-xs tracking-wider uppercase"
+          >
+            <FiUploadCloud size={16} /> Import Excel
+          </button>
+          
+          <button
             onClick={() => toggleFullScreen(moduleRef.current)}
             className="p-2.5 text-slate-500 hover:text-primary hover:bg-white border border-slate-200 rounded-xl transition-all shadow-sm"
             title={isModuleFullscreen ? "Exit Module View" : "Module Focus View"}
@@ -1098,13 +1105,6 @@ export default function RetailPurchase() {
                         className="h-10 text-[11px] border-slate-200 rounded-lg bg-slate-50 focus:bg-white transition-all font-semibold shadow-sm focus:ring-2 focus:ring-primary/10"
                       />
                     </div>
-                    <button
-                      onClick={() => setShowSupplierModal(true)}
-                      className="h-10 w-10 bg-primary text-white rounded-lg hover:opacity-90 transition-all flex items-center justify-center shadow-md active:scale-95"
-                      title="Add New Supplier"
-                    >
-                      <FiPlusCircle size={20} />
-                    </button>
                   </div>
                   {suppliers.length > 0 && suppliers.filter(s => s.kycStatus === 'Verified').length === 0 && (
                     <p className="text-[9px] text-red-500 font-bold mt-1 uppercase animate-pulse">
@@ -2752,6 +2752,16 @@ export default function RetailPurchase() {
           initialCharges={otherCharges}
         />
       )}
+
+      <ExcelImportModal
+        isOpen={showImportModal}
+        onClose={() => setShowImportModal(false)}
+        module="retailPurchase"
+        onSuccess={() => {
+          fetchHistory();
+          setActiveTab('history');
+        }}
+      />
     </div>
   );
 }

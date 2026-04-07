@@ -256,6 +256,7 @@ app.use('/api/aml', require('./routes/amlRoutes'));
 app.use('/api/ai', require('./routes/aiRoutes'));
 app.use('/api/planet', require('./routes/planetRoutes'));
 app.use('/api/counters', require('./routes/counterRoutes'));
+app.use('/api/import', require('./routes/importRoutes'));
 
 // 5. Global API Error Handler (DevOps Parity Enforced)
 app.use((err, req, res, next) => {
