@@ -2388,6 +2388,7 @@ export default function RetailPurchase() {
         isOpen={showStoneModal}
         onClose={() => setShowStoneModal(false)}
         initialStones={currentStones}
+        isPurchaseEntry={true}
         onSave={(updatedStones, totalWt, totalVal) => {
           setEntry(prev => ({
             ...prev,

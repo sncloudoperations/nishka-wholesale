@@ -11,7 +11,8 @@ export default function StoneSplitupModal({
     initialStones = [],
     isReadOnly = false,
     purchaseStones = [],
-    sessionUsedStones = []
+    sessionUsedStones = [],
+    isPurchaseEntry = false
 }) {
     const { theme } = useTheme();
     const [stones, setStones] = useState([]);
@@ -72,13 +73,21 @@ export default function StoneSplitupModal({
         }
 
         // Auto-calculate amount and barcodeStoneAmount
-        if (field === 'weight' || field === 'rate' || field === 'pieces' || field === 'stoneId' || field === 'unit') {
+        if (field === 'weight' || field === 'rate' || field === 'pieces' || field === 'stoneId' || field === 'unit' || field === 'purchaseStoneRate') {
             const weight = parseFloat(field === 'weight' ? value : row.weight) || 0;
             const barcodeRate = parseFloat(field === 'rate' ? value : row.rate) || 0;
             
-            // Get purchase rate from reference
-            const pStone = purchaseStones.find(ps => ps.stoneId == row.stoneId);
-            const purchaseRate = pStone ? parseFloat(pStone.rate) : (stoneMasterList.find(s => s.id == row.stoneId)?.defaultRate || 0);
+            // Get purchase rate either from value or row (if edited) or master
+            let purchaseRate;
+            if (isPurchaseEntry && field === 'purchaseStoneRate') {
+                purchaseRate = parseFloat(value) || 0;
+            } else if (isPurchaseEntry) {
+                purchaseRate = parseFloat(row.purchaseStoneRate) || 0;
+            } else {
+                // Get purchase rate from reference for other modules
+                const pStone = purchaseStones.find(ps => ps.stoneId == row.stoneId);
+                purchaseRate = pStone ? parseFloat(pStone.rate) : (stoneMasterList.find(s => s.id == row.stoneId)?.defaultRate || 0);
+            }
             
             row.purchaseStoneRate = purchaseRate;
             row.amount = (weight * purchaseRate).toFixed(2);
@@ -223,8 +232,12 @@ export default function StoneSplitupModal({
                                     <th className="px-6 py-4 w-[10%] text-right text-[11px] font-bold uppercase tracking-wider text-slate-400">Qty</th>
                                     <th className="px-6 py-4 w-[12%] text-right text-[11px] font-bold uppercase tracking-wider text-slate-400">Weight</th>
                                     <th className="px-6 py-4 w-[12%] text-right text-[11px] font-bold uppercase tracking-wider text-slate-400">P. Rate</th>
-                                    <th className="px-6 py-4 w-[12%] text-right text-[11px] font-bold uppercase tracking-wider text-slate-400">B. Rate</th>
-                                    <th className="px-6 py-4 w-[14%] text-right text-[11px] font-bold uppercase tracking-wider text-slate-400">B. Amount</th>
+                                    {!isPurchaseEntry && (
+                                        <>
+                                            <th className="px-6 py-4 w-[12%] text-right text-[11px] font-bold uppercase tracking-wider text-slate-400">B. Rate</th>
+                                            <th className="px-6 py-4 w-[14%] text-right text-[11px] font-bold uppercase tracking-wider text-slate-400">B. Amount</th>
+                                        </>
+                                    )}
                                     {!isReadOnly && <th className="px-4 w-12"></th>}
                                 </tr>
                             </thead>
@@ -331,30 +344,57 @@ export default function StoneSplitupModal({
                                                         }`}
                                                 />
                                             </td>
-                                            <td className="px-6 py-4">
-                                                <div className="h-10 flex items-center justify-end px-3 bg-slate-50 border border-slate-100 rounded-xl text-slate-500 text-xs font-bold">
-                                                    ₹{parseFloat(stone.purchaseStoneRate || 0).toFixed(2)}
-                                                </div>
-                                            </td>
-                                            <td className="px-6 py-4">
-                                                <input
-                                                    type="number"
-                                                    readOnly={isReadOnly}
-                                                    value={stone.rate}
-                                                    onChange={(e) => updateStoneRow(index, 'rate', e.target.value)}
-                                                    className={`w-full h-10 px-3 border border-slate-200 rounded-xl text-right text-sm font-bold text-slate-900 transition-all outline-none focus:ring-2 focus:ring-primary/10 focus:border-primary [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none ${isReadOnly ? 'bg-slate-50 border-transparent text-slate-500' : 'bg-white'}`}
-                                                />
-                                            </td>
-                                            <td className="px-6 py-4">
+                                            <td className="px-6 py-4 whitespace-nowrap text-right">
                                                 <div className="flex flex-col items-end">
-                                                    <span className="text-sm font-bold text-primary tabular-nums">
-                                                        ₹{parseFloat(stone.barcodeStoneAmount || 0).toLocaleString(undefined, { minimumFractionDigits: 2 })}
-                                                    </span>
-                                                    <span className="text-[9px] text-slate-400 font-medium">
-                                                        Cost: ₹{parseFloat(stone.amount || 0).toFixed(2)}
-                                                    </span>
+                                                    <span className="text-[10px] text-slate-400 font-bold uppercase tracking-widest leading-none mb-1">P. Rate</span>
+                                                    {isPurchaseEntry ? (
+                                                        <input
+                                                            type="number"
+                                                            className="w-24 bg-white border border-slate-200 rounded px-2 py-1 text-xs font-black text-right outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all tabular-nums text-slate-800"
+                                                            value={stone.purchaseStoneRate}
+                                                            onChange={(e) => updateStoneRow(index, 'purchaseStoneRate', e.target.value)}
+                                                            disabled={isReadOnly}
+                                                        />
+                                                    ) : (
+                                                        <div className="h-10 flex items-center justify-end px-3 bg-slate-50 border border-slate-100 rounded-xl text-slate-500 text-xs font-bold tabular-nums">
+                                                            ₹{parseFloat(stone.purchaseStoneRate || 0).toFixed(2)}
+                                                        </div>
+                                                    )}
                                                 </div>
                                             </td>
+                                            {!isPurchaseEntry && (
+                                                <>
+                                                    <td className="px-6 py-4">
+                                                        <input
+                                                            type="number"
+                                                            readOnly={isReadOnly}
+                                                            value={stone.rate}
+                                                            onChange={(e) => updateStoneRow(index, 'rate', e.target.value)}
+                                                            className={`w-full h-10 px-3 border border-slate-200 rounded-xl text-right text-sm font-bold text-slate-900 transition-all outline-none focus:ring-2 focus:ring-primary/10 focus:border-primary [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none ${isReadOnly ? 'bg-slate-50 border-transparent text-slate-500' : 'bg-white'}`}
+                                                        />
+                                                    </td>
+                                                    <td className="px-6 py-4 whitespace-nowrap text-right bg-slate-50/50">
+                                                        <div className="flex flex-col items-end">
+                                                            <span className="text-sm font-bold text-primary tabular-nums">
+                                                                ₹{parseFloat(stone.barcodeStoneAmount || 0).toLocaleString(undefined, { minimumFractionDigits: 2 })}
+                                                            </span>
+                                                            <span className="text-[9px] text-slate-400 font-medium">
+                                                                Cost: ₹{parseFloat(stone.amount || 0).toFixed(2)}
+                                                            </span>
+                                                        </div>
+                                                    </td>
+                                                </>
+                                            )}
+                                            {isPurchaseEntry && (
+                                                <td className="px-6 py-4 whitespace-nowrap text-right bg-slate-50/50">
+                                                    <div className="flex flex-col items-end">
+                                                        <span className="text-[10px] text-primary/40 font-bold uppercase tracking-widest leading-none mb-1">Amount</span>
+                                                        <span className="text-sm font-bold text-primary tabular-nums">
+                                                            ₹{parseFloat(stone.amount || 0).toFixed(2)}
+                                                        </span>
+                                                    </div>
+                                                </td>
+                                            )}
                                             {!isReadOnly && (
                                                 <td className="px-4 text-center">
                                                     <button
@@ -443,15 +483,17 @@ export default function StoneSplitupModal({
                         </div>
                         <div className="w-px h-10 bg-slate-100" />
                         <div>
-                            <p className="text-[10px] text-slate-400 font-bold uppercase tracking-widest leading-none mb-1.5">Aggregate Val (B)</p>
-                            <p className="text-xl font-bold text-primary tabular-nums">
-                                <span className="text-sm mr-0.5 opacity-60">₹</span>
-                                {stones.reduce((sum, s) => sum + (parseFloat(s.barcodeStoneAmount) || 0), 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-                            </p>
-                            <p className="text-[10px] text-slate-400 font-bold mt-1 tracking-tighter">
-                                Total Cost: ₹{totalAmount.toLocaleString(undefined, { minimumFractionDigits: 2 })}
-                            </p>
-                        </div>
+                             <p className="text-[10px] text-slate-400 font-bold uppercase tracking-widest leading-none mb-1.5">{isPurchaseEntry ? 'Aggregate Val (P)' : 'Aggregate Val (B)'}</p>
+                             <p className="text-xl font-bold text-primary tabular-nums">
+                                 <span className="text-sm mr-0.5 opacity-60">₹</span>
+                                 {(isPurchaseEntry ? totalAmount : stones.reduce((sum, s) => sum + (parseFloat(s.barcodeStoneAmount) || 0), 0)).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                             </p>
+                             {!isPurchaseEntry && (
+                                 <p className="text-[10px] text-slate-400 font-bold mt-1 tracking-tighter">
+                                     Total Cost: ₹{totalAmount.toLocaleString(undefined, { minimumFractionDigits: 2 })}
+                                 </p>
+                             )}
+                         </div>
                     </div>
 
                     <div className="flex items-center gap-3">
