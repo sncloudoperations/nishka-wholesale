@@ -1553,21 +1553,89 @@ const calculateSingleLedgerStatement = async (ledgerId, startDate, endDate, bran
     include: { voucher: true, debitLedger: true }
   });
 
+  // Identify vouchers that might need detailed breakdown (Multiple Accounts)
+  const voucherIdsWithMulti = new Set();
+  debitEntries.forEach(e => { if (!e.creditLedger) voucherIdsWithMulti.add(e.voucherId); });
+  creditEntries.forEach(e => { if (!e.debitLedger) voucherIdsWithMulti.add(e.voucherId); });
+
+  const multiVoucherDetails = {};
+  if (voucherIdsWithMulti.size > 0) {
+    const allVoucherEntries = await prisma.journalEntry.findMany({
+      where: { voucherId: { in: Array.from(voucherIdsWithMulti) } },
+      include: { debitLedger: true, creditLedger: true }
+    });
+
+    allVoucherEntries.forEach(ve => {
+      if (!multiVoucherDetails[ve.voucherId]) multiVoucherDetails[ve.voucherId] = [];
+      multiVoucherDetails[ve.voucherId].push(ve);
+    });
+  }
+
   const allEntries = [
-    ...debitEntries.map(e => ({
-      id: e.id, date: e.voucher.date, voucherNumber: e.voucher.voucherNumber, voucherType: e.voucher.voucherType,
-      particulars: e.creditLedger?.name || 'Multiple Accounts', debit: parseFloat(e.amount), credit: 0,
-      grossWeight: parseFloat(e.grossWeight || 0), stoneWeight: parseFloat(e.stoneWeight || 0),
-      netWeight: parseFloat(e.netWeight || 0), pureWeight: parseFloat(e.pureWeight || 0),
-      touch: parseFloat(e.touch || 0), weightSide: 'DEBIT', narration: e.voucher.narration
-    })),
-    ...creditEntries.map(e => ({
-      id: e.id, date: e.voucher.date, voucherNumber: e.voucher.voucherNumber, voucherType: e.voucher.voucherType,
-      particulars: e.debitLedger?.name || 'Multiple Accounts', debit: 0, credit: parseFloat(e.amount),
-      grossWeight: parseFloat(e.grossWeight || 0), stoneWeight: parseFloat(e.stoneWeight || 0),
-      netWeight: parseFloat(e.netWeight || 0), pureWeight: parseFloat(e.pureWeight || 0),
-      touch: parseFloat(e.touch || 0), weightSide: 'CREDIT', narration: e.voucher.narration
-    }))
+    ...debitEntries.map(e => {
+      const isMulti = !e.creditLedger;
+      let details = null;
+      if (isMulti && multiVoucherDetails[e.voucherId]) {
+        // For a debit entry, show all opposing credit entries
+        details = multiVoucherDetails[e.voucherId]
+          .filter(ve => ve.creditLedgerId)
+          .map(ve => ({
+            ledgerName: ve.creditLedger?.name || 'Unknown',
+            amount: parseFloat(ve.amount),
+            type: 'CREDIT'
+          }));
+      }
+
+      return {
+        id: e.id,
+        date: e.voucher.date,
+        voucherNumber: e.voucher.voucherNumber,
+        voucherType: e.voucher.voucherType,
+        particulars: e.creditLedger?.name || 'Multiple Accounts',
+        details,
+        debit: parseFloat(e.amount),
+        credit: 0,
+        grossWeight: parseFloat(e.grossWeight || 0),
+        stoneWeight: parseFloat(e.stoneWeight || 0),
+        netWeight: parseFloat(e.netWeight || 0),
+        pureWeight: parseFloat(e.pureWeight || 0),
+        touch: parseFloat(e.touch || 0),
+        weightSide: 'DEBIT',
+        narration: e.voucher.narration
+      };
+    }),
+    ...creditEntries.map(e => {
+      const isMulti = !e.debitLedger;
+      let details = null;
+      if (isMulti && multiVoucherDetails[e.voucherId]) {
+        // For a credit entry, show all opposing debit entries
+        details = multiVoucherDetails[e.voucherId]
+          .filter(ve => ve.debitLedgerId)
+          .map(ve => ({
+            ledgerName: ve.debitLedger?.name || 'Unknown',
+            amount: parseFloat(ve.amount),
+            type: 'DEBIT'
+          }));
+      }
+
+      return {
+        id: e.id,
+        date: e.voucher.date,
+        voucherNumber: e.voucher.voucherNumber,
+        voucherType: e.voucher.voucherType,
+        particulars: e.debitLedger?.name || 'Multiple Accounts',
+        details,
+        debit: 0,
+        credit: parseFloat(e.amount),
+        grossWeight: parseFloat(e.grossWeight || 0),
+        stoneWeight: parseFloat(e.stoneWeight || 0),
+        netWeight: parseFloat(e.netWeight || 0),
+        pureWeight: parseFloat(e.pureWeight || 0),
+        touch: parseFloat(e.touch || 0),
+        weightSide: 'CREDIT',
+        narration: e.voucher.narration
+      };
+    })
   ].sort((a, b) => {
     const dateDiff = new Date(a.date) - new Date(b.date);
     if (dateDiff !== 0) return dateDiff;
@@ -1684,50 +1752,162 @@ exports.getLedgerStatement = async (req, res) => {
 
 exports.getDayBook = async (req, res) => {
   try {
-    let { date, branchId } = req.query;
+    let { startDate, endDate, branchId, transactionType, searchTerm } = req.query;
 
     if (req.user.role !== 'admin' && req.user.branchType !== 'HEAD_OFFICE') {
       branchId = req.user.branchId?.toString();
     }
 
-    if (!date) {
-      return res.status(400).json({ error: 'Date is required' });
+    const start = startDate ? new Date(startDate) : new Date();
+    start.setHours(0, 0, 0, 0);
+    const end = endDate ? new Date(endDate) : new Date();
+    end.setHours(23, 59, 59, 999);
+
+    const bId = branchId ? parseInt(branchId) : null;
+
+    // 1. Calculate Opening Balance (Financial & Weights)
+    const preDebit = await prisma.journalEntry.aggregate({
+      _sum: { amount: true, pureWeight: true },
+      where: {
+        debitLedgerId: { not: null },
+        voucher: { status: 'POSTED', date: { lt: start }, ...(bId ? { branchId: bId } : {}) }
+      }
+    });
+
+    const preCredit = await prisma.journalEntry.aggregate({
+      _sum: { amount: true, pureWeight: true },
+      where: {
+        creditLedgerId: { not: null },
+        voucher: { status: 'POSTED', date: { lt: start }, ...(bId ? { branchId: bId } : {}) }
+      }
+    });
+
+    const openingBalance = (preDebit._sum.amount || 0) - (preCredit._sum.amount || 0);
+    const openingWeight = parseFloat(preDebit._sum.pureWeight || 0) - parseFloat(preCredit._sum.pureWeight || 0);
+
+    // 2. Fetch Vouchers in Range
+    const where = {
+      date: { gte: start, lte: end },
+      status: 'POSTED',
+      ...(bId ? { branchId: bId } : {})
+    };
+
+    if (transactionType && transactionType !== 'ALL') {
+      where.voucherType = transactionType;
     }
 
-    const selectedDate = new Date(date);
-    const nextDate = new Date(selectedDate);
-    nextDate.setDate(nextDate.getDate() + 1);
+    if (searchTerm) {
+      where.OR = [
+        { voucherNumber: { contains: searchTerm, mode: 'insensitive' } },
+        { narration: { contains: searchTerm, mode: 'insensitive' } },
+        { entries: { some: { debitLedger: { name: { contains: searchTerm, mode: 'insensitive' } } } } },
+        { entries: { some: { creditLedger: { name: { contains: searchTerm, mode: 'insensitive' } } } } }
+      ];
+    }
 
     const vouchers = await prisma.voucher.findMany({
-      where: {
-        date: {
-          gte: selectedDate,
-          lt: nextDate
-        },
-        status: 'POSTED',
-        ...(branchId ? { branchId: parseInt(branchId) } : {})
-      },
+      where,
       include: {
         entries: {
           include: {
             debitLedger: true,
             creditLedger: true
           }
-        }
+        },
+        branch: { select: { name: true } }
       },
-      orderBy: { voucherNumber: 'asc' }
+      orderBy: [
+        { date: 'asc' },
+        { voucherNumber: 'asc' }
+      ]
     });
 
-    const summary = vouchers.reduce((acc, v) => {
-      acc[v.voucherType] = (acc[v.voucherType] || 0) + 1;
-      return acc;
-    }, {});
+    // 3. Process Vouchers for Tally-style view
+    let runningBalance = openingBalance;
+    let runningWeight = openingWeight;
+
+    const dayBook = vouchers.map(v => {
+      let debit = 0;
+      let credit = 0;
+      let weightIn = 0;
+      let weightOut = 0;
+
+      v.entries.forEach(e => {
+        if (e.debitLedgerId) {
+          debit += parseFloat(e.amount || 0);
+          weightIn += parseFloat(e.pureWeight || 0);
+        }
+        if (e.creditLedgerId) {
+          credit += parseFloat(e.amount || 0);
+          weightOut += parseFloat(e.pureWeight || 0);
+        }
+      });
+
+      // Particulars selection
+      let particulars = 'Multiple Accounts';
+      let otherLedger = '';
+      
+      if (v.entries.length === 2) {
+        const dr = v.entries.find(e => e.debitLedgerId);
+        const cr = v.entries.find(e => e.creditLedgerId);
+        if (['RECEIPT', 'CONTRA'].includes(v.voucherType)) {
+          particulars = cr?.creditLedger?.name || 'Unknown';
+          otherLedger = dr?.debitLedger?.name || 'Unknown';
+        } else {
+          particulars = dr?.debitLedger?.name || 'Unknown';
+          otherLedger = cr?.creditLedger?.name || 'Unknown';
+        }
+      } else {
+        if (['PAYMENT', 'PURCHASE'].includes(v.voucherType)) {
+          const mainDr = v.entries.find(e => e.debitLedgerId && !e.debitLedger?.name.match(/Cash|Bank/i));
+          particulars = mainDr?.debitLedger?.name || 'Multiple Accounts';
+        } else if (['RECEIPT', 'SALES'].includes(v.voucherType)) {
+          const mainCr = v.entries.find(e => e.creditLedgerId && !e.creditLedger?.name.match(/Cash|Bank/i));
+          particulars = mainCr?.creditLedger?.name || 'Multiple Accounts';
+        }
+      }
+
+      runningBalance += (debit - credit);
+      runningWeight += (weightIn - weightOut);
+
+      return {
+        id: v.id,
+        date: v.date,
+        voucherNumber: v.voucherNumber,
+        voucherType: v.voucherType,
+        particulars,
+        otherLedger,
+        debit,
+        credit,
+        weightIn,
+        weightOut,
+        balance: runningBalance,
+        weightBalance: runningWeight,
+        branchName: v.branch?.name,
+        narration: v.narration,
+        totalAmount: v.totalAmount,
+        details: v.entries.map(e => ({
+          ledgerName: e.debitLedger?.name || e.creditLedger?.name,
+          amount: parseFloat(e.amount),
+          type: e.debitLedgerId ? 'DEBIT' : 'CREDIT',
+          pureWeight: parseFloat(e.pureWeight || 0)
+        }))
+      };
+    });
 
     res.json({
-      date: selectedDate,
-      vouchers,
-      summary,
-      totalVouchers: vouchers.length
+      startDate: start,
+      endDate: end,
+      openingBalance,
+      openingWeight,
+      dayBook,
+      summary: {
+        totalVouchers: vouchers.length,
+        totalDebit: dayBook.reduce((sum, d) => sum + d.debit, 0),
+        totalCredit: dayBook.reduce((sum, d) => sum + d.credit, 0),
+        totalWeightIn: dayBook.reduce((sum, d) => sum + d.weightIn, 0),
+        totalWeightOut: dayBook.reduce((sum, d) => sum + d.weightOut, 0)
+      }
     });
   } catch (err) {
     res.status(500).json({ error: err.message });

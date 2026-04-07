@@ -1,10 +1,10 @@
-import { useState, useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import Head from 'next/head';
 import { useTheme } from '@/context/ThemeContext';
 import { useRouter } from 'next/router';
 import api from '@/lib/api';
 import { toast } from 'react-toastify';
-import { FiDownload, FiPrinter, FiFilter, FiSearch } from 'react-icons/fi';
+import { FiDownload, FiPrinter, FiFilter, FiSearch, FiChevronRight, FiChevronDown } from 'react-icons/fi';
 
 export default function LedgerReport() {
     const { theme } = useTheme();
@@ -30,7 +30,17 @@ export default function LedgerReport() {
     const [startDate, setStartDate] = useState(new Date().toISOString().split('T')[0]);
     const [endDate, setEndDate] = useState(new Date().toISOString().split('T')[0]);
 
-    const LedgerTable = ({ lInfo, tList, cBal, cPure, isAllLedgers = false }) => (
+    const LedgerTable = ({ lInfo, tList, cBal, cPure, isAllLedgers = false }) => {
+        const [expandedRows, setExpandedRows] = useState(new Set());
+
+        const toggleRow = (idx) => {
+            const next = new Set(expandedRows);
+            if (next.has(idx)) next.delete(idx);
+            else next.add(idx);
+            setExpandedRows(next);
+        };
+
+        return (
         <table className="w-full border-collapse border border-slate-300 text-sm mb-8">
             <thead>
                 {viewType === 'CONSOLIDATED' && (
@@ -95,59 +105,100 @@ export default function LedgerReport() {
                     </tr>
                 )}
                 {tList.map((tx, idx) => (
-                    <tr key={idx} className={tx.isOpening ? "bg-slate-50 font-bold text-slate-800 text-xs italic" : "hover:bg-slate-50"}>
-                        <td className="border border-slate-300 px-3 py-2 text-slate-600 font-medium">
-                            {tx.isOpening ? (isAllLedgers ? new Date(startDate).toLocaleDateString() : startDate) : new Date(tx.date).toLocaleDateString()}
-                        </td>
-                        <td className="border border-slate-300 px-3 py-2 text-slate-600 text-xs text-center font-bold">
-                            {tx.isOpening ? '-' : tx.voucherNumber}
-                            {!tx.isOpening && <span className="block text-[10px] text-slate-400 capitalize font-normal">{tx.voucherType?.toLowerCase()}</span>}
-                        </td>
-                        <td className="border border-slate-300 px-3 py-2 text-slate-800 font-medium whitespace-pre-wrap">
-                            {tx.particulars}
-                            {tx.narration && <div className="text-[11px] text-slate-500 font-normal italic mt-0.5">{tx.narration}</div>}
-                        </td>
-                        {isAllLedgers && (
-                            <td className="border border-slate-300 px-3 py-2 text-[10px] font-black uppercase text-slate-500 bg-slate-50">
-                                {tx.ledgerName}
+                    <React.Fragment key={idx}>
+                        <tr className={tx.isOpening ? "bg-slate-50 font-bold text-slate-800 text-xs italic" : "hover:bg-slate-50 transition-colors duration-150"}>
+                            <td className="border border-slate-300 px-3 py-2 text-slate-600 font-medium">
+                                {tx.isOpening ? (isAllLedgers ? new Date(startDate).toLocaleDateString() : startDate) : new Date(tx.date).toLocaleDateString()}
                             </td>
-                        )}
-                        {(viewType === 'FINANCIAL' || viewType === 'CONSOLIDATED') && (
-                            <>
-                                <td className="border border-slate-300 px-3 py-2 text-right text-primary font-bold">
-                                    {tx.isOpening ? '-' : (tx.debit > 0 ? tx.debit.toLocaleString('en-IN', { minimumFractionDigits: 2 }) : '-')}
+                            <td className="border border-slate-300 px-3 py-2 text-slate-600 text-xs text-center font-bold">
+                                {tx.isOpening ? '-' : tx.voucherNumber}
+                                {!tx.isOpening && <span className="block text-[10px] text-slate-400 capitalize font-normal">{tx.voucherType?.toLowerCase()}</span>}
+                            </td>
+                            <td className="border border-slate-300 px-3 py-2 text-slate-800 font-medium">
+                                <div className="flex items-start gap-2">
+                                    {!tx.isOpening && tx.details && tx.details.length > 0 && (
+                                        <button 
+                                            onClick={() => toggleRow(idx)}
+                                            className="mt-0.5 p-0.5 hover:bg-slate-200 rounded transition-colors"
+                                        >
+                                            {expandedRows.has(idx) ? <FiChevronDown /> : <FiChevronRight />}
+                                        </button>
+                                    )}
+                                    <div className="flex-1">
+                                        <div className={`whitespace-pre-wrap ${tx.particulars === 'Multiple Accounts' ? 'text-blue-700 cursor-pointer font-bold' : ''}`}
+                                            onClick={() => (!tx.isOpening && tx.details && tx.details.length > 0) && toggleRow(idx)}
+                                        >
+                                            {tx.particulars}
+                                        </div>
+                                        {tx.narration && <div className="text-[11px] text-slate-500 font-normal italic mt-0.5">{tx.narration}</div>}
+                                    </div>
+                                </div>
+                            </td>
+                            {isAllLedgers && (
+                                <td className="border border-slate-300 px-3 py-2 text-[10px] font-black uppercase text-slate-500 bg-slate-50">
+                                    {tx.ledgerName}
                                 </td>
-                                <td className="border border-slate-300 px-3 py-2 text-right text-red-600 font-bold">
-                                    {tx.isOpening ? '-' : (tx.credit > 0 ? tx.credit.toLocaleString('en-IN', { minimumFractionDigits: 2 }) : '-')}
-                                </td>
-                                <td className="border border-slate-300 px-3 py-2 text-right font-mono text-slate-900 bg-slate-50/10 font-bold">
-                                    {Math.abs(tx.isOpening ? tx.openingBalance : tx.balance).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
-                                    <span className="text-[10px] ml-1 text-slate-400 font-bold tracking-tighter">{(tx.isOpening ? tx.balanceType : (tx.balance >= 0 ? 'Dr' : 'Cr')) === 'DEBIT' || (tx.isOpening ? tx.balanceType === 'DEBIT' : tx.balance >= 0) ? 'Dr' : 'Cr'}</span>
-                                </td>
-                            </>
-                        )}
-                        {(viewType === 'WEIGHT' || viewType === 'CONSOLIDATED') && (
-                            <>
-                                <td className="border border-slate-300 px-2 py-2 text-right text-slate-600">
-                                    {tx.isOpening ? '-' : (tx.grossWeight > 0 ? tx.grossWeight.toFixed(3) : '-')}
-                                </td>
-                                {viewType === 'WEIGHT' && (
-                                    <td className="border border-slate-300 px-2 py-2 text-right text-slate-400">
-                                        {tx.isOpening ? '-' : (tx.stoneWeight > 0 ? tx.stoneWeight.toFixed(3) : '-')}
+                            )}
+                            {(viewType === 'FINANCIAL' || viewType === 'CONSOLIDATED') && (
+                                <>
+                                    <td className="border border-slate-300 px-3 py-2 text-right text-primary font-bold">
+                                        {tx.isOpening ? '-' : (tx.debit > 0 ? tx.debit.toLocaleString('en-IN', { minimumFractionDigits: 2 }) : '-')}
                                     </td>
-                                )}
-                                <td className="border border-slate-300 px-2 py-2 text-right text-slate-600 font-medium">
-                                    {tx.isOpening ? '-' : (tx.netWeight > 0 ? tx.netWeight.toFixed(3) : '-')}
+                                    <td className="border border-slate-300 px-3 py-2 text-right text-red-600 font-bold">
+                                        {tx.isOpening ? '-' : (tx.credit > 0 ? tx.credit.toLocaleString('en-IN', { minimumFractionDigits: 2 }) : '-')}
+                                    </td>
+                                    <td className="border border-slate-300 px-3 py-2 text-right font-mono text-slate-900 bg-slate-50/10 font-bold">
+                                        {Math.abs(tx.isOpening ? tx.openingBalance : tx.balance).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+                                        <span className="text-[10px] ml-1 text-slate-400 font-bold tracking-tighter">{(tx.isOpening ? tx.balanceType : (tx.balance >= 0 ? 'Dr' : 'Cr')) === 'DEBIT' || (tx.isOpening ? tx.balanceType === 'DEBIT' : tx.balance >= 0) ? 'Dr' : 'Cr'}</span>
+                                    </td>
+                                </>
+                            )}
+                            {(viewType === 'WEIGHT' || viewType === 'CONSOLIDATED') && (
+                                <>
+                                    <td className="border border-slate-300 px-2 py-2 text-right text-slate-600">
+                                        {tx.isOpening ? '-' : (tx.grossWeight > 0 ? tx.grossWeight.toFixed(3) : '-')}
+                                    </td>
+                                    {viewType === 'WEIGHT' && (
+                                        <td className="border border-slate-300 px-2 py-2 text-right text-slate-400">
+                                            {tx.isOpening ? '-' : (tx.stoneWeight > 0 ? tx.stoneWeight.toFixed(3) : '-')}
+                                        </td>
+                                    )}
+                                    <td className="border border-slate-300 px-2 py-2 text-right text-slate-600 font-medium">
+                                        {tx.isOpening ? '-' : (tx.netWeight > 0 ? tx.netWeight.toFixed(3) : '-')}
+                                    </td>
+                                    <td className="border border-slate-300 px-2 py-2 text-right text-amber-600 font-black">
+                                        {tx.isOpening ? '-' : (tx.pureWeight > 0 ? tx.pureWeight.toFixed(3) : '-')}
+                                    </td>
+                                    <td className="border border-slate-300 px-4 py-2 text-right font-mono text-amber-900 bg-amber-50/10 font-black">
+                                        {(tx.isOpening ? (tx.openingPureWeight || 0) : (tx.pureWeightBalance || 0)).toFixed(3)}
+                                    </td>
+                                </>
+                            )}
+                        </tr>
+                        {/* Expanded details row */}
+                        {!tx.isOpening && expandedRows.has(idx) && tx.details && (
+                            <tr className="bg-slate-50/80">
+                                <td className="border border-slate-200"></td>
+                                <td className="border border-slate-200 px-3 py-1 font-bold text-slate-400 text-[10px] uppercase align-top">Voucher Breakup</td>
+                                <td className="border border-slate-200 p-0" colSpan={isAllLedgers ? 2 : 1}>
+                                    <table className="w-full text-xs">
+                                        <tbody>
+                                            {tx.details.map((detail, dIdx) => (
+                                                <tr key={dIdx} className={dIdx === tx.details.length - 1 ? "" : "border-b border-slate-200"}>
+                                                    <td className="px-3 py-1.5 text-slate-700 font-medium">{detail.ledgerName}</td>
+                                                    <td className={`px-3 py-1.5 text-right font-bold w-[30%] ${detail.type === 'DEBIT' ? 'text-primary' : 'text-red-500'}`}>
+                                                        ₹{detail.amount.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+                                                        <span className="text-[9px] ml-1 opacity-60 font-bold">{detail.type === 'DEBIT' ? 'Dr' : 'Cr'}</span>
+                                                    </td>
+                                                </tr>
+                                            ))}
+                                        </tbody>
+                                    </table>
                                 </td>
-                                <td className="border border-slate-300 px-2 py-2 text-right text-amber-600 font-black">
-                                    {tx.isOpening ? '-' : (tx.pureWeight > 0 ? tx.pureWeight.toFixed(3) : '-')}
-                                </td>
-                                <td className="border border-slate-300 px-4 py-2 text-right font-mono text-amber-900 bg-amber-50/10 font-black">
-                                    {(tx.isOpening ? (tx.openingPureWeight || 0) : (tx.pureWeightBalance || 0)).toFixed(3)}
-                                </td>
-                            </>
+                                <td className="border border-slate-200" colSpan={viewType === 'CONSOLIDATED' ? 8 : viewType === 'FINANCIAL' ? 3 : 5}></td>
+                            </tr>
                         )}
-                    </tr>
+                    </React.Fragment>
                 ))}
                 {tList.length === 0 && (
                     <tr>
@@ -182,7 +233,8 @@ export default function LedgerReport() {
                 )}
             </tfoot>
         </table>
-    );
+        );
+    };
 
     useEffect(() => {
         const storedUser = localStorage.getItem('user');

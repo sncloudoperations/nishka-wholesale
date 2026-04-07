@@ -30,6 +30,7 @@ export const MENU_STRUCTURE = [
         items: [
           { name: 'Balance Sheet', icon: FiClipboard, path: '/accounting/reports/balance-sheet' },
           { name: 'Cash Book', icon: FiBook, path: '/accounting/reports/cash-book' },
+          { name: 'Day Book', icon: FiCalendar, path: '/accounting/reports/day-book' },
           { name: 'Ledger Report', icon: FiList, path: '/accounting/reports/ledger' },
           { name: 'MIS Report', icon: FiBarChart2, path: '/accounting/reports/mis-report' },
           { name: 'Payables', icon: FiTrendingDown, path: '/accounting/reports/payables' },
