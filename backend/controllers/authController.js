@@ -13,78 +13,13 @@ const prisma = require('../utils/prismaClient');
 
 // Check if the system is already set up (has at least one user)
 exports.checkSetup = async (req, res) => {
-  try {
-    // If we already know the system is set up, return immediately from cache
-    if (isSystemSetup) {
-      return res.json({ isSetup: true });
-    }
-
-    const userCount = await prisma.user.count();
-    const isSetup = userCount > 0;
-
-    // Once setup is true, it never goes back to false in normal operation
-    if (isSetup) isSystemSetup = true;
-
-    res.json({ isSetup });
-  } catch (error) {
-    res.status(500).json({ error: error.message });
-  }
+  // System is now always considered set up via seed data
+  return res.json({ isSetup: true });
 };
 
-// Initial Setup: Create Admin and Company Profile
+// Initial Setup: (Disabled - Use seed data instead)
 exports.setup = async (req, res) => {
-  const { username, password, name, companyName, address, phone, email } = req.body;
-
-  try {
-    const userCount = await prisma.user.count();
-    if (userCount > 0) {
-      return res.status(400).json({ message: 'System already set up' });
-    }
-
-    const hashedPassword = await bcrypt.hash(password, 10);
-
-    // Fetch all available modules to assign to the first admin
-    // Try to fetch from DB, fallback to hardcoded list if table doesn't exist yet or is empty
-    let moduleKeys = [];
-    try {
-      const modules = await prisma.module.findMany({
-        select: { key: true }
-      });
-      moduleKeys = modules.map(m => m.key);
-    } catch (e) {
-    }
-
-    // If still empty (either table missing or table empty), use fallback
-    if (moduleKeys.length === 0) {
-      moduleKeys = ["DASHBOARD", "MASTER", "PURCHASE", "SALES", "ACCOUNTING", "REPORTS", "USERS", "SETTINGS", "INVENTORY", "CRM", "HRMS", "OMS", "PRODUCTION", "SCHEMES"];
-    }
-
-    // Transaction to create User and Company
-    await prisma.$transaction([
-      prisma.user.create({
-        data: {
-          username,
-          name: name || 'Admin User',
-          password: hashedPassword,
-          role: 'admin',
-          branchId: null, // Admin user doesn't need branch initially
-          allowedModules: moduleKeys
-        },
-      }),
-      prisma.companyProfile.create({
-        data: {
-          companyName,
-          address,
-          phone,
-          email,
-        },
-      }),
-    ]);
-
-    res.status(201).json({ message: 'Setup complete' });
-  } catch (error) {
-    res.status(500).json({ error: error.message });
-  }
+  res.status(403).json({ message: 'Manual setup is disabled. Please use system seeds.' });
 };
 
 // Login

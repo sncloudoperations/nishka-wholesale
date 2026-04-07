@@ -31,7 +31,7 @@ export default function App({ Component, pageProps }) {
 
     // Basic Auth Check
     const token = localStorage.getItem('token');
-    const publicPaths = ['/login', '/setup'];
+    const publicPaths = ['/login'];
 
     if (!token && !publicPaths.includes(router.pathname)) {
       router.push('/login');

@@ -4,8 +4,8 @@ const authController = require('../controllers/authController');
 
 const authMiddleware = require('../middleware/authMiddleware');
 
-router.get('/check-setup', authController.checkSetup);
-router.post('/setup', authController.setup);
+// router.get('/check-setup', authController.checkSetup);
+// router.post('/setup', authController.setup);
 router.post('/login', authController.login);
 router.put('/change-password', authMiddleware, authController.changePassword);
 

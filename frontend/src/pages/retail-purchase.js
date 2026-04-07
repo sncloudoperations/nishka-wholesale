@@ -1110,7 +1110,7 @@ export default function RetailPurchase() {
                     }}
                     placeholder="Select Branch"
                     className="h-10 text-[11px] border-slate-200 rounded-lg font-bold bg-slate-50 shadow-sm"
-                    disabled={!(user?.role === 'admin' && (!user?.branchId || user?.branchType === 'HEAD_OFFICE'))}
+                    disabled={user?.role !== 'admin'}
                   />
                 </div>
 
