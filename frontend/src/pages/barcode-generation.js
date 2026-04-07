@@ -806,7 +806,7 @@ export default function BarcodeGeneration() {
                             <SearchableSelect
                                 options={purchases.map(p => ({
                                     value: p.id,
-                                    label: `${p.voucherNumber ? '[' + p.voucherNumber + '] ' : ''}${p.invoiceNumber && p.invoiceNumber !== p.voucherNumber ? p.invoiceNumber + ' - ' : ''}${p.supplier?.name || 'Walk-in'}`
+                                    label: `${p.voucherNumber ? '[' + p.voucherNumber + '] ' : ''}${p.invoiceNumber && p.invoiceNumber !== p.voucherNumber ? p.invoiceNumber + ' - ' : ''}${p.supplier?.name || 'Walk-in'}${p.remainingWeight > 0 ? ` (Bal: ${p.remainingWeight.toFixed(3)}g)` : ''}`
                                 }))}
                                 value={selectedPurchaseId}
                                 onChange={handlePurchaseSelect}

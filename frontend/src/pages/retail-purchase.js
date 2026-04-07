@@ -612,6 +612,64 @@ export default function RetailPurchase() {
     setRows(rows.filter((_, i) => i !== index));
   };
 
+  const handleReset = async () => {
+    const result = await showConfirm(
+      'Reset Form?',
+      'Are you sure you want to clear all entries and reset the form?',
+      'Yes, Reset'
+    );
+
+    if (!result.isConfirmed) return;
+
+    // 1. Clear Transactional State
+    setRows([]);
+    setSupplier('');
+    setInvoiceNo('');
+    setInvoiceDate('');
+    setOtherCharges([]);
+    setManualRoundOff('');
+    setPaymentMethod('Credit');
+    setTaxFree(false);
+    setTouchwise(false);
+
+    // 2. Clear Entry Form
+    setEntry({
+      category: '', categoryId: '', productId: '', productName: '', productCode: '',
+      hsn: '', quantity: 1, grossWeight: 0, stoneWeight: 0, platinumWeight: 0,
+      netWeight: 0, baseTouch: 0, purity: '92.000', pureWeight: 0, itemPureWeight: 0,
+      pureDifference: 0, metalValue: 0, boardRate: 0, rate995: 0, marginPerGram: 0,
+      conversionFactor: 99.5, metalRate: 0, stoneRate: 0, makingChargePerGram: 0,
+      makingTotal: 0, stoneValue: 0, otherCharges: 0, taxPercent: 3, taxAmount: 0,
+      taxableAmount: 0, metalAmount: 0, tdsPercent: 0, platinumAmount: 0,
+      totalAmount: 0, makingPercentage: '', makingGram: '', pieceRate: '',
+      stones: [], platinum: []
+    });
+
+    // 3. Re-initialize Branch
+    if (user) {
+      const isGlobal = user.role === 'admin' || user.branchType === 'HEAD_OFFICE';
+      if (isGlobal) {
+        // For Admin: Reset to assigned branch or first branch
+        const defaultBranch = branches.find(b => b.id === user.branchId) || branches[0];
+        if (defaultBranch) {
+          setSelectedBranch(defaultBranch.id.toString());
+          setCostCenter(defaultBranch.name);
+        }
+      } else {
+        // For Non-Admin: Strict assigned branch
+        const userBranch = branches.find(b => b.id === user.branchId);
+        if (userBranch) {
+          setSelectedBranch(userBranch.id.toString());
+          setCostCenter(userBranch.name);
+        }
+      }
+    }
+
+    // 4. Clear Persistence
+    localStorage.removeItem('retailPurchaseEntryState');
+    toast.success("Form reset successfully");
+  };
+
   const handleSubmit = async () => {
     console.log('FRONTEND: Purchase Save Button Clicked');
     // Step 1: Frontend Validation
@@ -758,16 +816,26 @@ export default function RetailPurchase() {
 
       toast.success(`Purchase Saved! Number: ${response.data.invoiceNumber || response.data.voucherNumber || 'N/A'}`);
 
-      // Reset
+      // Reset via non-confirming function or simple states
       setRows([]);
       setSupplier('');
       setInvoiceNo('');
+      setInvoiceDate('');
       setOtherCharges([]);
-
       setManualRoundOff('');
-      setPaymentMethod('Cash');
-      localStorage.removeItem('purchaseEntryState'); // Clear Persistence
+      setPaymentMethod('Credit');
+      localStorage.removeItem('retailPurchaseEntryState'); 
       fetchHistory();
+
+      // Branch re-init (same as handleReset logic)
+      if (user) {
+        const isGlobal = user.role === 'admin' || user.branchType === 'HEAD_OFFICE';
+        const defaultBranch = branches.find(b => b.id === user.branchId) || branches[0];
+        if (defaultBranch) {
+          setSelectedBranch(defaultBranch.id.toString());
+          setCostCenter(defaultBranch.name);
+        }
+      }
     } catch (err) {
       console.error('API RESPONSE FAILED:', err);
       const serverError = err.response?.data?.error;
@@ -938,7 +1006,7 @@ export default function RetailPurchase() {
               </button>
               <button
                 className="flex items-center gap-2 px-3 py-2 bg-white text-slate-600 border border-slate-200 rounded-lg hover:bg-slate-50 transition-all font-semibold text-[11px] uppercase tracking-widest"
-                onClick={() => setRows([])}
+                onClick={handleReset}
               >
                 <FiRefreshCw size={12} /> Reset
               </button>
@@ -1101,16 +1169,16 @@ export default function RetailPurchase() {
                   <SearchableSelect
                     options={branches
                       .filter(b => user?.role === 'admin' || user?.branchType === 'HEAD_OFFICE' || b.id === user?.branchId)
-                      .map(b => ({ value: b.name, label: b.name }))}
-                    value={costCenter}
+                      .map(b => ({ value: b.id.toString(), label: b.name }))}
+                    value={selectedBranch}
                     onChange={val => {
-                      setCostCenter(val);
-                      const br = branches.find(b => b.name === val);
-                      if (br) setSelectedBranch(br.id.toString());
+                      setSelectedBranch(val);
+                      const br = branches.find(b => b.id.toString() === val.toString());
+                      if (br) setCostCenter(br.name);
                     }}
                     placeholder="Select Branch"
                     className="h-10 text-[11px] border-slate-200 rounded-lg font-bold bg-slate-50 shadow-sm"
-                    disabled={user?.role !== 'admin'}
+                    disabled={user?.role !== 'admin' && user?.branchType !== 'HEAD_OFFICE'}
                   />
                 </div>
 

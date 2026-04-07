@@ -89,21 +89,33 @@ exports.getPurchases = async (req, res) => {
     ]);
 
     let combined = [
-      ...retailPurchases.map(p => ({ 
-        ...p, 
-        purchaseType: 'retail',
-        voucherNumber: p.voucher?.voucherNumber // Flatten for frontend
-      })),
-      ...wholesalePurchases.map(p => ({ 
-        ...p, 
-        purchaseType: 'wholesale',
-        voucherNumber: p.voucher?.voucherNumber // Flatten for frontend
-      }))
+      ...retailPurchases.map(p => {
+        const remainingWeight = p.items.reduce((sum, item) => sum + (parseFloat(item.netWeight || 0) - parseFloat(item.barcodedWeight || 0)), 0);
+        const remainingQty = p.items.reduce((sum, item) => sum + (item.quantity - (item.barcodedQty || 0)), 0);
+        return { 
+          ...p, 
+          purchaseType: 'retail',
+          voucherNumber: p.voucher?.voucherNumber,
+          remainingWeight,
+          remainingQty
+        };
+      }),
+      ...wholesalePurchases.map(p => {
+        const remainingWeight = p.items.reduce((sum, item) => sum + (parseFloat(item.netWeight || 0) - parseFloat(item.barcodedWeight || 0)), 0);
+        const remainingQty = p.items.reduce((sum, item) => sum + (item.quantity - (item.barcodedQty || 0)), 0);
+        return { 
+          ...p, 
+          purchaseType: 'wholesale',
+          voucherNumber: p.voucher?.voucherNumber,
+          remainingWeight,
+          remainingQty
+        };
+      })
     ];
 
     if (pendingBarcodes === 'true') {
       combined = combined.filter(p => 
-        p.items.some(item => (item.barcodedQty || 0) < item.quantity)
+        p.remainingQty > 0 || p.remainingWeight > 0.001
       );
     }
 
