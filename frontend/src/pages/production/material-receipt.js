@@ -1,8 +1,9 @@
 import { useState, useEffect } from 'react';
 import api from '@/lib/api';
-import { FiPlus, FiTrash2, FiSave, FiUser, FiFileText, FiTarget, FiEdit2 } from 'react-icons/fi';
+import { FiPlus, FiTrash2, FiSave, FiUser, FiFileText, FiTarget, FiEdit2, FiPrinter } from 'react-icons/fi';
 import { showDeleteConfirm } from '@/utils/sweetAlert';
 import { toast } from 'react-toastify';
+import MaterialReceiptPreviewModal from '@/components/MaterialReceiptPreviewModal';
 
 export default function MaterialReceipt() {
     const [receipts, setReceipts] = useState([]);
@@ -12,6 +13,8 @@ export default function MaterialReceipt() {
     const [showModal, setShowModal] = useState(false);
     const [loading, setLoading] = useState(true);
     const [editingId, setEditingId] = useState(null);
+    const [showPrint, setShowPrint] = useState(false);
+    const [printData, setPrintData] = useState(null);
 
     const [formData, setFormData] = useState({
         receiptNumber: `REC-${Date.now().toString().slice(-6)}`,
@@ -156,6 +159,11 @@ export default function MaterialReceipt() {
         } else {
             setFormData({ ...formData, items: newItems });
         }
+    };
+
+    const handlePrint = (receipt) => {
+        setPrintData(receipt);
+        setShowPrint(true);
     };
 
     const handleEdit = (receipt) => {
@@ -373,6 +381,9 @@ export default function MaterialReceipt() {
                                             <>
                                                 <button onClick={() => handleEdit(receipt)} className="p-1.5 text-blue-600 hover:bg-blue-50 rounded transition-colors" title="Edit">
                                                     <FiEdit2 size={16} />
+                                                </button>
+                                                <button onClick={() => handlePrint(receipt)} className="p-1.5 text-primary hover:bg-primary/5 rounded transition-colors" title="Print Invoice">
+                                                    <FiPrinter size={16} />
                                                 </button>
                                                 <button onClick={() => handleDelete(receipt.id)} className="p-1.5 text-red-600 hover:bg-red-50 rounded transition-colors" title="Cancel/Delete">
                                                     <FiTrash2 size={16} />
@@ -672,6 +683,11 @@ export default function MaterialReceipt() {
                                 </div>
 
                                 <div className="flex justify-end gap-3 pt-4 pb-2">
+                                    {editingId && (
+                                        <button type="button" onClick={() => handlePrint({ ...formData, id: editingId, items: formData.items.map(it => ({ ...it, product: products.find(p => p.id === parseInt(it.productId)) })), worker: workers.find(w => w.id === parseInt(formData.workerId)), issue: pendingIssues.find(i => i.id === parseInt(formData.issueId)), jobCard: jobCards.find(jc => jc.id === parseInt(formData.jobCardId)), branch: branches.find(b => b.id === parseInt(formData.branchId)) })} className="px-6 py-2 border rounded-lg font-bold text-primary hover:bg-primary/5 transition-colors border-primary/30 flex items-center gap-2">
+                                            <FiPrinter /> Print
+                                        </button>
+                                    )}
                                     <button type="button" onClick={() => { setShowModal(false); setEditingId(null); }} className="px-6 py-2 border rounded-lg font-bold text-gray-600 hover:bg-gray-50 transition-colors">Cancel</button>
                                     <button type="submit" className="px-6 py-2 bg-primary hover:bg-primary-dark text-white rounded-lg font-bold shadow-lg transition-all flex items-center gap-2">
                                         <FiSave /> {editingId ? 'Update Receipt' : 'Save Receipt'}
@@ -682,6 +698,7 @@ export default function MaterialReceipt() {
                     </div>
                 </div>
             )}
+            {showPrint && <MaterialReceiptPreviewModal receipt={printData} onClose={() => setShowPrint(false)} />}
         </div>
     );
 }

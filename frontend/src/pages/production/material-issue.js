@@ -1,10 +1,11 @@
 import { useState, useEffect } from 'react';
 import api from '@/lib/api';
-import { FiPlus, FiTrash2, FiSave, FiUser, FiFileText, FiEdit2, FiEye, FiBox } from 'react-icons/fi';
+import { FiPlus, FiTrash2, FiSave, FiUser, FiFileText, FiEdit2, FiEye, FiBox, FiPrinter } from 'react-icons/fi';
 import { showDeleteConfirm } from '@/utils/sweetAlert';
 import SearchableSelect from '@/components/SearchableSelect';
 import { toast } from 'react-toastify';
 import { useTheme } from '@/context/ThemeContext';
+import MaterialIssuePreviewModal from '@/components/MaterialIssuePreviewModal';
 
 export default function MaterialIssue() {
     const { theme } = useTheme();
@@ -19,6 +20,8 @@ export default function MaterialIssue() {
     const [loading, setLoading] = useState(true);
     const [editingId, setEditingId] = useState(null);
     const [isViewOnly, setIsViewOnly] = useState(false);
+    const [showPrint, setShowPrint] = useState(false);
+    const [printData, setPrintData] = useState(null);
 
     const [formData, setFormData] = useState({
         issueNumber: `ISS-${Date.now().toString().slice(-6)}`,
@@ -254,6 +257,11 @@ export default function MaterialIssue() {
                 }
             }
         }
+    };
+
+    const handlePrint = (issue) => {
+        setPrintData(issue);
+        setShowPrint(true);
     };
 
     const handleView = (issue) => {
@@ -552,6 +560,9 @@ export default function MaterialIssue() {
                                     <div className="flex justify-center items-center gap-2">
                                         <button onClick={() => handleView(issue)} className="p-1.5 text-gray-600 hover:bg-gray-100 rounded transition-colors" title="View Details">
                                             <FiEye size={16} />
+                                        </button>
+                                        <button onClick={() => handlePrint(issue)} className="p-1.5 text-primary hover:bg-primary/5 rounded transition-colors" title="Print Invoice">
+                                            <FiPrinter size={16} />
                                         </button>
                                         {issue.status !== 'CANCELLED' ? (
                                             <>
@@ -913,6 +924,11 @@ export default function MaterialIssue() {
                                 </div>
 
                                 <div className="flex justify-end gap-3 pt-4">
+                                    {editingId && (
+                                        <button type="button" onClick={() => handlePrint({ ...formData, id: editingId, items: formData.items.map(it => ({ ...it, product: products.find(p => p.id === parseInt(it.productId)), stone: stones.find(s => s.id === parseInt(it.stoneId)) })), worker: workers.find(w => w.id === parseInt(formData.workerId)), processType: processTypes.find(p => p.id === parseInt(formData.processTypeId)), branch: branches.find(b => b.id === parseInt(formData.branchId || user?.branchId)) })} className="px-6 py-2 border rounded-lg font-bold text-primary hover:bg-primary/5 transition-colors border-primary/30 flex items-center gap-2">
+                                            <FiPrinter /> Print
+                                        </button>
+                                    )}
                                     <button type="button" onClick={() => { setShowModal(false); setEditingId(null); setIsViewOnly(false); }} className="px-6 py-2 border rounded-lg font-bold text-slate-600 hover:bg-slate-50 transition-colors" style={{ borderColor: 'var(--border)' }}>{isViewOnly ? 'Close' : 'Cancel'}</button>
                                     {!isViewOnly && (
                                         <button type="submit" disabled={isViewOnly || loading} className="px-6 py-2 text-white rounded-lg font-bold shadow-lg transition-all flex items-center gap-2" style={{ backgroundColor: theme.primaryColor || 'var(--primary)' }}>
@@ -925,6 +941,7 @@ export default function MaterialIssue() {
                     </div>
                 </div>
             )}
+            {showPrint && <MaterialIssuePreviewModal issue={printData} onClose={() => setShowPrint(false)} />}
         </div>
     );
 }

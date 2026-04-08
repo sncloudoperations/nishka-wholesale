@@ -8,6 +8,7 @@ import SearchableSelect from '@/components/SearchableSelect';
 import Modal from '@/components/Modal';
 import { showConfirm } from '@/utils/sweetAlert';
 import JobWorkIssuePrint from '@/components/JobWorkIssuePrint';
+import JobWorkIssueChallan from '@/components/JobWorkIssueChallan';
 
 export default function JobWorkIssue() {
     const { theme } = useTheme();
@@ -26,6 +27,8 @@ export default function JobWorkIssue() {
     const [showDetailModal, setShowDetailModal] = useState(false);
     const [showPrint, setShowPrint] = useState(false);
     const [printData, setPrintData] = useState(null);
+    const [showChallan, setShowChallan] = useState(false);
+    const [challanData, setChallanData] = useState(null);
 
     const [form, setForm] = useState({
         branchId: '',
@@ -186,6 +189,11 @@ export default function JobWorkIssue() {
     const handlePrint = (issue) => {
         setPrintData(issue);
         setShowPrint(true);
+    };
+
+    const handleChallanPrint = (issue) => {
+        setChallanData(issue);
+        setShowChallan(true);
     };
 
     const handleSubmit = async (e) => {
@@ -648,6 +656,13 @@ export default function JobWorkIssue() {
                                                         >
                                                             <FiPrinter />
                                                         </button>
+                                                        <button 
+                                                            onClick={() => handleChallanPrint(issue)}
+                                                            className="p-2 bg-white border border-slate-200 text-slate-400 hover:text-emerald-500 hover:border-emerald-500/30 rounded-lg shadow-sm transition-all"
+                                                            title="Print Delivery Challan"
+                                                        >
+                                                            <FiActivity />
+                                                        </button>
                                                     </td>
                                                 </tr>
                                             );
@@ -670,12 +685,20 @@ export default function JobWorkIssue() {
                 title={`Job Work Issue Detail: ${selectedIssue?.issueNumber}`}
                 maxWidth="max-w-[95vw]"
                 headerActions={selectedIssue && (
-                    <button 
-                        onClick={() => handlePrint(selectedIssue)}
-                        className="bg-primary text-white px-4 py-2 rounded-xl font-black uppercase text-[10px] tracking-widest flex items-center gap-2 hover:bg-primary-dark transition-all shadow-lg shadow-primary/20"
-                    >
-                        <FiPrinter /> Print Voucher
-                    </button>
+                    <div className="flex gap-2">
+                        <button 
+                            onClick={() => handlePrint(selectedIssue)}
+                            className="bg-primary text-white px-4 py-2 rounded-xl font-black uppercase text-[10px] tracking-widest flex items-center gap-2 hover:bg-primary-dark transition-all shadow-lg shadow-primary/20"
+                        >
+                            <FiPrinter /> Print Voucher
+                        </button>
+                        <button 
+                            onClick={() => handleChallanPrint(selectedIssue)}
+                            className="bg-emerald-600 text-white px-4 py-2 rounded-xl font-black uppercase text-[10px] tracking-widest flex items-center gap-2 hover:bg-emerald-700 transition-all shadow-lg shadow-emerald-500/20"
+                        >
+                            <FiActivity /> Print Challan
+                        </button>
+                    </div>
                 )}
             >
                 {selectedIssue ? (
@@ -846,6 +869,16 @@ export default function JobWorkIssue() {
                     onClose={() => {
                         setShowPrint(false);
                         setPrintData(null);
+                    }} 
+                />
+            )}
+
+            {showChallan && challanData && (
+                <JobWorkIssueChallan 
+                    issue={challanData} 
+                    onClose={() => {
+                        setShowChallan(false);
+                        setChallanData(null);
                     }} 
                 />
             )}
