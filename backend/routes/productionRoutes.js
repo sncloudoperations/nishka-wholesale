@@ -41,5 +41,6 @@ router.delete('/vouchers/melting/:id', productionController.deleteMeltingVoucher
 // Worker Stock & Ledger
 router.get('/workers/stock', productionController.getWorkerStockSummary);
 router.get('/workers/:id/ledger', productionController.getWorkerLedger);
+router.get('/reports/worker-ledger', productionController.getWorkersLedgerReport);
 
 module.exports = router;

@@ -294,6 +294,7 @@ export const MENU_STRUCTURE = [
         name: 'Reports', icon: FiPieChart,
         items: [
           { name: 'Worker Stock', icon: FiBox, path: '/production/worker-stock' },
+          { name: 'Worker Ledger Report', icon: FiList, path: '/production/reports/worker-ledger' },
         ]
       },
       {

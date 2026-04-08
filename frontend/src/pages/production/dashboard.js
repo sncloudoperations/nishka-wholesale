@@ -321,7 +321,10 @@ export default function ProductionDashboard() {
                         <p className="text-sm text-white/80 leading-relaxed font-medium">
                             Monitoring worker gold stock regularly helps prevent wastage and ensures timely reconciliation of finished goods.
                         </p>
-                        <button className="mt-4 text-xs font-black uppercase tracking-widest text-primary-light hover:text-white transition-colors flex items-center gap-2">
+                        <button 
+                            onClick={() => router.push('/production/reports/worker-ledger')}
+                            className="mt-4 text-xs font-black uppercase tracking-widest text-primary-light hover:text-white transition-colors flex items-center gap-2"
+                        >
                             View Detailed Reports
                             <FaArrowRight />
                         </button>

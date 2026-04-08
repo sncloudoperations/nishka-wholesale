@@ -1216,5 +1216,116 @@ exports.getPendingIssues = async (req, res) => {
     }
 };
 
+exports.getWorkersLedgerReport = async (req, res) => {
+    try {
+        const { startDate, endDate, branchId, workerId } = req.query;
+        let queryBranchId = branchId;
+
+        // Permission check
+        if (req.user.role !== 'admin' && req.user.branchType !== 'HEAD_OFFICE') {
+            queryBranchId = req.user.branchId;
+        }
+
+        const bId = queryBranchId && queryBranchId !== 'all' ? parseInt(queryBranchId) : null;
+        const start = startDate ? new Date(startDate) : new Date(0);
+        const end = endDate ? new Date(endDate) : new Date();
+        end.setHours(23, 59, 59, 999);
+
+        // Fetch Workers
+        const workerWhere = {
+            OR: [
+                { role: { in: ['worker', 'staff'] } },
+                { workerIssues: { some: {} } },
+                { workerReceipts: { some: {} } }
+            ]
+        };
+        if (bId) workerWhere.branchId = bId;
+        if (workerId) workerWhere.id = parseInt(workerId);
+
+        const workers = await prisma.user.findMany({
+            where: workerWhere,
+            select: { id: true, name: true, username: true }
+        });
+
+        const report = await Promise.all(workers.map(async (worker) => {
+            // 1. Opening Balance (Before startDate)
+            const opIssues = await prisma.productionIssueItem.aggregate({
+                where: {
+                    issue: { workerId: worker.id, date: { lt: start }, status: { not: 'CANCELLED' } }
+                },
+                _sum: { weight: true, pureWeight: true, quantity: true }
+            });
+
+            const opReceipts = await prisma.productionReceiptItem.aggregate({
+                where: {
+                    receipt: { workerId: worker.id, date: { lt: start }, status: { not: 'CANCELLED' } }
+                },
+                _sum: { weight: true, pureWeight: true, quantity: true }
+            });
+
+            // 2. Period Movements (In range)
+            const periodIssues = await prisma.productionIssueItem.aggregate({
+                where: {
+                    issue: { workerId: worker.id, date: { gte: start, lte: end }, status: { not: 'CANCELLED' } }
+                },
+                _sum: { weight: true, pureWeight: true, quantity: true }
+            });
+
+            const periodReceipts = await prisma.productionReceiptItem.aggregate({
+                where: {
+                    receipt: { workerId: worker.id, date: { gte: start, lte: end }, status: { not: 'CANCELLED' } }
+                },
+                _sum: { weight: true, pureWeight: true, quantity: true }
+            });
+
+            const ob = {
+                weight: Number(opIssues._sum.weight || 0) - Number(opReceipts._sum.weight || 0),
+                pureWeight: Number(opIssues._sum.pureWeight || 0) - Number(opReceipts._sum.pureWeight || 0),
+                stones: Number(opIssues._sum.quantity || 0) - Number(opReceipts._sum.quantity || 0)
+            };
+
+            const issued = {
+                weight: Number(periodIssues._sum.weight || 0),
+                pureWeight: Number(periodIssues._sum.pureWeight || 0),
+                stones: Number(periodIssues._sum.quantity || 0)
+            };
+
+            const received = {
+                weight: Number(periodReceipts._sum.weight || 0),
+                pureWeight: Number(periodReceipts._sum.pureWeight || 0),
+                stones: Number(periodReceipts._sum.quantity || 0)
+            };
+
+            const cb = {
+                weight: ob.weight + issued.weight - received.weight,
+                pureWeight: ob.pureWeight + issued.pureWeight - received.pureWeight,
+                stones: ob.stones + issued.stones - received.stones
+            };
+
+            return {
+                workerId: worker.id,
+                workerName: worker.name,
+                username: worker.username,
+                openingBalance: ob,
+                issued,
+                received,
+                closingBalance: cb
+            };
+        }));
+
+        res.json({
+            startDate: start,
+            endDate: end,
+            data: report.filter(r => 
+                Math.abs(r.openingBalance.weight) > 0.001 || 
+                Math.abs(r.issued.weight) > 0.001 || 
+                Math.abs(r.received.weight) > 0.001
+            )
+        });
+    } catch (error) {
+        res.status(500).json({ error: error.message });
+    }
+};
+
 
 
