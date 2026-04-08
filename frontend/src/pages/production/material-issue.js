@@ -41,6 +41,7 @@ export default function MaterialIssue() {
 
     const [user, setUser] = useState(null);
     const [branches, setBranches] = useState([]);
+    const [bulkStockLoading, setBulkStockLoading] = useState(false);
 
 
     useEffect(() => {
@@ -53,37 +54,54 @@ export default function MaterialIssue() {
         fetchInitialData();
     }, []);
 
+    // Fetch bulk stock when modal opens
     useEffect(() => {
         if (showModal) {
-            if (user?.role !== 'admin' || formData.branchId) {
-                fetchBulkStock(formData.branchId);
-            }
-            // Set default date from branch if not editing
-            if (!editingId) {
-                const bId = formData.branchId || user?.branchId;
-                if (bId) {
-                    const branch = branches.find(b => b.id === parseInt(bId));
-                    if (branch?.billDate) {
-                        setFormData(prev => ({ ...prev, date: new Date(branch.billDate).toISOString().split('T')[0] }));
-                    }
+            fetchBulkStock(formData.branchId);
+        }
+    }, [showModal]);
+
+    // Re-fetch bulk stock when admin changes branch
+    useEffect(() => {
+        if (showModal && formData.branchId) {
+            fetchBulkStock(formData.branchId);
+        }
+    }, [formData.branchId]);
+
+    // Set default date from branch when opening a new entry
+    useEffect(() => {
+        if (showModal && !editingId) {
+            const bId = formData.branchId || user?.branchId;
+            if (bId) {
+                const branch = branches.find(b => b.id === parseInt(bId));
+                if (branch?.billDate) {
+                    setFormData(prev => ({ ...prev, date: new Date(branch.billDate).toISOString().split('T')[0] }));
                 }
             }
         }
-    }, [showModal, formData.branchId, user, branches]);
+    }, [showModal, editingId]);
 
     const fetchBulkStock = async (branchId) => {
-        if (user?.role === 'admin' && !branchId) {
+        // Read role directly from localStorage to avoid async state race condition
+        const storedUser = localStorage.getItem('user');
+        const currentUser = storedUser ? JSON.parse(storedUser) : null;
+        const isAdmin = currentUser?.role === 'admin';
+
+        if (isAdmin && !branchId) {
+            // Admin must select a branch before stock can be loaded
             setBulkStock({ metals: [], stones: [] });
             return;
         }
+        setBulkStockLoading(true);
         try {
             const url = `/production/bulk-stock${branchId ? `?branchId=${branchId}` : ''}`;
             const res = await api.get(url);
-            setBulkStock(res.data);
+            setBulkStock(res.data || { metals: [], stones: [] });
         } catch (error) {
             console.error('Error fetching bulk stock:', error);
-            // Optionally set empty stock on error to avoid stale data
-            setBulkStock({ metals: [], stones: [] });
+            toast.error('Failed to load available stock.');
+        } finally {
+            setBulkStockLoading(false);
         }
     };
 
@@ -742,13 +760,14 @@ export default function MaterialIssue() {
                                                                 {item.type === 'PRODUCT' ? (
                                                                     <SearchableSelect
                                                                         options={metalOptions}
-                                                                        value={item.productId ? `${item.productId}-${item.baseTouch}` : ''}
+                                                                        value={`${item.productId}-${item.baseTouch}`}
+                                                                        placeholder={bulkStockLoading ? "Loading stock..." : "Select metal"}
+                                                                        loading={bulkStockLoading}
                                                                         onChange={(val, opt) => {
                                                                             if (opt) {
                                                                                 updateItem(idx, { productId: opt.productId, baseTouch: opt.baseTouch });
                                                                             }
                                                                         }}
-                                                                        placeholder="Search Metal..."
                                                                         variant="grid"
                                                                         className="w-full"
                                                                         disabled={isViewOnly}
@@ -758,7 +777,8 @@ export default function MaterialIssue() {
                                                                         options={stoneOptions}
                                                                         value={item.stoneId}
                                                                         onChange={(val) => updateItem(idx, { stoneId: val })}
-                                                                        placeholder="Search Stone..."
+                                                                        placeholder={bulkStockLoading ? "Loading stock..." : "Search Stone..."}
+                                                                        loading={bulkStockLoading}
                                                                         variant="grid"
                                                                         className="w-full"
                                                                         disabled={isViewOnly}

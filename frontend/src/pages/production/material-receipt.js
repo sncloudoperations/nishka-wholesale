@@ -417,7 +417,7 @@ export default function MaterialReceipt() {
         {showModal && (
                 <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm">
                     <div className="bg-white rounded-2xl shadow-xl w-full max-w-4xl max-h-[90vh] overflow-hidden border flex flex-col animate-in fade-in zoom-in duration-200" style={{ backgroundColor: 'var(--surface)', borderColor: 'var(--border)' }}>
-                        <form onSubmit={handleSubmit} className="flex flex-col h-full">
+                        <form onSubmit={handleSubmit} className="flex flex-col h-full min-h-0">
                             <div className="px-6 py-4 border-b flex justify-between items-center" style={{ borderColor: 'var(--border)' }}>
                                 <div>
                                     <h2 className="text-xl font-black tracking-tight" style={{ color: 'var(--text-primary)' }}>
@@ -436,7 +436,7 @@ export default function MaterialReceipt() {
                                 </button>
                             </div>
 
-                            <div className="p-6 overflow-y-auto custom-scrollbar flex-1 whitespace-normal">
+                            <div className="p-6 overflow-y-auto flex-1 min-h-0 custom-scrollbar whitespace-normal">
                                 <div className="grid grid-cols-4 gap-4">
                                     <div className="space-y-1">
                                         <label className="text-xs font-bold text-gray-500 uppercase">Receipt No</label>
@@ -671,7 +671,7 @@ export default function MaterialReceipt() {
                                     </div>
                                 </div>
 
-                                <div className="flex justify-end gap-3 pt-4">
+                                <div className="flex justify-end gap-3 pt-4 pb-2">
                                     <button type="button" onClick={() => { setShowModal(false); setEditingId(null); }} className="px-6 py-2 border rounded-lg font-bold text-gray-600 hover:bg-gray-50 transition-colors">Cancel</button>
                                     <button type="submit" className="px-6 py-2 bg-primary hover:bg-primary-dark text-white rounded-lg font-bold shadow-lg transition-all flex items-center gap-2">
                                         <FiSave /> {editingId ? 'Update Receipt' : 'Save Receipt'}

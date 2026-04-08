@@ -38,15 +38,12 @@ export default function Melting() {
         if (storedUser) {
             const userData = JSON.parse(storedUser);
             setUser(userData);
-            fetchBranches();
+            if (userData.role === 'admin') {
+                fetchBranches();
+            }
         }
-        // If not admin, fetch stock for current branch immediately
-        const u = storedUser ? JSON.parse(storedUser) : null;
-        if (u && u.role !== 'admin') {
-            fetchData();
-        } else if (!u) {
-            fetchData();
-        }
+        // Always fetch data on mount for all roles
+        fetchData();
     }, []);
 
     const fetchBranches = async () => {
@@ -60,30 +57,35 @@ export default function Melting() {
 
 
     const fetchData = async (targetBranchId = null) => {
+        setLoading(true);
         try {
-            setLoading(true);
             const [workerRes, jcRes, voucherRes, stockRes] = await Promise.all([
                 api.get('/users?role=worker'),
                 api.get('/production/job-cards'),
                 api.get('/production/vouchers/melting'),
                 api.get(`/production/bulk-stock${targetBranchId ? `?branchId=${targetBranchId}` : ''}`)
             ]);
-            setWorkers(workerRes.data);
-            setJobCards(jcRes.data);
+            setWorkers(workerRes.data || []);
+            setJobCards(jcRes.data || []);
             setVouchers(voucherRes.data || []);
-            setBulkStock(stockRes.data);
+            setBulkStock(stockRes.data || { metals: [], stones: [] });
         } catch (e) {
-            console.error(e);
+            console.error('Melting Voucher fetch error:', e);
+            toast.error('Failed to load melting voucher data. Please try again.');
         } finally {
             setLoading(false);
         }
     };
 
     useEffect(() => {
+        // When admin changes branch, re-fetch stock for that branch
         if (formData.branchId) {
             fetchData(formData.branchId);
         }
-        // Set default date from branch if modal is opening for new entry
+    }, [formData.branchId]);
+
+    useEffect(() => {
+        // Set default date from branch when opening modal for new entry
         if (showModal && !editingId) {
             const bId = formData.branchId || user?.branchId;
             if (bId) {
@@ -93,7 +95,7 @@ export default function Melting() {
                 }
             }
         }
-    }, [formData.branchId, showModal, user, branches]);
+    }, [showModal, editingId]);
 
     const addItem = () => {
         setFormData({

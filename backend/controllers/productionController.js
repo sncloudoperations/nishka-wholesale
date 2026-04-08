@@ -707,13 +707,42 @@ exports.getBulkStock = async (req, res) => {
         const branchId = req.query.branchId ? parseInt(req.query.branchId) : req.user.branchId;
         if (!branchId) return res.json({ metals: [], stones: [] });
 
-        // Get ONLY Barcoded stock per user requirements ("only barcoded stock only")
-        // Note: Grouping by 'purity' here as it's the primary bucket in BarcodeMaster,
-        // but we treat it as 'baseTouch' for logic.
+        // 1. Get products from BarcodeMaster (available/unsold)
         const barcodedAgg = await prisma.barcodeMaster.groupBy({
             by: ['productId', 'purity'],
-            where: { branchId, status: 'Approved' },
+            where: { 
+                branchId, 
+                saleId: null, // Critical: Only unsold items
+                status: { notIn: ['Cancelled', 'Sold'] } // More inclusive than just 'Approved'
+            },
             _sum: { netWeight: true }
+        });
+
+        // 2. Get non-barcoded stock from PurchaseItems
+        // We look for where quantity > barcodedQty or netWeight > barcodedWeight
+        const purchaseAgg = await prisma.purchaseItem.groupBy({
+            by: ['productId', 'baseTouch'],
+            where: { 
+                purchase: { branchId },
+                OR: [
+                    { quantity: { gt: prisma.purchaseItem.fields.barcodedQty } },
+                    { netWeight: { gt: prisma.purchaseItem.fields.barcodedWeight } }
+                ]
+            },
+            _sum: { netWeight: true, barcodedWeight: true }
+        });
+
+        // 3. Get non-barcoded stock from RetailPurchaseItems
+        const retailAgg = await prisma.retailPurchaseItem.groupBy({
+            by: ['productId', 'baseTouch'],
+            where: { 
+                purchase: { branchId },
+                OR: [
+                    { quantity: { gt: prisma.retailPurchaseItem.fields.barcodedQty } },
+                    { netWeight: { gt: prisma.retailPurchaseItem.fields.barcodedWeight } }
+                ]
+            },
+            _sum: { netWeight: true, barcodedWeight: true }
         });
 
         const products = await prisma.product.findMany({ select: { id: true, name: true, purity: true, baseTouch: true } });
@@ -721,30 +750,38 @@ exports.getBulkStock = async (req, res) => {
 
         const metalStockMap = {};
 
-        for (const stock of barcodedAgg) {
-            const prod = productMap[stock.productId] || { name: 'Unknown Product', purity: '100', baseTouch: 100 };
-            
-            // Priority: Product Numeric Base Touch -> Item Labeled Purity -> 100
-            let numericBaseTouch = Number(prod.baseTouch) || parseFloat(stock.purity) || 100;
-            if (numericBaseTouch > 100) numericBaseTouch = 100;
+        // Helper to process aggregations
+        const processStock = async (items, source) => {
+            for (const stock of items) {
+                const prod = productMap[stock.productId] || { name: 'Unknown Product', purity: '100', baseTouch: 100 };
+                
+                // Priority: baseTouch from stock record -> Product Numeric Base Touch -> Item Labeled Purity -> 100
+                const resolvedBT = stock.baseTouch || stock.purity || prod.baseTouch || prod.purity || "100";
+                let numericBaseTouch = parseFloat(resolvedBT) || 100;
+                if (numericBaseTouch > 100) numericBaseTouch = 100;
 
-            const baseTouchStr = numericBaseTouch.toString();
-            const key = `${stock.productId}-${baseTouchStr}`;
+                const baseTouchStr = numericBaseTouch.toString();
+                const key = `${stock.productId}-${baseTouchStr}`;
 
-            if (!metalStockMap[key]) {
-                // Determine available weight for this specific Product + BaseTouch combination
-                const available = await getSingleItemBulkStock(prisma, branchId, 'PRODUCT', stock.productId, baseTouchStr);
-                const pureWt = Number(available) * (numericBaseTouch / 100);
-
-                metalStockMap[key] = {
-                    id: stock.productId,
-                    name: prod.name,
-                    baseTouch: baseTouchStr,
-                    availableWeight: Number(available).toFixed(3),
-                    pureWeight: pureWt.toFixed(3)
-                };
+                if (!metalStockMap[key]) {
+                    const available = await getSingleItemBulkStock(prisma, branchId, 'PRODUCT', stock.productId, baseTouchStr);
+                    if (Number(available) > 0.001) {
+                        const pureWt = Number(available) * (numericBaseTouch / 100);
+                        metalStockMap[key] = {
+                            id: stock.productId,
+                            name: prod.name,
+                            baseTouch: baseTouchStr,
+                            availableWeight: Number(available).toFixed(3),
+                            pureWeight: pureWt.toFixed(3)
+                        };
+                    }
+                }
             }
-        }
+        };
+
+        await processStock(barcodedAgg, 'BARCODE');
+        await processStock(purchaseAgg, 'PURCHASE');
+        await processStock(retailAgg, 'RETAIL');
 
         const metalStock = Object.values(metalStockMap);
 
@@ -868,32 +905,19 @@ exports.getProductionDashboardStats = async (req, res) => {
             }
         }
 
-        // Optimized worker summaries: All Worker Stock (issued - received) across all time (but filtered by branch)
+        // Optimized worker summaries: batch aggregate issued vs received weight per worker
+        // Raw SQL is used because Prisma's groupBy doesn't support grouping through relations (e.g., issue.workerId)
         const [workerIssues, workerReceipts] = await Promise.all([
-            prisma.productionIssueItem.groupBy({
-                by: ['productId'],
-                where: {
-                    issue: { 
-                        ...(finalBranchId ? { branchId: finalBranchId } : {}),
-                        status: { not: 'CANCELLED' } 
-                    },
-                    stoneId: null
-                },
-                _sum: { weight: true }
-            }).then(async () => {
-                 // Prisma doesn't directly support groupBy through relations (issue.workerId).
-                 // So we use a manual aggregate join which is still faster than per-worker loop.
-                 return prisma.$queryRaw`
-                    SELECT i."workerId", SUM(ii.weight) as weight
-                    FROM "ProductionIssueItem" ii
-                    JOIN "ProductionIssue" i ON ii."issueId" = i.id
-                    WHERE i.status != 'CANCELLED' AND ii."stoneId" IS NULL
-                    ${finalBranchId ? Prisma.sql`AND i."branchId" = ${finalBranchId}` : Prisma.empty}
-                    GROUP BY i."workerId"
-                 `;
-            }),
             prisma.$queryRaw`
-                SELECT r."workerId", SUM(ri.weight) as weight
+                SELECT i."workerId", SUM(ii.weight)::float as weight
+                FROM "ProductionIssueItem" ii
+                JOIN "ProductionIssue" i ON ii."issueId" = i.id
+                WHERE i.status != 'CANCELLED' AND ii."stoneId" IS NULL
+                ${finalBranchId ? Prisma.sql`AND i."branchId" = ${finalBranchId}` : Prisma.empty}
+                GROUP BY i."workerId"
+            `,
+            prisma.$queryRaw`
+                SELECT r."workerId", SUM(ri.weight)::float as weight
                 FROM "ProductionReceiptItem" ri
                 JOIN "ProductionReceipt" r ON ri."receiptId" = r.id
                 WHERE r.status != 'CANCELLED'
@@ -902,15 +926,15 @@ exports.getProductionDashboardStats = async (req, res) => {
             `
         ]);
 
-        const issueMap = Object.fromEntries(workerIssues.map(i => [i.workerId, Number(i.weight || 0)]));
-        const receiptMap = Object.fromEntries(workerReceipts.map(r => [r.workerId, Number(r.weight || 0)]));
+        const issueMap = Object.fromEntries(workerIssues.map(i => [Number(i.workerId), Number(i.weight || 0)]));
+        const receiptMap = Object.fromEntries(workerReceipts.map(r => [Number(r.workerId), Number(r.weight || 0)]));
 
         const workerSummaries = workers.map(worker => {
             const issued = issueMap[worker.id] || 0;
             const received = receiptMap[worker.id] || 0;
             const balance = issued - received;
             const currentStock = balance.toFixed(3);
-            
+
             let status = 'Balanced';
             if (balance > 50) status = 'High Load';
             else if (balance > 0.001) status = 'Holding Stock';
@@ -921,7 +945,7 @@ exports.getProductionDashboardStats = async (req, res) => {
                 currentStock,
                 status
             };
-        }).sort((a, b) => b.currentStock - a.currentStock);
+        }).sort((a, b) => parseFloat(b.currentStock) - parseFloat(a.currentStock));
 
         res.json({
             stats: {
@@ -935,7 +959,7 @@ exports.getProductionDashboardStats = async (req, res) => {
                 issues: recentActivityIssues,
                 receipts: recentActivityReceipts
             },
-            workerSummaries: workerSummaries.sort((a, b) => b.currentStock - a.currentStock)
+            workerSummaries
         });
     } catch (error) {
         res.status(500).json({ error: error.message });
@@ -950,27 +974,58 @@ async function getSingleItemBulkStock(tx, branchId, type, itemId, inputBaseTouch
                 select: { purity: true, baseTouch: true }
             });
 
+            const inputBTNum = inputBaseTouch && inputBaseTouch !== 'Unknown' ? parseFloat(inputBaseTouch) : null;
+
+            // 1. Get Barcoded In (Unsold)
             const barcodedAggRaw = await tx.barcodeMaster.groupBy({
                 by: ['purity'],
-                where: { productId: parseInt(itemId), branchId, status: 'Approved' },
+                where: { 
+                    productId: parseInt(itemId), 
+                    branchId, 
+                    saleId: null,
+                    status: { notIn: ['Cancelled', 'Sold'] }
+                },
                 _sum: { netWeight: true }
             });
 
-            let bulkBarcodedWeight = 0;
-            const inputBTNum = inputBaseTouch && inputBaseTouch !== 'Unknown' ? parseFloat(inputBaseTouch) : null;
-            
+            let totalIn = 0;
             for (const b of barcodedAggRaw) {
-                // Determine the base touch for this stock group
                 let resolvedBTNum = Number(product?.baseTouch) || parseFloat(b.purity) || 100;
-
-                // Match against input if provided
                 if (inputBTNum === null || Math.abs(resolvedBTNum - inputBTNum) < 0.001) {
-                    bulkBarcodedWeight += Number(b._sum.netWeight || 0);
+                    totalIn += Number(b._sum.netWeight || 0);
+                }
+            }
+
+            // 2. Get Non-Barcoded In from Purchases
+            const purchaseItems = await tx.purchaseItem.findMany({
+                where: { productId: parseInt(itemId), purchase: { branchId } },
+                select: { netWeight: true, barcodedWeight: true, baseTouch: true, purity: true }
+            });
+
+            for (const p of purchaseItems) {
+                const resolvedBT = parseFloat(p.baseTouch) || parseFloat(p.purity) || parseFloat(product?.baseTouch) || 100;
+                if (inputBTNum === null || Math.abs(resolvedBT - inputBTNum) < 0.001) {
+                    const nonBarcodedWt = Math.max(0, Number(p.netWeight || 0) - Number(p.barcodedWeight || 0));
+                    totalIn += nonBarcodedWt;
+                }
+            }
+
+            // 3. Get Non-Barcoded In from Retail Purchases
+            const retailItems = await tx.retailPurchaseItem.findMany({
+                where: { productId: parseInt(itemId), purchase: { branchId } },
+                select: { netWeight: true, barcodedWeight: true, baseTouch: true, purity: true }
+            });
+
+            for (const r of retailItems) {
+                const resolvedBT = parseFloat(r.baseTouch) || parseFloat(r.purity) || parseFloat(product?.baseTouch) || 100;
+                if (inputBTNum === null || Math.abs(resolvedBT - inputBTNum) < 0.001) {
+                    const nonBarcodedWt = Math.max(0, Number(r.netWeight || 0) - Number(r.barcodedWeight || 0));
+                    totalIn += nonBarcodedWt;
                 }
             }
 
             const issueWhere = { productId: parseInt(itemId), issue: { branchId, status: { not: 'CANCELLED' } } };
-            if (baseTouch && baseTouch !== 'Unknown') issueWhere.baseTouch = baseTouch.toString();
+            if (inputBaseTouch && inputBaseTouch !== 'Unknown') issueWhere.baseTouch = inputBaseTouch.toString();
 
             const issueAgg = await tx.productionIssueItem.aggregate({
                 where: issueWhere,
@@ -978,20 +1033,20 @@ async function getSingleItemBulkStock(tx, branchId, type, itemId, inputBaseTouch
             });
 
             const receiptWhere = { productId: parseInt(itemId), receipt: { branchId, status: { not: 'CANCELLED' } } };
-            if (baseTouch && baseTouch !== 'Unknown') receiptWhere.baseTouch = baseTouch.toString();
+            if (inputBaseTouch && inputBaseTouch !== 'Unknown') receiptWhere.baseTouch = inputBaseTouch.toString();
             const receiptAgg = await tx.productionReceiptItem.aggregate({
                 where: receiptWhere,
                 _sum: { weight: true }
             });
 
             const meltingWhere = { productId: parseInt(itemId), melting: { branchId } };
-            if (baseTouch && baseTouch !== 'Unknown') meltingWhere.baseTouch = baseTouch.toString();
+            if (inputBaseTouch && inputBaseTouch !== 'Unknown') meltingWhere.baseTouch = inputBaseTouch.toString();
             const meltingAgg = await tx.meltingVoucherItem.aggregate({
                 where: meltingWhere,
                 _sum: { weight: true }
             });
 
-            const available = bulkBarcodedWeight
+            const available = totalIn
                 - Number(issueAgg._sum.weight || 0)
                 + Number(receiptAgg._sum.weight || 0)
                 - Number(meltingAgg._sum.weight || 0);
