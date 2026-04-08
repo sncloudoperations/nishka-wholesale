@@ -56,7 +56,7 @@ const WholesaleBillingGrid = ({ items, setItems, onCalculate, onOpenBulkModal })
             makingChargeRate: 0,
             makingChargeType: 'PER_GRAM',
             discountPercent: 0,
-            taxPercent: 3 // Default text
+            taxPercent: 0 // Default text
         }]);
         // Focus new row after render?
         setTimeout(() => focusCell(items.length, 'barcode'), 50);

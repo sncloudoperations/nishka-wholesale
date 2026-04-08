@@ -37,7 +37,7 @@ export default function CreateWholesaleInvoice() {
     const [items, setItems] = useState([{
         barcode: '', qty: 1, grossWeight: 0, netWeight: 0, purity: '916', metalRate: 0,
         wastagePercent: 0, makingChargeRate: 0, makingChargeType: 'PER_GRAM',
-        discountPercent: 0, taxPercent: 3
+        discountPercent: 0, taxPercent: 0
     }]);
 
     // Totals State
@@ -150,7 +150,7 @@ export default function CreateWholesaleInvoice() {
         return aggregatedStock.map(s => ({
             value: s.productName,
             productName: s.productName,
-            label: `${s.productName} | Bal: ${s.quantity} ${s.quantity > 1 ? 'Pcs' : 'Pc'} | ${s.grossWeight.toFixed(3)}g`,
+            label: `${s.productName} | Available: ${s.quantity} ${s.quantity > 1 ? 'Pcs' : 'Pc'} | ${s.grossWeight.toFixed(3)}g`,
             category: s.categoryName || 'N/A',
             model: s.modelName || 'N/A',
             stock: `${s.quantity} Pcs | ${s.grossWeight.toFixed(3)}g`,
@@ -192,7 +192,7 @@ export default function CreateWholesaleInvoice() {
             const discPct = parseFloat(item.discountPercent) || 0;
             const discAmount = totalBeforeDiscount * (discPct / 100);
             const taxable = totalBeforeDiscount - discAmount;
-            const taxPct = parseFloat(item.taxPercent) || 3;
+            const taxPct = parseFloat(item.taxPercent || 0);
             const taxAmount = taxable * (taxPct / 100);
             const finalAmount = taxable + taxAmount;
 
@@ -248,7 +248,7 @@ export default function CreateWholesaleInvoice() {
             wastagePercent: 0,
             makingChargeRate: parseFloat(liveItem.mcPerGramValue) || 0,
             makingChargeType: 'PER_GRAM',
-            taxPercent: 3,
+            taxPercent: parseFloat(currentItem.gstRate) || 0,
             productName: currentItem.productName,
             discountPercent: 0
         };
