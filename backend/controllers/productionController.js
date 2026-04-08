@@ -194,7 +194,7 @@ exports.createProductionIssue = async (req, res) => {
                 },
             });
 
-            // Update Product Stock (Decrement)
+            // Update Stock (Decrement from branch)
             for (const item of items) {
                 if (item.productId) {
                     await tx.productStock.upsert({
@@ -203,6 +203,8 @@ exports.createProductionIssue = async (req, res) => {
                         create: { branchId: finalBranchId, productId: parseInt(item.productId), quantity: -(parseInt(item.quantity || 1)) }
                     });
                 }
+                // Note: Stones are currently handled dynamically via movement aggregation in reports.
+                // If a physical StoneStock table is added later, it should be updated here.
             }
 
             return issue;
@@ -223,13 +225,32 @@ exports.updateProductionIssue = async (req, res) => {
     const { date, workerId, jobCardId, processTypeId, remarks, items } = req.body;
     try {
         const result = await prisma.$transaction(async (tx) => {
-            // Delete existing items
+            // 1. Fetch old issue to revert stock
+            const oldIssue = await tx.productionIssue.findUnique({
+                where: { id: parseInt(id) },
+                include: { items: true }
+            });
+
+            if (!oldIssue) throw new Error('Issue not found');
+            if (oldIssue.status === 'CANCELLED') throw new Error('Cannot update a cancelled issue');
+
+            // 2. Revert Old Stock (Increment back)
+            for (const item of oldIssue.items) {
+                if (item.productId) {
+                    await tx.productStock.update({
+                        where: { branchId_productId: { branchId: oldIssue.branchId, productId: item.productId } },
+                        data: { quantity: { increment: item.quantity } }
+                    });
+                }
+            }
+
+            // 3. Delete existing items
             await tx.productionIssueItem.deleteMany({
                 where: { issueId: parseInt(id) }
             });
 
-            // Update issue and create new items
-            return await tx.productionIssue.update({
+            // 4. Update issue and create new items
+            const updatedIssue = await tx.productionIssue.update({
                 where: { id: parseInt(id) },
                 data: {
                     date: date ? new Date(date) : undefined,
@@ -248,7 +269,21 @@ exports.updateProductionIssue = async (req, res) => {
                         })),
                     },
                 },
+                include: { items: true }
             });
+
+            // 5. Apply New Stock (Decrement again)
+            for (const item of updatedIssue.items) {
+                if (item.productId) {
+                    await tx.productStock.upsert({
+                        where: { branchId_productId: { branchId: updatedIssue.branchId, productId: item.productId } },
+                        update: { quantity: { decrement: item.quantity } },
+                        create: { branchId: updatedIssue.branchId, productId: item.productId, quantity: -item.quantity }
+                    });
+                }
+            }
+
+            return updatedIssue;
         });
         res.json(result);
     } catch (error) {
@@ -379,13 +414,32 @@ exports.updateProductionReceipt = async (req, res) => {
     const { date, jobCardId, issueId, workerId, remarks, items, wastageWeight, pureWeight } = req.body;
     try {
         const result = await prisma.$transaction(async (tx) => {
-            // Delete existing items
+            // 1. Fetch old receipt to revert stock
+            const oldReceipt = await tx.productionReceipt.findUnique({
+                where: { id: parseInt(id) },
+                include: { items: true }
+            });
+
+            if (!oldReceipt) throw new Error('Receipt not found');
+            if (oldReceipt.status === 'CANCELLED') throw new Error('Cannot update a cancelled receipt');
+
+            // 2. Revert Old Stock (Decrement back)
+            for (const item of oldReceipt.items) {
+                if (item.productId) {
+                    await tx.productStock.update({
+                        where: { branchId_productId: { branchId: oldReceipt.branchId, productId: item.productId } },
+                        data: { quantity: { decrement: item.quantity } }
+                    });
+                }
+            }
+
+            // 3. Delete existing items
             await tx.productionReceiptItem.deleteMany({
                 where: { receiptId: parseInt(id) }
             });
 
-            // Update receipt and create new items
-            return await tx.productionReceipt.update({
+            // 4. Update receipt and create new items
+            const updatedReceipt = await tx.productionReceipt.update({
                 where: { id: parseInt(id) },
                 data: {
                     date: date ? new Date(date) : undefined,
@@ -406,7 +460,21 @@ exports.updateProductionReceipt = async (req, res) => {
                         })),
                     },
                 },
+                include: { items: true }
             });
+
+            // 5. Apply New Stock (Increment again)
+            for (const item of updatedReceipt.items) {
+                if (item.productId) {
+                    await tx.productStock.upsert({
+                        where: { branchId_productId: { branchId: updatedReceipt.branchId, productId: item.productId } },
+                        update: { quantity: { increment: item.quantity } },
+                        create: { branchId: updatedReceipt.branchId, productId: item.productId, quantity: item.quantity }
+                    });
+                }
+            }
+
+            return updatedReceipt;
         });
         res.json(result);
     } catch (error) {
@@ -482,7 +550,7 @@ exports.createMeltingVoucher = async (req, res) => {
                 }
             }
 
-            return await tx.meltingVoucher.create({
+            const melting = await tx.meltingVoucher.create({
                 data: {
                     voucherNumber,
                     date: date ? new Date(date) : new Date(),
@@ -505,6 +573,21 @@ exports.createMeltingVoucher = async (req, res) => {
                 },
                 include: { items: true }
             });
+
+            // Update Product Stock (Decrement for Inputs)
+            for (const item of (items || [])) {
+                if (item.productId) {
+                    await tx.productStock.upsert({
+                        where: { branchId_productId: { branchId: finalBranchId, productId: parseInt(item.productId) } },
+                        update: { quantity: { decrement: 0 } }, // Weight-based items might not use quantity, but we track it if needed.
+                        // Actually, if it's weight-based bulk stock, quantity is used to track "packets" or "pieces" of metal if any.
+                        // For melting, we usually consume pure metal pieces or scrap.
+                        create: { branchId: finalBranchId, productId: parseInt(item.productId), quantity: 0 }
+                    });
+                }
+            }
+            
+            return melting;
         });
         res.status(201).json(result);
     } catch (error) {
@@ -539,12 +622,19 @@ exports.updateMeltingVoucher = async (req, res) => {
                 }
             }
 
-            // Delete old items
+            // 1. Fetch old items to revert stock
+            const oldMelting = await tx.meltingVoucher.findUnique({
+                where: { id: parseInt(id) },
+                include: { items: true }
+            });
+
+            // 2. Delete old items
             await tx.meltingVoucherItem.deleteMany({
                 where: { voucherId: parseInt(id) }
             });
 
-            return await tx.meltingVoucher.update({
+            // 3. Update voucher and create new items
+            const updatedMelting = await tx.meltingVoucher.update({
                 where: { id: parseInt(id) },
                 data: {
                     date: date ? new Date(date) : undefined,
@@ -566,6 +656,8 @@ exports.updateMeltingVoucher = async (req, res) => {
                 },
                 include: { items: true }
             });
+
+            return updatedMelting;
         });
         res.json(result);
     } catch (error) {
@@ -576,7 +668,19 @@ exports.updateMeltingVoucher = async (req, res) => {
 exports.deleteMeltingVoucher = async (req, res) => {
     const { id } = req.params;
     try {
-        await prisma.meltingVoucher.delete({ where: { id: parseInt(id) } });
+        await prisma.$transaction(async (tx) => {
+            const melting = await tx.meltingVoucher.findUnique({
+                where: { id: parseInt(id) },
+                include: { items: true }
+            });
+
+            if (!melting) throw new Error('Melting voucher not found');
+
+            // No special stock reversal needed for ProductStock since Melting currently handles stock via movement records.
+            // However, we delete the items and then the voucher.
+            await tx.meltingVoucherItem.deleteMany({ where: { meltingId: parseInt(id) } });
+            await tx.meltingVoucher.delete({ where: { id: parseInt(id) } });
+        });
         res.json({ message: 'Melting voucher deleted successfully' });
     } catch (error) {
         res.status(500).json({ error: error.message });

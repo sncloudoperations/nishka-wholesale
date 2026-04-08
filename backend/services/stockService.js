@@ -196,8 +196,8 @@ const StockService = {
             row.platinumWeight += (parseFloat(p.platinumWeight || 0) || 0) * qty;
         });
 
-        // Apply Adjustments (Issue - Receipt + Melting)
-        // Adjustments are per Product & Purity bucket
+        // Apply Adjustments (Melting Vouchers)
+        // Production Issue/Receipt are already reflected in productStock quantity
         Object.keys(productsMap).forEach(key => {
             const row = productsMap[key];
             const pid = row.productId;
@@ -205,24 +205,17 @@ const StockService = {
 
             const matchPurity = (p) => (p || "100").toString() === purity;
 
-            const issueWt = (issuesAgg || [])
-                .filter(i => i.productId === pid && matchPurity(i.baseTouch))
-                .reduce((s, i) => s + Number(i._sum?.weight || 0), 0);
-
-            const receiptWt = (receiptsAgg || [])
-                .filter(r => r.productId === pid && matchPurity(r.baseTouch))
-                .reduce((s, r) => s + Number(r._sum?.weight || 0), 0);
-
+            // We only subtract Melting adjustments manually because MeltingVoucher 
+            // doesn't typically update ProductStock quantity directly (it's weight-based).
             const meltingWt = (meltingAgg || [])
                 .filter(m => m.productId === pid && matchPurity(m.baseTouch))
                 .reduce((s, m) => s + Number(m._sum?.weight || 0), 0);
 
-            const bulkDeduction = issueWt - receiptWt + meltingWt;
-
-            // Reduce from current stock weights
-            row.grossWeight = Math.max(0, row.grossWeight - bulkDeduction);
-            row.netWeight = Math.max(0, row.netWeight - bulkDeduction);
-            row.pureWeight = row.netWeight * (row.touch / 100);
+            if (meltingWt > 0) {
+                row.grossWeight = Math.max(0, row.grossWeight - meltingWt);
+                row.netWeight = Math.max(0, row.netWeight - meltingWt);
+                row.pureWeight = row.netWeight * (row.touch / 100);
+            }
 
             // If weight is now effectively 0 (less than 0.001g), adjust quantity to 0
             if (row.netWeight < 0.001) {
