@@ -27,7 +27,7 @@ export default function MaterialIssue() {
         jobCardId: '',
         processTypeId: '',
         remarks: '',
-        items: [{ productId: '', stoneId: '', weight: '', quantity: 1, type: 'PRODUCT', purity: '', pureWeight: '' }],
+        items: [{ productId: '', stoneId: '', weight: '', quantity: 1, type: 'PRODUCT', baseTouch: '', pureWeight: '' }],
         branchId: '', // Added for admin
     });
 
@@ -134,7 +134,7 @@ export default function MaterialIssue() {
     const addItem = () => {
         setFormData({
             ...formData,
-            items: [...formData.items, { productId: '', stoneId: '', weight: '', quantity: 1, type: 'PRODUCT', purity: '', pureWeight: '' }]
+            items: [...formData.items, { productId: '', stoneId: '', weight: '', quantity: 1, type: 'PRODUCT', baseTouch: '', pureWeight: '' }]
         });
     };
 
@@ -161,34 +161,34 @@ export default function MaterialIssue() {
             it.stoneId = '';
             it.weight = '';
             it.quantity = 1;
-            it.purity = '';
+            it.baseTouch = '';
             it.pureWeight = '';
         }
 
-        // If productId changes, enforce purity from product's baseTouch
-        // BUT ONLY if purity wasn't already provided (e.g. from stock selection)
+        // If productId changes, enforce baseTouch from product's baseTouch
+        // BUT ONLY if baseTouch wasn't already provided (e.g. from stock selection)
         let currentProdId = it.productId;
-        let shouldUpdatePurityFromBase = false;
+        let shouldUpdateBaseTouchFromProduct = false;
 
         if (field === 'productId') {
             currentProdId = value;
-            shouldUpdatePurityFromBase = true;
-        } else if (isObjectUpdate && field.productId && field.purity === undefined) {
+            shouldUpdateBaseTouchFromProduct = true;
+        } else if (isObjectUpdate && field.productId && field.baseTouch === undefined) {
             currentProdId = field.productId;
-            shouldUpdatePurityFromBase = true;
+            shouldUpdateBaseTouchFromProduct = true;
         }
 
-        if (shouldUpdatePurityFromBase && currentProdId) {
+        if (shouldUpdateBaseTouchFromProduct && currentProdId) {
             const prod = products.find(p => p.id === parseInt(currentProdId));
             if (prod && prod.baseTouch !== undefined) {
-                it.purity = prod.baseTouch;
+                it.baseTouch = prod.baseTouch;
             }
         }
 
         // Auto-fill Weight/Quantity from stock if currently empty or default
         if (isObjectUpdate && (field.productId || field.stoneId)) {
-            if (it.type === 'PRODUCT' && it.productId && it.purity) {
-                const stock = bulkStock.metals.find(m => m.id === parseInt(it.productId) && m.purity === it.purity.toString());
+            if (it.type === 'PRODUCT' && it.productId && it.baseTouch) {
+                const stock = bulkStock.metals.find(m => m.id === parseInt(it.productId) && m.baseTouch === it.baseTouch.toString());
                 if (stock && (!it.weight || parseFloat(it.weight) === 0)) {
                     it.weight = stock.availableWeight;
                 }
@@ -202,11 +202,11 @@ export default function MaterialIssue() {
         }
 
         // Auto-calculate pureWeight
-        if (it.type === 'PRODUCT' && (field === 'weight' || field === 'purity' || field === 'productId' || isObjectUpdate)) {
+        if (it.type === 'PRODUCT' && (field === 'weight' || field === 'baseTouch' || field === 'productId' || isObjectUpdate)) {
             const weight = parseFloat(it.weight || 0);
-            const purity = parseFloat(it.purity || 0);
-            if (weight && purity) {
-                it.pureWeight = (weight * purity / 100).toFixed(3);
+            const baseTouch = parseFloat(it.baseTouch || 0);
+            if (weight && baseTouch) {
+                it.pureWeight = (weight * baseTouch / 100).toFixed(3);
             } else {
                 it.pureWeight = '';
             }
@@ -215,14 +215,14 @@ export default function MaterialIssue() {
         setFormData({ ...formData, items: newItems });
 
         // Real-time validation for weight/quantity
-        if (field === 'weight' || field === 'quantity' || field === 'productId' || field === 'stoneId' || field === 'purity') {
+        if (field === 'weight' || field === 'quantity' || field === 'productId' || field === 'stoneId' || field === 'baseTouch') {
             const item = newItems[idx];
-            if (item.type === 'PRODUCT' && item.productId && item.purity) {
-                const stock = bulkStock.metals.find(m => m.id === parseInt(item.productId) && m.purity === item.purity.toString());
+            if (item.type === 'PRODUCT' && item.productId && item.baseTouch) {
+                const stock = bulkStock.metals.find(m => m.id === parseInt(item.productId) && m.baseTouch === item.baseTouch.toString());
                 if (stock) {
-                    const totalUsed = newItems.reduce((sum, it) => (it.type === 'PRODUCT' && it.productId === item.productId && it.purity === item.purity) ? sum + parseFloat(it.weight || 0) : sum, 0);
+                    const totalUsed = newItems.reduce((sum, it) => (it.type === 'PRODUCT' && it.productId === item.productId && it.baseTouch === item.baseTouch) ? sum + parseFloat(it.weight || 0) : sum, 0);
                     if (totalUsed > parseFloat(stock.availableWeight)) {
-                        toast.warning(`Total weight for ${stock.name} (${item.purity}) exceeds available stock!`, { toastId: `stock-warn-${item.productId}-${item.purity}` });
+                        toast.warning(`Total weight for ${stock.name} (${item.baseTouch}) exceeds available stock!`, { toastId: `stock-warn-${item.productId}-${item.baseTouch}` });
                     }
                 }
             } else if (item.type === 'STONE' && item.stoneId) {
@@ -247,7 +247,7 @@ export default function MaterialIssue() {
             stoneId: item.stoneId || '',
             weight: item.weight,
             quantity: item.quantity,
-            purity: item.purity || '',
+            baseTouch: item.baseTouch || '',
             pureWeight: item.pureWeight || ''
         }));
 
@@ -273,7 +273,7 @@ export default function MaterialIssue() {
             stoneId: item.stoneId || '',
             weight: item.weight,
             quantity: item.quantity,
-            purity: item.purity || '',
+            baseTouch: item.baseTouch || '',
             pureWeight: item.pureWeight || ''
         }));
 
@@ -388,7 +388,7 @@ export default function MaterialIssue() {
                 jobCardId: '',
                 processTypeId: '',
                 remarks: '',
-                items: [{ productId: '', stoneId: '', weight: '', quantity: 1, type: 'PRODUCT', purity: '', pureWeight: '' }]
+                items: [{ productId: '', stoneId: '', weight: '', quantity: 1, type: 'PRODUCT', baseTouch: '', pureWeight: '' }]
             });
         } catch (error) {
             console.error('Error creating issue:', error);
@@ -416,7 +416,7 @@ export default function MaterialIssue() {
                                 jobCardId: '',
                                 processTypeId: '',
                                 remarks: '',
-                                items: [{ productId: '', stoneId: '', weight: '', quantity: 1, type: 'PRODUCT', purity: '', pureWeight: '' }],
+                                items: [{ productId: '', stoneId: '', weight: '', quantity: 1, type: 'PRODUCT', baseTouch: '', pureWeight: '' }],
                                 branchId: ''
                             });
                             setShowModal(true);
@@ -679,7 +679,7 @@ export default function MaterialIssue() {
                                                     <th className="px-4 py-2 text-left">Item</th>
                                                     <th className="px-4 py-2 text-left text-primary">Available</th>
                                                     <th className="px-4 py-2 text-left">Quantity</th>
-                                                    <th className="px-4 py-2 text-left">Purity</th>
+                                                    <th className="px-4 py-2 text-left">Base Touch</th>
                                                     <th className="px-4 py-2 text-left">Weight (g/ct)</th>
                                                     <th className="px-4 py-2 text-left">Pure Weight</th>
                                                     <th className="px-4 py-2"></th>
@@ -688,11 +688,11 @@ export default function MaterialIssue() {
                                             <tbody className="divide-y divide-gray-50">
                                                 {formData.items.map((item, idx) => {
                                                     const getStockInfo = () => {
-                                                        if (item.type === 'PRODUCT' && item.productId && item.purity) {
-                                                            const m = bulkStock.metals.find(x => x.id === parseInt(item.productId) && x.purity === item.purity.toString());
+                                                        if (item.type === 'PRODUCT' && item.productId && item.baseTouch) {
+                                                            const m = bulkStock.metals.find(x => x.id === parseInt(item.productId) && x.baseTouch === item.baseTouch.toString());
                                                             if (!m) return '0.000 g';
                                                             const alreadyUsed = formData.items.slice(0, idx).reduce((sum, it) =>
-                                                                (it.type === 'PRODUCT' && it.productId === item.productId && it.purity === item.purity) ? sum + parseFloat(it.weight || 0) : sum
+                                                                (it.type === 'PRODUCT' && it.productId === item.productId && it.baseTouch === item.baseTouch) ? sum + parseFloat(it.weight || 0) : sum
                                                                 , 0);
                                                             const remaining = Math.max(0, parseFloat(m.availableWeight) - alreadyUsed);
                                                             return `${remaining.toFixed(3)} g`;
@@ -718,10 +718,10 @@ export default function MaterialIssue() {
                                                     }, {});
 
                                                     const metalOptions = bulkStock.metals.map(m => ({
-                                                        label: `${m.name} (${m.purity} - ${Number(m.availableWeight).toFixed(3)}g)`,
-                                                        value: `${m.id}-${m.purity}`,
+                                                        label: `${m.name} (${m.baseTouch} - ${Number(m.availableWeight).toFixed(3)}g)`,
+                                                        value: `${m.id}-${m.baseTouch}`,
                                                         productId: m.id,
-                                                        purity: m.purity,
+                                                        baseTouch: m.baseTouch,
                                                         groupName: `${m.name} (Total: ${productTotals[m.id].toFixed(3)}g)`
                                                     }));
 
@@ -742,10 +742,10 @@ export default function MaterialIssue() {
                                                                 {item.type === 'PRODUCT' ? (
                                                                     <SearchableSelect
                                                                         options={metalOptions}
-                                                                        value={item.productId ? `${item.productId}-${item.purity}` : ''}
+                                                                        value={item.productId ? `${item.productId}-${item.baseTouch}` : ''}
                                                                         onChange={(val, opt) => {
                                                                             if (opt) {
-                                                                                updateItem(idx, { productId: opt.productId, purity: opt.purity });
+                                                                                updateItem(idx, { productId: opt.productId, baseTouch: opt.baseTouch });
                                                                             }
                                                                         }}
                                                                         placeholder="Search Metal..."
@@ -788,12 +788,13 @@ export default function MaterialIssue() {
                                                             </td>
                                                             <td className="px-2 py-2">
                                                                 <input 
-                                                                    type="text" 
-                                                                    readOnly={item.type === 'PRODUCT' || isViewOnly}
-                                                                    className={`w-full px-2 py-1 text-sm border-none bg-transparent outline-none focus:bg-white rounded transition-colors ${item.type === 'PRODUCT' ? 'font-bold text-primary cursor-not-allowed' : ''}`} 
-                                                                    value={item.purity} 
-                                                                    onChange={e => updateItem(idx, 'purity', e.target.value)} 
-                                                                    placeholder={item.type === 'PRODUCT' ? "Auto" : "Purity"} 
+                                                                    type="number" 
+                                                                    step="0.01"
+                                                                    disabled={isViewOnly}
+                                                                    className={`w-full px-2 py-1 text-sm border-none bg-transparent outline-none focus:bg-white rounded transition-colors ${item.type === 'PRODUCT' ? 'font-bold text-primary' : ''}`} 
+                                                                    value={item.baseTouch} 
+                                                                    onChange={e => updateItem(idx, 'baseTouch', e.target.value)} 
+                                                                    placeholder={item.type === 'PRODUCT' ? "Auto" : "0.00"} 
                                                                 />
                                                             </td>
                                                             <td className="px-2 py-2">
@@ -802,10 +803,10 @@ export default function MaterialIssue() {
                                                                     step="0.001"
                                                                     disabled={isViewOnly}
                                                                     className={`w-full px-2 py-1 text-sm border-none bg-transparent outline-none focus:bg-white rounded transition-colors ${(() => {
-                                                                        if (item.type === 'PRODUCT' && item.productId && item.purity) {
-                                                                            const m = bulkStock.metals.find(x => x.id === parseInt(item.productId) && x.purity === item.purity.toString());
+                                                                        if (item.type === 'PRODUCT' && item.productId && item.baseTouch) {
+                                                                            const m = bulkStock.metals.find(x => x.id === parseInt(item.productId) && x.baseTouch === item.baseTouch.toString());
                                                                             if (m) {
-                                                                                const totalUsed = formData.items.reduce((sum, it) => (it.type === 'PRODUCT' && it.productId === item.productId && it.purity === item.purity) ? sum + parseFloat(it.weight || 0) : sum, 0);
+                                                                                const totalUsed = formData.items.reduce((sum, it) => (it.type === 'PRODUCT' && it.productId === item.productId && it.baseTouch === item.baseTouch) ? sum + parseFloat(it.weight || 0) : sum, 0);
                                                                                 return totalUsed > parseFloat(m.availableWeight) ? 'bg-red-50 text-red-600 font-bold' : '';
                                                                             }
                                                                         } else if (item.type === 'STONE' && item.stoneId) {

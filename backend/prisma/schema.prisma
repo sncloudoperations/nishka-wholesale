@@ -3142,7 +3142,7 @@ model ProductionIssueItem {
   stoneId    Int?
   quantity   Int             @default(1)
   weight     Decimal         @db.Decimal(10, 3)
-  purity     String?
+  baseTouch  String?
   pureWeight Decimal         @default(0) @db.Decimal(10, 3)
   issue      ProductionIssue @relation(fields: [issueId], references: [id], onDelete: Cascade)
   product    Product?        @relation(fields: [productId], references: [id])
@@ -3176,7 +3176,7 @@ model ProductionReceiptItem {
   productId      Int?
   quantity       Int               @default(1)
   weight         Decimal           @db.Decimal(10, 3)
-  purity         String?
+  baseTouch      String?
   pureWeight     Decimal           @default(0) @db.Decimal(10, 3)
   isSemiFinished Boolean           @default(false)
   product        Product?          @relation(fields: [productId], references: [id])
@@ -3208,7 +3208,7 @@ model MeltingVoucherItem {
   meltingId  Int
   productId  Int?
   weight     Decimal        @db.Decimal(10, 3)
-  purity     String?
+  baseTouch  String?
   pureWeight Decimal        @default(0) @db.Decimal(10, 3)
   melting    MeltingVoucher @relation(fields: [meltingId], references: [id], onDelete: Cascade)
   product    Product?       @relation(fields: [productId], references: [id])

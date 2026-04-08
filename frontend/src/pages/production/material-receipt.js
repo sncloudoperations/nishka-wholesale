@@ -22,7 +22,7 @@ export default function MaterialReceipt() {
         wastageWeight: '',
         pureWeight: '',
         remarks: '',
-        items: [{ productId: '', weight: '', quantity: 1, purity: '', pureWeight: '', isSemiFinished: false }],
+        items: [{ productId: '', weight: '', quantity: 1, baseTouch: '', pureWeight: '', isSemiFinished: false }],
         branchId: '', // Added for admin
     });
 
@@ -120,7 +120,7 @@ export default function MaterialReceipt() {
     const addItem = () => {
         setFormData({
             ...formData,
-            items: [...formData.items, { productId: '', weight: '', quantity: 1, purity: '', pureWeight: '', isSemiFinished: false }]
+            items: [...formData.items, { productId: '', weight: '', quantity: 1, baseTouch: '', pureWeight: '', isSemiFinished: false }]
         });
     };
 
@@ -134,12 +134,20 @@ export default function MaterialReceipt() {
         const newItems = [...formData.items];
         newItems[idx][field] = value;
 
-        // Auto-calculate pure weight if weight or purity changes
-        if (field === 'weight' || field === 'purity' || field === 'pureWeight') {
+        // Auto-calculate pure weight if weight or baseTouch changes
+        if (field === 'weight' || field === 'baseTouch' || field === 'pureWeight' || field === 'productId') {
+            // Fetch baseTouch from product if productId changes
+            if (field === 'productId' && value) {
+                const prod = products.find(p => p.id === parseInt(value));
+                if (prod && prod.baseTouch !== undefined) {
+                    newItems[idx].baseTouch = prod.baseTouch;
+                }
+            }
+
             const weight = parseFloat(newItems[idx].weight || 0);
-            const purity = parseFloat(newItems[idx].purity || 0);
-            if (field !== 'pureWeight' && weight && purity) {
-                newItems[idx].pureWeight = (weight * purity / 100).toFixed(3);
+            const baseTouch = parseFloat(newItems[idx].baseTouch || 0);
+            if (field !== 'pureWeight' && weight && baseTouch) {
+                newItems[idx].pureWeight = (weight * baseTouch / 100).toFixed(3);
             }
 
             // Recalculate total pure weight
@@ -164,7 +172,7 @@ export default function MaterialReceipt() {
                 productId: item.productId,
                 weight: item.weight,
                 quantity: item.quantity,
-                purity: item.purity || '',
+                baseTouch: item.baseTouch || '',
                 pureWeight: item.pureWeight || '',
                 isSemiFinished: item.isSemiFinished || false
             })),
@@ -189,6 +197,23 @@ export default function MaterialReceipt() {
 
     const handleSubmit = async (e) => {
         e.preventDefault();
+
+        // Validation: Prevent over-receipt
+        if (formData.issueId) {
+            const issue = pendingIssues.find(i => i.id === parseInt(formData.issueId));
+            if (issue) {
+                const totalIssued = issue.items.reduce((sum, item) => sum + parseFloat(item.weight), 0);
+                const totalPreviouslyReceived = issue.receipts?.filter(r => r.status !== 'CANCELLED' && r.id !== editingId).reduce((sum, r) => sum + r.items.reduce((s, i) => s + parseFloat(i.weight), 0), 0) || 0;
+                const balance = totalIssued - totalPreviouslyReceived;
+                const currentTotal = formData.items.reduce((sum, item) => sum + parseFloat(item.weight || 0), 0);
+                
+                if (currentTotal > balance + 0.001) { // 0.001 margin for float precision
+                    toast.error(`Entered weight (${currentTotal.toFixed(3)}g) exceeds available balance (${balance.toFixed(3)}g)`);
+                    return;
+                }
+            }
+        }
+
         try {
             if (editingId) {
                 await api.put(`/production/receipts/${editingId}`, formData);
@@ -209,7 +234,7 @@ export default function MaterialReceipt() {
                 wastageWeight: '',
                 pureWeight: '',
                 remarks: '',
-                items: [{ productId: '', weight: '', quantity: 1, purity: '', pureWeight: '', isSemiFinished: false }]
+                items: [{ productId: '', weight: '', quantity: 1, baseTouch: '', pureWeight: '', isSemiFinished: false }]
             });
         } catch (error) {
             console.error('Error saving receipt:', error);
@@ -467,8 +492,8 @@ export default function MaterialReceipt() {
                                         </select>
                                     </div>
                                     <div className="space-y-1">
-                                        <label className="text-xs font-bold text-gray-500 uppercase text-red-500">Balance Weight</label>
-                                        <div className="w-full px-3 py-2 bg-red-50 border border-red-100 rounded-lg font-bold text-red-600">
+                                        <label className="text-xs font-bold text-gray-500 uppercase text-blue-500">Balance Weight</label>
+                                        <div className="w-full px-3 py-2 bg-blue-50 border border-blue-100 rounded-lg font-bold text-blue-600">
                                             {formData.issueId ? (
                                                 (() => {
                                                     const issue = pendingIssues.find(i => i.id === parseInt(formData.issueId));
@@ -476,6 +501,32 @@ export default function MaterialReceipt() {
                                                     const totalIssued = issue.items.reduce((sum, item) => sum + parseFloat(item.weight), 0);
                                                     const totalReceived = issue.receipts?.filter(r => r.status !== 'CANCELLED').reduce((sum, r) => sum + r.items.reduce((s, i) => s + parseFloat(i.weight), 0), 0) || 0;
                                                     return (totalIssued - totalReceived).toFixed(3) + 'g';
+                                                })()
+                                            ) : '0.000g'}
+                                        </div>
+                                    </div>
+                                    <div className="space-y-1">
+                                        <label className="text-xs font-bold text-gray-500 uppercase text-red-500">Remaining Bal.</label>
+                                        <div className={`w-full px-3 py-2 border rounded-lg font-bold ${(() => {
+                                            if (!formData.issueId) return 'bg-gray-50 border-gray-100 text-gray-400';
+                                            const issue = pendingIssues.find(i => i.id === parseInt(formData.issueId));
+                                            if (!issue) return 'bg-gray-50 border-gray-100 text-gray-400';
+                                            const totalIssued = issue.items.reduce((sum, item) => sum + parseFloat(item.weight), 0);
+                                            const totalReceived = issue.receipts?.filter(r => r.status !== 'CANCELLED').reduce((sum, r) => sum + r.items.reduce((s, i) => s + parseFloat(i.weight), 0), 0) || 0;
+                                            const balance = totalIssued - totalReceived;
+                                            const currentTotal = formData.items.reduce((sum, item) => sum + parseFloat(item.weight || 0), 0);
+                                            const remaining = balance - currentTotal;
+                                            return remaining >= 0 ? 'bg-green-50 border-green-100 text-green-600' : 'bg-red-50 border-red-100 text-red-600 animate-pulse';
+                                        })()}`}>
+                                            {formData.issueId ? (
+                                                (() => {
+                                                    const issue = pendingIssues.find(i => i.id === parseInt(formData.issueId));
+                                                    if (!issue) return '0.000g';
+                                                    const totalIssued = issue.items.reduce((sum, item) => sum + parseFloat(item.weight), 0);
+                                                    const totalReceived = issue.receipts?.filter(r => r.status !== 'CANCELLED').reduce((sum, r) => sum + r.items.reduce((s, i) => s + parseFloat(i.weight), 0), 0) || 0;
+                                                    const balance = totalIssued - totalReceived;
+                                                    const currentTotal = formData.items.reduce((sum, item) => sum + parseFloat(item.weight || 0), 0);
+                                                    return (balance - currentTotal).toFixed(3) + 'g';
                                                 })()
                                             ) : '0.000g'}
                                         </div>
@@ -505,7 +556,7 @@ export default function MaterialReceipt() {
                                                 <tr>
                                                     <th className="px-4 py-2 text-left">Item Name</th>
                                                     <th className="px-4 py-2 text-left">Quantity</th>
-                                                    <th className="px-4 py-2 text-left">Purity</th>
+                                                    <th className="px-4 py-2 text-left">Base Touch</th>
                                                     <th className="px-4 py-2 text-left">Weight (g)</th>
                                                     <th className="px-4 py-2 text-left">Pure Weight</th>
                                                     <th className="px-4 py-2 text-center">Semi Finished</th>
@@ -525,7 +576,7 @@ export default function MaterialReceipt() {
                                                             <input type="number" className="w-full px-2 py-1 text-sm border-none bg-transparent outline-none" value={item.quantity} onChange={e => updateItem(idx, 'quantity', e.target.value)} />
                                                         </td>
                                                         <td className="px-2 py-2">
-                                                            <input type="text" className="w-full px-2 py-1 text-sm border-none bg-transparent outline-none" value={item.purity} onChange={e => updateItem(idx, 'purity', e.target.value)} placeholder="e.g. 22K" />
+                                                            <input type="number" step="0.01" className="w-full px-2 py-1 text-sm border-none bg-transparent outline-none" value={item.baseTouch} onChange={e => updateItem(idx, 'baseTouch', e.target.value)} placeholder="0.00" />
                                                         </td>
                                                         <td className="px-2 py-2">
                                                             <input type="number" step="0.001" className="w-full px-2 py-1 text-sm border-none bg-transparent outline-none" value={item.weight} onChange={e => updateItem(idx, 'weight', e.target.value)} placeholder="0.000" />
@@ -584,6 +635,31 @@ export default function MaterialReceipt() {
                                             <span className="text-sm text-gray-600 font-bold">Total Pure Wt (g)</span>
                                             <div className="text-lg font-black text-primary">
                                                 {formData.items.reduce((sum, item) => sum + parseFloat(item.pureWeight || 0), 0).toFixed(3)}g
+                                            </div>
+                                        </div>
+                                        <div className="flex justify-between items-center border-t border-gray-100 pt-2 font-black">
+                                            <span className="text-sm text-gray-600">Remaining Balance</span>
+                                            <div className={`${(() => {
+                                                if (!formData.issueId) return 'text-gray-400';
+                                                const issue = pendingIssues.find(i => i.id === parseInt(formData.issueId));
+                                                if (!issue) return 'text-gray-400';
+                                                const totalIssued = issue.items.reduce((sum, item) => sum + parseFloat(item.weight), 0);
+                                                const totalReceived = issue.receipts?.filter(r => r.status !== 'CANCELLED').reduce((sum, r) => sum + r.items.reduce((s, i) => s + parseFloat(i.weight), 0), 0) || 0;
+                                                const balance = totalIssued - totalReceived;
+                                                const currentTotal = formData.items.reduce((sum, item) => sum + parseFloat(item.weight || 0), 0);
+                                                return (balance - currentTotal) >= 0 ? 'text-green-600' : 'text-red-600';
+                                            })()}`}>
+                                                {formData.issueId ? (
+                                                    (() => {
+                                                        const issue = pendingIssues.find(i => i.id === parseInt(formData.issueId));
+                                                        if (!issue) return '0.000g';
+                                                        const totalIssued = issue.items.reduce((sum, item) => sum + parseFloat(item.weight), 0);
+                                                        const totalReceived = issue.receipts?.filter(r => r.status !== 'CANCELLED').reduce((sum, r) => sum + r.items.reduce((s, i) => s + parseFloat(i.weight), 0), 0) || 0;
+                                                        const balance = totalIssued - totalReceived;
+                                                        const currentTotal = formData.items.reduce((sum, item) => sum + parseFloat(item.weight || 0), 0);
+                                                        return (balance - currentTotal).toFixed(3) + 'g';
+                                                    })()
+                                                ) : '0.000g'}
                                             </div>
                                         </div>
                                         <div className="flex justify-between items-center border-t border-gray-100 pt-2">

@@ -1,3 +1,4 @@
+const { Prisma } = require('@prisma/client');
 const prisma = require('../utils/prismaClient');
 
 // Job Card Controllers
@@ -153,13 +154,13 @@ exports.createProductionIssue = async (req, res) => {
         const result = await prisma.$transaction(async (tx) => {
             // Stock Validation
             for (const item of items) {
-                const stock = await getSingleItemBulkStock(tx, finalBranchId, item.type || 'PRODUCT', item.productId || item.stoneId, item.purity);
+                const stock = await getSingleItemBulkStock(tx, finalBranchId, item.type || 'PRODUCT', item.productId || item.stoneId, item.baseTouch);
                 const reqWeight = parseFloat(item.weight || 0);
                 const reqQty = parseInt(item.quantity || 1);
 
                 if ((item.type || 'PRODUCT') === 'PRODUCT') {
                     if (reqWeight > Number(stock)) {
-                        throw new Error(`Insufficient purity-wise bulk stock for Metal (${item.purity}). Available: ${Number(stock).toFixed(3)}g`);
+                        throw new Error(`Insufficient purity-wise bulk stock for Metal (${item.baseTouch}). Available: ${Number(stock).toFixed(3)}g`);
                     }
                 } else {
                     if (reqWeight > Number(stock.weight)) {
@@ -186,7 +187,7 @@ exports.createProductionIssue = async (req, res) => {
                             stoneId: item.stoneId ? parseInt(item.stoneId) : null,
                             quantity: parseInt(item.quantity || 1),
                             weight: item.weight ? parseFloat(item.weight) : 0,
-                            purity: item.purity,
+                            baseTouch: item.baseTouch,
                             pureWeight: item.pureWeight ? parseFloat(item.pureWeight) : 0,
                         })),
                     },
@@ -242,7 +243,7 @@ exports.updateProductionIssue = async (req, res) => {
                             stoneId: item.stoneId ? parseInt(item.stoneId) : null,
                             quantity: parseInt(item.quantity || 1),
                             weight: item.weight ? parseFloat(item.weight) : 0,
-                            purity: item.purity,
+                            baseTouch: item.baseTouch,
                             pureWeight: item.pureWeight ? parseFloat(item.pureWeight) : 0,
                         })),
                     },
@@ -345,7 +346,7 @@ exports.createProductionReceipt = async (req, res) => {
                             productId: item.productId ? parseInt(item.productId) : null,
                             quantity: parseInt(item.quantity || 1),
                             weight: item.weight ? parseFloat(item.weight) : 0,
-                            purity: item.purity,
+                            baseTouch: item.baseTouch,
                             pureWeight: item.pureWeight ? parseFloat(item.pureWeight) : 0,
                             isSemiFinished: item.isSemiFinished ? true : false,
                         })),
@@ -399,7 +400,7 @@ exports.updateProductionReceipt = async (req, res) => {
                             productId: item.productId ? parseInt(item.productId) : null,
                             quantity: parseInt(item.quantity || 1),
                             weight: item.weight ? parseFloat(item.weight) : 0,
-                            purity: item.purity,
+                            baseTouch: item.baseTouch,
                             pureWeight: item.pureWeight ? parseFloat(item.pureWeight) : 0,
                             isSemiFinished: item.isSemiFinished ? true : false,
                         })),
@@ -473,11 +474,11 @@ exports.createMeltingVoucher = async (req, res) => {
         const result = await prisma.$transaction(async (tx) => {
             // Stock Validation
             for (const item of (items || [])) {
-                const stock = await getSingleItemBulkStock(tx, finalBranchId, 'PRODUCT', item.productId, item.purity);
+                const stock = await getSingleItemBulkStock(tx, finalBranchId, 'PRODUCT', item.productId, item.baseTouch);
                 const reqWeight = parseFloat(item.weight || 0);
 
                 if (reqWeight > Number(stock)) {
-                    throw new Error(`Insufficient purity-wise bulk stock for Melting (${item.purity}). Available: ${Number(stock).toFixed(3)}g`);
+                    throw new Error(`Insufficient purity-wise bulk stock for Melting (${item.baseTouch}). Available: ${Number(stock).toFixed(3)}g`);
                 }
             }
 
@@ -497,7 +498,7 @@ exports.createMeltingVoucher = async (req, res) => {
                         create: (items || []).map(item => ({
                             productId: parseInt(item.productId),
                             weight: parseFloat(item.weight),
-                            purity: item.purity,
+                            baseTouch: item.baseTouch,
                             pureWeight: parseFloat(item.pureWeight || 0)
                         }))
                     }
@@ -521,20 +522,20 @@ exports.updateMeltingVoucher = async (req, res) => {
         const result = await prisma.$transaction(async (tx) => {
             // Stock Validation (Add back existing items weight before checking)
             for (const item of (items || [])) {
-                if (!item.productId || !item.purity) continue;
+                if (!item.productId || !item.baseTouch) continue;
 
-                const stock = await getSingleItemBulkStock(tx, finalBranchId, 'PRODUCT', item.productId, item.purity);
+                const stock = await getSingleItemBulkStock(tx, finalBranchId, 'PRODUCT', item.productId, item.baseTouch);
 
-                // Find existing weight of this specific product+purity in this voucher
+                // Find existing weight of this specific product+baseTouch in this voucher
                 const existingItem = await tx.meltingVoucherItem.findFirst({
-                    where: { voucherId: parseInt(id), productId: parseInt(item.productId), purity: item.purity }
+                    where: { voucherId: parseInt(id), productId: parseInt(item.productId), baseTouch: item.baseTouch }
                 });
                 const existingWeight = existingItem ? parseFloat(existingItem.weight) : 0;
 
                 const reqWeight = parseFloat(item.weight || 0);
 
                 if (reqWeight > (Number(stock) + existingWeight)) {
-                    throw new Error(`Insufficient purity-wise bulk stock for Melting (${item.purity}). Available: ${(Number(stock) + existingWeight).toFixed(3)}g`);
+                    throw new Error(`Insufficient purity-wise bulk stock for Melting (${item.baseTouch}). Available: ${(Number(stock) + existingWeight).toFixed(3)}g`);
                 }
             }
 
@@ -558,7 +559,7 @@ exports.updateMeltingVoucher = async (req, res) => {
                         create: (items || []).map(item => ({
                             productId: parseInt(item.productId),
                             weight: parseFloat(item.weight),
-                            purity: item.purity,
+                            baseTouch: item.baseTouch,
                             pureWeight: parseFloat(item.pureWeight || 0)
                         }))
                     }
@@ -707,6 +708,8 @@ exports.getBulkStock = async (req, res) => {
         if (!branchId) return res.json({ metals: [], stones: [] });
 
         // Get ONLY Barcoded stock per user requirements ("only barcoded stock only")
+        // Note: Grouping by 'purity' here as it's the primary bucket in BarcodeMaster,
+        // but we treat it as 'baseTouch' for logic.
         const barcodedAgg = await prisma.barcodeMaster.groupBy({
             by: ['productId', 'purity'],
             where: { branchId, status: 'Approved' },
@@ -716,29 +719,34 @@ exports.getBulkStock = async (req, res) => {
         const products = await prisma.product.findMany({ select: { id: true, name: true, purity: true, baseTouch: true } });
         const productMap = Object.fromEntries(products.map(p => [p.id, p]));
 
-        const metalStock = await Promise.all(barcodedAgg.map(async (stock) => {
+        const metalStockMap = {};
+
+        for (const stock of barcodedAgg) {
             const prod = productMap[stock.productId] || { name: 'Unknown Product', purity: '100', baseTouch: 100 };
-            const pName = prod.name;
-            const purityStr = stock.purity || prod.purity || "100";
+            
+            // Priority: Product Numeric Base Touch -> Item Labeled Purity -> 100
+            let numericBaseTouch = Number(prod.baseTouch) || parseFloat(stock.purity) || 100;
+            if (numericBaseTouch > 100) numericBaseTouch = 100;
 
-            // Call the shared validation function to apply fractional deductions securely
-            const available = await getSingleItemBulkStock(prisma, branchId, 'PRODUCT', stock.productId, purityStr);
+            const baseTouchStr = numericBaseTouch.toString();
+            const key = `${stock.productId}-${baseTouchStr}`;
 
-            // Calculate pure weight based on numeric purity or baseTouch
-            let numericPurity = parseFloat(purityStr);
-            if (isNaN(numericPurity)) numericPurity = Number(prod.baseTouch) || 100;
-            if (numericPurity > 100) numericPurity = 100;
+            if (!metalStockMap[key]) {
+                // Determine available weight for this specific Product + BaseTouch combination
+                const available = await getSingleItemBulkStock(prisma, branchId, 'PRODUCT', stock.productId, baseTouchStr);
+                const pureWt = Number(available) * (numericBaseTouch / 100);
 
-            const pureWt = Number(available) * (numericPurity / 100);
+                metalStockMap[key] = {
+                    id: stock.productId,
+                    name: prod.name,
+                    baseTouch: baseTouchStr,
+                    availableWeight: Number(available).toFixed(3),
+                    pureWeight: pureWt.toFixed(3)
+                };
+            }
+        }
 
-            return {
-                id: stock.productId,
-                name: pName,
-                purity: numericPurity.toString(), // Use numeric baseTouch/purity for the frontend
-                availableWeight: Number(available).toFixed(3),
-                pureWeight: pureWt.toFixed(3)
-            };
-        }));
+        const metalStock = Object.values(metalStockMap);
 
         const stones = await prisma.stoneMaster.findMany({ where: { isActive: true }, select: { id: true, name: true } });
         const stoneStock = await Promise.all(stones.map(async (s) => {
@@ -860,29 +868,60 @@ exports.getProductionDashboardStats = async (req, res) => {
             }
         }
 
-        const workerSummaries = [];
-        for (const worker of workers) {
-            const wIssue = await prisma.productionIssueItem.aggregate({
+        // Optimized worker summaries: All Worker Stock (issued - received) across all time (but filtered by branch)
+        const [workerIssues, workerReceipts] = await Promise.all([
+            prisma.productionIssueItem.groupBy({
+                by: ['productId'],
                 where: {
-                    issue: { workerId: worker.id, status: { not: 'CANCELLED' } },
+                    issue: { 
+                        ...(finalBranchId ? { branchId: finalBranchId } : {}),
+                        status: { not: 'CANCELLED' } 
+                    },
                     stoneId: null
                 },
                 _sum: { weight: true }
-            });
-            const wReceipt = await prisma.productionReceiptItem.aggregate({
-                where: {
-                    receipt: { workerId: worker.id, status: { not: 'CANCELLED' } }
-                },
-                _sum: { weight: true }
-            });
-            const currentStock = (Number(wIssue._sum.weight || 0) - Number(wReceipt._sum.weight || 0)).toFixed(3);
-            if (parseFloat(currentStock) !== 0) {
-                workerSummaries.push({
-                    ...worker,
-                    currentStock
-                });
-            }
-        }
+            }).then(async () => {
+                 // Prisma doesn't directly support groupBy through relations (issue.workerId).
+                 // So we use a manual aggregate join which is still faster than per-worker loop.
+                 return prisma.$queryRaw`
+                    SELECT i."workerId", SUM(ii.weight) as weight
+                    FROM "ProductionIssueItem" ii
+                    JOIN "ProductionIssue" i ON ii."issueId" = i.id
+                    WHERE i.status != 'CANCELLED' AND ii."stoneId" IS NULL
+                    ${finalBranchId ? Prisma.sql`AND i."branchId" = ${finalBranchId}` : Prisma.empty}
+                    GROUP BY i."workerId"
+                 `;
+            }),
+            prisma.$queryRaw`
+                SELECT r."workerId", SUM(ri.weight) as weight
+                FROM "ProductionReceiptItem" ri
+                JOIN "ProductionReceipt" r ON ri."receiptId" = r.id
+                WHERE r.status != 'CANCELLED'
+                ${finalBranchId ? Prisma.sql`AND r."branchId" = ${finalBranchId}` : Prisma.empty}
+                GROUP BY r."workerId"
+            `
+        ]);
+
+        const issueMap = Object.fromEntries(workerIssues.map(i => [i.workerId, Number(i.weight || 0)]));
+        const receiptMap = Object.fromEntries(workerReceipts.map(r => [r.workerId, Number(r.weight || 0)]));
+
+        const workerSummaries = workers.map(worker => {
+            const issued = issueMap[worker.id] || 0;
+            const received = receiptMap[worker.id] || 0;
+            const balance = issued - received;
+            const currentStock = balance.toFixed(3);
+            
+            let status = 'Balanced';
+            if (balance > 50) status = 'High Load';
+            else if (balance > 0.001) status = 'Holding Stock';
+            else if (balance < -0.001) status = 'Over-received';
+
+            return {
+                ...worker,
+                currentStock,
+                status
+            };
+        }).sort((a, b) => b.currentStock - a.currentStock);
 
         res.json({
             stats: {
@@ -903,12 +942,12 @@ exports.getProductionDashboardStats = async (req, res) => {
     }
 };
 
-async function getSingleItemBulkStock(tx, branchId, type, itemId, purity = null) {
+async function getSingleItemBulkStock(tx, branchId, type, itemId, inputBaseTouch = null) {
     try {
         if (type === 'PRODUCT') {
             const product = await tx.product.findUnique({
                 where: { id: parseInt(itemId) },
-                select: { purity: true }
+                select: { purity: true, baseTouch: true }
             });
 
             const barcodedAggRaw = await tx.barcodeMaster.groupBy({
@@ -918,22 +957,20 @@ async function getSingleItemBulkStock(tx, branchId, type, itemId, purity = null)
             });
 
             let bulkBarcodedWeight = 0;
-            const inputPurityNum = purity && purity !== 'Unknown' ? parseFloat(purity) : null;
+            const inputBTNum = inputBaseTouch && inputBaseTouch !== 'Unknown' ? parseFloat(inputBaseTouch) : null;
             
             for (const b of barcodedAggRaw) {
-                const resolvedPurity = b.purity || product?.purity || "100";
-                let resolvedPurityNum = parseFloat(resolvedPurity);
-                if (isNaN(resolvedPurityNum)) resolvedPurityNum = Number(product?.baseTouch) || 100;
+                // Determine the base touch for this stock group
+                let resolvedBTNum = Number(product?.baseTouch) || parseFloat(b.purity) || 100;
 
-                if (inputPurityNum === null || Math.abs(resolvedPurityNum - inputPurityNum) < 0.001) {
+                // Match against input if provided
+                if (inputBTNum === null || Math.abs(resolvedBTNum - inputBTNum) < 0.001) {
                     bulkBarcodedWeight += Number(b._sum.netWeight || 0);
                 }
             }
 
             const issueWhere = { productId: parseInt(itemId), issue: { branchId, status: { not: 'CANCELLED' } } };
-            // If purity is numeric string "91.6", we search for that. 
-            // Note: In ProductionIssueItem, we should ensure we store the numeric purity string.
-            if (purity && purity !== 'Unknown') issueWhere.purity = purity.toString();
+            if (baseTouch && baseTouch !== 'Unknown') issueWhere.baseTouch = baseTouch.toString();
 
             const issueAgg = await tx.productionIssueItem.aggregate({
                 where: issueWhere,
@@ -941,14 +978,14 @@ async function getSingleItemBulkStock(tx, branchId, type, itemId, purity = null)
             });
 
             const receiptWhere = { productId: parseInt(itemId), receipt: { branchId, status: { not: 'CANCELLED' } } };
-            if (purity && purity !== 'Unknown') receiptWhere.purity = purity.toString();
+            if (baseTouch && baseTouch !== 'Unknown') receiptWhere.baseTouch = baseTouch.toString();
             const receiptAgg = await tx.productionReceiptItem.aggregate({
                 where: receiptWhere,
                 _sum: { weight: true }
             });
 
             const meltingWhere = { productId: parseInt(itemId), melting: { branchId } };
-            if (purity && purity !== 'Unknown') meltingWhere.purity = purity.toString();
+            if (baseTouch && baseTouch !== 'Unknown') meltingWhere.baseTouch = baseTouch.toString();
             const meltingAgg = await tx.meltingVoucherItem.aggregate({
                 where: meltingWhere,
                 _sum: { weight: true }

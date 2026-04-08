@@ -248,14 +248,24 @@ export default function ProductionDashboard() {
                                             </span>
                                         </td>
                                         <td className="px-6 py-4">
-                                            {parseFloat(worker.currentStock) > 50 ? (
-                                                <span className="px-2 py-1 rounded-full bg-amber-100 text-amber-700 text-[10px] font-black uppercase tracking-tighter">High Load</span>
-                                            ) : (
-                                                <span className="px-2 py-1 rounded-full bg-emerald-100 text-emerald-700 text-[10px] font-black uppercase tracking-tighter">Healthy</span>
-                                            )}
+                                            <span className={`px-2 py-1 rounded-full text-[10px] font-black uppercase tracking-tighter ${
+                                                worker.status === 'High Load' ? 'bg-amber-100 text-amber-700' : 
+                                                worker.status === 'Over-received' ? 'bg-red-100 text-red-700' :
+                                                worker.status === 'Balanced' ? 'bg-gray-100 text-gray-700' :
+                                                'bg-emerald-100 text-emerald-700'
+                                            }`}>
+                                                {worker.status}
+                                            </span>
                                         </td>
                                     </tr>
                                 ))}
+                                {(!stats?.workerSummaries || stats.workerSummaries.length === 0) && (
+                                    <tr>
+                                        <td colSpan="4" className="px-6 py-12 text-center text-gray-400 font-medium bg-gray-50/20 italic">
+                                            No worker performance data available for this criteria
+                                        </td>
+                                    </tr>
+                                )}
                                 {/* Grid Summary Row */}
                                 {stats?.workerSummaries?.length > 0 && (
                                     <tr className="bg-slate-50 font-black border-t-2 border-slate-200 text-sm">

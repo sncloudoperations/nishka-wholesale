@@ -18,7 +18,7 @@ export default function Melting() {
         date: new Date().toISOString().split('T')[0],
         workerId: '',
         jobCardId: '',
-        items: [{ productId: '', weight: '', purity: '', pureWeight: 0 }],
+        items: [{ productId: '', weight: '', baseTouch: '', pureWeight: 0 }],
         inputWeight: '',
         outputWeight: '',
         wastage: '',
@@ -98,7 +98,7 @@ export default function Melting() {
     const addItem = () => {
         setFormData({
             ...formData,
-            items: [...formData.items, { productId: '', weight: '', purity: '', pureWeight: 0 }]
+            items: [...formData.items, { productId: '', weight: '', baseTouch: '', pureWeight: 0 }]
         });
     };
 
@@ -125,10 +125,10 @@ export default function Melting() {
             const newItems = [...prev.items];
             newItems[idx] = { ...newItems[idx], ...updates };
 
-            // Pure weight calculation if weight or purity changed
-            if (updates.weight !== undefined || updates.purity !== undefined) {
+            // Pure weight calculation if weight or baseTouch changed
+            if (updates.weight !== undefined || updates.baseTouch !== undefined) {
                 const w = parseFloat(newItems[idx].weight || 0);
-                const p = parseFloat(newItems[idx].purity || 0);
+                const p = parseFloat(newItems[idx].baseTouch || 0);
                 newItems[idx].pureWeight = (w * p / 100).toFixed(3);
             }
 
@@ -181,9 +181,9 @@ export default function Melting() {
             items: (v.items && v.items.length > 0) ? v.items.map(i => ({
                 productId: i.productId,
                 weight: i.weight,
-                purity: i.purity,
+                baseTouch: i.baseTouch,
                 pureWeight: i.pureWeight
-            })) : [{ productId: '', weight: '', purity: '', pureWeight: 0 }],
+            })) : [{ productId: '', weight: '', baseTouch: '', pureWeight: 0 }],
             inputWeight: v.inputWeight,
             outputWeight: v.outputWeight,
             wastage: v.wastage,
@@ -225,7 +225,7 @@ export default function Melting() {
                 date: new Date().toISOString().split('T')[0],
                 workerId: '',
                 jobCardId: '',
-                items: [{ productId: '', weight: '', purity: '', pureWeight: 0 }],
+                items: [{ productId: '', weight: '', baseTouch: '', pureWeight: 0 }],
                 inputWeight: '',
                 outputWeight: '',
                 wastage: '',
@@ -404,7 +404,7 @@ export default function Melting() {
                                         <table className="w-full text-left text-sm">
                                             <thead className="bg-slate-50 border-b border-slate-100 text-[10px] font-bold text-slate-500 uppercase">
                                                 <tr>
-                                                    <th className="px-3 py-2">Stock Item (Purity)</th>
+                                                    <th className="px-3 py-2">Stock Item (Base Touch)</th>
                                                     <th className="px-3 py-2 text-right">Weight (g)</th>
                                                     <th className="px-3 py-2 text-right">Pure Wt</th>
                                                     <th className="px-3 py-2 text-center text-red-500"><FiTrash2 size={12} className="mx-auto" /></th>
@@ -418,10 +418,10 @@ export default function Melting() {
                                                     }, {});
 
                                                     const metalOptions = bulkStock.metals.map(m => ({
-                                                        label: `${m.name} (${m.purity} - ${Number(m.availableWeight).toFixed(3)}g)`,
-                                                        value: `${m.id}-${m.purity}`,
+                                                        label: `${m.name} (${m.baseTouch} - ${Number(m.availableWeight).toFixed(3)}g)`,
+                                                        value: `${m.id}-${m.baseTouch}`,
                                                         productId: m.id,
-                                                        purity: m.purity,
+                                                        baseTouch: m.baseTouch,
                                                         groupName: `${m.name} (Total: ${productTotals[m.id].toFixed(3)}g)`
                                                     }));
 
@@ -430,10 +430,10 @@ export default function Melting() {
                                                             <td className="px-2 py-2 min-w-[200px]">
                                                                 <SearchableSelect
                                                                     options={metalOptions}
-                                                                    value={item.productId ? `${item.productId}-${item.purity}` : ''}
+                                                                    value={item.productId ? `${item.productId}-${item.baseTouch}` : ''}
                                                                     onChange={(val, opt) => {
                                                                         if (opt) {
-                                                                            updateItem(idx, { productId: opt.productId, purity: opt.purity });
+                                                                            updateItem(idx, { productId: opt.productId, baseTouch: opt.baseTouch });
                                                                         }
                                                                     }}
                                                                     placeholder="Select Stock..."
@@ -484,17 +484,17 @@ export default function Melting() {
                                                 formData.items
                                                     .filter(item => item.weight)
                                                     .reduce((acc, item) => {
-                                                        const purity = item.purity || 'Unknown Purity';
-                                                        if (!acc[purity]) acc[purity] = { grossWeight: 0, pureWeight: 0 };
-                                                        acc[purity].grossWeight += parseFloat(item.weight || 0);
-                                                        acc[purity].pureWeight += parseFloat(item.pureWeight || 0);
+                                                        const baseTouch = item.baseTouch || 'Unknown Touch';
+                                                        if (!acc[baseTouch]) acc[baseTouch] = { grossWeight: 0, pureWeight: 0 };
+                                                        acc[baseTouch].grossWeight += parseFloat(item.weight || 0);
+                                                        acc[baseTouch].pureWeight += parseFloat(item.pureWeight || 0);
                                                         return acc;
                                                     }, {})
-                                            ).map(([purity, totals]) => (
-                                                <div key={purity} className="bg-white px-4 py-3 rounded-lg shadow-sm border border-slate-200 flex gap-5 items-center">
+                                            ).map(([baseTouch, totals]) => (
+                                                <div key={baseTouch} className="bg-white px-4 py-3 rounded-lg shadow-sm border border-slate-200 flex gap-5 items-center">
                                                     <div className="flex flex-col">
                                                         <span className="text-[10px] text-slate-400 font-bold uppercase tracking-wider">Touch</span>
-                                                        <span className="text-base font-black text-slate-800">{purity}</span>
+                                                        <span className="text-base font-black text-slate-800">{baseTouch}</span>
                                                     </div>
                                                     <div className="flex flex-col pl-4 border-l-2 border-slate-100">
                                                         <span className="text-[10px] text-slate-400 font-bold uppercase tracking-wider">Input Wt</span>
