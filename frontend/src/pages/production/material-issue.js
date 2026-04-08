@@ -145,8 +145,9 @@ export default function MaterialIssue() {
 
     const updateItem = (idx, field, value) => {
         const newItems = [...formData.items];
+        const isObjectUpdate = typeof field === 'object';
         
-        if (typeof field === 'object') {
+        if (isObjectUpdate) {
             Object.assign(newItems[idx], field);
         } else {
             newItems[idx][field] = value;
@@ -154,20 +155,54 @@ export default function MaterialIssue() {
 
         const it = newItems[idx];
         
-        // If productId changes, enforce purity from product's baseTouch
-        let currentProdId = it.productId;
-        if (field === 'productId') currentProdId = value;
-        else if (typeof field === 'object' && field.productId) currentProdId = field.productId;
+        // Handle type switching - clear redundant data
+        if (field === 'type') {
+            it.productId = '';
+            it.stoneId = '';
+            it.weight = '';
+            it.quantity = 1;
+            it.purity = '';
+            it.pureWeight = '';
+        }
 
-        if (currentProdId) {
+        // If productId changes, enforce purity from product's baseTouch
+        // BUT ONLY if purity wasn't already provided (e.g. from stock selection)
+        let currentProdId = it.productId;
+        let shouldUpdatePurityFromBase = false;
+
+        if (field === 'productId') {
+            currentProdId = value;
+            shouldUpdatePurityFromBase = true;
+        } else if (isObjectUpdate && field.productId && field.purity === undefined) {
+            currentProdId = field.productId;
+            shouldUpdatePurityFromBase = true;
+        }
+
+        if (shouldUpdatePurityFromBase && currentProdId) {
             const prod = products.find(p => p.id === parseInt(currentProdId));
             if (prod && prod.baseTouch !== undefined) {
                 it.purity = prod.baseTouch;
             }
         }
 
+        // Auto-fill Weight/Quantity from stock if currently empty or default
+        if (isObjectUpdate && (field.productId || field.stoneId)) {
+            if (it.type === 'PRODUCT' && it.productId && it.purity) {
+                const stock = bulkStock.metals.find(m => m.id === parseInt(it.productId) && m.purity === it.purity.toString());
+                if (stock && (!it.weight || parseFloat(it.weight) === 0)) {
+                    it.weight = stock.availableWeight;
+                }
+            } else if (it.type === 'STONE' && it.stoneId) {
+                const stock = bulkStock.stones.find(s => s.id === parseInt(it.stoneId));
+                if (stock) {
+                    if (!it.weight || parseFloat(it.weight) === 0) it.weight = stock.availableWeight;
+                    if (parseInt(it.quantity || 0) <= 1) it.quantity = stock.availablePieces;
+                }
+            }
+        }
+
         // Auto-calculate pureWeight
-        if (it.type === 'PRODUCT' && (field === 'weight' || field === 'purity' || field === 'productId' || typeof field === 'object')) {
+        if (it.type === 'PRODUCT' && (field === 'weight' || field === 'purity' || field === 'productId' || isObjectUpdate)) {
             const weight = parseFloat(it.weight || 0);
             const purity = parseFloat(it.purity || 0);
             if (weight && purity) {

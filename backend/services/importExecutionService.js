@@ -38,6 +38,9 @@ class ImportExecutionService {
                     boardRate: row.boardRate,
                     branchId: row.branchId,
                     otherCharges: row.otherCharges || 0,
+                    roundOffAmount: row.roundOffAmount || 0,
+                    touchwise: row.touchwise || false,
+                    taxFree: row.taxFree || false,
                     items: []
                 };
             }

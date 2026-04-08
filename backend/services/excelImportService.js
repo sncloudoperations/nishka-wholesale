@@ -14,35 +14,48 @@ class ExcelImportService {
         const schema = importSchemas[moduleName];
         if (!schema) throw new Error(`Schema for module ${moduleName} not found`);
 
-        // Prepare headers: Name (Label)
+        // Prepare ordered headers
         const headers = schema.fields.map(f => f.label);
         
-        // Prepare sample rows
+        // Prepare sample rows from field names
         const data = (schema.sampleRows || []).map(row => {
             const rowData = {};
             schema.fields.forEach(f => {
-                rowData[f.label] = row[f.name] !== undefined ? row[f.name] : (f.default || "");
+                const val = row[f.name];
+                rowData[f.label] = val !== undefined ? val : (f.default !== undefined ? f.default : "");
             });
             return rowData;
         });
 
-        // Add header notes as a second sheet (Optional - for advanced UX)
+        // Build Instructions sheet with all metadata
         const notes = schema.fields.map(f => ({
-            "Field": f.label,
-            "Required": f.required ? "YES" : "NO",
-            "Type": f.type.toUpperCase(),
-            "Description": f.description || ""
+            "Column Name": f.label,
+            "Level": f.isItem ? "Item" : "Header",
+            "Required": f.required ? "YES ✓" : "no",
+            "Data Type": f.type.toUpperCase(),
+            "Allowed Values / Options": f.options ? f.options.join(", ") : (f.min !== undefined ? `Min: ${f.min}` : ""),
+            "Description / Example": f.description || ""
         }));
 
         const wb = XLSX.utils.book_new();
-        const wsData = XLSX.utils.json_to_sheet(data, { header: headers });
-        const wsNotes = XLSX.utils.json_to_sheet(notes);
 
+        // Data Sheet
+        const wsData = XLSX.utils.json_to_sheet(data, { header: headers });
+        // Set column widths (approx char width)
+        wsData['!cols'] = headers.map(h => ({ wch: Math.max(h.length + 4, 14) }));
         XLSX.utils.book_append_sheet(wb, wsData, "Import Template");
+
+        // Instructions Sheet
+        const noteHeaders = ["Column Name", "Level", "Required", "Data Type", "Allowed Values / Options", "Description / Example"];
+        const wsNotes = XLSX.utils.json_to_sheet(notes, { header: noteHeaders });
+        wsNotes['!cols'] = [
+            { wch: 26 }, { wch: 10 }, { wch: 12 }, { wch: 12 }, { wch: 32 }, { wch: 50 }
+        ];
         XLSX.utils.book_append_sheet(wb, wsNotes, "Instructions");
 
         return XLSX.write(wb, { type: 'buffer', bookType: 'xlsx' });
     }
+
 
     /**
      * Parse Excel file and return raw rows
@@ -73,7 +86,10 @@ class ExcelImportService {
 
         // Perform validations
         for (let i = 0; i < rawRows.length; i++) {
-            const rawRow = rawRows[i];
+            let rawRow = rawRows[i];
+            if (typeof schema.preprocess === 'function') {
+                rawRow = schema.preprocess(rawRow);
+            }
             const rowNum = i + 2; // 1-indexed + header row
             const errors = [];
             const processedData = { branchId };
