@@ -69,7 +69,7 @@ const StockService = {
         // 2. Fetch Production & Melting Adjustments to find "issued but not sold" weight
         const [issuesAgg, receiptsAgg, meltingAgg] = await Promise.all([
             prisma.productionIssueItem.groupBy({
-                by: ['productId', 'purity'],
+                by: ['productId', 'baseTouch'],
                 where: { 
                     ...whereItemCondition,
                     issue: { ...whereParentCondition, status: { not: 'CANCELLED' } } 
@@ -77,7 +77,7 @@ const StockService = {
                 _sum: { weight: true }
             }),
             prisma.productionReceiptItem.groupBy({
-                by: ['productId', 'purity'],
+                by: ['productId', 'baseTouch'],
                 where: { 
                     ...whereItemCondition,
                     receipt: { ...whereParentCondition, status: { not: 'CANCELLED' } } 
@@ -85,7 +85,7 @@ const StockService = {
                 _sum: { weight: true }
             }),
             prisma.meltingVoucherItem.groupBy({
-                by: ['productId', 'purity'],
+                by: ['productId', 'baseTouch'],
                 where: { 
                     ...whereItemCondition,
                     melting: whereParentCondition 
@@ -206,15 +206,15 @@ const StockService = {
             const matchPurity = (p) => (p || "100").toString() === purity;
 
             const issueWt = (issuesAgg || [])
-                .filter(i => i.productId === pid && matchPurity(i.purity))
+                .filter(i => i.productId === pid && matchPurity(i.baseTouch))
                 .reduce((s, i) => s + Number(i._sum?.weight || 0), 0);
 
             const receiptWt = (receiptsAgg || [])
-                .filter(r => r.productId === pid && matchPurity(r.purity))
+                .filter(r => r.productId === pid && matchPurity(r.baseTouch))
                 .reduce((s, r) => s + Number(r._sum?.weight || 0), 0);
 
             const meltingWt = (meltingAgg || [])
-                .filter(m => m.productId === pid && matchPurity(m.purity))
+                .filter(m => m.productId === pid && matchPurity(m.baseTouch))
                 .reduce((s, m) => s + Number(m._sum?.weight || 0), 0);
 
             const bulkDeduction = issueWt - receiptWt + meltingWt;
