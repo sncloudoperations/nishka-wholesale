@@ -148,7 +148,7 @@ exports.getIncomingTransfers = async (req, res) => {
             isReceived: false,
             // Either no receipt exists, or it exists but is not yet approved
             OR: [
-                { onlineReceive: null },
+                { onlineReceive: { is: null } },
                 { onlineReceive: { status: { not: 'APPROVED' } } }
             ]
         };
