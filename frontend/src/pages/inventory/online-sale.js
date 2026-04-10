@@ -56,6 +56,7 @@ export default function OnlineSale() {
     const [expandedRows, setExpandedRows] = useState(new Set());
     const [headerCollapsed, setHeaderCollapsed] = useState(false);
     const [submitting, setSubmitting] = useState(false);
+    const [isLoaded, setIsLoaded] = useState(false);
 
     // History State
     const [onlineSales, setOnlineSales] = useState([]);
@@ -77,10 +78,57 @@ export default function OnlineSale() {
     useEffect(() => {
         const user = JSON.parse(localStorage.getItem('user') || '{}');
         setCurrentUser(user);
+        
+        // Initial defaults if no persistence
         setFromBranchId(user.branchId?.toString() || '');
+        
+        // Load Persisted State
+        const savedState = localStorage.getItem('onlineSaleDraftState');
+        if (savedState) {
+            try {
+                const parsed = JSON.parse(savedState);
+                if (parsed.items) setItems(parsed.items);
+                if (parsed.toBranchId) setToBranchId(parsed.toBranchId);
+                if (parsed.transferType) setTransferType(parsed.transferType);
+                if (parsed.remarks) setRemarks(parsed.remarks);
+                // Only restore fromBranchId if user is admin, else keep branch-locked default
+                if (user.role === 'admin' && parsed.fromBranchId) setFromBranchId(parsed.fromBranchId);
+            } catch (e) {
+                console.error("Failed to load persistence", e);
+            }
+        }
+        
+        setIsLoaded(true);
+
         api.get('/branches').then(r => setBranches(r.data)).catch(console.error);
         api.get('/company').then(r => setCompany(r.data)).catch(console.error);
     }, []);
+
+    // Save State on Change
+    useEffect(() => {
+        if (!isLoaded) return;
+        const stateToSave = {
+            fromBranchId,
+            toBranchId,
+            transferType,
+            remarks,
+            items
+        };
+        localStorage.setItem('onlineSaleDraftState', JSON.stringify(stateToSave));
+    }, [fromBranchId, toBranchId, transferType, remarks, items, isLoaded]);
+
+    // Prevent Data Loss on Close
+    useEffect(() => {
+        const handleBeforeUnload = (e) => {
+            if (items.length > 0) {
+                const msg = "You have unsaved items in your sale. Are you sure you want to leave?";
+                e.returnValue = msg;
+                return msg;
+            }
+        };
+        window.addEventListener('beforeunload', handleBeforeUnload);
+        return () => window.removeEventListener('beforeunload', handleBeforeUnload);
+    }, [items]);
 
     useEffect(() => {
         if (activeTab === 'history') fetchHistory();
@@ -216,9 +264,13 @@ export default function OnlineSale() {
             const { data } = await api.post('/online-sales', payload);
             const isSubmitted = statusOverride === 'SUBMITTED';
             toast.success(`Online Sale ${data.transferNo} ${isSubmitted ? 'submitted!' : 'saved as draft!'}`);
+            
+            // Clear draft on success
             setItems([]);
             setToBranchId('');
             setRemarks('');
+            localStorage.removeItem('onlineSaleDraftState');
+
             setActiveTab('history');
             setHistoryTab('outgoing');
         } catch (err) {
@@ -256,6 +308,27 @@ export default function OnlineSale() {
         });
     };
 
+    const handleReset = () => {
+        setConfirmConfig({
+            show: true,
+            title: 'Reset Form?',
+            message: 'Are you sure you want to clear all entries and reset the form? This cannot be undone.',
+            type: 'red',
+            action: () => {
+                setItems([]);
+                setToBranchId('');
+                setRemarks('');
+                setTransferType('NORMAL');
+                // Reset branch to user default
+                if (currentUser?.branchId) setFromBranchId(currentUser.branchId.toString());
+                
+                localStorage.removeItem('onlineSaleDraftState');
+                toast.success('Form reset successfully');
+                setConfirmConfig(prev => ({ ...prev, show: false }));
+            }
+        });
+    };
+
     const triggerPrint = (t) => {
         setSelectedForPrint(t);
         setTimeout(() => handlePrint(), 200);
@@ -288,7 +361,7 @@ export default function OnlineSale() {
                     </div>
                     <div className="flex items-center gap-2">
                         <button
-                            onClick={() => { setActiveTab('new'); setItems([]); setToBranchId(''); setRemarks(''); }}
+                            onClick={() => setActiveTab('new')}
                             className="px-4 py-2 rounded-xl text-xs font-black uppercase tracking-wider border border-slate-200 text-slate-600 hover:bg-slate-50 transition-colors"
                         >
                             + New Sale
@@ -469,6 +542,12 @@ export default function OnlineSale() {
                         <div className="border-t border-slate-100 px-6 py-4 flex items-center justify-between bg-white">
                             <span className="text-xs text-slate-400">{items.length} item(s) selected</span>
                             <div className="flex items-center gap-3">
+                                <button 
+                                    onClick={handleReset}
+                                    className="px-6 py-2.5 rounded-xl text-xs font-black uppercase tracking-wider text-slate-400 hover:bg-slate-50 border border-slate-200 transition-colors"
+                                >
+                                    Reset Form
+                                </button>
                                 <button onClick={() => handleSubmit('SUBMITTED')} disabled={submitting || items.length === 0} className="px-6 py-2.5 rounded-xl text-xs font-black uppercase tracking-wider text-white bg-primary" style={{ backgroundColor: theme.primaryColor }}>
                                     Submit Sale
                                 </button>

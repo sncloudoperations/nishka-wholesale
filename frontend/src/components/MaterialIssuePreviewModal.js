@@ -110,7 +110,7 @@ export default function MaterialIssuePreviewModal({ issue, onClose }) {
                                 </div>
                                 <div className="flex justify-between">
                                     <span className="text-xs text-slate-500 font-medium">Process</span>
-                                    <span className="text-xs text-slate-800 font-bold uppercase">{issue.processType || 'N/A'}</span>
+                                    <span className="text-xs text-slate-800 font-bold uppercase">{typeof issue.processType === 'object' ? issue.processType?.name || 'N/A' : issue.processType || 'N/A'}</span>
                                 </div>
                                 <div className="flex justify-between">
                                     <span className="text-xs text-slate-500 font-medium">Job Card</span>
