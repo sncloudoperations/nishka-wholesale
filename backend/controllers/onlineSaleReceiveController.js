@@ -129,6 +129,141 @@ exports.getOnlineReceiveHistory = async (req, res) => {
     }
 };
 
+// ─── GET: Incoming Transfers ─────────────────────────────────────
+exports.getIncomingTransfers = async (req, res) => {
+    const userBranchId = req.user.branchId;
+    if (!userBranchId) return res.status(403).json({ error: 'User branch not assigned' });
+
+    try {
+        const transfers = await prisma.onlineSale.findMany({
+            where: {
+                toBranchId: parseInt(userBranchId),
+                status: 'DISPATCHED',
+                // Filter out transfers that already have a linked receipt
+                NOT: {
+                    onlineReceive: { isNot: null }
+                }
+            },
+            include: {
+                fromBranch: { select: { name: true } },
+                _count: { select: { items: true } }
+            },
+            orderBy: { createdAt: 'desc' }
+        });
+        res.json(transfers);
+    } catch (error) {
+        res.status(500).json({ error: error.message });
+    }
+};
+
+// ─── POST: Start Verification Session ──────────────────────────
+exports.startVerification = async (req, res) => {
+    const { transferId } = req.params;
+    const user = req.user;
+
+    try {
+        const result = await prisma.$transaction(async (tx) => {
+            // 1. Fetch original transfer
+            const transfer = await tx.onlineSale.findUnique({
+                where: { id: parseInt(transferId) },
+                include: { items: true }
+            });
+
+            if (!transfer) throw new Error('Transfer not found');
+            if (transfer.status !== 'DISPATCHED') throw new Error('Transfer not in dispatched state');
+
+            // 2. Generate Receipt No
+            const receiptNo = await sequenceUtils.getNextVoucherNumber(tx, user.branchId, 'ONLINE_SALE_RECEIVE', new Date());
+
+            // 3. Create Receipt Header
+            const receipt = await tx.onlineSaleReceive.create({
+                data: {
+                    receiptNo,
+                    receiptDate: new Date(),
+                    receiptType: 'TRANSFER',
+                    branchId: transfer.toBranchId,
+                    fromBranchId: transfer.fromBranchId,
+                    originalTransferId: transfer.id,
+                    receivedById: user.id,
+                    status: 'PENDING', // Verification pending
+                    totalGrossWt: transfer.totalGrossWt || 0,
+                    totalStoneWt: transfer.totalStoneWt || 0,
+                    totalNetWt: transfer.totalNetWt || 0,
+                    totalValue: transfer.totalValue || 0,
+                    items: {
+                        create: transfer.items.map(item => ({
+                            skuCode: item.barcodeNo,
+                            barcodeId: item.barcodeId,
+                            productId: item.productId,
+                            modelName: item.modelName,
+                            categoryName: item.categoryName,
+                            purity: item.purity,
+                            grossWeight: item.grossWeight || 0,
+                            stoneWeight: item.stoneWeight || 0,
+                            netWeight: item.netWeight || 0,
+                            totalCost: item.totalCost || 0,
+                            salePrice: item.salePrice || 0,
+                            verificationStatus: 'PENDING'
+                        }))
+                    }
+                },
+                include: { items: true }
+            });
+
+            return receipt;
+        });
+
+        res.json(result);
+    } catch (error) {
+        console.error('Start Verification Error:', error);
+        res.status(500).json({ error: error.message });
+    }
+};
+
+// ─── POST: Verify Barcode ───────────────────────────────────────
+exports.verifyBarcode = async (req, res) => {
+    const { id } = req.params; // Receipt ID
+    const { barcode } = req.body;
+
+    try {
+        const item = await prisma.onlineSaleReceiveItem.findFirst({
+            where: {
+                receiptId: parseInt(id),
+                skuCode: barcode
+            }
+        });
+
+        if (!item) return res.status(404).json({ error: 'Item not found in this receipt' });
+        if (item.verificationStatus === 'VERIFIED') return res.status(400).json({ error: 'Item already verified' });
+
+        const updatedItem = await prisma.onlineSaleReceiveItem.update({
+            where: { id: item.id },
+            data: { verificationStatus: 'VERIFIED', purityVerified: true, weightVerified: true }
+        });
+
+        // Check if all items are verified
+        const pendingCount = await prisma.onlineSaleReceiveItem.count({
+            where: { receiptId: parseInt(id), verificationStatus: 'PENDING' }
+        });
+
+        if (pendingCount === 0) {
+            await prisma.onlineSaleReceive.update({
+                where: { id: parseInt(id) },
+                data: { status: 'VERIFIED' }
+            });
+        } else {
+            await prisma.onlineSaleReceive.update({
+                where: { id: parseInt(id) },
+                data: { status: 'PARTIALLY_VERIFIED' }
+            });
+        }
+
+        res.json({ message: 'Item verified', item: updatedItem });
+    } catch (error) {
+        res.status(500).json({ error: error.message });
+    }
+};
+
 // ─── GET: Details ───────────────────────────────────────────────
 exports.getOnlineReceiveDetails = async (req, res) => {
     const { id } = req.params;
@@ -303,6 +438,13 @@ exports.approveOnlineReceive = async (req, res) => {
                         }
                     });
                 }
+            }
+
+            if (receipt.originalTransferId) {
+                await tx.onlineSale.update({
+                    where: { id: receipt.originalTransferId },
+                    data: { status: 'RECEIVED', receivedById: receipt.receivedById, receivedAt: new Date() }
+                });
             }
 
             return await tx.onlineSaleReceive.update({

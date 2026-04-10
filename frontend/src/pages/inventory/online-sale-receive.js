@@ -1,325 +1,388 @@
-// Force recompile after icon fix
 import { useState, useEffect, useRef, Fragment } from 'react';
-import api, { getServerUrl } from '@/lib/api';
+import api from '@/lib/api';
 import {
     FiDownload, FiCheckCircle, FiPackage, FiInfo, FiClock, FiPrinter,
     FiPlus, FiSearch, FiTrash2, FiChevronDown, FiChevronUp,
-    FiSave, FiArrowLeft, FiAlertCircle, FiFilter, FiSettings
+    FiSave, FiArrowLeft, FiAlertCircle, FiFilter, FiSettings,
+    FiZap, FiPieChart, FiBarChart2
 } from 'react-icons/fi';
 import { FaBarcode } from 'react-icons/fa';
-import { useReactToPrint } from 'react-to-print';
 import { toast } from 'react-toastify';
 import { useTheme } from '@/context/ThemeContext';
 import Head from 'next/head';
 
-const BEEP_SOUND = 'https://assets.mixkit.co/active_storage/sfx/2568/2568-preview.mp3';
+const BEEP_SUCCESS = 'https://assets.mixkit.co/active_storage/sfx/2568/2568-preview.mp3';
+const BEEP_ERROR = 'https://assets.mixkit.co/active_storage/sfx/2573/2573-preview.mp3';
 
 export default function OnlineSaleReceive() {
     const { theme } = useTheme();
-    const [activeTab, setActiveTab] = useState('list'); // 'list' | 'new' | 'history'
+    const [activeTab, setActiveTab] = useState('pending_orders'); // 'pending_orders' | 'verification' | 'history'
     const [loading, setLoading] = useState(false);
-    const [receipts, setReceipts] = useState([]);
-    const [branches, setBranches] = useState([]);
-    const [suppliers, setSuppliers] = useState([]);
-    const [user, setUser] = useState(null);
-    const [goldRates, setGoldRates] = useState({});
-    const [scanMode, setScanMode] = useState(false);
-
-    // New Receipt State
-    const [header, setHeader] = useState({
-        receiptNo: '',
-        receiptDate: new Date().toISOString().split('T')[0],
-        receiptType: 'PURCHASE', // PURCHASE | TRANSFER | MANUFACTURING
-        supplierId: '',
-        fromBranchId: '',
-        branchId: '',
-        invoiceNo: '',
-        invoiceDate: '',
-        remarks: ''
-    });
-
-    const [items, setItems] = useState([]);
-    const [searchSKU, setSearchSKU] = useState('');
-    const [expandedItems, setExpandedItems] = useState({});
-
-    const stockPrintRef = useRef();
-    const handlePrint = useReactToPrint({ contentRef: stockPrintRef });
-    const [selectedForPrint, setSelectedForPrint] = useState(null);
-
-    const audioRef = useRef(null);
+    
+    // Lists
+    const [incomingOrders, setIncomingOrders] = useState([]);
+    const [history, setHistory] = useState([]);
+    
+    // Active Verification Session
+    const [session, setSession] = useState(null);
+    const [unverifiedItems, setUnverifiedItems] = useState([]);
+    const [verifiedItems, setVerifiedItems] = useState([]);
+    const [barcode, setBarcode] = useState('');
+    
+    const audioSuccess = useRef(null);
+    const audioError = useRef(null);
+    const barcodeInputRef = useRef(null);
 
     useEffect(() => {
-        const storedUser = localStorage.getItem('user');
-        if (storedUser) {
-            const u = JSON.parse(storedUser);
-            setUser(u);
-            setHeader(prev => ({ ...prev, branchId: u.branchId }));
-        }
-        fetchData();
-        audioRef.current = new Audio(BEEP_SOUND);
+        audioSuccess.current = new Audio(BEEP_SUCCESS);
+        audioError.current = new Audio(BEEP_ERROR);
+        fetchIncomingOrders();
     }, []);
 
     useEffect(() => {
-        if (activeTab === 'list' || activeTab === 'history') {
-            fetchReceipts();
+        if (activeTab === 'pending_orders') fetchIncomingOrders();
+        if (activeTab === 'history') fetchHistory();
+        if (activeTab === 'verification' && barcodeInputRef.current) {
+            barcodeInputRef.current.focus();
         }
     }, [activeTab]);
 
-    const fetchData = async () => {
-        try {
-            const [bData, sData, mData] = await Promise.all([
-                api.get('/branches'),
-                api.get('/suppliers'),
-                api.get('/metal-prices')
-            ]);
-            setBranches(bData.data);
-            setSuppliers(sData.data);
-
-            const rates = {};
-            mData.data.forEach(r => {
-                rates[r.purity] = parseFloat(r.rate);
-            });
-            setGoldRates(rates);
-        } catch (err) {
-            console.error('Failed to fetch initial data', err);
-        }
-    };
-
-    const fetchReceipts = async () => {
+    const fetchIncomingOrders = async () => {
         try {
             setLoading(true);
-            const params = {
-                status: activeTab === 'list' ? 'DRAFT,VERIFIED' : 'APPROVED'
-            };
-            const { data } = await api.get('/online-sale-receive/history', { params });
-            setReceipts(data);
+            const { data } = await api.get('/online-sale-receive/incoming-transfers');
+            setIncomingOrders(data || []);
         } catch (err) {
-            toast.error('Failed to load receipts');
+            toast.error('Failed to load incoming transfers');
         } finally {
             setLoading(false);
         }
     };
 
-    const playBeep = () => {
-        if (audioRef.current) {
-            audioRef.current.play().catch(e => console.log('Audio play failed', e));
+    const fetchHistory = async () => {
+        try {
+            setLoading(true);
+            const { data } = await api.get('/online-sale-receive/history', { params: { status: 'APPROVED' } });
+            setHistory(data || []);
+        } catch (err) {
+            toast.error('Failed to load history');
+        } finally {
+            setLoading(false);
         }
     };
 
-    const handleSkuSearch = async (code) => {
-        if (!code) return;
+    const playSound = (isSuccess) => {
+        const audio = isSuccess ? audioSuccess.current : audioError.current;
+        if (audio) {
+            audio.currentTime = 0;
+            audio.play().catch(e => console.log('Audio failed', e));
+        }
+    };
+
+    const startVerification = async (transferId) => {
         try {
-            if (items.some(i => i.skuCode === code)) {
-                toast.warning('SKU already added');
-                playBeep();
+            setLoading(true);
+            const { data } = await api.post(`/online-sale-receive/start-verification/${transferId}`);
+            setSession(data);
+            setUnverifiedItems(data.items.filter(i => i.verificationStatus === 'PENDING'));
+            setVerifiedItems(data.items.filter(i => i.verificationStatus === 'VERIFIED'));
+            setActiveTab('verification');
+            toast.success('Verification session started');
+        } catch (err) {
+            toast.error(err.response?.data?.error || 'Failed to start verification');
+        } finally {
+            setLoading(false);
+        }
+    }
+
+    const handleBarcodeScan = async (e) => {
+        if (e) e.preventDefault();
+        const code = barcode.trim();
+        if (!code) return;
+
+        try {
+            const { data } = await api.post(`/online-sale-receive/${session.id}/verify-barcode`, { barcode: code });
+            
+            // Move item from unverified to verified
+            const item = data.item;
+            setUnverifiedItems(prev => prev.filter(i => i.skuCode !== item.skuCode));
+            setVerifiedItems(prev => [item, ...prev]);
+            
+            playSound(true);
+            setBarcode('');
+            toast.success(`Verified: ${item.skuCode}`, { autoClose: 1000 });
+        } catch (err) {
+            playSound(false);
+            toast.error(err.response?.data?.error || 'Verification failed');
+        }
+    };
+
+    const finalizeReceive = async () => {
+        if (unverifiedItems.length > 0) {
+            if (!confirm(`There are ${unverifiedItems.length} items still unverified. Do you want to finalize anyway?`)) {
                 return;
             }
-
-            const { data } = await api.get(`/barcodes/details/${code}`);
-            if (data) {
-                addItem(data);
-                if (scanMode) playBeep();
-            }
-        } catch (err) {
-            if (header.receiptType === 'PURCHASE') {
-                addItem({ barcodeNo: code, isManual: true });
-                if (scanMode) playBeep();
-            } else {
-                toast.error('SKU not found');
-            }
+        } else {
+            if (!confirm('All items verified. Approve and update stock?')) return;
         }
-        setSearchSKU('');
-    };
-
-    const addItem = (skuData) => {
-        const goldRate = goldRates[skuData.purity || '22K'] || 0;
-        const newItem = {
-            id: Date.now(),
-            skuCode: skuData.barcodeNo || skuData.skuCode || '',
-            productId: skuData.productId || null,
-            modelId: skuData.designId || skuData.modelId || null,
-            modelName: skuData.modelName || skuData.design?.name || '',
-            categoryName: skuData.categoryName || skuData.product?.category?.name || '',
-            purity: skuData.purity || '22K',
-            grossWeight: skuData.grossWeight || 0,
-            stoneWeight: skuData.stoneWeight || 0,
-            netWeight: skuData.netWeight || 0,
-            goldRate: goldRate,
-            makingCharge: skuData.makingCharge || 0,
-            goldCost: 0,
-            stoneCost: skuData.stoneCharge || 0,
-            makingCost: 0,
-            otherCharges: 0,
-            totalCost: skuData.purchaseCost || 0,
-            salePrice: skuData.salePrice || 0,
-            stones: skuData.stones || []
-        };
-
-        setItems(prev => [newItem, ...prev]);
-        calculateCosts(newItem);
-    };
-
-    const calculateCosts = (item) => {
-        const netWt = parseFloat(item.grossWeight) - parseFloat(item.stoneWeight);
-        const goldCost = netWt * parseFloat(item.goldRate);
-        const makingCost = netWt * parseFloat(item.makingCharge);
-        const stoneCost = item.stones.reduce((acc, s) => acc + (parseFloat(s.amount) || 0), 0);
-        const total = goldCost + makingCost + stoneCost + parseFloat(item.otherCharges);
-
-        setItems(prev => prev.map(i => i.id === item.id ? {
-            ...i,
-            netWeight: netWt.toFixed(3),
-            goldCost: goldCost.toFixed(2),
-            makingCost: makingCost.toFixed(2),
-            stoneCost: stoneCost.toFixed(2),
-            totalCost: total.toFixed(2),
-            salePrice: (total * 1.25).toFixed(2)
-        } : i));
-    };
-
-    const handleItemChange = (id, field, value) => {
-        setItems(prev => prev.map(item => {
-            if (item.id === id) {
-                const updated = { ...item, [field]: value };
-                return updated;
-            }
-            return item;
-        }));
-
-        if (['grossWeight', 'stoneWeight', 'goldRate', 'makingCharge', 'otherCharges'].includes(field)) {
-            const item = items.find(i => i.id === id);
-            calculateCosts({ ...item, [field]: value });
-        }
-    };
-
-    const handleStoneChange = (itemId, stoneIdx, field, value) => {
-        setItems(prev => prev.map(item => {
-            if (item.id === itemId) {
-                const newStones = [...item.stones];
-                newStones[stoneIdx] = { ...newStones[stoneIdx], [field]: value };
-                if (field === 'weight' || field === 'rate') {
-                    newStones[stoneIdx].amount = (parseFloat(newStones[stoneIdx].weight || 0) * parseFloat(newStones[stoneIdx].rate || 0)).toFixed(2);
-                }
-                const updated = { ...item, stones: newStones };
-                calculateCosts(updated);
-                return updated;
-            }
-            return item;
-        }));
-    };
-
-    const addStone = (itemId) => {
-        setItems(prev => prev.map(item => {
-            if (item.id === itemId) {
-                return {
-                    ...item,
-                    stones: [...item.stones, { stoneType: 'Diamond', pieces: 0, weight: 0, rate: 0, amount: 0 }]
-                };
-            }
-            return item;
-        }));
-    };
-
-    const removeStone = (itemId, idx) => {
-        setItems(prev => prev.map(item => {
-            if (item.id === itemId) {
-                const newStones = item.stones.filter((_, i) => i !== idx);
-                const updated = { ...item, stones: newStones };
-                calculateCosts(updated);
-                return updated;
-            }
-            return item;
-        }));
-    };
-
-    const handleSave = async (status = 'DRAFT') => {
-        if (items.length === 0) return toast.error('No items added');
-        if (header.receiptType === 'PURCHASE' && !header.supplierId) return toast.error('Supplier required');
-        if (header.receiptType === 'TRANSFER' && !header.fromBranchId) return toast.error('Source branch required');
 
         try {
             setLoading(true);
-            const payload = { ...header, status, items };
-            const { data } = await api.post('/online-sale-receive/create', payload);
-            toast.success(`Online Receipt saved as ${status}`);
-            setActiveTab('list');
-            setItems([]);
+            await api.post(`/online-sale-receive/${session.id}/approve`);
+            toast.success('Inventory updated successfully!');
+            setActiveTab('history');
+            setSession(null);
         } catch (err) {
-            toast.error(err.response?.data?.error || 'Failed to save receipt');
+            toast.error(err.response?.data?.error || 'Finalization failed');
         } finally {
             setLoading(false);
         }
     };
 
-    const handleApprove = async (id) => {
-        if (!confirm('Approve and update inventory? This action cannot be undone.')) return;
-        try {
-            await api.post(`/online-sale-receive/${id}/approve`);
-            toast.success('Inventory updated successfully!');
-            fetchReceipts();
-        } catch (err) {
-            toast.error(err.response?.data?.error || 'Approval failed');
-        }
+    const StatsCard = ({ label, value, subValue, icon: Icon, color }) => (
+        <div className="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm flex items-center gap-5">
+            <div className={`p-4 rounded-xl ${color}`}>
+                <Icon size={24} />
+            </div>
+            <div>
+                <div className="text-[10px] font-black text-slate-400 uppercase tracking-widest leading-none mb-1">{label}</div>
+                <div className="text-2xl font-black text-slate-800 leading-none">{value}</div>
+                {subValue && <div className="text-[10px] text-slate-400 font-bold mt-1">{subValue}</div>}
+            </div>
+        </div>
+    );
+
+    const ItemRow = ({ item, isVerified }) => (
+        <div className={`p-4 rounded-xl border flex items-center justify-between transition-all ${
+            isVerified ? 'bg-green-50/50 border-green-100' : 'bg-white border-slate-100 shadow-sm hover:border-indigo-200'
+        }`}>
+            <div className="flex items-center gap-4">
+                <div className={`w-10 h-10 rounded-lg flex items-center justify-center ${isVerified ? 'bg-green-100 text-green-600' : 'bg-slate-100 text-slate-400'}`}>
+                    <FaBarcode size={18} />
+                </div>
+                <div>
+                    <div className="font-black text-slate-800 tracking-tight leading-tight">{item.skuCode}</div>
+                    <div className="text-[10px] text-slate-400 font-bold uppercase tracking-tight">{item.categoryName} | {item.modelName}</div>
+                </div>
+            </div>
+            <div className="text-right">
+                <div className="font-black text-slate-700 font-mono text-sm">{parseFloat(item.grossWeight).toFixed(3)}g</div>
+                <div className="text-[10px] text-slate-400 font-bold uppercase">{item.purity}</div>
+            </div>
+        </div>
+    );
+
+    const PendingOrdersView = () => (
+        <div className="space-y-4">
+            {incomingOrders.length === 0 ? (
+                <div className="bg-white p-20 rounded-3xl border border-dashed border-slate-200 flex flex-col items-center justify-center text-center">
+                    <div className="w-20 h-20 bg-slate-50 rounded-full flex items-center justify-center text-slate-300 mb-4">
+                        <FiPackage size={40} />
+                    </div>
+                    <h3 className="text-xl font-black text-slate-800 tracking-tight">No Pending Shipments</h3>
+                    <p className="text-slate-400 text-sm max-w-xs mt-2">All incoming branch transfers have been processed. New shipments will appear here.</p>
+                </div>
+            ) : (
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    {incomingOrders.map(order => (
+                        <div key={order.id} className="bg-white rounded-3xl border border-slate-100 shadow-sm hover:shadow-xl hover:border-indigo-200 transition-all group p-6">
+                            <div className="flex justify-between items-start mb-6">
+                                <div className={`px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-widest ${
+                                    order.status === 'DISPATCHED' ? 'bg-blue-50 text-blue-600' : 'bg-slate-50 text-slate-500'
+                                }`}>
+                                    {order.status}
+                                </div>
+                                <div className="text-[10px] text-slate-300 font-bold">{new Date(order.transferDate).toLocaleDateString()}</div>
+                            </div>
+                            <h3 className="text-xl font-black text-slate-800 tracking-tighter mb-1">{order.transferNo}</h3>
+                            <div className="flex items-center gap-2 text-slate-500 text-xs font-bold uppercase mb-6">
+                                <span>{order.fromBranch?.name}</span>
+                                <span className="h-1 w-1 bg-slate-300 rounded-full" />
+                                <span>{order._count.items} Items</span>
+                            </div>
+                            <button
+                                onClick={() => startVerification(order.id)}
+                                className="w-full py-4 rounded-2xl flex items-center justify-center gap-2 font-black text-sm text-white transition-all active:scale-95"
+                                style={{ backgroundColor: theme.primaryColor, boxShadow: `0 8px 16px ${theme.primaryColor}30` }}
+                            >
+                                <FiZap className="fill-current" /> Initialize Verification
+                            </button>
+                        </div>
+                    ))}
+                </div>
+            )}
+        </div>
+    );
+
+    const VerificationView = () => {
+        if (!session) return null;
+        
+        const totalItems = verifiedItems.length + unverifiedItems.length;
+        const totalVerifiedWt = verifiedItems.reduce((acc, i) => acc + parseFloat(i.grossWeight), 0).toFixed(3);
+        const totalUnverifiedWt = unverifiedItems.reduce((acc, i) => acc + parseFloat(i.grossWeight), 0).toFixed(3);
+
+        return (
+            <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
+                {/* Header Info */}
+                <div className="bg-white p-8 rounded-3xl border border-slate-100 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-6">
+                    <div>
+                        <div className="flex items-center gap-3 mb-2">
+                            <h2 className="text-3xl font-black text-slate-800 tracking-tighter">{session.receiptNo}</h2>
+                            <span className="bg-indigo-50 text-indigo-600 px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-widest">
+                                Online Verification
+                            </span>
+                        </div>
+                        <p className="text-slate-400 text-sm font-bold uppercase flex items-center gap-2">
+                            Incoming from <span className="text-slate-600 underline decoration-indigo-200 underline-offset-4">{session.fromBranch?.name || 'Main Branch'}</span>
+                        </p>
+                    </div>
+                    <div className="flex gap-4">
+                        <button
+                            onClick={() => setActiveTab('pending_orders')}
+                            className="px-6 py-3 rounded-2xl bg-slate-100 text-slate-600 font-black text-sm hover:bg-slate-200 transition-all"
+                        >
+                            Cancel Session
+                        </button>
+                        <button
+                            onClick={finalizeReceive}
+                            className="px-8 py-3 rounded-2xl text-white font-black text-sm shadow-xl transition-all active:scale-95"
+                            style={{ backgroundColor: theme.primaryColor, boxShadow: `0 8px 24px ${theme.primaryColor}30` }}
+                        >
+                            Complete & Update Stock
+                        </button>
+                    </div>
+                </div>
+
+                {/* Stats */}
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                    <StatsCard 
+                        label="Total Items" 
+                        value={totalItems} 
+                        icon={FiPackage} 
+                        color="bg-slate-100 text-slate-500" 
+                    />
+                    <StatsCard 
+                        label="Verified Items" 
+                        value={verifiedItems.length} 
+                        subValue={`Wt: ${totalVerifiedWt}g`}
+                        icon={FiCheckCircle} 
+                        color="bg-green-100 text-green-600" 
+                    />
+                    <StatsCard 
+                        label="Pending Items" 
+                        value={unverifiedItems.length} 
+                        subValue={`Wt: ${totalUnverifiedWt}g`}
+                        icon={FiClock} 
+                        color="bg-amber-100 text-amber-600" 
+                    />
+                    <StatsCard 
+                        label="Verification Rate" 
+                        value={`${Math.round((verifiedItems.length / totalItems) * 100)}%`} 
+                        icon={FiPieChart} 
+                        color="bg-indigo-100 text-indigo-600" 
+                    />
+                </div>
+
+                {/* Scanner Input */}
+                <div className="bg-slate-800 p-8 rounded-3xl shadow-2xl relative overflow-hidden group">
+                    <div className="absolute top-0 right-0 p-12 opacity-5 scale-150 rotate-12 group-hover:scale-125 transition-transform duration-1000">
+                        <FaBarcode size={150} />
+                    </div>
+                    <div className="relative z-10">
+                        <label className="text-indigo-300 text-[10px] font-black uppercase tracking-widest mb-4 block">Scanning Barcode Mode Active</label>
+                        <form onSubmit={handleBarcodeScan} className="flex gap-6">
+                            <div className="relative flex-1">
+                                <FaBarcode className="absolute left-6 top-1/2 -translate-y-1/2 text-slate-500" size={24} />
+                                <input
+                                    ref={barcodeInputRef}
+                                    type="text"
+                                    className="w-full bg-slate-700/50 border-2 border-slate-600 focus:border-indigo-400 focus:ring-4 focus:ring-indigo-400/10 rounded-2xl pl-16 pr-6 py-5 text-2xl font-black text-white placeholder:text-slate-500 transition-all outline-none"
+                                    placeholder="SCAN BARCODE TO VERIFY..."
+                                    value={barcode}
+                                    onChange={e => setBarcode(e.target.value.toUpperCase())}
+                                />
+                            </div>
+                            <button
+                                type="submit"
+                                className="px-10 rounded-2xl bg-indigo-500 text-white font-black hover:bg-indigo-400 transition-all shadow-lg"
+                            >
+                                VERIFY
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                {/* Split View */}
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                    {/* Left: Unverified */}
+                    <div className="space-y-4">
+                        <div className="flex items-center justify-between px-2">
+                            <h3 className="text-lg font-black text-slate-800 uppercase tracking-tight">Pending Verification ({unverifiedItems.length})</h3>
+                        </div>
+                        <div className="space-y-3 max-h-[600px] overflow-y-auto pr-2 scrollbar-hide">
+                            {unverifiedItems.map(item => (
+                                <ItemRow key={item.id} item={item} isVerified={false} />
+                            ))}
+                        </div>
+                    </div>
+
+                    {/* Right: Verified */}
+                    <div className="space-y-4">
+                        <div className="flex items-center justify-between px-2">
+                            <h3 className="text-lg font-black text-slate-800 uppercase tracking-tight text-green-600">Verified Items ({verifiedItems.length})</h3>
+                        </div>
+                        <div className="space-y-3 max-h-[600px] overflow-y-auto pr-2 scrollbar-hide font-bold italic">
+                            {verifiedItems.length === 0 ? (
+                                <div className="p-12 border-2 border-dashed border-slate-100 rounded-3xl flex flex-col items-center justify-center text-slate-300">
+                                    <FiCheckCircle size={32} className="mb-2 opacity-20" />
+                                    <span className="text-sm font-bold italic lowercase">no items verified yet</span>
+                                </div>
+                            ) : (
+                                verifiedItems.map(item => (
+                                    <ItemRow key={item.id} item={item} isVerified={true} />
+                                ))
+                            )}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        );
     };
 
-    const toggleExpand = (id) => {
-        setExpandedItems(prev => ({ ...prev, [id]: !prev[id] }));
-    };
-
-    const ListView = () => (
-        <div className="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
-            <table className="w-full text-sm text-left">
-                <thead className="bg-slate-50 text-slate-500 font-bold uppercase text-[10px] tracking-widest border-b border-slate-100 italic">
+    const HistoryView = () => (
+        <div className="bg-white rounded-3xl border border-slate-100 shadow-sm overflow-hidden text-bold">
+            <table className="w-full text-sm text-left font-black italic">
+                <thead className="bg-slate-50 text-slate-400 font-black uppercase text-[10px] tracking-widest border-b border-slate-100 italic">
                     <tr>
-                        <th className="p-4 pl-6">Receipt Info</th>
-                        <th className="p-4">Source</th>
-                        <th className="p-4">Details</th>
-                        <th className="p-4">Total Weight</th>
-                        <th className="p-4">Status</th>
-                        <th className="p-4 text-right pr-6">Action</th>
+                        <th className="p-6">Receipt No</th>
+                        <th className="p-6">Reference</th>
+                        <th className="p-6">Total Items</th>
+                        <th className="p-6">Weight Details</th>
+                        <th className="p-6">Status</th>
+                        <th className="p-6 text-right">Action</th>
                     </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-50">
-                    {receipts.map(r => (
-                        <tr key={r.id} className="hover:bg-slate-50/50 transition-colors">
-                            <td className="p-4 pl-6">
-                                <div className="font-bold text-slate-800">{r.receiptNo}</div>
-                                <div className="text-[10px] text-slate-400 font-medium uppercase tracking-tight">
-                                    {new Date(r.receiptDate).toLocaleDateString()}
-                                </div>
+                    {history.map(r => (
+                        <tr key={r.id} className="hover:bg-slate-50/50 transition-colors uppercase">
+                            <td className="p-6">
+                                <div className="font-black text-slate-800">{r.receiptNo}</div>
+                                <div className="text-[10px] text-slate-300">{new Date(r.receiptDate).toLocaleDateString()}</div>
                             </td>
-                            <td className="p-4 text-xs">
-                                <span className="font-bold text-slate-700 block uppercase">{r.receiptType}</span>
-                                <span className="text-slate-500">{r.supplier?.name || r.fromBranch?.name || 'In-House'}</span>
+                            <td className="p-6 font-bold text-slate-600">{r.fromBranch?.name || 'N/A'}</td>
+                            <td className="p-6 font-bold text-slate-600">{r._count.items} Products</td>
+                            <td className="p-6 font-black text-indigo-600">
+                                {parseFloat(r.totalGrossWt).toFixed(3)}g Gr / {parseFloat(r.totalNetWt).toFixed(3)}g Net
                             </td>
-                            <td className="p-4 text-xs font-medium text-slate-600">
-                                {r._count.items} Items | ₹{parseFloat(r.totalValue).toLocaleString()}
-                            </td>
-                            <td className="p-4 text-xs font-bold text-indigo-600">
-                                {parseFloat(r.totalGrossWt).toFixed(3)}g Gr | {parseFloat(r.totalNetWt).toFixed(3)}g Net
-                            </td>
-                            <td className="p-4">
-                                <span className={`px-2 py-1 rounded-full text-[10px] font-bold uppercase tracking-tighter ${r.status === 'APPROVED' ? 'bg-green-100 text-green-700' :
-                                    r.status === 'VERIFIED' ? 'bg-blue-100 text-blue-700' : 'bg-slate-100 text-slate-500'
-                                    }`}>
+                            <td className="p-6">
+                                <span className="bg-green-50 text-green-600 px-3 py-1 rounded-full text-[10px] font-black italic">
                                     {r.status}
                                 </span>
                             </td>
-                            <td className="p-4 text-right pr-6">
-                                <div className="flex justify-end gap-2">
-                                    {r.status !== 'APPROVED' && (
-                                        <button
-                                            onClick={() => handleApprove(r.id)}
-                                            className="text-primary hover:bg-primary/5 border border-primary/20 px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1"
-                                            style={{ color: theme.primaryColor, borderColor: `${theme.primaryColor}30` }}
-                                        >
-                                            <FiCheckCircle size={14} /> Approve
-                                        </button>
-                                    )}
-                                    <button className="text-slate-400 hover:text-primary transition-colors">
-                                        <FiPrinter size={16} />
-                                    </button>
-                                </div>
+                            <td className="p-6 text-right">
+                                <button className="p-3 text-slate-300 hover:text-indigo-500 transition-colors">
+                                    <FiPrinter size={20} />
+                                </button>
                             </td>
                         </tr>
                     ))}
@@ -328,219 +391,56 @@ export default function OnlineSaleReceive() {
         </div>
     );
 
-    const NewReceiptView = () => (
-        <div className="space-y-6">
-            <div className="bg-white rounded-2xl shadow-sm border border-slate-100 p-6 sticky top-0 z-10">
-                <div className="grid grid-cols-1 md:grid-cols-4 lg:grid-cols-5 gap-6">
-                    <div className="space-y-1">
-                        <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Receipt Type</label>
-                        <select
-                            className="input w-full bg-slate-50/50"
-                            value={header.receiptType}
-                            onChange={e => setHeader({ ...header, receiptType: e.target.value })}
-                        >
-                            <option value="PURCHASE">Purchase</option>
-                            <option value="TRANSFER">Branch Transfer</option>
-                            <option value="MANUFACTURING">Manufacturing</option>
-                        </select>
-                    </div>
-                    <div className="space-y-1">
-                        <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Source</label>
-                        {header.receiptType === 'PURCHASE' ? (
-                            <select className="input w-full" value={header.supplierId} onChange={e => setHeader({ ...header, supplierId: e.target.value })}>
-                                <option value="">Select Supplier</option>
-                                {suppliers.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
-                            </select>
-                        ) : header.receiptType === 'TRANSFER' ? (
-                            <select className="input w-full" value={header.fromBranchId} onChange={e => setHeader({ ...header, fromBranchId: e.target.value })}>
-                                <option value="">Select From Branch</option>
-                                {branches.filter(b => b.id !== user?.branchId).map(b => <option key={b.id} value={b.id}>{b.name}</option>)}
-                            </select>
-                        ) : (
-                            <input type="text" className="input w-full" placeholder="Manufacturing Job" />
-                        )}
-                    </div>
-                    <div className="space-y-1">
-                        <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Receipt Date</label>
-                        <input type="date" className="input w-full" value={header.receiptDate} onChange={e => setHeader({ ...header, receiptDate: e.target.value })} />
-                    </div>
-                    <div className="space-y-1">
-                        <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Invoice / Reference</label>
-                        <input type="text" className="input w-full" placeholder="INV-2024-001" value={header.invoiceNo} onChange={e => setHeader({ ...header, invoiceNo: e.target.value })} />
-                    </div>
-                    <div className="flex items-end gap-2">
-                        <button
-                            onClick={() => handleSave('DRAFT')}
-                            disabled={loading}
-                            className="flex-1 bg-slate-100 text-slate-600 font-bold px-4 py-3 rounded-xl hover:bg-slate-200 transition-all flex items-center justify-center gap-2 text-xs"
-                        >
-                            <FiSave /> Save Draft
-                        </button>
-                        <button
-                            onClick={() => handleSave('VERIFIED')}
-                            disabled={loading}
-                            className="flex-1 text-white font-bold px-4 py-3 rounded-xl shadow-lg transition-all flex items-center justify-center gap-2 text-xs"
-                            style={{ backgroundColor: theme.primaryColor, boxShadow: `0 8px 16px ${theme.primaryColor}30` }}
-                        >
-                            <FiCheckCircle /> Finalize
-                        </button>
-                    </div>
-                </div>
-            </div>
-
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-                <div className="lg:col-span-12 space-y-4">
-                    <div className="bg-white rounded-2xl shadow-sm border border-slate-100 p-4 flex items-center gap-4">
-                        <div className={`p-2 rounded-lg transition-colors ${scanMode ? 'bg-red-50 text-red-500' : 'bg-slate-50 text-slate-400'}`}>
-                            <FaBarcode size={20} />
-                        </div>
-                        <div className="flex-1">
-                            <input
-                                type="text"
-                                className="w-full bg-transparent border-none focus:ring-0 text-lg font-bold placeholder:text-slate-300"
-                                placeholder={scanMode ? "ALIGNED SCANNER: PLACING ITEMS..." : "Scan or enter SKU to receive..."}
-                                value={searchSKU}
-                                autoFocus
-                                onChange={e => setSearchSKU(e.target.value)}
-                                onKeyDown={e => e.key === 'Enter' && handleSkuSearch(searchSKU)}
-                            />
-                        </div>
-                        <div className="flex items-center gap-4">
-                            <label className="flex items-center gap-2 cursor-pointer group">
-                                <span className="text-[10px] font-black text-slate-400 uppercase tracking-tighter group-hover:text-primary transition-colors">Scan Mode</span>
-                                <div
-                                    onClick={() => setScanMode(!scanMode)}
-                                    className={`w-10 h-5 rounded-full relative transition-colors ${scanMode ? 'bg-red-500' : 'bg-slate-200'}`}
-                                >
-                                    <div className={`absolute top-1 w-3 h-3 bg-white rounded-full transition-transform ${scanMode ? 'translate-x-6' : 'translate-x-1'}`} />
-                                </div>
-                            </label>
-                        </div>
-                    </div>
-
-                    <div className="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-visible">
-                        <div className="overflow-x-auto">
-                            <table className="w-full text-sm text-left border-collapse">
-                                <thead className="bg-slate-50 text-slate-400 font-bold uppercase text-[9px] tracking-widest border-b border-slate-100">
-                                    <tr className="italic">
-                                        <th className="p-4 w-12 text-center">#</th>
-                                        <th className="p-4">SKU / Model</th>
-                                        <th className="p-4">Purity</th>
-                                        <th className="p-4">Gross Wt</th>
-                                        <th className="p-4">Stone Wt</th>
-                                        <th className="p-4">Net Wt</th>
-                                        <th className="p-4">Gold Rate</th>
-                                        <th className="p-4">Cost</th>
-                                        <th className="p-4 text-center">Action</th>
-                                    </tr>
-                                </thead>
-                                <tbody className="divide-y divide-slate-50">
-                                    {items.map((item, idx) => (
-                                        <Fragment key={item.id}>
-                                            <tr className={`group transition-colors ${expandedItems[item.id] ? 'bg-slate-50/50' : 'hover:bg-slate-50/30'}`}>
-                                                <td className="p-4 text-center text-slate-300 font-mono text-xs">{items.length - idx}</td>
-                                                <td className="p-4">
-                                                    <div className="flex flex-col">
-                                                        <span className="font-bold text-slate-800 tracking-tight">{item.skuCode}</span>
-                                                        <span className="text-[10px] text-slate-400 font-medium">{item.modelName || 'Custom Design'}</span>
-                                                    </div>
-                                                </td>
-                                                <td className="p-4">
-                                                    <input type="text" className="bg-transparent border-none p-0 w-12 font-black text-indigo-500 focus:ring-0 text-sm" value={item.purity} readOnly />
-                                                </td>
-                                                <td className="p-4">
-                                                    <input type="number" className="bg-transparent border-none p-0 w-16 font-bold text-slate-700 focus:ring-0" value={item.grossWeight} onChange={e => handleItemChange(item.id, 'grossWeight', e.target.value)} />
-                                                </td>
-                                                <td className="p-4">
-                                                    <input type="number" className="bg-transparent border-none p-0 w-16 font-bold text-slate-500 focus:ring-0" value={item.stoneWeight} onChange={e => handleItemChange(item.id, 'stoneWeight', e.target.value)} />
-                                                </td>
-                                                <td className="p-4">
-                                                    <span className="font-black text-indigo-600 font-mono">{parseFloat(item.netWeight).toFixed(3)}</span>
-                                                </td>
-                                                <td className="p-4">
-                                                    <input type="number" className="bg-transparent border-none p-0 w-20 font-bold text-slate-600 focus:ring-0" value={item.goldRate} onChange={e => handleItemChange(item.id, 'goldRate', e.target.value)} />
-                                                </td>
-                                                <td className="p-4">
-                                                    <span className="font-bold text-slate-800">₹{parseFloat(item.totalCost).toLocaleString()}</span>
-                                                </td>
-                                                <td className="p-4">
-                                                    <div className="flex items-center justify-center gap-2">
-                                                        <button onClick={() => toggleExpand(item.id)} className={`p-2 rounded-lg transition-all ${expandedItems[item.id] ? 'bg-primary text-white shadow-lg' : 'text-slate-400 hover:bg-slate-100'}`} style={expandedItems[item.id] ? { backgroundColor: theme.primaryColor } : {}}>
-                                                            {expandedItems[item.id] ? <FiChevronUp /> : <FiChevronDown />}
-                                                        </button>
-                                                        <button onClick={() => setItems(prev => prev.filter(i => i.id !== item.id))} className="p-2 text-slate-300 hover:text-red-500">
-                                                            <FiTrash2 />
-                                                        </button>
-                                                    </div>
-                                                </td>
-                                            </tr>
-                                            {expandedItems[item.id] && (
-                                                <tr>
-                                                    <td colSpan="9" className="p-6 bg-slate-50/80 border-y border-slate-100 text-xs">
-                                                        Detailed stones and costing information registered in backend.
-                                                    </td>
-                                                </tr>
-                                            )}
-                                        </Fragment>
-                                    ))}
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    );
-
     return (
-        <div className="p-4 md:p-8 min-h-screen bg-slate-50/50">
+        <div className="p-4 md:p-8 min-h-screen bg-slate-50/30">
             <Head>
-                <title>Online Sale Receive | {theme.companyProfile?.companyName || 'Jewellery ERP'}</title>
+                <title>Online Sale Receive | {theme.companyProfile?.companyName || 'ERP'}</title>
             </Head>
-            <div className="flex justify-between items-end mb-8">
+
+            {/* Header */}
+            <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 mb-10">
                 <div>
-                    <h1 className="text-3xl font-black text-slate-800 tracking-tighter">Online Sale Receive</h1>
-                    <p className="text-slate-500 text-sm font-medium">Acceptance & SKU Verification for Online Orders</p>
+                    <h1 className="text-4xl font-black text-slate-900 tracking-tighter flex items-center gap-4">
+                        <FiPackage className="text-indigo-500" />
+                        Online Sale Receive
+                    </h1>
+                    <p className="text-slate-400 font-bold uppercase tracking-widest text-[10px] mt-1 ml-14">
+                        Branch-wise Stock Verification & Acceptance
+                    </p>
                 </div>
-                <div className="flex gap-2">
-                    {activeTab !== 'new' && (
-                        <button
-                            onClick={() => setActiveTab('new')}
-                            className="text-white font-black px-6 py-3 rounded-2xl flex items-center gap-2 shadow-xl transition-all active:scale-95"
-                            style={{ backgroundColor: theme.primaryColor, boxShadow: `0 8px 24px ${theme.primaryColor}30` }}
-                        >
-                            <FiPlus size={20} /> New Receipt
-                        </button>
-                    )}
-                    {activeTab === 'new' && (
-                        <button
-                            onClick={() => setActiveTab('list')}
-                            className="bg-white text-slate-600 font-bold px-6 py-3 rounded-2xl flex items-center gap-2 border border-slate-200 hover:bg-slate-50 transition-all"
-                        >
-                            <FiArrowLeft size={18} /> Cancel
-                        </button>
-                    )}
+                
+                <div className="flex bg-white p-1.5 rounded-2xl shadow-sm border border-slate-100">
+                    <button
+                        onClick={() => { setActiveTab('pending_orders'); setSession(null); }}
+                        className={`px-6 py-2.5 rounded-xl text-xs font-black transition-all ${
+                            activeTab === 'pending_orders' || activeTab === 'verification' ? 'bg-indigo-500 text-white shadow-lg shadow-indigo-200' : 'text-slate-400 hover:text-slate-600'
+                        }`}
+                    >
+                        PENDING SHIPMENTS
+                    </button>
+                    <button
+                        onClick={() => setActiveTab('history')}
+                        className={`px-6 py-2.5 rounded-xl text-xs font-black transition-all ${
+                            activeTab === 'history' ? 'bg-indigo-500 text-white shadow-lg shadow-indigo-200' : 'text-slate-400 hover:text-slate-600'
+                        }`}
+                    >
+                        HISTORY
+                    </button>
                 </div>
             </div>
 
-            <div className="flex gap-8 mb-8 border-b border-slate-200 text-sm font-bold uppercase tracking-widest text-[10px]">
-                <button
-                    onClick={() => setActiveTab('list')}
-                    className={`pb-4 px-2 border-b-2 transition-all ${activeTab === 'list' ? 'border-primary text-primary' : 'border-transparent text-slate-400 hover:text-slate-600'}`}
-                    style={activeTab === 'list' ? { borderColor: theme.primaryColor, color: theme.primaryColor } : {}}
-                >
-                    Pending / Drafts
-                </button>
-                <button
-                    onClick={() => setActiveTab('history')}
-                    className={`pb-4 px-2 border-b-2 transition-all ${activeTab === 'history' ? 'border-primary text-primary' : 'border-transparent text-slate-400 hover:text-slate-600'}`}
-                    style={activeTab === 'history' ? { borderColor: theme.primaryColor, color: theme.primaryColor } : {}}
-                >
-                    Received History
-                </button>
+            {/* Content Area */}
+            <div className="max-w-[1600px] mx-auto">
+                {activeTab === 'pending_orders' && <PendingOrdersView />}
+                {activeTab === 'verification' && <VerificationView />}
+                {activeTab === 'history' && <HistoryView />}
             </div>
-
-            {activeTab === 'new' ? <NewReceiptView /> : <ListView />}
+            
+            {loading && (
+                <div className="fixed inset-0 bg-white/50 backdrop-blur-sm z-50 flex items-center justify-center">
+                    <div className="w-16 h-16 border-4 border-indigo-500 border-t-transparent rounded-full animate-spin" />
+                </div>
+            )}
         </div>
     );
 }

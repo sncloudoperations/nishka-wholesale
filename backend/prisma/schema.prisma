@@ -3489,7 +3489,8 @@ model OnlineSale {
   fromBranch   Branch           @relation("OnlineFromBranch", fields: [fromBranchId], references: [id])
   receivedBy   User?            @relation("OnlineSaleReceiver", fields: [receivedById], references: [id])
   toBranch     Branch           @relation("OnlineToBranch", fields: [toBranchId], references: [id])
-  items        OnlineSaleItem[]
+  items         OnlineSaleItem[]
+  onlineReceive OnlineSaleReceive?
 }
 
 model OnlineSaleItem {
@@ -3519,62 +3520,64 @@ model OnlineSaleItem {
 }
 
 model OnlineSaleReceive {
-  id           Int                     @id @default(autoincrement())
-  receiptNo    String                  @unique
-  receiptDate  DateTime                @default(now())
-  receiptType  String                  @default("PURCHASE")
-  supplierId   Int?
-  branchId     Int // Destination branch
-  fromBranchId Int? // Source branch
-  jobCardId    Int? // For manufacturing
-  invoiceNo    String?
-  invoiceDate  DateTime?
-  receivedById Int
-  remarks      String?
-  status       String                  @default("DRAFT")
-  totalGrossWt Decimal                 @default(0) @db.Decimal(10, 3)
-  totalStoneWt Decimal                 @default(0) @db.Decimal(10, 3)
-  totalNetWt   Decimal                 @default(0) @db.Decimal(10, 3)
-  totalValue   Decimal                 @default(0) @db.Decimal(15, 2)
-  createdAt    DateTime                @default(now())
-  updatedAt    DateTime                @updatedAt
-  branch       Branch                  @relation("OnlineDestBranch", fields: [branchId], references: [id])
-  fromBranch   Branch?                 @relation("OnlineSrcBranch", fields: [fromBranchId], references: [id])
-  jobCard      JobCard?                @relation(fields: [jobCardId], references: [id])
-  receivedBy   User                    @relation("OnlineReceiptReceiver", fields: [receivedById], references: [id])
-  supplier     Supplier?               @relation(fields: [supplierId], references: [id])
-  items        OnlineSaleReceiveItem[]
+  id                 Int                     @id @default(autoincrement())
+  receiptNo          String                  @unique
+  receiptDate        DateTime                @default(now())
+  receiptType        String                  @default("PURCHASE")
+  supplierId         Int?
+  branchId           Int // Destination branch
+  fromBranchId       Int? // Source branch
+  originalTransferId Int?                    @unique
+  jobCardId          Int? // For manufacturing
+  invoiceNo          String?
+  invoiceDate        DateTime?
+  receivedById       Int
+  remarks            String?
+  status             String                  @default("DRAFT")
+  totalGrossWt       Decimal                 @default(0) @db.Decimal(10, 3)
+  totalStoneWt       Decimal                 @default(0) @db.Decimal(10, 3)
+  totalNetWt         Decimal                 @default(0) @db.Decimal(10, 3)
+  totalValue         Decimal                 @default(0) @db.Decimal(15, 2)
+  createdAt          DateTime                @default(now())
+  updatedAt          DateTime                @updatedAt
+  branch             Branch                  @relation("OnlineDestBranch", fields: [branchId], references: [id])
+  fromBranch         Branch?                 @relation("OnlineSrcBranch", fields: [fromBranchId], references: [id])
+  jobCard            JobCard?                @relation(fields: [jobCardId], references: [id])
+  receivedBy         User                    @relation("OnlineReceiptReceiver", fields: [receivedById], references: [id])
+  supplier           Supplier?               @relation(fields: [supplierId], references: [id])
+  items              OnlineSaleReceiveItem[]
 }
 
 model OnlineSaleReceiveItem {
-  id               Int                      @id @default(autoincrement())
-  receiptId        Int
-  skuCode          String
-  barcodeId        Int?
-  productId        Int?
-  modelId          Int?
-  modelName        String?
-  categoryName     String?
-  purity           String?
-  grossWeight      Decimal                  @db.Decimal(10, 3)
-  stoneWeight      Decimal                  @default(0) @db.Decimal(10, 3)
-  netWeight        Decimal                  @db.Decimal(10, 3)
-  makingCharge     Decimal                  @default(0) @db.Decimal(10, 2)
-  goldRate         Decimal                  @default(0) @db.Decimal(10, 2)
-  goldCost         Decimal                  @default(0) @db.Decimal(10, 2)
-  stoneCost        Decimal                  @default(0) @db.Decimal(10, 2)
-  makingCost       Decimal                  @default(0) @db.Decimal(10, 2)
-  otherCharges     Decimal                  @default(0) @db.Decimal(10, 2)
-  totalCost        Decimal                  @db.Decimal(15, 2)
-  salePrice        Decimal?                 @db.Decimal(15, 2)
-  purityVerified   Boolean                  @default(false)
-  weightVerified   Boolean                  @default(false)
-  stoneVerified    Boolean                  @default(false)
-  hallmarkVerified Boolean                  @default(false)
-  receipt          OnlineSaleReceive        @relation(fields: [receiptId], references: [id], onDelete: Cascade)
-  product          Product?                 @relation(fields: [productId], references: [id])
-  design           ProductModel?            @relation(fields: [modelId], references: [id])
-  stones           OnlineSaleReceiveStone[]
+  id                 Int                      @id @default(autoincrement())
+  receiptId          Int
+  skuCode            String
+  barcodeId          Int?
+  productId          Int?
+  modelId            Int?
+  modelName          String?
+  categoryName       String?
+  purity             String?
+  grossWeight        Decimal                  @db.Decimal(10, 3)
+  stoneWeight        Decimal                  @default(0) @db.Decimal(10, 3)
+  netWeight          Decimal                  @db.Decimal(10, 3)
+  makingCharge       Decimal                  @default(0) @db.Decimal(10, 2)
+  goldRate           Decimal                  @default(0) @db.Decimal(10, 2)
+  goldCost           Decimal                  @default(0) @db.Decimal(10, 2)
+  stoneCost          Decimal                  @default(0) @db.Decimal(10, 2)
+  makingCost         Decimal                  @default(0) @db.Decimal(10, 2)
+  otherCharges       Decimal                  @default(0) @db.Decimal(10, 2)
+  totalCost          Decimal                  @db.Decimal(15, 2)
+  salePrice          Decimal?                 @db.Decimal(15, 2)
+  verificationStatus String                   @default("PENDING") // PENDING, VERIFIED
+  purityVerified     Boolean                  @default(false)
+  weightVerified     Boolean                  @default(false)
+  stoneVerified      Boolean                  @default(false)
+  hallmarkVerified   Boolean                  @default(false)
+  receipt            OnlineSaleReceive        @relation(fields: [receiptId], references: [id], onDelete: Cascade)
+  product            Product?                 @relation(fields: [productId], references: [id])
+  design             ProductModel?            @relation(fields: [modelId], references: [id])
+  stones             OnlineSaleReceiveStone[]
 }
 
 model OnlineSaleReceiveStone {

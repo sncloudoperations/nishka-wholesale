@@ -522,21 +522,148 @@ export default function OnlineSale() {
                                 </thead>
                                 <tbody>
                                     {items.map((item) => (
-                                        <tr key={item.barcodeNo} className={`border-b border-slate-50 transition-all ${item._newlyAdded ? 'bg-emerald-50' : 'hover:bg-slate-50/50'}`}>
-                                            <td className="py-3 px-4"></td>
-                                            <td className="py-3 px-4 text-xs font-bold">{item.barcodeNo} <br /><span className="text-[10px] text-slate-400">{item.modelName}</span></td>
-                                            <td className="py-3 px-4 text-xs">{item.categoryName}</td>
-                                            <td className="py-3 px-4 text-xs">{item.purity}</td>
-                                            <td className="py-3 px-4 text-right text-xs">{parseFloat(item.grossWeight).toFixed(3)}g</td>
-                                            <td className="py-3 px-4 text-right text-xs">{parseFloat(item.netWeight).toFixed(3)}g</td>
-                                            <td className="py-3 px-4 text-right text-xs">{parseFloat(item.stoneWeight).toFixed(3)}g</td>
-                                            <td className="py-3 px-4 text-right text-xs font-black">₹{parseFloat(item.metalCost + item.stoneCost).toLocaleString()}</td>
-                                            <td className="py-3 px-4 text-center">
-                                                <button onClick={() => removeItem(item.barcodeNo)} className="text-red-400 hover:text-red-600"><FiTrash2 size={14} /></button>
-                                            </td>
-                                        </tr>
+                                        <React.Fragment key={item.barcodeNo}>
+                                            <tr className={`border-b border-slate-50 transition-all ${item._newlyAdded ? 'bg-emerald-50' : 'hover:bg-slate-50/50'} ${expandedRows.has(item.barcodeNo) ? 'bg-slate-50' : ''}`}>
+                                                <td className="py-3 px-4">
+                                                    <button 
+                                                        onClick={() => toggleRow(item.barcodeNo)}
+                                                        className="w-5 h-5 flex items-center justify-center rounded-md hover:bg-slate-200 text-slate-400 transition-colors"
+                                                    >
+                                                        {expandedRows.has(item.barcodeNo) ? <FiChevronDown size={14} /> : <FiChevronRight size={14} />}
+                                                    </button>
+                                                </td>
+                                                <td className="py-3 px-4 text-xs font-bold">{item.barcodeNo} <br /><span className="text-[10px] text-slate-400">{item.modelName}</span></td>
+                                                <td className="py-3 px-4 text-xs">{item.categoryName}</td>
+                                                <td className="py-3 px-4 text-xs">{item.purity}</td>
+                                                <td className="py-3 px-4 text-right text-xs">{parseFloat(item.grossWeight).toFixed(3)}g</td>
+                                                <td className="py-3 px-4 text-right text-xs">{parseFloat(item.netWeight).toFixed(3)}g</td>
+                                                <td className="py-3 px-4 text-right text-xs">{parseFloat(item.stoneWeight).toFixed(3)}g</td>
+                                                <td className="py-3 px-4 text-right text-xs font-black">₹{parseFloat(item.metalCost + item.stoneCost + (item.makingCost || 0)).toLocaleString()}</td>
+                                                <td className="py-3 px-4 text-center">
+                                                    <button onClick={() => removeItem(item.barcodeNo)} className="text-red-400 hover:text-red-600"><FiTrash2 size={14} /></button>
+                                                </td>
+                                            </tr>
+                                            {expandedRows.has(item.barcodeNo) && (
+                                                <tr className="bg-slate-50/50 border-b border-slate-100">
+                                                    <td colSpan="9" className="py-6 px-12">
+                                                        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+                                                            {/* Metal Details */}
+                                                            <div className="space-y-3">
+                                                                <h4 className="text-[10px] font-black uppercase tracking-widest text-slate-400 flex items-center gap-2">
+                                                                    <div className="w-1.5 h-1.5 rounded-full bg-amber-400"></div> Metal Breakdown
+                                                                </h4>
+                                                                <div className="bg-white rounded-xl border border-slate-200/60 p-4 space-y-2.5 shadow-sm">
+                                                                    <div className="flex justify-between text-xs">
+                                                                        <span className="text-slate-500 font-medium">Purity / Touch</span>
+                                                                        <span className="font-bold text-slate-700">{item.purity || 'N/A'}</span>
+                                                                    </div>
+                                                                    <div className="flex justify-between text-xs">
+                                                                        <span className="text-slate-500 font-medium">Gross Weight</span>
+                                                                        <span className="font-bold text-slate-700">{parseFloat(item.grossWeight).toFixed(3)}g</span>
+                                                                    </div>
+                                                                    <div className="flex justify-between text-xs">
+                                                                        <span className="text-slate-500 font-medium">Net Weight</span>
+                                                                        <span className="font-bold text-slate-700">{parseFloat(item.netWeight).toFixed(3)}g</span>
+                                                                    </div>
+                                                                    <div className="pt-2 border-t border-dashed border-slate-100 flex justify-between text-xs font-black">
+                                                                        <span className="text-slate-400 uppercase tracking-tighter">Metal Value</span>
+                                                                        <span className="text-slate-800">₹{parseFloat(item.metalCost).toLocaleString()}</span>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+
+                                                            {/* Stone Details */}
+                                                            <div className="space-y-3">
+                                                                <h4 className="text-[10px] font-black uppercase tracking-widest text-slate-400 flex items-center gap-2">
+                                                                    <div className="w-1.5 h-1.5 rounded-full bg-blue-400"></div> Stone Mapping
+                                                                </h4>
+                                                                <div className="bg-white rounded-xl border border-slate-200/60 p-4 space-y-2.5 shadow-sm min-h-[120px]">
+                                                                    {(item.stones && item.stones.length > 0) ? (
+                                                                        <div className="space-y-3">
+                                                                            {item.stones.map((s, idx) => (
+                                                                                <div key={idx} className="flex flex-col gap-1 pb-2 last:pb-0 border-b last:border-0 border-slate-50">
+                                                                                    <div className="flex justify-between text-xs font-bold text-slate-700">
+                                                                                        <span>{s.stoneName}</span>
+                                                                                        <span>₹{parseFloat(s.amount).toLocaleString()}</span>
+                                                                                    </div>
+                                                                                    <div className="flex justify-between text-[10px] text-slate-400 font-medium uppercase tracking-wider">
+                                                                                        <span>{s.pieces} PCS | {parseFloat(s.weight).toFixed(3)} CNT</span>
+                                                                                        <span>@ ₹{parseFloat(s.rate).toLocaleString()}/CNT</span>
+                                                                                    </div>
+                                                                                </div>
+                                                                            ))}
+                                                                            <div className="pt-2 border-t border-dashed border-slate-100 flex justify-between text-xs font-black">
+                                                                                <span className="text-slate-400 uppercase tracking-tighter">Total Stones</span>
+                                                                                <span className="text-blue-600">₹{parseFloat(item.stoneCost).toLocaleString()}</span>
+                                                                            </div>
+                                                                        </div>
+                                                                    ) : (
+                                                                        <div className="h-full flex flex-col items-center justify-center text-center opacity-40 py-4">
+                                                                            <div className="text-[10px] font-black uppercase mb-1">No Stones</div>
+                                                                            <div className="text-[9px]">Pure Metal Article</div>
+                                                                        </div>
+                                                                    )}
+                                                                </div>
+                                                            </div>
+
+                                                            {/* Charges & Final */}
+                                                            <div className="space-y-3">
+                                                                <h4 className="text-[10px] font-black uppercase tracking-widest text-slate-400 flex items-center gap-2">
+                                                                    <div className="w-1.5 h-1.5 rounded-full bg-emerald-400"></div> Final Calculation
+                                                                </h4>
+                                                                <div className="bg-slate-900 rounded-xl p-4 space-y-4 shadow-xl">
+                                                                    <div className="space-y-2">
+                                                                        <div className="flex justify-between text-[10px] text-slate-400 uppercase font-black">
+                                                                            <span>Metal</span>
+                                                                            <span>₹{parseFloat(item.metalCost).toLocaleString()}</span>
+                                                                        </div>
+                                                                        <div className="flex justify-between text-[10px] text-slate-400 uppercase font-black">
+                                                                            <span>Stones</span>
+                                                                            <span>₹{parseFloat(item.stoneCost).toLocaleString()}</span>
+                                                                        </div>
+                                                                        <div className="flex justify-between text-[10px] text-slate-400 uppercase font-black">
+                                                                            <span>Charges</span>
+                                                                            <span className="text-emerald-400">+ ₹{parseFloat(item.makingCost || 0).toLocaleString()}</span>
+                                                                        </div>
+                                                                    </div>
+                                                                    <div className="pt-3 border-t border-slate-800 flex flex-col gap-1">
+                                                                        <span className="text-[9px] text-slate-500 uppercase font-bold tracking-widest">Grand Item Total</span>
+                                                                        <span className="text-lg font-black text-white">₹{parseFloat(item.metalCost + item.stoneCost + (item.makingCost || 0)).toLocaleString()}</span>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </td>
+                                                </tr>
+                                            )}
+                                        </React.Fragment>
                                     ))}
                                 </tbody>
+                                {items.length > 0 && (
+                                    <tfoot className="bg-slate-100/80 font-black border-t-2 border-slate-200">
+                                        <tr>
+                                            <td className="py-4 px-4 text-center">
+                                                <FiLayers size={14} className="text-slate-400" />
+                                            </td>
+                                            <td className="py-4 px-4 text-[10px] uppercase tracking-widest text-slate-500" colSpan="3">
+                                                Consolidated Sale Totals
+                                            </td>
+                                            <td className="py-4 px-4 text-right text-xs text-slate-800">
+                                                {totals.grossWt.toFixed(3)}g
+                                            </td>
+                                            <td className="py-4 px-4 text-right text-xs text-slate-800">
+                                                {totals.netWt.toFixed(3)}g
+                                            </td>
+                                            <td className="py-4 px-4 text-right text-xs text-slate-800">
+                                                {totals.stoneWt.toFixed(3)}g
+                                            </td>
+                                            <td className="py-4 px-4 text-right text-sm font-black text-primary" style={{ color: theme.primaryColor }}>
+                                                ₹{totals.totalValue.toLocaleString()}
+                                            </td>
+                                            <td></td>
+                                        </tr>
+                                    </tfoot>
+                                )}
                             </table>
                         </div>
                         <div className="border-t border-slate-100 px-6 py-4 flex items-center justify-between bg-white">
