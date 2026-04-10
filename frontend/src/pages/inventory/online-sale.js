@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, useCallback } from 'react';
+import { useState, useEffect, useRef, useCallback, Fragment } from 'react';
 import api from '@/lib/api';
 import {
     FiPlus, FiTrash2, FiSend, FiPrinter, FiSearch, FiLayers, FiChevronDown,
@@ -522,7 +522,7 @@ export default function OnlineSale() {
                                 </thead>
                                 <tbody>
                                     {items.map((item) => (
-                                        <React.Fragment key={item.barcodeNo}>
+                                        <Fragment key={item.barcodeNo}>
                                             <tr className={`border-b border-slate-50 transition-all ${item._newlyAdded ? 'bg-emerald-50' : 'hover:bg-slate-50/50'} ${expandedRows.has(item.barcodeNo) ? 'bg-slate-50' : ''}`}>
                                                 <td className="py-3 px-4">
                                                     <button 
@@ -636,7 +636,7 @@ export default function OnlineSale() {
                                                     </td>
                                                 </tr>
                                             )}
-                                        </React.Fragment>
+                                        </Fragment>
                                     ))}
                                 </tbody>
                                 {items.length > 0 && (
