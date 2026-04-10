@@ -3545,6 +3545,7 @@ model OnlineSaleReceive {
   jobCard            JobCard?                @relation(fields: [jobCardId], references: [id])
   receivedBy         User                    @relation("OnlineReceiptReceiver", fields: [receivedById], references: [id])
   supplier           Supplier?               @relation(fields: [supplierId], references: [id])
+  originalTransfer   OnlineSale?             @relation(fields: [originalTransferId], references: [id])
   items              OnlineSaleReceiveItem[]
 }
 
