@@ -131,6 +131,8 @@ exports.getOnlineReceiveHistory = async (req, res) => {
 
 // ─── GET: Incoming Transfers ─────────────────────────────────────
 exports.getIncomingTransfers = async (req, res) => {
+    console.log(`[DEBUG_TRACE] getIncomingTransfers hit at ${new Date().toISOString()}`);
+    
     // 1. Defensive check for req.user
     if (!req.user) {
         console.error('[OnlineSaleReceive] Missing req.user in getIncomingTransfers');
@@ -274,7 +276,10 @@ exports.verifyBarcode = async (req, res) => {
     const { id } = req.params; // Receipt ID
     const { barcode } = req.body;
 
-    if (!id || isNaN(parseInt(id))) {
+    console.log(`[DEBUG_TRACE] verifyBarcode hit with ID: ${id}, Barcode: ${barcode}`);
+
+    if (!id || id === 'undefined' || isNaN(parseInt(id))) {
+        console.error(`[OnlineSaleReceive] Invalid Receipt ID in verifyBarcode: ${id}`);
         return res.status(400).json({ error: 'Valid Receipt ID is required' });
     }
 
@@ -321,8 +326,15 @@ exports.verifyBarcode = async (req, res) => {
 exports.getOnlineReceiveDetails = async (req, res) => {
     const { id } = req.params;
 
-    if (!id || isNaN(parseInt(id))) {
-        return res.status(400).json({ error: 'Valid Receipt ID is required' });
+    console.log(`[DEBUG_TRACE] getOnlineReceiveDetails hit with ID: ${id}`);
+
+    if (!id || id === 'undefined' || isNaN(parseInt(id))) {
+        console.error(`[OnlineSaleReceive] Invalid Receipt ID in getOnlineReceiveDetails: ${id}`);
+        return res.status(400).json({ 
+            success: false, 
+            message: 'Valid Receipt ID is required',
+            receivedId: id 
+        });
     }
 
     try {
