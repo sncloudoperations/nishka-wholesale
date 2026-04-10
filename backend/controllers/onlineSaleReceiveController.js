@@ -140,9 +140,7 @@ exports.getIncomingTransfers = async (req, res) => {
                 toBranchId: parseInt(userBranchId),
                 status: 'DISPATCHED',
                 // Filter out transfers that already have a linked receipt
-                NOT: {
-                    onlineReceive: { isNot: null }
-                }
+                onlineReceive: null
             },
             include: {
                 fromBranch: { select: { name: true } },
@@ -152,6 +150,7 @@ exports.getIncomingTransfers = async (req, res) => {
         });
         res.json(transfers);
     } catch (error) {
+        console.error('getIncomingTransfers Error:', error);
         res.status(500).json({ error: error.message });
     }
 };
