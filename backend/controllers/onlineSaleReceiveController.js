@@ -131,12 +131,19 @@ exports.getOnlineReceiveHistory = async (req, res) => {
 
 // ─── GET: Incoming Transfers ─────────────────────────────────────
 exports.getIncomingTransfers = async (req, res) => {
+    // 1. Defensive check for req.user
+    if (!req.user) {
+        console.error('[OnlineSaleReceive] Missing req.user in getIncomingTransfers');
+        return res.status(401).json({ success: false, message: 'Authentication required' });
+    }
+
     const userBranchId = req.user.branchId;
     const isAdmin = req.user.role === 'admin';
 
     // If not admin and no branch assigned, block access
     if (!isAdmin && !userBranchId) {
-        return res.status(403).json({ error: 'User branch not assigned' });
+        console.warn(`[OnlineSaleReceive] Access denied for user ${req.user.username}: No branch assigned and not admin`);
+        return res.status(403).json({ success: false, message: 'User branch not assigned' });
     }
 
     try {
@@ -158,8 +165,10 @@ exports.getIncomingTransfers = async (req, res) => {
             where.toBranchId = parseInt(userBranchId);
         } else if (!isAdmin) {
              // Redundant check but safe
-             return res.status(403).json({ error: 'User branch not assigned' });
+             return res.status(403).json({ success: false, message: 'User branch not assigned' });
         }
+
+        console.log('[OnlineSaleReceive] Executing findMany with filter:', JSON.stringify(where, null, 2));
 
         const transfers = await prisma.onlineSale.findMany({
             where,
@@ -170,11 +179,16 @@ exports.getIncomingTransfers = async (req, res) => {
             },
             orderBy: { createdAt: 'desc' }
         });
-        console.log(`[OnlineSaleReceive] Found ${transfers.length} incoming transfers`);
+        
+        console.log(`[OnlineSaleReceive] Successfully found ${transfers.length} incoming transfers`);
         res.json(transfers);
     } catch (error) {
-        console.error('getIncomingTransfers Error:', error);
-        res.status(500).json({ error: error.message });
+        console.error('[OnlineSaleReceive] getIncomingTransfers CRITICAL ERROR:', error);
+        res.status(500).json({ 
+            success: false, 
+            message: "Failed to fetch incoming transfers", 
+            error: error.message 
+        });
     }
 };
 

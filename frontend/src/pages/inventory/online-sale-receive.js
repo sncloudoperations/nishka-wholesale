@@ -22,6 +22,7 @@ export default function OnlineSaleReceive() {
     // Lists
     const [incomingOrders, setIncomingOrders] = useState([]);
     const [history, setHistory] = useState([]);
+    const [error, setError] = useState(null);
     
     // Active Verification Session
     const [session, setSession] = useState(null);
@@ -50,10 +51,13 @@ export default function OnlineSaleReceive() {
     const fetchIncomingOrders = async () => {
         try {
             setLoading(true);
+            setError(null);
             const { data } = await api.get('/online-sale-receive/incoming-transfers');
             setIncomingOrders(data || []);
         } catch (err) {
-            toast.error('Failed to load incoming transfers');
+            const errorMsg = err.response?.data?.error || err.message || 'Failed to connect to server';
+            setError(errorMsg);
+            toast.error(`Error: ${errorMsg}`);
         } finally {
             setLoading(false);
         }
@@ -174,7 +178,23 @@ export default function OnlineSaleReceive() {
 
     const PendingOrdersView = () => (
         <div className="space-y-4">
-            {incomingOrders.length === 0 ? (
+            {error ? (
+                <div className="bg-white p-20 rounded-3xl border border-red-100 flex flex-col items-center justify-center text-center">
+                    <div className="w-20 h-20 bg-red-50 rounded-full flex items-center justify-center text-red-500 mb-4 animate-pulse">
+                        <FiAlertCircle size={40} />
+                    </div>
+                    <h3 className="text-xl font-black text-slate-800 tracking-tight">Unable to Load Shipments</h3>
+                    <p className="text-slate-400 text-sm max-w-xs mt-2 mb-6">
+                        {error}
+                    </p>
+                    <button 
+                        onClick={fetchIncomingOrders}
+                        className="px-8 py-3 bg-red-500 text-white rounded-2xl font-black text-sm shadow-xl shadow-red-200 hover:bg-red-600 transition-all active:scale-95"
+                    >
+                        Try Again
+                    </button>
+                </div>
+            ) : incomingOrders.length === 0 ? (
                 <div className="bg-white p-20 rounded-3xl border border-dashed border-slate-200 flex flex-col items-center justify-center text-center">
                     <div className="w-20 h-20 bg-slate-50 rounded-full flex items-center justify-center text-slate-300 mb-4">
                         <FiPackage size={40} />
