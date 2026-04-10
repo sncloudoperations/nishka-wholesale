@@ -132,22 +132,45 @@ exports.getOnlineReceiveHistory = async (req, res) => {
 // ─── GET: Incoming Transfers ─────────────────────────────────────
 exports.getIncomingTransfers = async (req, res) => {
     const userBranchId = req.user.branchId;
-    if (!userBranchId) return res.status(403).json({ error: 'User branch not assigned' });
+    const isAdmin = req.user.role === 'admin';
+
+    // If not admin and no branch assigned, block access
+    if (!isAdmin && !userBranchId) {
+        return res.status(403).json({ error: 'User branch not assigned' });
+    }
 
     try {
+        console.log(`[OnlineSaleReceive] Fetching incoming transfers for user: ${req.user.username}, Role: ${req.user.role}, Branch: ${userBranchId || 'ALL (Admin)'}`);
+        
+        const where = {
+            status: { in: ['DISPATCHED', 'READY', 'SENT'] },
+            visibleInReceive: true,
+            isReceived: false,
+            // Either no receipt exists, or it exists but is not yet approved
+            OR: [
+                { onlineReceive: null },
+                { onlineReceive: { status: { not: 'APPROVED' } } }
+            ]
+        };
+
+        // Apply branch filter only if user is NOT admin or if admin HAS a branch assigned
+        if (userBranchId) {
+            where.toBranchId = parseInt(userBranchId);
+        } else if (!isAdmin) {
+             // Redundant check but safe
+             return res.status(403).json({ error: 'User branch not assigned' });
+        }
+
         const transfers = await prisma.onlineSale.findMany({
-            where: {
-                toBranchId: parseInt(userBranchId),
-                status: 'DISPATCHED',
-                // Filter out transfers that already have a linked receipt
-                onlineReceive: null
-            },
+            where,
             include: {
                 fromBranch: { select: { name: true } },
+                onlineReceive: { select: { id: true, status: true } },
                 _count: { select: { items: true } }
             },
             orderBy: { createdAt: 'desc' }
         });
+        console.log(`[OnlineSaleReceive] Found ${transfers.length} incoming transfers`);
         res.json(transfers);
     } catch (error) {
         console.error('getIncomingTransfers Error:', error);
@@ -162,16 +185,25 @@ exports.startVerification = async (req, res) => {
 
     try {
         const result = await prisma.$transaction(async (tx) => {
-            // 1. Fetch original transfer
+            // 1. Fetch original transfer and check for existing receipt
             const transfer = await tx.onlineSale.findUnique({
                 where: { id: parseInt(transferId) },
-                include: { items: true }
+                include: { items: true, onlineReceive: { include: { items: true } } }
             });
 
             if (!transfer) throw new Error('Transfer not found');
             if (transfer.status !== 'DISPATCHED') throw new Error('Transfer not in dispatched state');
 
-            // 2. Generate Receipt No
+            // 2. If a receipt already exists and it's not approved, return it
+            if (transfer.onlineReceive) {
+                if (transfer.onlineReceive.status === 'APPROVED') {
+                    throw new Error('This transfer has already been received and approved');
+                }
+                console.log(`[OnlineSaleReceive] Resuming existing verification session: ${transfer.onlineReceive.receiptNo}`);
+                return transfer.onlineReceive;
+            }
+
+            // 3. Generate Receipt No
             const receiptNo = await sequenceUtils.getNextVoucherNumber(tx, user.branchId, 'ONLINE_SALE_RECEIVE', new Date());
 
             // 3. Create Receipt Header
@@ -442,7 +474,13 @@ exports.approveOnlineReceive = async (req, res) => {
             if (receipt.originalTransferId) {
                 await tx.onlineSale.update({
                     where: { id: receipt.originalTransferId },
-                    data: { status: 'RECEIVED', receivedById: receipt.receivedById, receivedAt: new Date() }
+                    data: { 
+                        status: 'RECEIVED', 
+                        receivedById: receipt.receivedById, 
+                        receivedAt: new Date(),
+                        isReceived: true,
+                        visibleInReceive: false
+                    }
                 });
             }
 

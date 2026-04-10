@@ -205,7 +205,7 @@ export default function OnlineSaleReceive() {
                                 className="w-full py-4 rounded-2xl flex items-center justify-center gap-2 font-black text-sm text-white transition-all active:scale-95"
                                 style={{ backgroundColor: theme.primaryColor, boxShadow: `0 8px 16px ${theme.primaryColor}30` }}
                             >
-                                <FiZap className="fill-current" /> Initialize Verification
+                                <FiZap className="fill-current" /> {order.onlineReceive ? 'Continue Verification' : 'Initialize Verification'}
                             </button>
                         </div>
                     ))}

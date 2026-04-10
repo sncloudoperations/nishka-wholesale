@@ -219,10 +219,9 @@ exports.createOnlineSale = async (req, res) => {
                     transferDate: effectiveDate,
                     status: status === 'SUBMITTED' ? 'PENDING' : 'DRAFT',
                     createdById: user.id,
-                    totalGrossWt,
-                    totalNetWt,
-                    totalStoneWt,
                     totalValue,
+                    isReceived: false,
+                    visibleInReceive: false,
                     items: { create: transferItems }
                 }
             });
@@ -291,7 +290,11 @@ exports.dispatchOnlineSale = async (req, res) => {
             }
             await tx.onlineSale.update({
                 where: { id: parseInt(id) },
-                data: { status: 'DISPATCHED', dispatchedAt: new Date() }
+                data: { 
+                    status: 'DISPATCHED', 
+                    dispatchedAt: new Date(),
+                    visibleInReceive: true
+                }
             });
         });
 
@@ -321,7 +324,13 @@ exports.receiveOnlineSale = async (req, res) => {
             // 1. Update status
             await tx.onlineSale.update({
                 where: { id: parseInt(id) },
-                data: { status: 'RECEIVED', receivedById: user.id, receivedAt: new Date() }
+                data: { 
+                    status: 'RECEIVED', 
+                    receivedById: user.id, 
+                    receivedAt: new Date(),
+                    isReceived: true,
+                    visibleInReceive: false
+                }
             });
 
             // 2. Move barcodes to destination branch

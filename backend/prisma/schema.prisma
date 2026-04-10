@@ -3484,6 +3484,8 @@ model OnlineSale {
   totalNetWt   Decimal?         @db.Decimal(10, 3)
   totalStoneWt Decimal?         @db.Decimal(10, 3)
   totalValue   Decimal?         @db.Decimal(15, 2)
+  isReceived   Boolean          @default(false)
+  visibleInReceive Boolean       @default(false)
   approvedBy   User?            @relation("OnlineSaleApprover", fields: [approvedById], references: [id])
   createdBy    User?            @relation("OnlineSaleCreator", fields: [createdById], references: [id])
   fromBranch   Branch           @relation("OnlineFromBranch", fields: [fromBranchId], references: [id])
