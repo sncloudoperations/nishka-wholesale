@@ -197,6 +197,10 @@ exports.startVerification = async (req, res) => {
     const { transferId } = req.params;
     const user = req.user;
 
+    if (!transferId || isNaN(parseInt(transferId))) {
+        return res.status(400).json({ error: 'Valid Transfer ID is required' });
+    }
+
     try {
         const result = await prisma.$transaction(async (tx) => {
             // 1. Fetch original transfer and check for existing receipt
@@ -270,6 +274,10 @@ exports.verifyBarcode = async (req, res) => {
     const { id } = req.params; // Receipt ID
     const { barcode } = req.body;
 
+    if (!id || isNaN(parseInt(id))) {
+        return res.status(400).json({ error: 'Valid Receipt ID is required' });
+    }
+
     try {
         const item = await prisma.onlineSaleReceiveItem.findFirst({
             where: {
@@ -313,6 +321,10 @@ exports.verifyBarcode = async (req, res) => {
 exports.getOnlineReceiveDetails = async (req, res) => {
     const { id } = req.params;
 
+    if (!id || isNaN(parseInt(id))) {
+        return res.status(400).json({ error: 'Valid Receipt ID is required' });
+    }
+
     try {
         const receipt = await prisma.onlineSaleReceive.findUnique({
             where: { id: parseInt(id) },
@@ -338,6 +350,10 @@ exports.getOnlineReceiveDetails = async (req, res) => {
 exports.verifyOnlineReceive = async (req, res) => {
     const { id } = req.params;
     const { verifiedItems } = req.body;
+
+    if (!id || isNaN(parseInt(id))) {
+        return res.status(400).json({ error: 'Valid Receipt ID is required' });
+    }
 
     try {
         await prisma.$transaction(async (tx) => {
@@ -367,6 +383,10 @@ exports.verifyOnlineReceive = async (req, res) => {
 // ─── POST: Approve Receipt (Inventory Update) ────────────────────
 exports.approveOnlineReceive = async (req, res) => {
     const { id } = req.params;
+
+    if (!id || isNaN(parseInt(id))) {
+        return res.status(400).json({ error: 'Valid Receipt ID is required' });
+    }
 
     try {
         const result = await prisma.$transaction(async (tx) => {
