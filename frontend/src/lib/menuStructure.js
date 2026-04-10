@@ -329,6 +329,7 @@ export const MENU_STRUCTURE = [
           { name: 'Category Wise Salesman Perf.', icon: FiUserGroup, path: '/reports/category-wise-salesman-performance' },
           { name: 'Sales Performance', icon: FiTrendingUp, path: '/reports/sales-performance' },
           { name: 'Sales Report', icon: FiFileText, path: '/reports/sales' },
+          { name: 'Online Sale Report', icon: FiShoppingCart, path: '/reports/online-sale-report' },
         ]
       },
       {
