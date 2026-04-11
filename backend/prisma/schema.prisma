@@ -80,6 +80,7 @@ model User {
   approvedOnlineSales        OnlineSale[]                @relation("OnlineSaleApprover")
   receivedOnlineSales        OnlineSale[]                @relation("OnlineSaleReceiver")
   onlineSaleReceives         OnlineSaleReceive[]         @relation("OnlineReceiptReceiver")
+  dispatchedOnlineSales      OnlineSale[]                @relation("OnlineSaleDispatcher")
   receivedRepairs            CustomerRepair[]            @relation("RepairReceiver")
   issuedHallmarks            HallmarkIssue[]             @relation("HallmarkIssuer")
   receivedHallmarks          HallmarkReceipt[]           @relation("HallmarkReceiver")
@@ -3479,6 +3480,7 @@ model OnlineSale {
   createdById  Int?
   approvedById Int?
   approvedAt   DateTime?
+  dispatchedById Int?
   dispatchedAt DateTime?
   receivedById Int?
   receivedAt   DateTime?
@@ -3490,6 +3492,7 @@ model OnlineSale {
   visibleInReceive Boolean       @default(false)
   approvedBy   User?            @relation("OnlineSaleApprover", fields: [approvedById], references: [id])
   createdBy    User?            @relation("OnlineSaleCreator", fields: [createdById], references: [id])
+  dispatchedBy User?            @relation("OnlineSaleDispatcher", fields: [dispatchedById], references: [id])
   fromBranch   Branch           @relation("OnlineFromBranch", fields: [fromBranchId], references: [id])
   receivedBy   User?            @relation("OnlineSaleReceiver", fields: [receivedById], references: [id])
   toBranch     Branch           @relation("OnlineToBranch", fields: [toBranchId], references: [id])

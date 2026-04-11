@@ -89,6 +89,11 @@ export default function OnlineSale() {
     const [cancelRequestStatuses, setCancelRequestStatuses] = useState({}); // { onlineSaleId: { status, requestId, adminName } }
     const cancelPollingRef = useRef({});
 
+    // Requests Tab State
+    const [pendingRequests, setPendingRequests] = useState([]);
+    const [loadingRequests, setLoadingRequests] = useState(false);
+    const [requestActionLoading, setRequestActionLoading] = useState(null); // ID of request being processed
+
     // ─── Init ─────────────────────────────────────────────────────
     useEffect(() => {
         const user = JSON.parse(localStorage.getItem('user') || '{}');
@@ -147,6 +152,7 @@ export default function OnlineSale() {
 
     useEffect(() => {
         if (activeTab === 'history') fetchHistory();
+        if (activeTab === 'requests') fetchPendingRequests();
         return () => {
             // Cleanup polling on tab change or unmount
             Object.values(cancelPollingRef.current).forEach(clearInterval);
@@ -471,6 +477,47 @@ export default function OnlineSale() {
         setShowLifecycleModal(true);
     };
 
+    const fetchPendingRequests = async () => {
+        setLoadingRequests(true);
+        try {
+            const { data } = await api.get('/online-sales/cancel-requests/pending');
+            setPendingRequests(data);
+        } catch (err) {
+            console.error('Failed to fetch pending requests', err);
+            toast.error('Could not load cancellation requests');
+        } finally {
+            setLoadingRequests(false);
+        }
+    };
+
+    const handleCancelAction = async (requestId, action) => {
+        const title = action === 'APPROVE' ? 'Approve Cancellation' : 'Reject Cancellation';
+        const message = action === 'APPROVE' 
+            ? 'Are you sure you want to APPROVE this cancellation? Stock will be restored and order will be marked as CANCELLED.'
+            : 'Are you sure you want to REJECT this cancellation? The order will remain active.';
+        
+        setConfirmConfig({
+            show: true,
+            title,
+            message,
+            type: action === 'APPROVE' ? 'primary' : 'red',
+            action: async () => {
+                setRequestActionLoading(requestId);
+                try {
+                    await api.post(`/online-sales/cancel-requests/${requestId}/action`, { action });
+                    toast.success(`Cancellation ${action.toLowerCase()}!`);
+                    fetchPendingRequests();
+                    if (activeTab === 'history') fetchHistory();
+                } catch (err) {
+                    toast.error(err.response?.data?.error || `Failed to ${action.toLowerCase()} request`);
+                } finally {
+                    setRequestActionLoading(null);
+                    setConfirmConfig(prev => ({ ...prev, show: false }));
+                }
+            }
+        });
+    };
+
     const toggleRow = (barcodeNo) => {
         setExpandedRows(prev => {
             const next = new Set(prev);
@@ -509,7 +556,8 @@ export default function OnlineSale() {
                 <div className="flex gap-1 mt-4">
                     {[
                         { key: 'new', label: 'New Sale', icon: FiPlus },
-                        { key: 'history', label: 'Sale History', icon: FiClock }
+                        { key: 'history', label: 'Sale History', icon: FiClock },
+                        { key: 'requests', label: 'Requests', icon: FiCheckCircle, count: pendingRequests.length }
                     ].map(tab => (
                         <button
                             key={tab.key}
@@ -522,6 +570,11 @@ export default function OnlineSale() {
                         >
                             <tab.icon size={13} />
                             {tab.label}
+                            {tab.count > 0 && (
+                                <span className="ml-1.5 px-1.5 py-0.5 rounded-full bg-red-500 text-white text-[9px] font-black">
+                                    {tab.count}
+                                </span>
+                            )}
                         </button>
                     ))}
                 </div>
@@ -1025,6 +1078,105 @@ export default function OnlineSale() {
                 </div>
             )}
 
+            {activeTab === 'requests' && (
+                <div className="p-6 max-w-7xl mx-auto space-y-4">
+                    <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 flex items-center justify-between">
+                        <div>
+                            <h2 className="text-sm font-black text-slate-800 uppercase tracking-tight">Pending Cancellation Requests</h2>
+                            <p className="text-[10px] text-slate-400 font-medium uppercase tracking-widest mt-1">Review and process orders assigned for cancellation approval</p>
+                        </div>
+                        <button 
+                            onClick={fetchPendingRequests} 
+                            disabled={loadingRequests}
+                            className="p-2 rounded-xl bg-slate-50 text-slate-400 hover:text-primary transition-colors"
+                        >
+                            <FiRefreshCw size={14} className={loadingRequests ? 'animate-spin' : ''} />
+                        </button>
+                    </div>
+                    
+                    <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                        <table className="w-full text-sm">
+                            <thead className="bg-slate-50 border-b border-slate-100">
+                                <tr>
+                                    {['Order No', 'Date', 'Branches', 'Items', 'Value', 'Requested By', 'Reason', 'Actions'].map(h => (
+                                        <th key={h} className="py-3 px-4 text-left text-[10px] font-black text-slate-400 uppercase tracking-widest whitespace-nowrap">{h}</th>
+                                    ))}
+                                </tr>
+                            </thead>
+                            <tbody className="divide-y divide-slate-50">
+                                {loadingRequests ? (
+                                    <tr><td colSpan="8" className="py-16 text-center text-slate-400 text-sm">Loading requests...</td></tr>
+                                ) : pendingRequests.length === 0 ? (
+                                    <tr>
+                                        <td colSpan="8" className="py-24 text-center">
+                                            <div className="flex flex-col items-center justify-center opacity-30">
+                                                <FiCheckCircle size={48} className="mb-4" />
+                                                <div className="text-sm font-black uppercase tracking-widest">Inbox Zero</div>
+                                                <div className="text-[10px] font-medium uppercase mt-1">No pending cancellation requests for you</div>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                ) : pendingRequests.map(req => (
+                                    <tr key={req.id} className="hover:bg-slate-50/70 transition-colors">
+                                        <td className="py-3.5 px-4 font-mono font-black text-[11px] text-slate-800">
+                                            {req.onlineSale?.transferNo || `#${req.onlineSaleId}`}
+                                        </td>
+                                        <td className="py-3.5 px-4 text-xs text-slate-500">
+                                            {new Date(req.createdAt).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })}
+                                        </td>
+                                        <td className="py-3.5 px-4">
+                                            <div className="flex flex-col gap-0.5">
+                                                <div className="text-[10px] font-bold text-slate-700">{req.onlineSale?.fromBranch?.name}</div>
+                                                <div className="text-[10px] text-slate-400">to {req.onlineSale?.toBranch?.name}</div>
+                                            </div>
+                                        </td>
+                                        <td className="py-3.5 px-4 text-xs text-center w-20">
+                                            <span className="px-2 py-0.5 bg-slate-100 text-slate-700 rounded-full font-black">{req.onlineSale?.items?.length || 0}</span>
+                                        </td>
+                                        <td className="py-3.5 px-4 text-xs font-black text-slate-800">
+                                            ₹{parseFloat(req.onlineSale?.totalValue || 0).toLocaleString()}
+                                        </td>
+                                        <td className="py-3.5 px-4">
+                                            <div className="flex items-center gap-1.5 text-xs text-slate-600">
+                                                <FiUser size={12} className="text-slate-400" />
+                                                <span className="font-bold">{req.requestedBy?.name}</span>
+                                            </div>
+                                        </td>
+                                        <td className="py-3.5 px-4">
+                                            <div className="max-w-[150px] truncate text-[11px] text-slate-500 italic" title={req.reason}>
+                                                {req.reason}
+                                            </div>
+                                        </td>
+                                        <td className="py-3.5 px-4">
+                                            <div className="flex items-center gap-2">
+                                                <button
+                                                    onClick={() => handleCancelAction(req.id, 'APPROVE')}
+                                                    disabled={requestActionLoading === req.id}
+                                                    title="Approve Cancellation"
+                                                    className="w-10 h-10 flex flex-col items-center justify-center rounded-xl bg-emerald-50 text-emerald-600 hover:bg-emerald-500 hover:text-white transition-all border border-emerald-100 disabled:opacity-50 active:scale-95 shadow-sm"
+                                                >
+                                                    <FiCheck size={16} />
+                                                    <span className="text-[7px] font-black uppercase mt-0.5">Approve</span>
+                                                </button>
+                                                <button
+                                                    onClick={() => handleCancelAction(req.id, 'REJECT')}
+                                                    disabled={requestActionLoading === req.id}
+                                                    title="Reject Request"
+                                                    className="w-10 h-10 flex flex-col items-center justify-center rounded-xl bg-red-50 text-red-600 hover:bg-red-500 hover:text-white transition-all border border-red-100 disabled:opacity-50 active:scale-95 shadow-sm"
+                                                >
+                                                    <FiX size={16} />
+                                                    <span className="text-[7px] font-black uppercase mt-0.5">Reject</span>
+                                                </button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            )}
+
             {/* ── Print Modal (Retail Purchase style) ─────────────── */}
             {showPrintModal && selectedForPrint && (
                 <div className="fixed inset-0 z-[200] flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4 text-slate-900">
@@ -1251,54 +1403,104 @@ export default function OnlineSale() {
                         {/* Timeline Body */}
                         <div className="p-6 space-y-0">
                             {(() => {
-                                const steps = [
-                                    {
+                                const getSteps = () => {
+                                    const s = [];
+                                    
+                                    // 1. Created
+                                    s.push({
                                         key: 'created',
                                         label: 'Order Created',
                                         icon: FiPlus,
                                         color: 'bg-slate-100 text-slate-600',
-                                        dotColor: 'bg-slate-400',
-                                        lineColor: 'bg-slate-200',
                                         done: true,
-                                        user: lifecycleOrder.createdBy?.name,
+                                        user: lifecycleOrder.createdBy?.name || lifecycleOrder.createdBy?.username,
                                         time: lifecycleOrder.createdAt,
-                                    },
-                                    {
-                                        key: 'approved',
-                                        label: 'Approved',
-                                        icon: FiCheckCircle,
-                                        color: 'bg-blue-100 text-blue-700',
-                                        dotColor: 'bg-blue-400',
-                                        lineColor: 'bg-blue-200',
-                                        done: !!lifecycleOrder.approvedAt,
-                                        user: lifecycleOrder.approvedBy?.name,
-                                        time: lifecycleOrder.approvedAt,
-                                    },
-                                    {
-                                        key: 'dispatched',
-                                        label: 'Dispatched',
-                                        icon: FiTruck,
-                                        color: 'bg-indigo-100 text-indigo-700',
-                                        dotColor: 'bg-indigo-400',
-                                        lineColor: 'bg-indigo-200',
-                                        done: !!lifecycleOrder.dispatchedAt,
-                                        user: null,
-                                        time: lifecycleOrder.dispatchedAt,
-                                    },
-                                    {
-                                        key: 'received',
-                                        label: 'Received',
-                                        icon: FiPackage,
-                                        color: 'bg-emerald-100 text-emerald-700',
-                                        dotColor: 'bg-emerald-500',
-                                        lineColor: 'bg-emerald-200',
-                                        done: !!lifecycleOrder.receivedAt,
-                                        user: lifecycleOrder.receivedBy?.name,
-                                        time: lifecycleOrder.receivedAt,
-                                    },
-                                ];
+                                    });
 
-                                const isCancelled = lifecycleOrder.status === 'CANCELLED';
+                                    // 2. Approved
+                                    if (lifecycleOrder.approvedAt) {
+                                        s.push({
+                                            key: 'approved',
+                                            label: 'Order Approved',
+                                            icon: FiCheckCircle,
+                                            color: 'bg-blue-100 text-blue-700',
+                                            done: true,
+                                            user: lifecycleOrder.approvedBy?.name || lifecycleOrder.approvedBy?.username,
+                                            time: lifecycleOrder.approvedAt,
+                                        });
+                                    }
+
+                                    // 3. Cancellation Audit
+                                    if (lifecycleOrder.cancelRequest) {
+                                        const cr = lifecycleOrder.cancelRequest;
+                                        s.push({
+                                            key: 'cancel_requested',
+                                            label: 'Cancellation Requested',
+                                            icon: FiRefreshCw,
+                                            color: 'bg-pink-100 text-pink-700',
+                                            done: true,
+                                            user: cr.requestedBy?.name || cr.requestedBy?.username,
+                                            time: cr.createdAt,
+                                            note: cr.reason ? `Reason: ${cr.reason}` : null
+                                        });
+
+                                        if (cr.status === 'APPROVED') {
+                                            s.push({
+                                                key: 'cancelled',
+                                                label: 'Cancellation Approved & Order Cancelled',
+                                                icon: FiXCircle,
+                                                color: 'bg-red-100 text-red-700',
+                                                done: true,
+                                                user: cr.admin?.name || cr.admin?.username,
+                                                time: cr.updatedAt,
+                                                note: cr.adminNote ? `Admin Note: ${cr.adminNote}` : null
+                                            });
+                                        } else if (cr.status === 'REJECTED') {
+                                            s.push({
+                                                key: 'cancel_rejected',
+                                                label: 'Cancellation Rejected',
+                                                icon: FiX,
+                                                color: 'bg-amber-100 text-amber-700',
+                                                done: true,
+                                                user: cr.admin?.name || cr.admin?.username,
+                                                time: cr.updatedAt,
+                                                note: cr.adminNote ? `Admin Note: ${cr.adminNote}` : null
+                                            });
+                                        }
+                                    }
+
+                                    // 4. Dispatched
+                                    if (lifecycleOrder.dispatchedAt) {
+                                        s.push({
+                                            key: 'dispatched',
+                                            label: 'Order Dispatched',
+                                            icon: FiTruck,
+                                            color: 'bg-indigo-100 text-indigo-700',
+                                            done: true,
+                                            user: lifecycleOrder.dispatchedBy?.name || lifecycleOrder.dispatchedBy?.username,
+                                            time: lifecycleOrder.dispatchedAt,
+                                        });
+                                    }
+
+                                    // 5. Received
+                                    if (lifecycleOrder.receivedAt) {
+                                        s.push({
+                                            key: 'received',
+                                            label: 'Order Received at Destination',
+                                            icon: FiPackage,
+                                            color: 'bg-emerald-100 text-emerald-700',
+                                            done: true,
+                                            user: lifecycleOrder.receivedBy?.name || lifecycleOrder.receivedBy?.username,
+                                            time: lifecycleOrder.receivedAt,
+                                        });
+                                    }
+
+                                    // Sort by time to ensure chronological lifecycle
+                                    return s.sort((a, b) => new Date(a.time) - new Date(b.time));
+                                };
+
+                                const steps = getSteps();
+                                const isFinalized = lifecycleOrder.status === 'CANCELLED' || lifecycleOrder.status === 'RECEIVED';
 
                                 return (
                                     <div className="relative">
@@ -1306,55 +1508,56 @@ export default function OnlineSale() {
                                             <div key={step.key} className="flex gap-4">
                                                 {/* Connector */}
                                                 <div className="flex flex-col items-center">
-                                                    <div className={`w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0 ${step.done ? step.color : 'bg-slate-50 text-slate-300'}`}>
+                                                    <div className={`w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0 ${step.color}`}>
                                                         <step.icon size={16} />
                                                     </div>
                                                     {idx < steps.length - 1 && (
-                                                        <div className={`w-0.5 flex-1 my-1 ${step.done ? step.lineColor : 'bg-slate-100'}`} style={{ minHeight: '28px' }} />
+                                                        <div className={`w-0.5 flex-1 my-1 bg-slate-100`} style={{ minHeight: '32px' }} />
                                                     )}
                                                 </div>
                                                 {/* Content */}
-                                                <div className="pb-6 flex-1">
+                                                <div className="pb-8 flex-1">
                                                     <div className="flex items-center gap-2 mb-0.5">
-                                                        <span className={`text-sm font-black ${step.done ? 'text-slate-800' : 'text-slate-300'}`}>{step.label}</span>
-                                                        {step.done && <span className={`text-[8px] px-2 py-0.5 rounded-full font-black uppercase ${step.color}`}>Done</span>}
-                                                        {!step.done && !isCancelled && <span className="text-[8px] px-2 py-0.5 rounded-full font-black uppercase bg-slate-100 text-slate-400">Pending</span>}
+                                                        <span className="text-sm font-black text-slate-800">{step.label}</span>
+                                                        <span className={`text-[8px] px-2 py-0.5 rounded-full font-black uppercase ${step.color}`}>Done</span>
                                                     </div>
-                                                    {step.done ? (
-                                                        <div className="flex flex-col gap-0.5">
-                                                            {step.user && (
-                                                                <div className="flex items-center gap-1.5 text-[11px] text-slate-500">
-                                                                    <FiUser size={10} className="text-slate-400" />
-                                                                    <span className="font-medium">{step.user}</span>
-                                                                </div>
-                                                            )}
-                                                            {step.time && (
-                                                                <div className="text-[11px] text-slate-400 font-mono">
-                                                                    {new Date(step.time).toLocaleString('en-IN', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })}
-                                                                </div>
-                                                            )}
-                                                        </div>
-                                                    ) : (
-                                                        <div className="text-[11px] text-slate-300">Not yet completed</div>
-                                                    )}
+                                                    
+                                                    <div className="flex flex-col gap-1 mt-1">
+                                                        {step.user && (
+                                                            <div className="flex items-center gap-1.5 text-[11px] text-slate-500">
+                                                                <FiUser size={10} className="text-slate-400" />
+                                                                <span className="font-bold">{step.user}</span>
+                                                            </div>
+                                                        )}
+                                                        {step.time && (
+                                                            <div className="text-[11px] text-slate-400 font-mono flex items-center gap-1.5">
+                                                                <FiClock size={10} className="text-slate-300" />
+                                                                {new Date(step.time).toLocaleString('en-IN', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })}
+                                                            </div>
+                                                        )}
+                                                        {step.note && (
+                                                            <div className="mt-1 px-3 py-1.5 rounded-lg bg-slate-50 border border-slate-100 text-[10px] text-slate-500 italic">
+                                                                {step.note}
+                                                            </div>
+                                                        )}
+                                                    </div>
                                                 </div>
                                             </div>
                                         ))}
 
-                                        {/* Cancelled Step (conditional) */}
-                                        {isCancelled && (
-                                            <div className="flex gap-4">
+                                        {/* Future Steps Indicator (if not finalized) */}
+                                        {!isFinalized && !lifecycleOrder.cancelRequest && (
+                                            <div className="flex gap-4 opacity-40">
                                                 <div className="flex flex-col items-center">
-                                                    <div className="w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0 bg-red-100 text-red-600">
-                                                        <FiSlash size={16} />
+                                                    <div className="w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0 bg-slate-50 text-slate-300">
+                                                        <FiPackage size={16} />
                                                     </div>
                                                 </div>
                                                 <div className="pb-2 flex-1">
                                                     <div className="flex items-center gap-2 mb-0.5">
-                                                        <span className="text-sm font-black text-red-600">Cancelled</span>
-                                                        <span className="text-[8px] px-2 py-0.5 rounded-full font-black uppercase bg-red-100 text-red-600">Cancelled</span>
+                                                        <span className="text-sm font-black text-slate-300">Awaiting further steps...</span>
                                                     </div>
-                                                    <div className="text-[11px] text-slate-400">Order was cancelled</div>
+                                                    <div className="text-[10px] text-slate-300 italic">Order is still in progress</div>
                                                 </div>
                                             </div>
                                         )}

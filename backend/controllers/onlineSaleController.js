@@ -311,6 +311,7 @@ exports.dispatchOnlineSale = async (req, res) => {
                 where: { id: parseInt(id) },
                 data: { 
                     status: 'DISPATCHED', 
+                    dispatchedById: req.user?.id || 1,
                     dispatchedAt: new Date(),
                     visibleInReceive: true
                 }
@@ -417,8 +418,15 @@ exports.getOnlineSales = async (req, res) => {
                     fromBranch: true,
                     toBranch: true,
                     createdBy: { select: { name: true, username: true } },
-                    approvedBy: { select: { name: true } },
+                    approvedBy: { select: { name: true, username: true } },
+                    dispatchedBy: { select: { name: true, username: true } },
                     receivedBy: { select: { name: true, username: true } },
+                    cancelRequest: {
+                        include: {
+                            requestedBy: { select: { name: true, username: true } },
+                            admin: { select: { name: true, username: true } }
+                        }
+                    },
                     items: {
                         include: {
                             product: { include: { category: true } }
@@ -582,7 +590,27 @@ exports.getOnlineSaleCancelStatus = async (req, res) => {
             }
         });
 
-        res.json(request);
+// ─── GET: All Pending Cancel Requests for Admin ────────────────────
+exports.getPendingCancelRequests = async (req, res) => {
+    try {
+        const requests = await prisma.onlineSaleCancelRequest.findMany({
+            where: {
+                status: 'PENDING',
+                adminId: req.user.id
+            },
+            include: {
+                requestedBy: { select: { name: true, username: true } },
+                onlineSale: {
+                    include: {
+                        fromBranch: true,
+                        toBranch: true,
+                        items: true
+                    }
+                }
+            },
+            orderBy: { createdAt: 'desc' }
+        });
+        res.json(requests);
     } catch (error) {
         res.status(500).json({ error: error.message });
     }

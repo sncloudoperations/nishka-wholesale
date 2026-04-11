@@ -19,6 +19,7 @@ router.put('/:id/dispatch', onlineSaleController.dispatchOnlineSale);
 router.put('/:id/receive', onlineSaleController.receiveOnlineSale);
 
 // Cancellation Approval Workflow
+router.get('/cancel-requests/pending', onlineSaleController.getPendingCancelRequests);
 router.post('/:id/cancel-request', onlineSaleController.requestOnlineSaleCancellation);
 router.get('/:id/cancel-status', onlineSaleController.getOnlineSaleCancelStatus);
 router.post('/cancel-requests/:id/action', onlineSaleController.handleOnlineSaleCancelAction);
