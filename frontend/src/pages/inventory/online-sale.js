@@ -1147,25 +1147,23 @@ export default function OnlineSale() {
                                                 {req.reason}
                                             </div>
                                         </td>
-                                        <td className="py-3.5 px-4">
-                                            <div className="flex items-center gap-2">
+                                        <td className="py-3.5 px-4 w-28 text-center">
+                                            <div className="flex items-center justify-center gap-2">
                                                 <button
                                                     onClick={() => handleCancelAction(req.id, 'APPROVE')}
                                                     disabled={requestActionLoading === req.id}
-                                                    title="Approve Cancellation"
-                                                    className="w-10 h-10 flex flex-col items-center justify-center rounded-xl bg-emerald-50 text-emerald-600 hover:bg-emerald-500 hover:text-white transition-all border border-emerald-100 disabled:opacity-50 active:scale-95 shadow-sm"
+                                                    title="Approve Request"
+                                                    className="w-8 h-8 flex items-center justify-center rounded-lg bg-emerald-50 text-emerald-600 hover:bg-emerald-500 hover:text-white transition-all border border-emerald-100 disabled:opacity-50 active:scale-95 shadow-sm"
                                                 >
-                                                    <FiCheck size={16} />
-                                                    <span className="text-[7px] font-black uppercase mt-0.5">Approve</span>
+                                                    <FiCheck size={14} />
                                                 </button>
                                                 <button
                                                     onClick={() => handleCancelAction(req.id, 'REJECT')}
                                                     disabled={requestActionLoading === req.id}
                                                     title="Reject Request"
-                                                    className="w-10 h-10 flex flex-col items-center justify-center rounded-xl bg-red-50 text-red-600 hover:bg-red-500 hover:text-white transition-all border border-red-100 disabled:opacity-50 active:scale-95 shadow-sm"
+                                                    className="w-8 h-8 flex items-center justify-center rounded-lg bg-red-50 text-red-600 hover:bg-red-500 hover:text-white transition-all border border-red-100 disabled:opacity-50 active:scale-95 shadow-sm"
                                                 >
-                                                    <FiX size={16} />
-                                                    <span className="text-[7px] font-black uppercase mt-0.5">Reject</span>
+                                                    <FiX size={14} />
                                                 </button>
                                             </div>
                                         </td>

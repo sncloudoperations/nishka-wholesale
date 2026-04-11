@@ -208,7 +208,10 @@ exports.startVerification = async (req, res) => {
             // 1. Fetch original transfer and check for existing receipt
             const transfer = await tx.onlineSale.findUnique({
                 where: { id: parseInt(transferId) },
-                include: { items: true, onlineReceive: { include: { items: true } } }
+                include: {
+                    items: true,
+                    onlineReceive: { include: { items: true } }
+                }
             });
 
             if (!transfer) throw new Error('Transfer not found');
@@ -223,10 +226,18 @@ exports.startVerification = async (req, res) => {
                 return transfer.onlineReceive;
             }
 
-            // 3. Generate Receipt No
+            // 3. Bulk-fetch BarcodeMaster for enriched product data
+            const barcodeIds = transfer.items.map(i => i.barcodeId).filter(Boolean);
+            const barcodeMasters = barcodeIds.length > 0
+                ? await tx.barcodeMaster.findMany({ where: { id: { in: barcodeIds } } })
+                : [];
+            const bmMap = {};
+            barcodeMasters.forEach(bm => { bmMap[bm.id] = bm; });
+
+            // 4. Generate Receipt No
             const receiptNo = await sequenceUtils.getNextVoucherNumber(tx, user.branchId, 'ONLINE_SALE_RECEIVE', new Date());
 
-            // 3. Create Receipt Header
+            // 5. Create Receipt Header with enriched item data
             const receipt = await tx.onlineSaleReceive.create({
                 data: {
                     receiptNo,
@@ -236,26 +247,34 @@ exports.startVerification = async (req, res) => {
                     fromBranchId: transfer.fromBranchId,
                     originalTransferId: transfer.id,
                     receivedById: user.id,
-                    status: 'PENDING', // Verification pending
+                    status: 'PENDING',
                     totalGrossWt: transfer.totalGrossWt || 0,
                     totalStoneWt: transfer.totalStoneWt || 0,
                     totalNetWt: transfer.totalNetWt || 0,
                     totalValue: transfer.totalValue || 0,
                     items: {
-                        create: transfer.items.map(item => ({
-                            skuCode: item.barcodeNo,
-                            barcodeId: item.barcodeId,
-                            productId: item.productId,
-                            modelName: item.modelName,
-                            categoryName: item.categoryName,
-                            purity: item.purity,
-                            grossWeight: item.grossWeight || 0,
-                            stoneWeight: item.stoneWeight || 0,
-                            netWeight: item.netWeight || 0,
-                            totalCost: item.totalCost || 0,
-                            salePrice: item.salePrice || 0,
-                            verificationStatus: 'PENDING'
-                        }))
+                        create: transfer.items.map(item => {
+                            const bm = item.barcodeId ? bmMap[item.barcodeId] : null;
+                            return {
+                                skuCode: item.barcodeNo,
+                                barcodeId: item.barcodeId,
+                                productId: item.productId,
+                                modelName: item.modelName,
+                                categoryName: item.categoryName,
+                                purity: item.purity || bm?.purity,
+                                grossWeight: parseFloat(item.grossWeight || bm?.grossWeight || 0),
+                                stoneWeight: parseFloat(item.stoneWeight || bm?.stoneWeight || 0),
+                                netWeight: parseFloat(item.netWeight || bm?.netWeight || 0),
+                                goldRate: parseFloat(bm?.goldRate || 0),
+                                goldCost: parseFloat(item.metalCost || bm?.goldCost || 0),
+                                stoneCost: parseFloat(item.stoneCost || bm?.stoneCost || 0),
+                                makingCost: parseFloat(item.makingCost || bm?.makingCost || 0),
+                                otherCharges: parseFloat(bm?.otherCharges || 0),
+                                totalCost: parseFloat(item.totalCost || bm?.purchaseCost || 0),
+                                salePrice: parseFloat(item.salePrice || bm?.salePrice || 0),
+                                verificationStatus: 'PENDING'
+                            };
+                        })
                     }
                 },
                 include: { items: true }
@@ -270,6 +289,7 @@ exports.startVerification = async (req, res) => {
         res.status(500).json({ error: error.message });
     }
 };
+
 
 // ─── POST: Verify Barcode ───────────────────────────────────────
 exports.verifyBarcode = async (req, res) => {
@@ -401,6 +421,7 @@ exports.approveOnlineReceive = async (req, res) => {
     }
 
     try {
+        console.log(`[OnlineSaleReceive] Approval started for Receipt ID: ${id}`);
         const result = await prisma.$transaction(async (tx) => {
             const receipt = await tx.onlineSaleReceive.findUnique({
                 where: { id: parseInt(id) },
@@ -410,7 +431,16 @@ exports.approveOnlineReceive = async (req, res) => {
             if (!receipt) throw new Error('Receipt not found');
             if (receipt.status === 'APPROVED') throw new Error('Receipt already approved');
 
+            // ─── VALIDATION: Ensure all items are verified ───
+            const unverified = receipt.items.filter(i => i.verificationStatus !== 'VERIFIED');
+            if (unverified.length > 0) {
+                console.warn(`[OnlineSaleReceive] Approval blocked: ${unverified.length} items unverified`);
+                throw new Error(`Cannot approve: ${unverified.length} items are still unverified. Please verify all barcodes first.`);
+            }
+
             for (const item of receipt.items) {
+                console.log(`[OnlineSaleReceive] Processing item: ${item.skuCode} (${receipt.receiptType})`);
+                
                 if (receipt.receiptType === 'PURCHASE' || receipt.receiptType === 'MANUFACTURING') {
                     // 1. Check if SKU already exists in BarcodeMaster
                     const existing = await tx.barcodeMaster.findFirst({
@@ -497,6 +527,7 @@ exports.approveOnlineReceive = async (req, res) => {
 
                     if (!barcode) throw new Error(`SKU ${item.skuCode} not found in master records`);
 
+                    // 1. Move barcode to destination branch and set status Available
                     await tx.barcodeMaster.update({
                         where: { id: barcode.id },
                         data: {
@@ -505,6 +536,36 @@ exports.approveOnlineReceive = async (req, res) => {
                         }
                     });
 
+                    // 2. Update ProductStock (CRITICAL FIX: Stock Balance Update)
+                    if (item.productId) {
+                        console.log(`[OnlineSaleReceive] Updating ProductStock for Product ID: ${item.productId}, Branch: ${receipt.branchId}`);
+                        const stock = await tx.productStock.findFirst({
+                            where: { productId: item.productId, branchId: receipt.branchId }
+                        });
+
+                        if (stock) {
+                            await tx.productStock.update({
+                                where: { id: stock.id },
+                                data: {
+                                    quantity: { increment: 1 },
+                                    grossWeight: { increment: item.grossWeight },
+                                    netWeight: { increment: item.netWeight }
+                                }
+                            });
+                        } else {
+                            await tx.productStock.create({
+                                data: {
+                                    productId: item.productId,
+                                    branchId: receipt.branchId,
+                                    quantity: 1,
+                                    grossWeight: item.grossWeight,
+                                    netWeight: item.netWeight
+                                }
+                            });
+                        }
+                    }
+
+                    // 3. StockLedger Entry
                     await tx.stockLedger.create({
                         data: {
                             barcodeId: barcode.id,
