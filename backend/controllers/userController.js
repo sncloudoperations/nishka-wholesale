@@ -81,7 +81,10 @@ exports.getUsers = async (req, res) => {
       themeColor: true
     };
 
-    const where = isAdmin ? {} : { branchId: req.user.branchId };
+    const { branchId } = req.query;
+    const where = isAdmin 
+      ? (branchId ? { branchId: parseInt(branchId) } : {}) 
+      : { branchId: req.user.branchId };
 
     const users = await prisma.user.findMany({
       where,

@@ -9,7 +9,10 @@ exports.getBranches = async (req, res) => {
     const branches = await prisma.branch.findMany({
       where,
       include: {
-        calculationProfile: true
+        calculationProfile: true,
+        _count: {
+          select: { users: true }
+        }
       },
       orderBy: { createdAt: 'desc' }
     });
