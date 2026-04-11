@@ -3512,9 +3512,11 @@ model OnlineSaleItem {
   metalCost    Decimal?   @db.Decimal(12, 2)
   stoneCost    Decimal?   @db.Decimal(12, 2)
   makingCost   Decimal?   @db.Decimal(12, 2)
-  salePrice    Decimal?   @db.Decimal(12, 2)
-  purity       String?
-  designCode   String?
+  salePrice          Decimal?   @db.Decimal(12, 2)
+  purity             String?
+  overrideMetalValue Decimal?   @db.Decimal(12, 2)
+  baseTouch          String?
+  designCode         String?
   modelName    String?
   categoryName String?
   product      Product?   @relation(fields: [productId], references: [id])

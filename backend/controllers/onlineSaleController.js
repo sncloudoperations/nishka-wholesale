@@ -47,11 +47,18 @@ exports.getSkuDetails = async (req, res) => {
             categoryName: barcode.product?.category?.name || 'N/A',
             designCode: barcode.designCode || barcode.design?.designCode || '',
             purity: barcode.purity || '',
+            // Touch / base touch from product master and barcode
+            baseTouch: barcode.product?.baseTouch != null ? barcode.product.baseTouch.toString() : '',
+            touch: parseFloat(barcode.touch || 0),
+            touchCode: barcode.touchCode || barcode.design?.touchCode || '',
             grossWeight: parseFloat(barcode.grossWeight || 0),
             stoneWeight: parseFloat(barcode.stoneWeight || 0),
             netWeight: parseFloat(barcode.netWeight || 0),
             purchaseCost: parseFloat(barcode.purchaseCost || 0),
             stoneCharge: parseFloat(barcode.stoneCharge || 0),
+            metalCost: parseFloat(barcode.metalCost || barcode.purchaseCost || 0),
+            stoneCost: parseFloat(barcode.stoneCost || barcode.stoneCharge || 0),
+            makingCost: parseFloat(barcode.makingCost || 0),
             status: barcode.status,
             stones: (barcode.stones || []).map(s => ({
                 stoneName: s.stone?.name || 'Stone',
@@ -166,7 +173,16 @@ exports.createOnlineSale = async (req, res) => {
                 const metalCost = parseFloat(item.metalCost || item.unitCost || 0);
                 const stoneCost = parseFloat(item.stoneCost || item.stoneCharge || 0);
                 const makingCost = parseFloat(item.makingCost || 0);
-                const totalCost = metalCost + stoneCost + makingCost;
+
+                // ── Override logic ──────────────────────────────────────────────
+                // If user has entered an override metal value, use it for totals.
+                // Original metalCost is always preserved for audit.
+                const hasOverride = item.overrideMetalValue != null && item.overrideMetalValue !== '';
+                const effectiveMetalCost = hasOverride
+                    ? parseFloat(item.overrideMetalValue)
+                    : metalCost;
+
+                const totalCost = effectiveMetalCost + stoneCost + makingCost;
                 const grossWt = parseFloat(item.grossWeight || 0);
                 const netWt = parseFloat(item.netWeight || 0);
                 const stoneWt = parseFloat(item.stoneWeight || 0);
@@ -181,18 +197,20 @@ exports.createOnlineSale = async (req, res) => {
                     barcodeId: item.barcodeId ? parseInt(item.barcodeId) : null,
                     barcodeNo: item.barcodeNo || null,
                     quantity: qty,
-                    unitCost: metalCost,
+                    unitCost: effectiveMetalCost,  // effective (override-aware) unit cost
                     taxPercent: parseFloat(item.taxPercent || 0),
                     taxAmount: 0,
                     totalCost,
                     grossWeight: grossWt,
                     netWeight: netWt,
                     stoneWeight: stoneWt,
-                    metalCost,
+                    metalCost,                     // original system-calculated value (preserved)
                     stoneCost,
                     makingCost,
                     salePrice: parseFloat(item.salePrice || 0),
                     purity: item.purity || null,
+                    overrideMetalValue: hasOverride ? parseFloat(item.overrideMetalValue) : null,
+                    baseTouch: item.baseTouch || null,
                     designCode: item.designCode || null,
                     modelName: item.modelName || null,
                     categoryName: item.categoryName || null,
