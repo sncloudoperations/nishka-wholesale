@@ -23,6 +23,7 @@ const STATUS_CONFIG = {
     DISPATCHED: { label: 'Dispatched', color: 'bg-indigo-100 text-indigo-700', dot: 'bg-indigo-400' },
     RECEIVED: { label: 'Received', color: 'bg-emerald-100 text-emerald-700', dot: 'bg-emerald-400' },
     CANCELLED: { label: 'Cancelled', color: 'bg-red-100 text-red-600', dot: 'bg-red-400' },
+    CANCELLATION_REQUESTED: { label: 'Cancel Requested', color: 'bg-pink-100 text-pink-700', dot: 'bg-pink-400' },
 };
 
 const TRANSFER_TYPES = ['NORMAL', 'CONSIGNMENT', 'REPAIR'];
@@ -79,9 +80,14 @@ export default function OnlineSale() {
     const [showPrintModal, setShowPrintModal] = useState(false);
     const [showLifecycleModal, setShowLifecycleModal] = useState(false);
     const [lifecycleOrder, setLifecycleOrder] = useState(null);
-    // Cancel verification
-    const [cancelTarget, setCancelTarget] = useState(null);
-    const [cancelInput, setCancelInput] = useState('');
+    // Cancel request state
+    const [showCancelRequestModal, setShowCancelRequestModal] = useState(false);
+    const [requestingCancelOrder, setRequestingCancelOrder] = useState(null);
+    const [cancelReason, setCancelReason] = useState('');
+    const [cancelApprovers, setCancelApprovers] = useState([]);
+    const [selectedCancelAdminId, setSelectedCancelAdminId] = useState('');
+    const [cancelRequestStatuses, setCancelRequestStatuses] = useState({}); // { onlineSaleId: { status, requestId, adminName } }
+    const cancelPollingRef = useRef({});
 
     // ─── Init ─────────────────────────────────────────────────────
     useEffect(() => {
@@ -141,6 +147,11 @@ export default function OnlineSale() {
 
     useEffect(() => {
         if (activeTab === 'history') fetchHistory();
+        return () => {
+            // Cleanup polling on tab change or unmount
+            Object.values(cancelPollingRef.current).forEach(clearInterval);
+            cancelPollingRef.current = {};
+        };
     }, [activeTab, historyTab, filterStatus, filterSearch, historyPage]);
 
     useEffect(() => {
@@ -160,12 +171,104 @@ export default function OnlineSale() {
                     page: historyPage
                 }
             });
-            setOnlineSales(data.onlineSales || data);
-            setTotalSales(data.total || (data.onlineSales || data).length);
+            const sales = data.onlineSales || data;
+            setOnlineSales(sales);
+            setTotalSales(data.total || sales.length);
+
+            // Fetch cancellation request statuses
+            const statusMap = {};
+            await Promise.allSettled(
+                sales.map(async (sale) => {
+                    try {
+                        const { data: statusData } = await api.get(`/online-sales/${sale.id}/cancel-status`);
+                        if (statusData && statusData.status) {
+                            statusMap[sale.id] = {
+                                status: statusData.status,
+                                requestId: statusData.id,
+                                adminName: statusData.admin?.name || statusData.admin?.username
+                            };
+                            if (statusData.status === 'PENDING') startCancelPolling(sale.id);
+                        }
+                    } catch (e) { /* silent */ }
+                })
+            );
+            setCancelRequestStatuses(prev => ({ ...prev, ...statusMap }));
         } catch (e) {
             console.error(e);
         } finally {
             setLoadingHistory(false);
+        }
+    };
+
+    const startCancelPolling = (saleId) => {
+        if (cancelPollingRef.current[saleId]) return;
+        cancelPollingRef.current[saleId] = setInterval(async () => {
+            try {
+                const { data } = await api.get(`/online-sales/${saleId}/cancel-status`);
+                if (data && data.status !== 'PENDING') {
+                    clearInterval(cancelPollingRef.current[saleId]);
+                    delete cancelPollingRef.current[saleId];
+                    setCancelRequestStatuses(prev => ({ 
+                        ...prev, 
+                        [saleId]: { 
+                            status: data.status, 
+                            requestId: data.id, 
+                            adminName: data.admin?.name || data.admin?.username 
+                        } 
+                    }));
+                    if (data.status === 'APPROVED') {
+                        toast.success(`Online Sale cancellation was approved!`);
+                        fetchHistory();
+                    } else if (data.status === 'REJECTED') {
+                        toast.error(`Online Sale cancellation was rejected${data.adminNote ? `: ${data.adminNote}` : ''}`);
+                    }
+                }
+            } catch (e) { /* silent */ }
+        }, 5000);
+    };
+
+    const initiateCancelRequest = async (order) => {
+        setRequestingCancelOrder(order);
+        setCancelReason('');
+        setSelectedCancelAdminId('');
+        try {
+            // Reuse branch-admins endpoint if applicable, or fallback to general admin search
+            const { data } = await api.get('/sales/branch-admins');
+            setCancelApprovers(data || []);
+            if (data?.length === 1) setSelectedCancelAdminId(data[0].id.toString());
+        } catch (e) {
+            setCancelApprovers([]);
+        }
+        setShowCancelRequestModal(true);
+    };
+
+    const submitCancelRequest = async () => {
+        if (!cancelReason.trim()) {
+            toast.warning('Please provide a reason for cancellation');
+            return;
+        }
+        if (!selectedCancelAdminId) {
+            toast.warning('Please select an approver');
+            return;
+        }
+
+        try {
+            const { data } = await api.post(`/online-sales/${requestingCancelOrder.id}/cancel-request`, {
+                reason: cancelReason,
+                adminId: selectedCancelAdminId
+            });
+            toast.info(`Cancellation request sent to ${data.request?.admin?.name || 'admin'}. Waiting for approval...`);
+            setShowCancelRequestModal(false);
+            setCancelRequestStatuses(prev => ({ 
+                ...prev, 
+                [requestingCancelOrder.id]: { 
+                    status: 'PENDING', 
+                    requestId: data.request.id 
+                } 
+            }));
+            startCancelPolling(requestingCancelOrder.id);
+        } catch (err) {
+            toast.error(err.response?.data?.error || 'Failed to send cancellation request');
         }
     };
 
@@ -858,7 +961,7 @@ export default function OnlineSale() {
                                         <td className="py-3.5 px-4 text-xs font-black text-slate-800">
                                             {t.totalValue ? `₹${parseFloat(t.totalValue).toLocaleString()}` : '—'}
                                         </td>
-                                        <td className="py-3.5 px-4"><StatusBadge status={t.status} /></td>
+                                        <td className="py-3.5 px-4"><StatusBadge status={cancelRequestStatuses[t.id]?.status === 'PENDING' ? 'CANCELLATION_REQUESTED' : t.status} /></td>
                                         <td className="py-3.5 px-4">
                                             <div className="flex items-center justify-center gap-1.5 flex-wrap">
                                                 {/* Approve */}
@@ -884,9 +987,14 @@ export default function OnlineSale() {
                                                 {/* Cancel — Secure Workflow */}
                                                 {!['RECEIVED', 'CANCELLED'].includes(t.status) && (
                                                     <button
-                                                        onClick={() => { setCancelTarget(t); setCancelInput(''); }}
-                                                        title="Cancel Order"
-                                                        className="w-8 h-8 flex items-center justify-center rounded-lg bg-red-50 text-red-500 hover:bg-red-100 border border-red-100 active:scale-95 transition-all"
+                                                        onClick={() => initiateCancelRequest(t)}
+                                                        disabled={cancelRequestStatuses[t.id]?.status === 'PENDING'}
+                                                        title={cancelRequestStatuses[t.id]?.status === 'PENDING' ? "Cancellation Pending" : "Request Cancellation"}
+                                                        className={`w-8 h-8 flex items-center justify-center rounded-lg transition-all ${
+                                                           cancelRequestStatuses[t.id]?.status === 'PENDING'
+                                                               ? 'bg-slate-100 text-slate-300 cursor-not-allowed'
+                                                               : 'bg-red-50 text-red-500 hover:bg-red-100 border border-red-100 active:scale-95'
+                                                        }`}
                                                     >
                                                         <FiXCircle size={14} />
                                                     </button>
@@ -1273,21 +1381,21 @@ export default function OnlineSale() {
                 branchId={fromBranchId}
                 excludeBarcodes={items.map(i => i.barcodeNo)}
             />
-            {/* ── Cancel Verification Modal ───────────────────────── */}
-            {cancelTarget && (
-                <div className="fixed inset-0 z-[250] flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
-                    <div className="bg-white rounded-3xl shadow-2xl w-full max-w-md overflow-hidden">
+            {/* ── Cancel Request Modal (Workflow Style) ─────────────── */}
+            {showCancelRequestModal && requestingCancelOrder && (
+                <div className="fixed inset-0 z-[250] flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4 text-slate-900">
+                    <div className="bg-white rounded-3xl shadow-2xl w-full max-w-md overflow-hidden animate-in fade-in zoom-in duration-200">
                         {/* Header */}
                         <div className="px-6 py-5 flex items-start gap-4 border-b border-slate-100">
                             <div className="w-11 h-11 rounded-2xl bg-red-100 flex items-center justify-center flex-shrink-0 mt-0.5">
                                 <FiXCircle size={20} className="text-red-500" />
                             </div>
                             <div>
-                                <div className="font-black text-slate-800 text-base tracking-tight">Cancel Order</div>
-                                <div className="text-xs text-slate-500 mt-0.5 font-mono">{cancelTarget.transferNo}</div>
+                                <div className="font-black text-slate-800 text-base tracking-tight">Request Cancellation</div>
+                                <div className="text-xs text-slate-500 mt-0.5 font-mono">{requestingCancelOrder.transferNo || `#${requestingCancelOrder.id}`}</div>
                             </div>
                             <button
-                                onClick={() => setCancelTarget(null)}
+                                onClick={() => setShowCancelRequestModal(false)}
                                 className="ml-auto p-2 rounded-xl hover:bg-slate-100 transition-colors"
                             >
                                 <FiX size={15} className="text-slate-400" />
@@ -1299,44 +1407,51 @@ export default function OnlineSale() {
                             {/* Order summary */}
                             <div className="bg-slate-50 rounded-2xl p-4 space-y-2 border border-slate-100">
                                 <div className="flex justify-between text-xs">
-                                    <span className="text-slate-400 font-medium">From Branch</span>
-                                    <span className="font-black text-slate-800">{cancelTarget.fromBranch?.name}</span>
+                                    <span className="text-slate-400 font-medium">Banches</span>
+                                    <span className="font-black text-slate-800">{requestingCancelOrder.fromBranch?.name} → {requestingCancelOrder.toBranch?.name}</span>
                                 </div>
                                 <div className="flex justify-between text-xs">
-                                    <span className="text-slate-400 font-medium">To Branch</span>
-                                    <span className="font-black text-slate-800">{cancelTarget.toBranch?.name}</span>
+                                    <span className="text-slate-400 font-medium">Items / Value</span>
+                                    <span className="font-black text-slate-800">{requestingCancelOrder.items?.length} items | ₹{parseFloat(requestingCancelOrder.totalValue || 0).toLocaleString()}</span>
                                 </div>
                                 <div className="flex justify-between text-xs">
-                                    <span className="text-slate-400 font-medium">Items</span>
-                                    <span className="font-black text-slate-800">{cancelTarget.items?.length} item(s)</span>
-                                </div>
-                                <div className="flex justify-between text-xs">
-                                    <span className="text-slate-400 font-medium">Current Status</span>
-                                    <StatusBadge status={cancelTarget.status} />
+                                    <span className="text-slate-400 font-medium">Status</span>
+                                    <StatusBadge status={requestingCancelOrder.status} />
                                 </div>
                             </div>
 
                             {/* Warning */}
-                            <div className="flex items-start gap-2.5 bg-red-50 border border-red-100 rounded-xl p-3.5">
-                                <FiAlertTriangle size={14} className="text-red-400 flex-shrink-0 mt-0.5" />
-                                <div className="text-[11px] text-red-600 font-medium leading-relaxed">
-                                    This action is <strong>irreversible</strong>. All locked barcodes will be released back to available stock.
-                                    The order status will be permanently set to <strong>CANCELLED</strong>.
+                            <div className="flex items-start gap-2.5 bg-amber-50 border border-amber-100 rounded-xl p-3.5">
+                                <FiAlertTriangle size={14} className="text-amber-500 flex-shrink-0 mt-0.5" />
+                                <div className="text-[11px] text-amber-700 font-medium leading-relaxed">
+                                    Cancellation requires <strong>manager approval</strong>. Once approved, stock will be automatically restored to source branch.
                                 </div>
                             </div>
 
-                            {/* Verification input */}
+                            {/* Select Approver */}
                             <div className="space-y-2">
-                                <label className="text-[10px] font-black uppercase tracking-widest text-slate-400">
-                                    Type <span className="text-red-500">CANCEL</span> to confirm
-                                </label>
-                                <input
-                                    type="text"
-                                    value={cancelInput}
-                                    onChange={e => setCancelInput(e.target.value)}
-                                    placeholder="CANCEL"
-                                    autoFocus
-                                    className="w-full px-4 py-3 rounded-xl border-2 border-slate-200 text-sm font-black uppercase tracking-widest focus:outline-none focus:border-red-300 focus:ring-2 focus:ring-red-100 transition-all placeholder:text-slate-300 placeholder:normal-case placeholder:font-normal placeholder:tracking-normal"
+                                <label className="text-[10px] font-black uppercase tracking-widest text-slate-400">Select Approver (Manager/Admin) *</label>
+                                <select
+                                    value={selectedCancelAdminId}
+                                    onChange={e => setSelectedCancelAdminId(e.target.value)}
+                                    className="w-full px-4 py-3 rounded-xl border-2 border-slate-200 text-xs font-bold focus:outline-none focus:border-primary/50 focus:ring-2 focus:ring-primary/10 transition-all bg-slate-50"
+                                >
+                                    <option value="">-- Select Approver --</option>
+                                    {cancelApprovers.map(admin => (
+                                        <option key={admin.id} value={admin.id}>{admin.name} ({admin.username})</option>
+                                    ))}
+                                </select>
+                            </div>
+
+                            {/* Reason input */}
+                            <div className="space-y-2">
+                                <label className="text-[10px] font-black uppercase tracking-widest text-slate-400">Reason for Cancellation *</label>
+                                <textarea
+                                    value={cancelReason}
+                                    onChange={e => setCancelReason(e.target.value)}
+                                    placeholder="Enter detailed reason for cancellation..."
+                                    rows={3}
+                                    className="w-full px-4 py-3 rounded-xl border-2 border-slate-200 text-xs focus:outline-none focus:border-primary/50 focus:ring-2 focus:ring-primary/10 transition-all resize-none"
                                 />
                             </div>
                         </div>
@@ -1344,32 +1459,21 @@ export default function OnlineSale() {
                         {/* Footer */}
                         <div className="px-6 pb-6 flex gap-3">
                             <button
-                                onClick={() => setCancelTarget(null)}
+                                onClick={() => setShowCancelRequestModal(false)}
                                 className="flex-1 py-3 rounded-xl text-xs font-black uppercase tracking-wider text-slate-500 bg-slate-100 hover:bg-slate-200 transition-colors"
                             >
                                 Keep Order
                             </button>
                             <button
-                                disabled={cancelInput.trim().toUpperCase() !== 'CANCEL'}
-                                onClick={async () => {
-                                    if (cancelInput.trim().toUpperCase() !== 'CANCEL') return;
-                                    try {
-                                        await api.put(`/online-sales/${cancelTarget.id}/cancel`);
-                                        toast.success(`Order ${cancelTarget.transferNo} cancelled`);
-                                        setCancelTarget(null);
-                                        fetchHistory();
-                                    } catch (err) {
-                                        toast.error(err.response?.data?.error || 'Failed to cancel order');
-                                    }
-                                }}
+                                onClick={submitCancelRequest}
+                                disabled={!cancelReason.trim() || !selectedCancelAdminId}
                                 className={`flex-1 py-3 rounded-xl text-xs font-black uppercase tracking-wider transition-all ${
-                                    cancelInput.trim().toUpperCase() === 'CANCEL'
+                                    cancelReason.trim() && selectedCancelAdminId
                                         ? 'bg-red-500 text-white hover:bg-red-600 shadow-sm shadow-red-200'
-                                        : 'bg-red-100 text-red-300 cursor-not-allowed'
+                                        : 'bg-slate-100 text-slate-300 cursor-not-allowed'
                                 }`}
                             >
-                                <FiXCircle size={12} className="inline mr-1" />
-                                Confirm Cancel
+                                Send Request
                             </button>
                         </div>
                     </div>

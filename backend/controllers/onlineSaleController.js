@@ -46,7 +46,8 @@ exports.getSkuDetails = async (req, res) => {
             modelName: barcode.design?.name || barcode.product?.name || 'N/A',
             categoryName: barcode.product?.category?.name || 'N/A',
             designCode: barcode.designCode || barcode.design?.designCode || '',
-            purity: barcode.purity || '',
+            purity: barcode.purity || barcode.product?.purity || (barcode.product?.baseTouch != null ? barcode.product.baseTouch.toString() : ''),
+            karat: barcode.product?.karat || '',
             // Touch / base touch from product master and barcode
             baseTouch: barcode.product?.baseTouch != null ? barcode.product.baseTouch.toString() : '',
             touch: parseFloat(barcode.touch || 0),
@@ -437,46 +438,151 @@ exports.getOnlineSales = async (req, res) => {
     }
 };
 
-// ─── PUT: Cancel Online Sale ──────────────────────────────────────
-exports.cancelOnlineSale = async (req, res) => {
+// ─── POST: Request Cancellation ──────────────────────────────────
+exports.requestOnlineSaleCancellation = async (req, res) => {
     const { id } = req.params;
-    const user = req.user || { id: 1 };
+    const { adminId, reason } = req.body;
+    const requestedById = req.user.id;
+
+    if (!reason) {
+        return res.status(400).json({ error: "Reason for cancellation is required" });
+    }
 
     try {
-        const result = await prisma.$transaction(async (tx) => {
-            const onlineSale = await tx.onlineSale.findUnique({
-                where: { id: parseInt(id) },
-                include: { items: true }
-            });
-
-            if (!onlineSale || onlineSale.status === 'RECEIVED') {
-                throw new Error('Cannot cancel this online sale');
-            }
-
-            // Release locked barcodes back to Available
-            for (const item of onlineSale.items) {
-                if (item.barcodeId) {
-                    await tx.barcodeMaster.update({
-                        where: { id: item.barcodeId },
-                        data: { status: 'Available' }
-                    });
-                } else if (item.productId && onlineSale.status !== 'DRAFT') {
-                    await tx.productStock.update({
-                        where: { branchId_productId: { branchId: onlineSale.fromBranchId, productId: item.productId } },
-                        data: { quantity: { increment: item.quantity } }
-                    });
-                }
-            }
-
-            await tx.onlineSale.update({
-                where: { id: parseInt(id) },
-                data: { status: 'CANCELLED' }
-            });
-
-            return { message: 'Online sale cancelled and stock restored' };
+        const onlineSale = await prisma.onlineSale.findUnique({
+            where: { id: parseInt(id) },
+            include: { cancelRequest: true }
         });
 
-        res.json(result);
+        if (!onlineSale) {
+            return res.status(404).json({ error: "Online sale not found" });
+        }
+
+        if (onlineSale.status === 'RECEIVED' || onlineSale.status === 'CANCELLED') {
+            return res.status(400).json({ error: `Cannot request cancellation for order with status ${onlineSale.status}` });
+        }
+
+        if (onlineSale.cancelRequest && onlineSale.cancelRequest.status === 'PENDING') {
+            return res.status(400).json({ error: "A cancellation request is already pending for this order" });
+        }
+
+        const request = await prisma.onlineSaleCancelRequest.upsert({
+            where: { onlineSaleId: parseInt(id) },
+            update: {
+                requestedById,
+                adminId: parseInt(adminId),
+                reason,
+                status: 'PENDING',
+                adminNote: null
+            },
+            create: {
+                onlineSaleId: parseInt(id),
+                requestedById,
+                adminId: parseInt(adminId),
+                reason,
+                status: 'PENDING'
+            }
+        });
+
+        // Optional: Create a notification for the admin
+        await prisma.notification.create({
+            data: {
+                userId: parseInt(adminId),
+                title: "Online Sale Cancellation Request",
+                message: `User ${req.user.username} requested to cancel Order #${onlineSale.transferNo || onlineSale.id}. Reason: ${reason}`,
+                type: "APPROVAL_REQUEST",
+                link: "/inventory/online-sale"
+            }
+        });
+
+        res.json({ message: "Cancellation request sent successfully", request });
+    } catch (error) {
+        res.status(500).json({ error: error.message });
+    }
+};
+
+// ─── POST: Handle Cancellation Action (Approve/Reject) ────────────
+exports.handleOnlineSaleCancelAction = async (req, res) => {
+    const { id } = req.params; // Request ID
+    const { action, adminNote } = req.body; // action: 'APPROVE' or 'REJECT'
+    const adminId = req.user.id;
+
+    try {
+        const cancelRequest = await prisma.onlineSaleCancelRequest.findUnique({
+            where: { id: parseInt(id) },
+            include: { onlineSale: { include: { items: true } } }
+        });
+
+        if (!cancelRequest) {
+            return res.status(404).json({ error: "Cancellation request not found" });
+        }
+
+        if (cancelRequest.status !== 'PENDING') {
+            return res.status(400).json({ error: "This request has already been processed" });
+        }
+
+        if (action === 'APPROVE') {
+            await prisma.$transaction(async (tx) => {
+                const onlineSale = cancelRequest.onlineSale;
+
+                // 1. Restore Stock
+                for (const item of onlineSale.items) {
+                    if (item.barcodeId) {
+                        await tx.barcodeMaster.update({
+                            where: { id: item.barcodeId },
+                            data: { status: 'Available' }
+                        });
+                    } else if (item.productId && onlineSale.status !== 'DRAFT') {
+                        await tx.productStock.update({
+                            where: { branchId_productId: { branchId: onlineSale.fromBranchId, productId: item.productId } },
+                            data: { quantity: { increment: item.quantity } }
+                        });
+                    }
+                }
+
+                // 2. Update Order Status
+                await tx.onlineSale.update({
+                    where: { id: onlineSale.id },
+                    data: { status: 'CANCELLED' }
+                });
+
+                // 3. Update Request Status
+                await tx.onlineSaleCancelRequest.update({
+                    where: { id: parseInt(id) },
+                    data: { status: 'APPROVED', adminNote }
+                });
+            });
+
+            return res.json({ message: "Cancellation approved and order cancelled" });
+        } else if (action === 'REJECT') {
+            await prisma.onlineSaleCancelRequest.update({
+                where: { id: parseInt(id) },
+                data: { status: 'REJECTED', adminNote }
+            });
+
+            return res.json({ message: "Cancellation request rejected" });
+        } else {
+            return res.status(400).json({ error: "Invalid action" });
+        }
+    } catch (error) {
+        res.status(500).json({ error: error.message });
+    }
+};
+
+// ─── GET: Cancel Request Status for Order ─────────────────────────
+exports.getOnlineSaleCancelStatus = async (req, res) => {
+    const { id } = req.params; // Online Sale ID
+
+    try {
+        const request = await prisma.onlineSaleCancelRequest.findUnique({
+            where: { onlineSaleId: parseInt(id) },
+            include: {
+                requestedBy: { select: { name: true, username: true } },
+                admin: { select: { name: true, username: true } }
+            }
+        });
+
+        res.json(request);
     } catch (error) {
         res.status(500).json({ error: error.message });
     }

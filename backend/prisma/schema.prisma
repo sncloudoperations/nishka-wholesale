@@ -97,6 +97,8 @@ model User {
   createdSalesReturns         SalesReturn[]               @relation("ReturnCreator")
   approvedSalesReturns        SalesReturn[]               @relation("ReturnApprover")
   assignedSuppliers           Supplier[]                  @relation("AssignedToUser")
+  onlineSaleCancelApproved    OnlineSaleCancelRequest[] @relation("OnlineSaleCancelApprovedBy")
+  onlineSaleCancelRequested   OnlineSaleCancelRequest[] @relation("OnlineSaleCancelRequestedBy")
 }
 
 model Branch {
@@ -3493,6 +3495,7 @@ model OnlineSale {
   toBranch     Branch           @relation("OnlineToBranch", fields: [toBranchId], references: [id])
   items         OnlineSaleItem[]
   onlineReceive OnlineSaleReceive?
+  cancelRequest OnlineSaleCancelRequest?
 }
 
 model OnlineSaleItem {
@@ -3521,6 +3524,25 @@ model OnlineSaleItem {
   categoryName String?
   product      Product?   @relation(fields: [productId], references: [id])
   transfer     OnlineSale @relation(fields: [transferId], references: [id], onDelete: Cascade)
+}
+
+model OnlineSaleCancelRequest {
+  id            Int        @id @default(autoincrement())
+  onlineSaleId  Int        @unique
+  requestedById Int
+  adminId       Int
+  status        String     @default("PENDING") // PENDING, APPROVED, REJECTED
+  reason        String?
+  adminNote     String?
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+  
+  onlineSale    OnlineSale @relation(fields: [onlineSaleId], references: [id], onDelete: Cascade)
+  requestedBy   User       @relation("OnlineSaleCancelRequestedBy", fields: [requestedById], references: [id])
+  admin         User       @relation("OnlineSaleCancelApprovedBy", fields: [adminId], references: [id])
+
+  @@index([onlineSaleId])
+  @@index([status])
 }
 
 model OnlineSaleReceive {

@@ -17,6 +17,10 @@ router.get('/', onlineSaleController.getOnlineSales);
 router.put('/:id/approve', onlineSaleController.approveOnlineSale);
 router.put('/:id/dispatch', onlineSaleController.dispatchOnlineSale);
 router.put('/:id/receive', onlineSaleController.receiveOnlineSale);
-router.put('/:id/cancel', onlineSaleController.cancelOnlineSale);
+
+// Cancellation Approval Workflow
+router.post('/:id/cancel-request', onlineSaleController.requestOnlineSaleCancellation);
+router.get('/:id/cancel-status', onlineSaleController.getOnlineSaleCancelStatus);
+router.post('/cancel-requests/:id/action', onlineSaleController.handleOnlineSaleCancelAction);
 
 module.exports = router;
