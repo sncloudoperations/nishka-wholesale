@@ -1109,11 +1109,6 @@ export default function OnlineSale() {
                         </div>
                     </div>
                 </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
             )}
 
             {/* ── Lifecycle Modal ──────────────────────────────────── */}
