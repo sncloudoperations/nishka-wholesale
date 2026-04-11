@@ -589,6 +589,11 @@ exports.getOnlineSaleCancelStatus = async (req, res) => {
                 admin: { select: { name: true, username: true } }
             }
         });
+        res.json(request);
+    } catch (error) {
+        res.status(500).json({ error: error.message });
+    }
+};
 
 // ─── GET: All Pending Cancel Requests for Admin ────────────────────
 exports.getPendingCancelRequests = async (req, res) => {
