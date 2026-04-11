@@ -581,8 +581,17 @@ export default function OnlineSale() {
                                                 <td className="py-3 px-4 text-xs font-bold">{item.barcodeNo} <br /><span className="text-[10px] text-slate-400">{item.modelName}</span></td>
                                                 <td className="py-3 px-4 text-xs">{item.categoryName}</td>
                                                 <td className="py-3 px-4 text-xs">
-                                                    <div className="font-bold">{item.purity || '—'}</div>
-                                                    {item.baseTouch && <div className="text-[10px] text-slate-400">Base: {item.baseTouch}</div>}
+                                                    <div className="font-bold text-slate-700">
+                                                        {item.purity ? (
+                                                            <span className="flex items-center gap-1">
+                                                                {item.purity}
+                                                                {item.karat && <span className="text-[9px] px-1.5 py-0.5 bg-slate-100 text-slate-500 rounded font-black uppercase tracking-tighter">{item.karat}</span>}
+                                                            </span>
+                                                        ) : '—'}
+                                                    </div>
+                                                    {item.baseTouch && item.baseTouch !== item.purity && (
+                                                        <div className="text-[10px] text-slate-400 font-medium mt-0.5">Touch: {item.baseTouch}</div>
+                                                    )}
                                                 </td>
                                                 <td className="py-3 px-4 text-right text-xs">{parseFloat(item.grossWeight).toFixed(3)}g</td>
                                                 <td className="py-3 px-4 text-right text-xs">{parseFloat(item.netWeight).toFixed(3)}g</td>

@@ -343,16 +343,16 @@ export default function SalesHistory() {
                             <thead className="bg-slate-50 sticky top-0 z-10 border-b border-slate-200 shadow-sm">
                                 <tr>
                                     <th className="p-3 text-[10px] font-bold text-slate-500 uppercase tracking-widest w-16 text-center">#</th>
-                                    <th className="p-3 text-[10px] font-bold text-slate-500 uppercase tracking-widest">Date</th>
-                                    <th className="p-3 text-[10px] font-bold text-slate-500 uppercase tracking-widest">Invoice No</th>
-                                    <th className="p-3 text-[10px] font-bold text-slate-500 uppercase tracking-widest">Customer</th>
+                                    <th className="p-3 text-[10px] font-bold text-slate-500 uppercase tracking-widest text-left">Date</th>
+                                    <th className="p-3 text-[10px] font-bold text-slate-500 uppercase tracking-widest text-left">Invoice No</th>
+                                    <th className="p-3 text-[10px] font-bold text-slate-500 uppercase tracking-widest text-left">Customer</th>
                                     <th className="p-3 text-[10px] font-bold text-slate-500 uppercase tracking-widest text-center">Items</th>
-                                    <th className="p-3 text-[10px] font-bold text-slate-500 uppercase tracking-widest text-center">Gross Wt</th>
+                                    <th className="p-3 text-[10px] font-bold text-slate-500 uppercase tracking-widest text-right">Gross Wt</th>
                                     <th className="p-3 text-[10px] font-bold text-slate-500 uppercase tracking-widest text-right">Taxable</th>
                                     <th className="p-3 text-[10px] font-bold text-slate-500 uppercase tracking-widest text-right">GST</th>
                                     <th className="p-3 text-[10px] font-bold text-slate-500 uppercase tracking-widest text-right">Net Total</th>
                                     <th className="p-3 text-[10px] font-bold text-slate-500 uppercase tracking-widest text-center">Status</th>
-                                    <th className="p-3 text-[10px] font-bold text-slate-500 uppercase tracking-widest text-right">Action</th>
+                                    <th className="p-3 text-[10px] font-bold text-slate-500 uppercase tracking-widest text-center">Action</th>
                                 </tr>
                             </thead>
                             <tbody className="divide-y divide-slate-100">
@@ -368,14 +368,14 @@ export default function SalesHistory() {
                                     filteredSales.map((sale, idx) => (
                                         <tr key={sale.id} className="hover:bg-slate-50 transition-colors group">
                                             <td className="p-3 text-center text-xs font-bold text-slate-400">{idx + 1}</td>
-                                            <td className="p-3 text-sm font-bold text-slate-600">{formatDate(sale.saleDate)}</td>
-                                            <td className="p-3 text-sm font-mono font-bold text-slate-800">{sale.invoiceNumber}</td>
-                                            <td className="p-3">
+                                            <td className="p-3 text-sm font-bold text-slate-600 text-left">{formatDate(sale.saleDate)}</td>
+                                            <td className="p-3 text-sm font-mono font-bold text-slate-800 text-left">{sale.invoiceNumber}</td>
+                                            <td className="p-3 text-left">
                                                 <div className="text-sm font-bold text-slate-900">{sale.customerName || sale.customer?.name || 'Walk-in'}</div>
                                                 <div className="text-[10px] font-bold text-slate-400">{sale.customer?.phone || '-'}</div>
                                             </td>
                                             <td className="p-3 text-center text-sm font-bold text-slate-600 bg-slate-50/50">{sale.totalItems || sale.items?.length}</td>
-                                            <td className="p-3 text-center text-sm font-bold text-slate-600">{parseFloat(sale.grossWeight || 0).toFixed(3)}g</td>
+                                            <td className="p-3 text-right text-sm font-bold text-slate-600">{parseFloat(sale.grossWeight || 0).toFixed(3)}g</td>
                                             <td className="p-3 text-right text-sm font-bold text-slate-600">{theme.companyProfile?.currencySymbol || '₹'}{parseFloat(sale.totalAmount - (sale.taxAmount || 0)).toLocaleString('en-IN', { minimumFractionDigits: 2 })}</td>
                                             <td className="p-3 text-right text-sm font-bold text-orange-600">{theme.companyProfile?.currencySymbol || '₹'}{parseFloat(sale.taxAmount || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}</td>
                                             <td className="p-3 text-right text-sm font-black text-primary">{theme.companyProfile?.currencySymbol || '₹'}{parseFloat(sale.totalAmount).toLocaleString('en-IN', { minimumFractionDigits: 2 })}</td>
@@ -428,8 +428,8 @@ export default function SalesHistory() {
                                                     })()}
                                                 </div>
                                             </td>
-                                            <td className="p-3 text-right">
-                                                <div className="flex justify-end gap-1">
+                                            <td className="p-3 text-center">
+                                                <div className="flex justify-center items-center gap-2">
                                                     <button
                                                         onClick={() => openSaleDetails(sale)}
                                                         className="p-1.5 text-slate-400 hover:text-primary hover:bg-primary-light rounded-lg transition-all"
@@ -498,29 +498,10 @@ export default function SalesHistory() {
                                                     <button
                                                         onClick={() => initiatePrint(sale)}
                                                         className="px-3 py-1.5 bg-white border border-slate-200 text-slate-600 text-xs font-bold rounded-lg shadow-sm hover:bg-slate-50 hover:text-primary transition-all flex items-center gap-2"
+                                                        title="Print Invoice"
                                                     >
                                                         <FiPrinter /> Print
                                                     </button>
-                                                    {user?.role === 'admin' && (
-                                                        <button
-                                                            onClick={async () => {
-                                                                setProcessing(true);
-                                                                try {
-                                                                    await handleRepostToFinance(sale);
-                                                                } catch (err) {
-                                                                    toast.error(err.response?.data?.error || "Finance posting failed");
-                                                                } finally {
-                                                                    setProcessing(false);
-                                                                }
-                                                            }}
-                                                            disabled={processing}
-                                                            className="px-3 py-1.5 text-white text-xs font-bold rounded-lg shadow-md transition-all flex items-center gap-2 disabled:opacity-50"
-                                                            style={{ backgroundColor: theme.primaryColor }}
-                                                            title="Post to Finance"
-                                                        >
-                                                            <FiActivity /> Post
-                                                        </button>
-                                                    )}
                                                 </div>
                                             </td>
                                         </tr>
@@ -534,11 +515,11 @@ export default function SalesHistory() {
                                 <tr>
                                     <td colSpan="4" className="p-4 text-[10px] uppercase tracking-[0.2em] text-slate-400">Total Summary</td>
                                     <td className="p-3 text-center text-sm">{totals.items}</td>
-                                    <td className="p-3 text-center text-sm font-mono">{totals.grossWeight.toFixed(3)}g</td>
+                                    <td className="p-3 text-right text-sm font-mono">{totals.grossWeight.toFixed(3)}g</td>
                                     <td className="p-3 text-right text-sm font-mono">{theme.companyProfile?.currencySymbol || '₹'}{totals.taxable.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</td>
                                     <td className="p-3 text-right text-sm font-mono text-orange-400">{theme.companyProfile?.currencySymbol || '₹'}{totals.gst.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</td>
                                     <td className="p-3 text-right text-base font-mono text-white">{theme.companyProfile?.currencySymbol || '₹'}{totals.net.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</td>
-                                    <td colSpan="2"></td>
+                                    <td colSpan="2" className="bg-white/10"></td>
                                 </tr>
                             </tfoot>
                         </table>
