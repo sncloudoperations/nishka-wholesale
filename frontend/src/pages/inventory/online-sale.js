@@ -1109,13 +1109,6 @@ export default function OnlineSale() {
                         </div>
                     </div>
                 </div>
-            )}t-10 border-t border-slate-100">
-                                    {['Prepared By', 'Authorized By', 'Received By'].map(sig => (
-                                        <div key={sig} className="text-center">
-                                            <div className="border-b border-slate-300 mb-2 h-10" />
-                                            <div className="text-[9px] font-black uppercase tracking-widest text-slate-400">{sig}</div>
-                                        </div>
-                                    ))}
                                 </div>
                             </div>
                         </div>
