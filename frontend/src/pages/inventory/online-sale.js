@@ -3,7 +3,8 @@ import api from '@/lib/api';
 import {
     FiPlus, FiTrash2, FiSend, FiPrinter, FiSearch, FiLayers, FiChevronDown,
     FiChevronRight, FiCheck, FiX, FiAlertTriangle, FiClock, FiTruck, FiPackage,
-    FiFilter, FiRefreshCw, FiDownload, FiEye
+    FiFilter, FiRefreshCw, FiDownload, FiEye, FiCheckCircle, FiSlash, FiActivity,
+    FiMapPin, FiUser
 } from 'react-icons/fi';
 import { FaBarcode } from 'react-icons/fa';
 import { BsGridFill } from 'react-icons/bs';
@@ -73,6 +74,11 @@ export default function OnlineSale() {
     const barcodeRef = useRef(null);
     const printRef = useRef(null);
     const handlePrint = useReactToPrint({ contentRef: printRef });
+
+    // History extra state
+    const [showPrintModal, setShowPrintModal] = useState(false);
+    const [showLifecycleModal, setShowLifecycleModal] = useState(false);
+    const [lifecycleOrder, setLifecycleOrder] = useState(null);
 
     // ─── Init ─────────────────────────────────────────────────────
     useEffect(() => {
@@ -351,7 +357,12 @@ export default function OnlineSale() {
 
     const triggerPrint = (t) => {
         setSelectedForPrint(t);
-        setTimeout(() => handlePrint(), 200);
+        setShowPrintModal(true);
+    };
+
+    const openLifecycle = (t) => {
+        setLifecycleOrder(t);
+        setShowLifecycleModal(true);
     };
 
     const toggleRow = (barcodeNo) => {
@@ -811,29 +822,395 @@ export default function OnlineSale() {
                         <table className="w-full text-sm">
                             <thead className="bg-slate-50 border-b border-slate-100">
                                 <tr>
-                                    {['Sale No', 'Date', 'From', 'To', 'Items', 'Status', 'Actions'].map(h => (
-                                        <th key={h} className="py-3 px-4 text-left text-[10px] font-black text-slate-400 uppercase">{h}</th>
+                                    {['Sale No', 'Date', 'From', 'To', 'Items', 'Value', 'Status', 'Actions'].map(h => (
+                                        <th key={h} className="py-3 px-4 text-left text-[10px] font-black text-slate-400 uppercase tracking-widest whitespace-nowrap">{h}</th>
                                     ))}
                                 </tr>
                             </thead>
-                            <tbody>
-                                {onlineSales.map(t => (
-                                    <tr key={t.id} className="border-b border-slate-50">
-                                        <td className="py-3 px-4 font-mono font-black text-[11px]">{t.transferNo}</td>
-                                        <td className="py-3 px-4 text-xs text-slate-600">{new Date(t.transferDate).toLocaleDateString()}</td>
-                                        <td className="py-3 px-4 text-xs font-bold">{t.fromBranch?.name}</td>
-                                        <td className="py-3 px-4 text-xs font-bold">{t.toBranch?.name}</td>
-                                        <td className="py-3 px-4 text-xs">{t.items?.length}</td>
-                                        <td className="py-3 px-4"><StatusBadge status={t.status} /></td>
-                                        <td className="py-3 px-4 flex gap-2">
-                                            {t.status === 'PENDING' && <button onClick={() => workflowAction(t.id, 'approve')} className="text-[9px] font-black uppercase text-blue-500">Approve</button>}
-                                            {t.status === 'APPROVED' && <button onClick={() => workflowAction(t.id, 'dispatch')} className="text-[9px] font-black uppercase text-indigo-500">Dispatch</button>}
-                                            <button onClick={() => triggerPrint(t)} className="text-slate-400"><FiPrinter size={13} /></button>
+                            <tbody className="divide-y divide-slate-50">
+                                {loadingHistory ? (
+                                    <tr><td colSpan="8" className="py-16 text-center text-slate-400 text-sm">Loading...</td></tr>
+                                ) : onlineSales.length === 0 ? (
+                                    <tr><td colSpan="8" className="py-16 text-center text-slate-400 text-sm">No records found</td></tr>
+                                ) : onlineSales.map(t => (
+                                    <tr key={t.id} className="hover:bg-slate-50/70 transition-colors">
+                                        <td className="py-3.5 px-4 font-mono font-black text-[11px] text-slate-800">{t.transferNo}</td>
+                                        <td className="py-3.5 px-4 text-xs text-slate-500">
+                                            {new Date(t.transferDate).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })}
+                                        </td>
+                                        <td className="py-3.5 px-4 text-xs font-bold text-slate-700">{t.fromBranch?.name}</td>
+                                        <td className="py-3.5 px-4 text-xs font-bold text-slate-700">{t.toBranch?.name}</td>
+                                        <td className="py-3.5 px-4 text-xs text-center">
+                                            <span className="px-2 py-0.5 bg-slate-100 text-slate-700 rounded-full font-black">{t.items?.length}</span>
+                                        </td>
+                                        <td className="py-3.5 px-4 text-xs font-black text-slate-800">
+                                            {t.totalValue ? `₹${parseFloat(t.totalValue).toLocaleString()}` : '—'}
+                                        </td>
+                                        <td className="py-3.5 px-4"><StatusBadge status={t.status} /></td>
+                                        <td className="py-3.5 px-4">
+                                            <div className="flex items-center gap-1.5 flex-wrap">
+                                                {/* Approve */}
+                                                {t.status === 'PENDING' && (
+                                                    <button
+                                                        onClick={() => workflowAction(t.id, 'approve')}
+                                                        className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-wider bg-blue-500 text-white hover:bg-blue-600 active:scale-95 transition-all shadow-sm shadow-blue-200"
+                                                    >
+                                                        <FiCheckCircle size={11} /> Approve
+                                                    </button>
+                                                )}
+                                                {/* Dispatch */}
+                                                {t.status === 'APPROVED' && (
+                                                    <button
+                                                        onClick={() => workflowAction(t.id, 'dispatch')}
+                                                        className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-wider bg-indigo-500 text-white hover:bg-indigo-600 active:scale-95 transition-all shadow-sm shadow-indigo-200"
+                                                    >
+                                                        <FiTruck size={11} /> Dispatch
+                                                    </button>
+                                                )}
+                                                {/* Cancel — hidden for RECEIVED/CANCELLED */}
+                                                {!['RECEIVED', 'CANCELLED'].includes(t.status) && (
+                                                    <button
+                                                        onClick={() => workflowAction(t.id, 'cancel')}
+                                                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-wider bg-red-50 text-red-500 hover:bg-red-100 border border-red-100 active:scale-95 transition-all"
+                                                        title="Cancel Order"
+                                                    >
+                                                        <FiSlash size={10} /> Cancel
+                                                    </button>
+                                                )}
+                                                {/* Lifecycle */}
+                                                <button
+                                                    onClick={() => openLifecycle(t)}
+                                                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-wider bg-slate-100 text-slate-600 hover:bg-slate-200 active:scale-95 transition-all"
+                                                    title="View Lifecycle"
+                                                >
+                                                    <FiActivity size={10} /> History
+                                                </button>
+                                                {/* Print */}
+                                                <button
+                                                    onClick={() => triggerPrint(t)}
+                                                    className="p-1.5 rounded-lg bg-slate-50 text-slate-400 hover:text-slate-700 hover:bg-slate-100 border border-slate-100 transition-all"
+                                                    title="Print Invoice"
+                                                >
+                                                    <FiPrinter size={13} />
+                                                </button>
+                                            </div>
                                         </td>
                                     </tr>
                                 ))}
                             </tbody>
                         </table>
+                    </div>
+                </div>
+            )}
+
+            {/* ── Print Modal ─────────────────────────────────────── */}
+            {showPrintModal && selectedForPrint && (
+                <div className="fixed inset-0 z-[200] flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+                    <div className="bg-white rounded-3xl shadow-2xl w-full max-w-3xl max-h-[90vh] flex flex-col overflow-hidden">
+                        {/* Modal Header */}
+                        <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100">
+                            <div className="flex items-center gap-3">
+                                <div className="w-9 h-9 rounded-xl bg-slate-100 flex items-center justify-center">
+                                    <FiPrinter className="text-slate-600" size={18} />
+                                </div>
+                                <div>
+                                    <div className="font-black text-slate-800 text-sm tracking-tight">Print Invoice</div>
+                                    <div className="text-[10px] text-slate-400 font-medium uppercase tracking-widest">{selectedForPrint.transferNo}</div>
+                                </div>
+                            </div>
+                            <div className="flex items-center gap-2">
+                                <button
+                                    onClick={() => {
+                                        const printContent = document.getElementById('online-sale-print-content');
+                                        const w = window.open('', '_blank', 'width=900,height=700');
+                                        w.document.write(`<html><head><title>${selectedForPrint.transferNo}</title><style>
+                                            @page{margin:15mm} body{font-family:'Segoe UI',sans-serif;color:#1e293b;margin:0}
+                                            *{box-sizing:border-box} table{border-collapse:collapse;width:100%}
+                                            th,td{padding:8px 12px;text-align:left;font-size:11px}
+                                            th{background:#f8fafc;font-weight:900;text-transform:uppercase;letter-spacing:.05em;color:#64748b;font-size:10px}
+                                            tr{border-bottom:1px solid #f1f5f9}
+                                            .label{font-size:9px;font-weight:900;text-transform:uppercase;letter-spacing:.1em;color:#94a3b8}
+                                            .val{font-weight:700;font-size:12px;color:#1e293b}
+                                            .badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:9px;font-weight:900;text-transform:uppercase;background:#f0fdf4;color:#16a34a}
+                                        </style></head><body>${printContent?.innerHTML || ''}</body></html>`);
+                                        w.document.close();
+                                        w.focus();
+                                        setTimeout(() => { w.print(); w.close(); }, 400);
+                                    }}
+                                    className="px-5 py-2.5 rounded-xl text-xs font-black uppercase tracking-wider text-white flex items-center gap-2"
+                                    style={{ backgroundColor: theme.primaryColor }}
+                                >
+                                    <FiPrinter size={13} /> Print
+                                </button>
+                                <button onClick={() => setShowPrintModal(false)} className="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 transition-colors">
+                                    <FiX size={16} className="text-slate-500" />
+                                </button>
+                            </div>
+                        </div>
+                        {/* Scrollable preview area */}
+                        <div className="flex-1 overflow-y-auto p-6 bg-slate-50">
+                            <div id="online-sale-print-content" className="bg-white rounded-2xl shadow-sm border border-slate-100 p-8 space-y-8">
+                                {/* Header */}
+                                <div className="flex justify-between items-start">
+                                    <div>
+                                        <div className="text-2xl font-black text-slate-800 tracking-tighter">{company?.companyName || 'JEWELLERY ERP'}</div>
+                                        <div className="text-xs text-slate-500 mt-1">{company?.address || ''}</div>
+                                        <div className="text-xs text-slate-500">{company?.phone ? `Tel: ${company.phone}` : ''}{company?.gstin ? ` | GSTIN: ${company.gstin}` : ''}</div>
+                                    </div>
+                                    <div className="text-right">
+                                        <div className="text-[9px] font-black uppercase tracking-widest text-slate-400 mb-1">Transfer Voucher</div>
+                                        <div className="text-2xl font-black text-slate-800 tracking-tighter font-mono">{selectedForPrint.transferNo}</div>
+                                        <div className="text-xs text-slate-500 mt-1">{new Date(selectedForPrint.transferDate).toLocaleDateString('en-IN', { day: '2-digit', month: 'long', year: 'numeric' })}</div>
+                                        <span className="inline-block mt-2 px-3 py-1 rounded-full text-[9px] font-black uppercase" style={{ backgroundColor: `${theme.primaryColor}15`, color: theme.primaryColor }}>
+                                            {selectedForPrint.status}
+                                        </span>
+                                    </div>
+                                </div>
+
+                                {/* Branch Info */}
+                                <div className="grid grid-cols-2 gap-6 p-5 bg-slate-50 rounded-xl">
+                                    <div>
+                                        <div className="text-[9px] font-black uppercase tracking-widest text-slate-400 mb-2 flex items-center gap-1.5"><FiMapPin size={9} /> Source Branch</div>
+                                        <div className="font-black text-slate-800">{selectedForPrint.fromBranch?.name}</div>
+                                        <div className="text-xs text-slate-500">{selectedForPrint.fromBranch?.address || ''}</div>
+                                    </div>
+                                    <div>
+                                        <div className="text-[9px] font-black uppercase tracking-widest text-slate-400 mb-2 flex items-center gap-1.5"><FiMapPin size={9} /> Destination Branch</div>
+                                        <div className="font-black text-slate-800">{selectedForPrint.toBranch?.name}</div>
+                                        <div className="text-xs text-slate-500">{selectedForPrint.toBranch?.address || ''}</div>
+                                    </div>
+                                </div>
+
+                                {/* Items Table */}
+                                <div>
+                                    <div className="text-[9px] font-black uppercase tracking-widest text-slate-400 mb-3">Item Details</div>
+                                    <table className="w-full">
+                                        <thead>
+                                            <tr className="bg-slate-50">
+                                                {['#', 'Barcode', 'Description', 'Purity', 'Gr.Wt', 'Net.Wt', 'Metal Val', 'Stone Val', 'Total'].map(h => (
+                                                    <th key={h} className="py-2.5 px-3 text-left text-[9px] font-black text-slate-400 uppercase tracking-widest border-b border-slate-200">{h}</th>
+                                                ))}
+                                            </tr>
+                                        </thead>
+                                        <tbody className="divide-y divide-slate-50">
+                                            {(selectedForPrint.items || []).map((item, idx) => {
+                                                const hasOv = item.overrideMetalValue != null;
+                                                const effMetal = hasOv ? parseFloat(item.overrideMetalValue) : parseFloat(item.metalCost || item.unitCost || 0);
+                                                const rowTotal = effMetal + parseFloat(item.stoneCost || 0) + parseFloat(item.makingCost || 0);
+                                                return (
+                                                    <tr key={item.id || idx} className="hover:bg-slate-50/50">
+                                                        <td className="py-2 px-3 text-xs text-slate-400 font-bold">{idx + 1}</td>
+                                                        <td className="py-2 px-3 font-mono font-black text-[11px] text-slate-800">{item.barcodeNo}</td>
+                                                        <td className="py-2 px-3 text-xs">
+                                                            <div className="font-bold text-slate-700">{item.modelName}</div>
+                                                            <div className="text-[10px] text-slate-400">{item.categoryName}</div>
+                                                        </td>
+                                                        <td className="py-2 px-3 text-xs font-bold">{item.purity || '—'}</td>
+                                                        <td className="py-2 px-3 text-xs text-right">{parseFloat(item.grossWeight || 0).toFixed(3)}g</td>
+                                                        <td className="py-2 px-3 text-xs text-right">{parseFloat(item.netWeight || 0).toFixed(3)}g</td>
+                                                        <td className="py-2 px-3 text-xs text-right">
+                                                            {hasOv ? (
+                                                                <div>
+                                                                    <div className="text-amber-600 font-bold">₹{effMetal.toLocaleString()}</div>
+                                                                    <div className="text-[9px] text-slate-400 line-through">₹{parseFloat(item.metalCost || item.unitCost || 0).toLocaleString()}</div>
+                                                                </div>
+                                                            ) : `₹${effMetal.toLocaleString()}`}
+                                                        </td>
+                                                        <td className="py-2 px-3 text-xs text-right">₹{parseFloat(item.stoneCost || 0).toLocaleString()}</td>
+                                                        <td className="py-2 px-3 text-xs text-right font-black text-slate-800">₹{rowTotal.toLocaleString()}</td>
+                                                    </tr>
+                                                );
+                                            })}
+                                        </tbody>
+                                        <tfoot>
+                                            <tr className="bg-slate-50 font-black">
+                                                <td colSpan="4" className="py-3 px-3 text-[10px] text-slate-500 uppercase tracking-widest">Totals</td>
+                                                <td className="py-3 px-3 text-xs text-right">{parseFloat(selectedForPrint.totalGrossWt || 0).toFixed(3)}g</td>
+                                                <td className="py-3 px-3 text-xs text-right">{parseFloat(selectedForPrint.totalNetWt || 0).toFixed(3)}g</td>
+                                                <td colSpan="2" className="py-3 px-3"></td>
+                                                <td className="py-3 px-3 text-sm text-right font-black" style={{ color: theme.primaryColor }}>
+                                                    ₹{parseFloat(selectedForPrint.totalValue || 0).toLocaleString()}
+                                                </td>
+                                            </tr>
+                                        </tfoot>
+                                    </table>
+                                </div>
+
+                                {/* Footer Meta */}
+                                <div className="grid grid-cols-3 gap-6 pt-6 border-t border-dashed border-slate-200">
+                                    <div>
+                                        <div className="text-[9px] font-black uppercase tracking-widest text-slate-400 mb-1">Transfer Type</div>
+                                        <div className="text-xs font-black text-slate-700">{selectedForPrint.transferType}</div>
+                                    </div>
+                                    <div>
+                                        <div className="text-[9px] font-black uppercase tracking-widest text-slate-400 mb-1">Created By</div>
+                                        <div className="text-xs font-black text-slate-700">{selectedForPrint.createdBy?.name || '—'}</div>
+                                    </div>
+                                    {selectedForPrint.remarks && (
+                                        <div>
+                                            <div className="text-[9px] font-black uppercase tracking-widest text-slate-400 mb-1">Remarks</div>
+                                            <div className="text-xs text-slate-600">{selectedForPrint.remarks}</div>
+                                        </div>
+                                    )}
+                                </div>
+
+                                {/* Signature Row */}
+                                <div className="grid grid-cols-3 gap-8 pt-10 border-t border-slate-100">
+                                    {['Prepared By', 'Authorized By', 'Received By'].map(sig => (
+                                        <div key={sig} className="text-center">
+                                            <div className="border-b border-slate-300 mb-2 h-10" />
+                                            <div className="text-[9px] font-black uppercase tracking-widest text-slate-400">{sig}</div>
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            )}
+
+            {/* ── Lifecycle Modal ──────────────────────────────────── */}
+            {showLifecycleModal && lifecycleOrder && (
+                <div className="fixed inset-0 z-[200] flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+                    <div className="bg-white rounded-3xl shadow-2xl w-full max-w-lg overflow-hidden">
+                        {/* Header */}
+                        <div className="px-6 py-5 border-b border-slate-100 flex items-center justify-between">
+                            <div className="flex items-center gap-3">
+                                <div className="w-9 h-9 rounded-xl bg-slate-100 flex items-center justify-center">
+                                    <FiActivity className="text-slate-600" size={18} />
+                                </div>
+                                <div>
+                                    <div className="font-black text-slate-800 tracking-tight">Order Lifecycle</div>
+                                    <div className="text-[10px] text-slate-400 font-mono">{lifecycleOrder.transferNo}</div>
+                                </div>
+                            </div>
+                            <button onClick={() => setShowLifecycleModal(false)} className="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 transition-colors">
+                                <FiX size={16} className="text-slate-500" />
+                            </button>
+                        </div>
+
+                        {/* Timeline Body */}
+                        <div className="p-6 space-y-0">
+                            {(() => {
+                                const steps = [
+                                    {
+                                        key: 'created',
+                                        label: 'Order Created',
+                                        icon: FiPlus,
+                                        color: 'bg-slate-100 text-slate-600',
+                                        dotColor: 'bg-slate-400',
+                                        lineColor: 'bg-slate-200',
+                                        done: true,
+                                        user: lifecycleOrder.createdBy?.name,
+                                        time: lifecycleOrder.createdAt,
+                                    },
+                                    {
+                                        key: 'approved',
+                                        label: 'Approved',
+                                        icon: FiCheckCircle,
+                                        color: 'bg-blue-100 text-blue-700',
+                                        dotColor: 'bg-blue-400',
+                                        lineColor: 'bg-blue-200',
+                                        done: !!lifecycleOrder.approvedAt,
+                                        user: lifecycleOrder.approvedBy?.name,
+                                        time: lifecycleOrder.approvedAt,
+                                    },
+                                    {
+                                        key: 'dispatched',
+                                        label: 'Dispatched',
+                                        icon: FiTruck,
+                                        color: 'bg-indigo-100 text-indigo-700',
+                                        dotColor: 'bg-indigo-400',
+                                        lineColor: 'bg-indigo-200',
+                                        done: !!lifecycleOrder.dispatchedAt,
+                                        user: null,
+                                        time: lifecycleOrder.dispatchedAt,
+                                    },
+                                    {
+                                        key: 'received',
+                                        label: 'Received',
+                                        icon: FiPackage,
+                                        color: 'bg-emerald-100 text-emerald-700',
+                                        dotColor: 'bg-emerald-500',
+                                        lineColor: 'bg-emerald-200',
+                                        done: !!lifecycleOrder.receivedAt,
+                                        user: lifecycleOrder.receivedBy?.name,
+                                        time: lifecycleOrder.receivedAt,
+                                    },
+                                ];
+
+                                const isCancelled = lifecycleOrder.status === 'CANCELLED';
+
+                                return (
+                                    <div className="relative">
+                                        {steps.map((step, idx) => (
+                                            <div key={step.key} className="flex gap-4">
+                                                {/* Connector */}
+                                                <div className="flex flex-col items-center">
+                                                    <div className={`w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0 ${step.done ? step.color : 'bg-slate-50 text-slate-300'}`}>
+                                                        <step.icon size={16} />
+                                                    </div>
+                                                    {idx < steps.length - 1 && (
+                                                        <div className={`w-0.5 flex-1 my-1 ${step.done ? step.lineColor : 'bg-slate-100'}`} style={{ minHeight: '28px' }} />
+                                                    )}
+                                                </div>
+                                                {/* Content */}
+                                                <div className="pb-6 flex-1">
+                                                    <div className="flex items-center gap-2 mb-0.5">
+                                                        <span className={`text-sm font-black ${step.done ? 'text-slate-800' : 'text-slate-300'}`}>{step.label}</span>
+                                                        {step.done && <span className={`text-[8px] px-2 py-0.5 rounded-full font-black uppercase ${step.color}`}>Done</span>}
+                                                        {!step.done && !isCancelled && <span className="text-[8px] px-2 py-0.5 rounded-full font-black uppercase bg-slate-100 text-slate-400">Pending</span>}
+                                                    </div>
+                                                    {step.done ? (
+                                                        <div className="flex flex-col gap-0.5">
+                                                            {step.user && (
+                                                                <div className="flex items-center gap-1.5 text-[11px] text-slate-500">
+                                                                    <FiUser size={10} className="text-slate-400" />
+                                                                    <span className="font-medium">{step.user}</span>
+                                                                </div>
+                                                            )}
+                                                            {step.time && (
+                                                                <div className="text-[11px] text-slate-400 font-mono">
+                                                                    {new Date(step.time).toLocaleString('en-IN', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })}
+                                                                </div>
+                                                            )}
+                                                        </div>
+                                                    ) : (
+                                                        <div className="text-[11px] text-slate-300">Not yet completed</div>
+                                                    )}
+                                                </div>
+                                            </div>
+                                        ))}
+
+                                        {/* Cancelled Step (conditional) */}
+                                        {isCancelled && (
+                                            <div className="flex gap-4">
+                                                <div className="flex flex-col items-center">
+                                                    <div className="w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0 bg-red-100 text-red-600">
+                                                        <FiSlash size={16} />
+                                                    </div>
+                                                </div>
+                                                <div className="pb-2 flex-1">
+                                                    <div className="flex items-center gap-2 mb-0.5">
+                                                        <span className="text-sm font-black text-red-600">Cancelled</span>
+                                                        <span className="text-[8px] px-2 py-0.5 rounded-full font-black uppercase bg-red-100 text-red-600">Cancelled</span>
+                                                    </div>
+                                                    <div className="text-[11px] text-slate-400">Order was cancelled</div>
+                                                </div>
+                                            </div>
+                                        )}
+                                    </div>
+                                );
+                            })()}
+                        </div>
+
+                        {/* Footer */}
+                        <div className="px-6 py-4 bg-slate-50/50 border-t border-slate-100 flex items-center justify-between">
+                            <div className="text-[10px] text-slate-400 font-medium">
+                                {lifecycleOrder.items?.length} item(s) · {lifecycleOrder.transferType}
+                            </div>
+                            <StatusBadge status={lifecycleOrder.status} />
+                        </div>
                     </div>
                 </div>
             )}
