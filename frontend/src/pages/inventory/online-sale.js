@@ -1191,7 +1191,7 @@ export default function OnlineSale() {
 
             {/* ── Print Modal (Retail Purchase style) ─────────────── */}
             {showPrintModal && selectedForPrint && (
-                <div className="fixed inset-0 z-[200] flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4 text-slate-900">
+                <div className="fixed inset-0 z-[200] flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4 text-slate-900 print-area-modal">
                     <div className="bg-white rounded-3xl shadow-2xl w-full max-w-4xl max-h-[92vh] flex flex-col overflow-hidden">
                         {/* Modal Header */}
                         <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100 bg-white">
@@ -1206,32 +1206,13 @@ export default function OnlineSale() {
                             </div>
                             <div className="flex items-center gap-2">
                                 <button
-                                    onClick={() => {
-                                        const printContent = document.getElementById('online-sale-print-area');
-                                        const w = window.open('', '_blank', 'width=900,height=700');
-                                        w.document.write(`<html><head><title>${selectedForPrint.transferNo}</title>
-                                            <style>
-                                                @page { size: A4; margin: 10mm; }
-                                                body { font-family: 'Inter', system-ui, sans-serif; color: #1e293b; margin: 0; padding: 0; }
-                                                * { box-sizing: border-box; }
-                                                table { border-collapse: collapse; width: 100%; border: 1px solid #e2e8f0; }
-                                                th, td { padding: 8px 10px; text-align: left; font-size: 10px; border: 1px solid #e2e8f0; }
-                                                th { background: #f8fafc; font-weight: 900; text-transform: uppercase; color: #64748b; }
-                                                .text-right { text-align: right; }
-                                                .font-black { font-weight: 900; }
-                                                .bg-slate-50 { background: #f8fafc; }
-                                                .uppercase { text-transform: uppercase; }
-                                            </style></head>
-                                            <body>${printContent?.innerHTML || ''}</body></html>`);
-                                        w.document.close();
-                                        w.focus();
-                                        setTimeout(() => { w.print(); w.close(); }, 500);
-                                    }}
+                                    onClick={() => window.print()}
                                     className="px-6 py-2.5 rounded-xl text-xs font-black uppercase tracking-wider text-white flex items-center gap-2 shadow-sm"
                                     style={{ backgroundColor: theme.primaryColor }}
                                 >
                                     <FiPrinter size={13} /> Print Now
                                 </button>
+
                                 <button onClick={() => setShowPrintModal(false)} className="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 transition-colors">
                                     <FiX size={16} className="text-slate-500" />
                                 </button>
@@ -1240,154 +1221,274 @@ export default function OnlineSale() {
 
                         {/* Modal Body (Scrollable) */}
                         <div className="flex-1 overflow-y-auto p-12 bg-slate-100/50">
-                            <div id="online-sale-print-area" className="bg-white mx-auto max-w-[800px] p-10 shadow-sm space-y-8 font-sans">
-                                {/* Company Header */}
-                                <div className="flex justify-between items-start pb-6 border-b-2 border-slate-900">
-                                    <div>
+                            <div id="online-sale-print-area" className="bg-white mx-auto max-w-[800px] p-0 space-y-6 font-sans">
+                                {/* Top Header: Logo + Branch Info */}
+                                <div className="flex justify-between items-start">
+                                    <div className="flex flex-col">
                                         {company?.logoUrl ? (
-                                            <img src={company.logoUrl} alt="logo" className="h-14 mb-2 object-contain" />
+                                            <img src={`${getServerUrl()}${company.logoUrl}`} alt="Logo" className="h-12 object-contain mb-1" />
                                         ) : (
-                                            <div className="text-2xl font-black text-slate-800 tracking-tighter">{company?.companyName || 'JEWELLERY ERP'}</div>
+                                            <div className="text-2xl font-black text-slate-800 tracking-tighter uppercase">{company?.companyName || 'JEWELLERY ERP'}</div>
                                         )}
-                                        <div className="text-[10px] text-slate-500 leading-relaxed max-w-[300px]">
-                                            {company?.address || 'Company Address'}<br />
-                                            Email: {company?.email || ''} | Tel: {company?.phone || ''}
-                                        </div>
                                     </div>
-                                    <div className="text-right">
-                                        <div className="text-2xl font-black text-slate-800 tracking-tighter uppercase mb-1">Transfer Voucher</div>
-                                        <div className="text-[10px] font-black text-slate-400 font-mono tracking-widest">#{selectedForPrint.transferNo}</div>
-                                        <div className="mt-4 text-[11px] font-bold">
-                                            Date: {new Date(selectedForPrint.transferDate).toLocaleDateString('en-IN', { day: '2-digit', month: 'long', year: 'numeric' })}
+
+                                    <div className="text-right flex flex-col items-end">
+                                        <h1 className="text-xl font-black text-slate-800 tracking-tight uppercase leading-none mb-1">{selectedForPrint.fromBranch?.name || company?.companyName}</h1>
+                                        <div className="text-[9px] font-bold text-slate-700 max-w-[250px] leading-tight uppercase">
+                                            {selectedForPrint.fromBranch?.address || company?.address}
                                         </div>
-                                        {company?.gstin && <div className="text-[10px] font-black text-slate-800 mt-2 bg-slate-100 px-3 py-1 rounded inline-block">GSTIN: {company.gstin}</div>}
+                                        <div className="text-[10px] font-bold text-slate-800 mt-0.5">
+                                            {selectedForPrint.fromBranch?.phone || company?.phone}
+                                        </div>
+                                        <div className="text-[11px] font-black text-slate-900 mt-0.5">
+                                            GSTIN: {selectedForPrint.fromBranch?.gstin || company?.gstin || "N/A"}
+                                        </div>
                                     </div>
                                 </div>
 
-                                {/* Branch Information Grid */}
-                                <div className="grid grid-cols-2 gap-0 border border-slate-200 rounded-xl overflow-hidden">
-                                    <div className="p-5 bg-slate-50 border-r border-slate-200">
-                                        <div className="text-[9px] font-black uppercase text-slate-400 tracking-widest mb-3">From Branch (Source)</div>
-                                        <div className="text-sm font-black text-slate-900">{selectedForPrint.fromBranch?.name}</div>
-                                        <div className="text-[10px] text-slate-500 mt-1">{selectedForPrint.fromBranch?.address}</div>
-                                        {selectedForPrint.fromBranch?.phone && <div className="text-[10px] text-slate-500 mt-1">Ph: {selectedForPrint.fromBranch.phone}</div>}
+                                {/* Document Title */}
+                                <div className="text-center border-y-2 border-slate-800 py-1.5">
+                                    <span className="text-xl font-black uppercase tracking-[0.4em] text-slate-800">Tax Invoice</span>
+                                </div>
+
+                                {/* Movement & Meta Grid (Retail Purchase Style) */}
+                                <div className="grid grid-cols-[1fr_1.2fr] gap-8 items-start">
+                                    {/* Left Side: Branch Information */}
+                                    <div className="grid grid-cols-1 gap-4 border border-slate-200 rounded-xl overflow-hidden divide-y divide-slate-100">
+                                        <div className="p-4 bg-slate-50/50">
+                                            <div className="text-[9px] font-black uppercase text-slate-400 tracking-widest mb-2">From Branch (Source)</div>
+                                            <div className="text-xs font-black text-slate-900 uppercase">{selectedForPrint.fromBranch?.name}</div>
+                                            <div className="text-[10px] text-slate-500 mt-1 uppercase leading-tight">{selectedForPrint.fromBranch?.address}</div>
+                                        </div>
+                                        <div className="p-4">
+                                            <div className="text-[9px] font-black uppercase text-slate-400 tracking-widest mb-2">To Branch (Destination)</div>
+                                            <div className="text-xs font-black text-slate-900 uppercase">{selectedForPrint.toBranch?.name}</div>
+                                            <div className="text-[10px] text-slate-500 mt-1 uppercase leading-tight">{selectedForPrint.toBranch?.address}</div>
+                                        </div>
                                     </div>
-                                    <div className="p-5">
-                                        <div className="text-[9px] font-black uppercase text-slate-400 tracking-widest mb-3">To Branch (Destination)</div>
-                                        <div className="text-sm font-black text-slate-900">{selectedForPrint.toBranch?.name}</div>
-                                        <div className="text-[10px] text-slate-500 mt-1">{selectedForPrint.toBranch?.address}</div>
-                                        {selectedForPrint.toBranch?.phone && <div className="text-[10px] text-slate-500 mt-1">Ph: {selectedForPrint.toBranch.phone}</div>}
+
+                                    {/* Right Side: Voucher Metadata */}
+                                    <div className="space-y-1.5 pt-2">
+                                        <div className="flex gap-2 justify-end">
+                                            <span className="text-[10px] font-bold text-slate-400 uppercase w-32 shrink-0 text-right">Voucher Number</span>
+                                            <span className="text-[11px] font-black text-slate-800 uppercase">: {selectedForPrint.transferNo}</span>
+                                        </div>
+                                        <div className="flex gap-2 justify-end">
+                                            <span className="text-[10px] font-bold text-slate-400 uppercase w-32 shrink-0 text-right">Voucher Date</span>
+                                            <span className="text-[11px] font-black text-slate-800">: {new Date(selectedForPrint.transferDate).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })}</span>
+                                        </div>
+                                        <div className="flex gap-2 justify-end">
+                                            <span className="text-[10px] font-bold text-slate-400 uppercase w-32 shrink-0 text-right">Reference</span>
+                                            <span className="text-[11px] font-black text-slate-800 uppercase">: {selectedForPrint.transferType}</span>
+                                        </div>
+                                        <div className="flex gap-2 justify-end">
+                                            <span className="text-[10px] font-bold text-slate-400 uppercase w-32 shrink-0 text-right">Dispatched By</span>
+                                            <span className="text-[11px] font-black text-slate-800 uppercase">: {selectedForPrint.dispatchedBy?.name || 'N/A'}</span>
+                                        </div>
                                     </div>
                                 </div>
 
                                 {/* Items Table */}
-                                <table className="w-full">
+                                <table className="w-full border-collapse">
                                     <thead>
                                         <tr>
-                                            <th>#</th>
-                                            <th>Barcode</th>
-                                            <th>Description</th>
-                                            <th className="text-right">Gr. Wt</th>
-                                            <th className="text-right">Net Wt</th>
-                                            <th className="text-right">Metal Val</th>
-                                            <th className="text-right">Stone Val</th>
-                                            <th className="text-right">Row Total</th>
+                                            <th className="w-8 text-center bg-slate-100">Sl.</th>
+                                            <th className="bg-slate-100">Barcode</th>
+                                            <th className="bg-slate-100">Description / Specifications</th>
+                                            <th className="text-right bg-slate-100">Gross Wt</th>
+                                            <th className="text-right bg-slate-100">Net Wt</th>
+                                            <th className="text-right bg-slate-100">Metal Val</th>
+                                            <th className="text-right bg-slate-100">Stone Val</th>
+                                            <th className="text-right bg-slate-100">Grand Total</th>
                                         </tr>
                                     </thead>
-                                    <tbody>
+                                    <tbody className="divide-y divide-slate-100">
                                         {(selectedForPrint.items || []).map((item, idx) => {
                                             const hasOv = item.overrideMetalValue != null;
                                             const effMetal = hasOv ? parseFloat(item.overrideMetalValue) : parseFloat(item.metalCost || item.unitCost || 0);
                                             const rowTotal = effMetal + parseFloat(item.stoneCost || 0) + parseFloat(item.makingCost || 0);
                                             return (
-                                                <tr key={idx}>
-                                                    <td className="w-8 text-slate-400">{idx + 1}</td>
-                                                    <td className="font-mono font-bold text-slate-900">{item.barcodeNo}</td>
+                                                <tr key={idx} className="font-bold">
+                                                    <td className="text-center text-slate-400">{idx + 1}</td>
+                                                    <td className="font-mono font-black text-slate-900">{item.barcodeNo}</td>
                                                     <td>
-                                                        <div className="font-bold text-slate-700">{item.modelName}</div>
-                                                        <div className="text-[9px] text-slate-400">{item.categoryName} · {item.purity}</div>
+                                                        <div className="font-black text-slate-800 uppercase">{item.modelName}</div>
+                                                        <div className="text-[8px] text-slate-400 font-bold uppercase tracking-widest mt-0.5">{item.categoryName} · {item.purity}</div>
                                                     </td>
-                                                    <td className="text-right font-medium">{parseFloat(item.grossWeight).toFixed(3)}g</td>
-                                                    <td className="text-right font-medium">{parseFloat(item.netWeight).toFixed(3)}g</td>
-                                                    <td className="text-right">
+                                                    <td className="text-right font-bold text-slate-700">{parseFloat(item.grossWeight).toFixed(3)}g</td>
+                                                    <td className="text-right font-black text-slate-900 bg-slate-50/50">{parseFloat(item.netWeight).toFixed(3)}g</td>
+                                                    <td className="text-right text-slate-700">
                                                         {hasOv ? (
-                                                            <div>
-                                                                <div className="text-amber-600 font-bold">₹{effMetal.toLocaleString()}</div>
-                                                                <div className="text-[8px] text-slate-400 line-through">₹{parseFloat(item.metalCost || item.unitCost || 0).toLocaleString()}</div>
+                                                            <div className="flex flex-col items-end">
+                                                                <span className="text-slate-900">₹{effMetal.toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
+                                                                <span className="text-[7px] text-slate-400 line-through">₹{parseFloat(item.metalCost || item.unitCost || 0).toLocaleString()}</span>
                                                             </div>
                                                         ) : (
-                                                            <div className="font-bold">₹{effMetal.toLocaleString()}</div>
+                                                            <span>₹{effMetal.toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
                                                         )}
                                                     </td>
-                                                    <td className="text-right font-medium">₹{parseFloat(item.stoneCost || 0).toLocaleString()}</td>
-                                                    <td className="text-right font-black text-slate-900">₹{rowTotal.toLocaleString()}</td>
+                                                    <td className="text-right text-slate-700 font-bold">₹{parseFloat(item.stoneCost || 0).toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
+                                                    <td className="text-right font-black text-slate-900">₹{rowTotal.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
                                                 </tr>
                                             );
                                         })}
                                     </tbody>
-                                    <tfoot>
-                                        <tr className="bg-slate-50 font-black">
-                                            <td colSpan="3" className="text-[10px] uppercase tracking-widest text-slate-400">Grand Totals</td>
-                                            <td className="text-right">{selectedForPrint.totalGrossWt || (selectedForPrint.items || []).reduce((acc, i) => acc + parseFloat(i.grossWeight), 0).toFixed(3)}g</td>
-                                            <td className="text-right">{selectedForPrint.totalNetWt || (selectedForPrint.items || []).reduce((acc, i) => acc + parseFloat(i.netWeight), 0).toFixed(3)}g</td>
+                                    <tfoot className="border-y-2 border-slate-800 bg-slate-50/50">
+                                        <tr className="font-black text-[12px]">
+                                            <td colSpan="3" className="py-2.5 px-3 uppercase tracking-widest text-slate-500">Inventory Transfer Totals</td>
+                                            <td className="py-2.5 px-2 text-right text-slate-700">{(selectedForPrint.items || []).reduce((acc, i) => acc + parseFloat(i.grossWeight), 0).toFixed(3)}g</td>
+                                            <td className="py-2.5 px-2 text-right text-slate-900">{(selectedForPrint.items || []).reduce((acc, i) => acc + parseFloat(i.netWeight), 0).toFixed(3)}g</td>
                                             <td colSpan="2"></td>
-                                            <td className="text-right text-sm" style={{ color: theme.primaryColor }}>₹{parseFloat(selectedForPrint.totalValue || 0).toLocaleString()}</td>
+                                            <td className="py-2.5 px-2 text-right text-sm" style={{ color: theme.primaryColor }}>₹{parseFloat(selectedForPrint.totalValue || 0).toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
                                         </tr>
                                     </tfoot>
                                 </table>
 
-                                {/* Totals in Words */}
-                                <div className="border border-slate-100 p-4 rounded-xl bg-slate-50/50">
-                                    <div className="text-[9px] font-black uppercase text-slate-400 tracking-widest mb-1">Total Value in Words</div>
-                                    <div className="text-[11px] font-black text-slate-900 italic uppercase">
-                                        {(() => {
-                                            const numberToWords = (num) => {
-                                                const a = ['', 'One ', 'Two ', 'Three ', 'Four ', 'Five ', 'Six ', 'Seven ', 'Eight ', 'Nine ', 'Ten ', 'Eleven ', 'Twelve ', 'Thirteen ', 'Fourteen ', 'Fifteen ', 'Sixteen ', 'Seventeen ', 'Eighteen ', 'Nineteen '];
-                                                const b = ['', '', 'Twenty', 'Thirty', 'Forty', 'Fifty', 'Sixty', 'Seventy', 'Eighty', 'Ninety'];
-                                                const conv = (n) => {
-                                                    if (n < 20) return a[n];
-                                                    if (n < 100) return b[Math.floor(n / 10)] + (n % 10 !== 0 ? ' ' + a[n % 10] : '');
-                                                    if (n < 1000) return a[Math.floor(n / 100)] + ' Hundred' + (n % 100 !== 0 ? ' and ' + conv(n % 100) : '');
-                                                    if (n < 100000) return conv(Math.floor(n / 1000)) + ' Thousand' + (n % 1000 !== 0 ? ' ' + conv(n % 1000) : '');
-                                                    if (n < 10000000) return conv(Math.floor(n / 100000)) + ' Lakh' + (n % 100000 !== 0 ? ' ' + conv(n % 100000) : '');
-                                                    return conv(Math.floor(n / 10000000)) + ' Crore' + (n % 10000000 !== 0 ? ' ' + conv(n % 10000000) : '');
-                                                };
-                                                if (num === 0) return 'Zero Only';
-                                                return conv(Math.floor(num)) + ' Only';
-                                            };
-                                            return numberToWords(parseFloat(selectedForPrint.totalValue || 0));
-                                        })()}
+                                {/* Footer: Words & Calculation Summary */}
+                                <div className="flex justify-between items-start gap-12 pt-2">
+                                    <div className="flex-1 space-y-4">
+                                        <div>
+                                            <h4 className="text-[9px] font-black uppercase text-slate-400 tracking-widest mb-1.5">Total Value in Words</h4>
+                                            <div className="text-[11px] font-black text-slate-900 uppercase italic leading-tight">
+                                                {(() => {
+                                                    const numberToWords = (num) => {
+                                                        const a = ['', 'One ', 'Two ', 'Three ', 'Four ', 'Five ', 'Six ', 'Seven ', 'Eight ', 'Nine ', 'Ten ', 'Eleven ', 'Twelve ', 'Thirteen ', 'Fourteen ', 'Fifteen ', 'Sixteen ', 'Seventeen ', 'Eighteen ', 'Nineteen '];
+                                                        const b = ['', '', 'Twenty', 'Thirty', 'Forty', 'Fifty', 'Sixty', 'Seventy', 'Eighty', 'Ninety'];
+                                                        const conv = (n) => {
+                                                            if (n < 20) return a[n];
+                                                            if (n < 100) return b[Math.floor(n / 10)] + (n % 10 !== 0 ? ' ' + a[n % 10] : '');
+                                                            if (n < 1000) return a[Math.floor(n / 100)] + ' Hundred' + (n % 100 !== 0 ? ' and ' + conv(n % 100) : '');
+                                                            if (n < 100000) return conv(Math.floor(n / 1000)) + ' Thousand' + (n % 1000 !== 0 ? ' ' + conv(n % 1000) : '');
+                                                            if (n < 10000000) return conv(Math.floor(n / 100000)) + ' Lakh' + (n % 100000 !== 0 ? ' ' + conv(n % 100000) : '');
+                                                            return conv(Math.floor(n / 10000000)) + ' Crore' + (n % 10000000 !== 0 ? ' ' + conv(n % 10000000) : '');
+                                                        };
+                                                        if (num === 0) return 'Zero Only';
+                                                        let str = conv(Math.floor(num));
+                                                        let paise = Math.round((num - Math.floor(num)) * 100);
+                                                        if (paise > 0) str += ' and ' + conv(paise) + ' Paise';
+                                                        return str + ' Only';
+                                                    };
+                                                    return numberToWords(parseFloat(selectedForPrint.totalValue || 0));
+                                                })()}
+                                            </div>
+                                        </div>
+
+                                        <div className="pt-2">
+                                            <h4 className="text-[9px] font-black uppercase text-slate-400 tracking-widest mb-2 text-left">Remarks / Internal Notes</h4>
+                                            <div className="text-[10px] text-slate-600 border-l-2 border-slate-200 pl-4 py-2 italic bg-slate-50/50 uppercase leading-relaxed font-bold">
+                                                {selectedForPrint.remarks || 'Inter-branch inventory transfer. Subject to physical verification upon receipt at destination branch.'}
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    {/* Summary Stats Cabinet */}
+                                    <div className="w-72 space-y-1 bg-slate-50 p-4 rounded-2xl border border-slate-200">
+                                        <div className="flex justify-between text-[11px] font-bold text-slate-500 uppercase tracking-widest">
+                                            <span>Mtl Value</span>
+                                            <span className="font-black text-slate-800">₹{(selectedForPrint.items || []).reduce((acc, i) => acc + (i.overrideMetalValue != null ? parseFloat(i.overrideMetalValue) : parseFloat(i.metalCost || i.unitCost || 0)), 0).toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
+                                        </div>
+                                        <div className="flex justify-between text-[11px] font-bold text-slate-500 uppercase tracking-widest">
+                                            <span>Stn Value</span>
+                                            <span className="font-black text-slate-800">₹{(selectedForPrint.items || []).reduce((acc, i) => acc + parseFloat(i.stoneCost || 0), 0).toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
+                                        </div>
+                                        <div className="flex justify-between text-[11px] font-bold text-slate-500 uppercase tracking-widest">
+                                            <span>Charges</span>
+                                            <span className="font-black text-slate-800">₹{(selectedForPrint.items || []).reduce((acc, i) => acc + parseFloat(i.makingCost || 0), 0).toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
+                                        </div>
+                                        <div className="flex justify-between text-[16px] font-black text-slate-900 border-t border-slate-300 pt-3 mt-3 tracking-tighter uppercase">
+                                            <span>Total Value</span>
+                                            <span style={{ color: theme.primaryColor }}>₹{parseFloat(selectedForPrint.totalValue || 0).toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
+                                        </div>
                                     </div>
                                 </div>
 
-                                {/* Footer Remarks and Signatures */}
-                                <div className="grid grid-cols-2 gap-12 pt-4">
-                                    <div>
-                                        <div className="text-[9px] font-black uppercase text-slate-400 tracking-widest mb-2">Remarks / Note</div>
-                                        <div className="text-[10px] text-slate-600 border-l-2 border-slate-200 pl-4 py-2 italic bg-slate-50/50">
-                                            {selectedForPrint.remarks || 'Inter-branch transfer of inventory items. Subject to verification at destination.'}
-                                        </div>
+                                {/* Signature Section Area */}
+                                <div className="mt-12 flex justify-between items-end pb-8">
+                                    <div className="text-center w-56 pt-3 border-t border-slate-200">
+                                        <p className="text-[9px] font-black uppercase text-slate-400 tracking-widest mb-1.5">Authorized By</p>
+                                        <p className="text-[11px] font-black text-slate-800 uppercase leading-none">{selectedForPrint.createdBy?.name || 'Manager'}</p>
                                     </div>
-                                    <div className="grid grid-cols-2 gap-4">
-                                        <div className="text-center pt-8">
-                                            <div className="border-b border-slate-300 w-full mb-2"></div>
-                                            <div className="text-[9px] font-black uppercase text-slate-400 tracking-widest">Authorized By</div>
-                                        </div>
-                                        <div className="text-center pt-8">
-                                            <div className="border-b border-slate-300 w-full mb-2"></div>
-                                            <div className="text-[9px] font-black uppercase text-slate-400 tracking-widest">Received By</div>
-                                        </div>
+                                    <div className="text-center w-64 pt-3 border-t-2 border-slate-900">
+                                        <p className="text-[10px] font-black uppercase text-slate-900 tracking-widest mb-1.5 hover:text-primary transition-colors">Received By signature</p>
+                                        <p className="text-[9px] font-bold text-slate-400 uppercase tracking-tighter">at {selectedForPrint.toBranch?.name}</p>
                                     </div>
                                 </div>
 
-                                {/* Declaration */}
-                                <div className="text-center pt-8 border-t border-dashed border-slate-200">
-                                    <div className="text-[8px] text-slate-400 uppercase tracking-widest font-bold">
-                                        This is a computer generated voucher and does not require a physical signature unless specific local regulations apply.
+                                {/* Declaration Sticky */}
+                                <div className="text-center border-t border-dashed border-slate-200 pt-6">
+                                    <div className="text-[8px] text-slate-400 uppercase tracking-[0.2em] font-black max-w-sm mx-auto leading-relaxed">
+                                        This is a computer generated inventory movement voucher and does not require a physical signature for internal branch transfers.
                                     </div>
                                 </div>
                             </div>
                         </div>
+
+                        {/* Print Only Global Styles */}
+                        <style jsx global>{`
+                            @page {
+                                size: A4 portrait;
+                                margin: 10mm;
+                            }
+                            @media print {
+                                body * {
+                                    visibility: hidden;
+                                }
+                                .print-area-modal, .print-area-modal * {
+                                    visibility: visible;
+                                }
+                                .print-area-modal {
+                                    position: fixed;
+                                    left: 0;
+                                    top: 0;
+                                    width: 100%;
+                                    height: 100%;
+                                    padding: 0;
+                                    margin: 0;
+                                    background: white !important;
+                                    z-index: 9999;
+                                    display: block !important;
+                                    overflow: visible !important;
+                                }
+                                .print-area-modal > div {
+                                    box-shadow: none !important;
+                                    border: none !important;
+                                    width: 100% !important;
+                                    max-width: none !important;
+                                    height: auto !important;
+                                    max-height: none !important;
+                                    display: block !important;
+                                    padding: 0 !important;
+                                    margin: 0 !important;
+                                    overflow: visible !important;
+                                    background: white !important;
+                                }
+                                .print-area-modal .flex-1 {
+                                    padding: 0 !important;
+                                    background: white !important;
+                                    overflow: visible !important;
+                                }
+                                #online-sale-print-area {
+                                    padding: 0 !important;
+                                    margin: 0 auto !important;
+                                    box-shadow: none !important;
+                                    width: 100% !important;
+                                    max-width: 900px !important;
+                                    background: white !important;
+                                }
+                                .print-area-modal button,
+                                .print-area-modal .border-b.border-slate-100 {
+                                    display: none !important;
+                                }
+                                /* Fix background colors in print */
+                                * {
+                                    -webkit-print-color-adjust: exact !important;
+                                    print-color-adjust: exact !important;
+                                }
+                                .bg-slate-50, .bg-slate-100 {
+                                    background-color: #f8fafc !important;
+                                }
+                            }
+                        `}</style>
                     </div>
                 </div>
             )}
