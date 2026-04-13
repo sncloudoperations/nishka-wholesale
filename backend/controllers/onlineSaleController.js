@@ -637,3 +637,75 @@ exports.getPendingCancelRequests = async (req, res) => {
         res.status(500).json({ error: error.message });
     }
 };
+
+// ─── GET: Cancel Approval History (for Settings module) ─────────────
+exports.getCancelApprovalHistory = async (req, res) => {
+    const { status, dateFrom, dateTo, search } = req.query;
+    const user = req.user;
+
+    try {
+        const where = {};
+
+        // Role-based scoping
+        if (user.role !== 'admin') {
+            where.requestedById = user.id;
+        } else if (user.branchId) {
+            // Admin: filter by branch via the onlineSale's fromBranchId or toBranchId
+            where.onlineSale = {
+                OR: [
+                    { fromBranchId: parseInt(user.branchId) },
+                    { toBranchId: parseInt(user.branchId) }
+                ]
+            };
+        }
+
+        // Status filter
+        if (status && status !== 'ALL') {
+            where.status = status;
+        }
+
+        // Date range filter
+        if (dateFrom || dateTo) {
+            where.createdAt = {};
+            if (dateFrom) where.createdAt.gte = new Date(dateFrom);
+            if (dateTo) {
+                const end = new Date(dateTo);
+                end.setHours(23, 59, 59, 999);
+                where.createdAt.lte = end;
+            }
+        }
+
+        // Search by Sale No
+        if (search) {
+            where.onlineSale = {
+                ...(where.onlineSale || {}),
+                transferNo: { contains: search, mode: 'insensitive' }
+            };
+        }
+
+        const records = await prisma.onlineSaleCancelRequest.findMany({
+            where,
+            orderBy: { createdAt: 'desc' },
+            include: {
+                onlineSale: {
+                    include: {
+                        fromBranch: { select: { name: true } },
+                        toBranch: { select: { name: true } },
+                        _count: { select: { items: true } },
+                        createdBy: { select: { name: true, username: true } },
+                        approvedBy: { select: { name: true, username: true } },
+                        dispatchedBy: { select: { name: true, username: true } },
+                        receivedBy: { select: { name: true, username: true } }
+                    }
+                },
+                requestedBy: { select: { id: true, name: true, username: true } },
+                admin: { select: { id: true, name: true, username: true } }
+            }
+        });
+
+        res.json(records);
+    } catch (err) {
+        console.error('getCancelApprovalHistory error:', err);
+        res.status(500).json({ error: err.message });
+    }
+};

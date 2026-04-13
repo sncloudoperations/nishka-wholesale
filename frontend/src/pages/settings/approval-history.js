@@ -3,7 +3,7 @@ import api from '@/lib/api';
 import {
     FiSearch, FiCalendar, FiFilter, FiClock, FiCheckCircle,
     FiXCircle, FiAlertCircle, FiRefreshCw, FiChevronLeft, FiFileText,
-    FiUser, FiShield, FiKey
+    FiUser, FiShield, FiKey, FiActivity, FiTruck, FiPackage, FiX
 } from 'react-icons/fi';
 import { MdEditNote, MdOutlineVpnKey } from 'react-icons/md';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -17,6 +17,7 @@ const STATUS_OPTIONS = [
     { label: 'Approved/Verified', value: 'APPROVED' }, // Shared label
     { label: 'Rejected', value: 'REJECTED' },
     { label: 'Consumed', value: 'CONSUMED' },
+    { label: 'Cancelled', value: 'CANCELLED' },
 ];
 
 const STATUS_BADGE = {
@@ -26,17 +27,21 @@ const STATUS_BADGE = {
     REJECTED: { bg: 'bg-red-50', text: 'text-red-700', border: 'border-red-200', icon: FiXCircle },
     CONSUMED: { bg: 'bg-slate-50', text: 'text-slate-600', border: 'border-slate-200', icon: FiCheckCircle },
     EXPIRED: { bg: 'bg-slate-50', text: 'text-slate-400', border: 'border-slate-200', icon: FiClock },
+    CANCELLED: { bg: 'bg-red-50', text: 'text-red-700', border: 'border-red-200', icon: FiXCircle },
 };
 
 const TABS = [
     { id: 'EDITS', label: 'Invoice Edits', icon: FiFileText },
     { id: 'OTPS', label: 'Voucher OTPs', icon: FiKey },
+    { id: 'ONLINE_SALE', label: 'Online Sale', icon: FiActivity },
 ];
 
 export default function ApprovalHistory() {
     const [activeTab, setActiveTab] = useState('EDITS');
     const [records, setRecords] = useState([]);
     const [loading, setLoading] = useState(true);
+    const [selectedRecord, setSelectedRecord] = useState(null);
+    const [showLifecycle, setShowLifecycle] = useState(false);
     const [filters, setFilters] = useState({
         status: 'ALL',
         dateFrom: '',
@@ -66,9 +71,14 @@ export default function ApprovalHistory() {
             if (f.dateTo) params.append('dateTo', f.dateTo);
             if (f.search) params.append('search', f.search);
 
-            const endpoint = activeTab === 'OTPS' 
-                ? '/new-pos/sales/otp-approval-history' 
-                : '/sales/approval-history';
+            let endpoint = '';
+            if (activeTab === 'OTPS') {
+                endpoint = '/new-pos/sales/otp-approval-history';
+            } else if (activeTab === 'ONLINE_SALE') {
+                endpoint = '/online-sales/cancel-approval-history';
+            } else {
+                endpoint = '/sales/approval-history';
+            }
 
             const { data } = await api.get(`${endpoint}?${params.toString()}`);
             setRecords(data);
@@ -123,7 +133,7 @@ export default function ApprovalHistory() {
                                 Approval History
                             </h1>
                             <p className="text-slate-500 text-xs font-bold uppercase tracking-widest mt-0.5 text-ellipsis overflow-hidden whitespace-nowrap max-w-[300px]">
-                                {activeTab === 'EDITS' ? 'Invoice edit request log' : 'Voucher OTP approval log'}
+                                {activeTab === 'EDITS' ? 'Invoice edit request log' : activeTab === 'OTPS' ? 'Voucher OTP approval log' : 'Online sale cancellation log'}
                             </p>
                         </div>
                     </div>
@@ -172,7 +182,7 @@ export default function ApprovalHistory() {
                                 name="search"
                                 value={filters.search}
                                 onChange={handleChange}
-                                placeholder={activeTab === 'EDITS' ? "Search invoice..." : "Search customer/vouchers..."}
+                                placeholder={activeTab === 'EDITS' ? "Search invoice..." : activeTab === 'OTPS' ? "Search customer/vouchers..." : "Search sale no..."}
                                 className="w-full bg-slate-50 border-none rounded-2xl px-4 py-2.5 text-sm font-bold focus:ring-2 focus:ring-amber-400/20 transition-all placeholder:text-slate-300"
                             />
                         </div>
@@ -282,6 +292,23 @@ export default function ApprovalHistory() {
                                         <th className="px-6 py-5">Admin Note</th>
                                         <th className="px-6 py-5 text-right">Date & Time</th>
                                     </tr>
+                                ) : activeTab === 'ONLINE_SALE' ? (
+                                    <tr>
+                                        <th className="px-6 py-5">Status</th>
+                                        <th className="px-6 py-5">Sale No</th>
+                                        <th className="px-6 py-5">Route</th>
+                                        <th className="px-6 py-5 text-center">Items</th>
+                                        <th className="px-6 py-5 text-right">Value</th>
+                                        <th className="px-6 py-5">
+                                            <span className="flex items-center gap-1.5"><FiUser size={10} /> Requested By</span>
+                                        </th>
+                                        <th className="px-6 py-5">
+                                            <span className="flex items-center gap-1.5"><FiShield size={10} /> Action By</span>
+                                        </th>
+                                        <th className="px-6 py-5">Reason</th>
+                                        <th className="px-6 py-5 text-center">Lifecycle</th>
+                                        <th className="px-6 py-5 text-right flex items-center justify-end gap-1.5"><FiCalendar size={10} /> Date & Time</th>
+                                    </tr>
                                 ) : (
                                     <tr>
                                         <th className="px-6 py-5">Status</th>
@@ -367,6 +394,68 @@ export default function ApprovalHistory() {
                                                     </p>
                                                 </td>
                                             </>
+                                        ) : activeTab === 'ONLINE_SALE' ? (
+                                            <>
+                                                <td className="px-6 py-4 whitespace-nowrap">
+                                                    <span className="font-black text-slate-800 text-xs tracking-tight group-hover:text-amber-600 transition-colors">
+                                                        {rec.onlineSale?.transferNo || '—'}
+                                                    </span>
+                                                </td>
+                                                <td className="px-6 py-4">
+                                                    <div className="flex flex-col">
+                                                        <span className="text-slate-600 font-bold text-[10px] uppercase truncate max-w-[100px]">{rec.onlineSale?.fromBranch?.name || '—'}</span>
+                                                        <FiTruck size={10} className="text-slate-300 my-0.5" />
+                                                        <span className="text-slate-600 font-bold text-[10px] uppercase truncate max-w-[100px]">{rec.onlineSale?.toBranch?.name || '—'}</span>
+                                                    </div>
+                                                </td>
+                                                <td className="px-6 py-4 text-center">
+                                                    <span className="bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full text-[10px] font-black mr-2">
+                                                        {rec.onlineSale?._count?.items || 0}
+                                                    </span>
+                                                </td>
+                                                <td className="px-6 py-4 text-right">
+                                                    <span className="text-slate-800 font-black text-xs tracking-tight">
+                                                        ₹{parseFloat(rec.onlineSale?.totalValue || 0).toLocaleString()}
+                                                    </span>
+                                                </td>
+                                                <td className="px-6 py-4">
+                                                    <div className="flex items-center gap-2">
+                                                        <div className="w-6 h-6 rounded-full bg-blue-100 flex items-center justify-center flex-shrink-0">
+                                                            <FiUser size={10} className="text-blue-500" />
+                                                        </div>
+                                                        <span className="text-slate-700 font-semibold text-xs truncate max-w-[120px]">
+                                                            {rec.requestedBy?.name || rec.requestedBy?.username || '—'}
+                                                        </span>
+                                                    </div>
+                                                </td>
+                                                <td className="px-6 py-4">
+                                                    <div className="flex items-center gap-2">
+                                                        <div className="w-6 h-6 rounded-full bg-purple-100 flex items-center justify-center flex-shrink-0">
+                                                            <FiShield size={10} className="text-purple-500" />
+                                                        </div>
+                                                        <span className="text-slate-700 font-semibold text-xs truncate max-w-[120px]">
+                                                            {rec.admin?.name || rec.admin?.username || 'Pending'}
+                                                        </span>
+                                                    </div>
+                                                </td>
+                                                <td className="px-6 py-4 max-w-[150px]">
+                                                    <p className="text-slate-500 text-[10px] leading-relaxed line-clamp-2 italic">
+                                                        {rec.reason || <span className="not-italic text-slate-300">No reason</span>}
+                                                    </p>
+                                                </td>
+                                                <td className="px-6 py-4 text-center">
+                                                    <button 
+                                                        onClick={() => {
+                                                            setSelectedRecord(rec);
+                                                            setShowLifecycle(true);
+                                                        }}
+                                                        className="p-2 rounded-xl bg-slate-50 text-slate-400 hover:bg-slate-900 hover:text-white transition-all active:scale-90 shadow-sm border border-slate-100"
+                                                        title="View Lifecycle"
+                                                    >
+                                                        <FiActivity size={14} />
+                                                    </button>
+                                                </td>
+                                            </>
                                         ) : (
                                             <>
                                                 <td className="px-6 py-4">
@@ -450,6 +539,136 @@ export default function ApprovalHistory() {
                     )}
                 </div>
             </div>
+
+            {/* Lifecycle Modal */}
+            <AnimatePresence>
+                {showLifecycle && selectedRecord && (
+                    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4 h-screen overflow-y-auto">
+                        <motion.div 
+                            initial={{ opacity: 0, scale: 0.95 }}
+                            animate={{ opacity: 1, scale: 1 }}
+                            exit={{ opacity: 0, scale: 0.95 }}
+                            className="bg-white rounded-[2.5rem] shadow-2xl w-full max-w-lg overflow-hidden flex flex-col my-auto"
+                        >
+                            <div className="px-8 py-6 border-b border-slate-100 flex items-center justify-between">
+                                <div className="flex items-center gap-3">
+                                    <div className="w-10 h-10 rounded-2xl bg-amber-50 flex items-center justify-center text-amber-500">
+                                        <FiActivity size={20} />
+                                    </div>
+                                    <div>
+                                        <h3 className="font-black text-slate-800 text-lg tracking-tight">Sale Lifecycle</h3>
+                                        <p className="text-[10px] text-slate-400 font-black uppercase tracking-widest">{selectedRecord.onlineSale?.transferNo || 'UNTRACKED'}</p>
+                                    </div>
+                                </div>
+                                <button 
+                                    onClick={() => {
+                                        setShowLifecycle(false);
+                                        setSelectedRecord(null);
+                                    }}
+                                    className="p-2.5 rounded-2xl bg-slate-50 text-slate-400 hover:bg-slate-100 transition-all"
+                                >
+                                    <FiX size={18} />
+                                </button>
+                            </div>
+
+                            <div className="p-8">
+                                <div className="relative">
+                                    {(() => {
+                                        const sale = selectedRecord.onlineSale || {};
+                                        const steps = [
+                                            { 
+                                                label: 'Order Created', 
+                                                time: sale.createdAt, 
+                                                user: sale.createdBy?.name || sale.createdBy?.username,
+                                                icon: FiPackage,
+                                                color: 'bg-blue-50 text-blue-600'
+                                            },
+                                            ...(sale.approvedAt ? [{
+                                                label: 'Order Approved',
+                                                time: sale.approvedAt,
+                                                user: sale.approvedBy?.name || sale.approvedBy?.username,
+                                                icon: FiCheckCircle,
+                                                color: 'bg-emerald-50 text-emerald-600'
+                                            }] : []),
+                                            ...(sale.dispatchedAt ? [{
+                                                label: 'Dispatched',
+                                                time: sale.dispatchedAt,
+                                                user: sale.dispatchedBy?.name || sale.dispatchedBy?.username,
+                                                icon: FiTruck,
+                                                color: 'bg-indigo-50 text-indigo-600'
+                                            }] : []),
+                                            {
+                                                label: 'Cancellation Requested',
+                                                time: selectedRecord.createdAt,
+                                                user: selectedRecord.requestedBy?.name || selectedRecord.requestedBy?.username,
+                                                icon: FiAlertCircle,
+                                                color: 'bg-amber-50 text-amber-600',
+                                                note: selectedRecord.reason
+                                            },
+                                            ...(selectedRecord.status !== 'PENDING' ? [{
+                                                label: selectedRecord.status === 'APPROVED' ? 'Cancellation Approved' : 'Cancellation Rejected',
+                                                time: selectedRecord.updatedAt,
+                                                user: selectedRecord.admin?.name || selectedRecord.admin?.username,
+                                                icon: selectedRecord.status === 'APPROVED' ? FiCheckCircle : FiXCircle,
+                                                color: selectedRecord.status === 'APPROVED' ? 'bg-emerald-100 text-emerald-700' : 'bg-red-50 text-red-600',
+                                                note: selectedRecord.adminNote
+                                            }] : []),
+                                            ...(sale.receivedAt ? [{
+                                                label: 'Received',
+                                                time: sale.receivedAt,
+                                                user: sale.receivedBy?.name || sale.receivedBy?.username,
+                                                icon: FiPackage,
+                                                color: 'bg-green-50 text-green-600'
+                                            }] : [])
+                                        ].sort((a, b) => new Date(a.time) - new Date(b.time));
+
+                                        return steps.map((step, idx) => (
+                                            <div key={idx} className="flex gap-4">
+                                                <div className="flex flex-col items-center">
+                                                    <div className={`w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0 ${step.color}`}>
+                                                        <step.icon size={16} />
+                                                    </div>
+                                                    {idx < steps.length - 1 && (
+                                                        <div className="w-0.5 h-10 bg-slate-100" />
+                                                    )}
+                                                </div>
+                                                <div className="pb-8 flex-1">
+                                                    <p className="text-sm font-black text-slate-800">{step.label}</p>
+                                                    <div className="flex flex-col gap-0.5 mt-1">
+                                                        <span className="text-[10px] text-slate-500 font-bold flex items-center gap-1">
+                                                            <FiUser size={10} /> {step.user || '—'}
+                                                        </span>
+                                                        <span className="text-[10px] text-slate-400 font-mono flex items-center gap-1">
+                                                            <FiClock size={10} /> {moment(step.time).format('DD MMM, hh:mm A')}
+                                                        </span>
+                                                        {step.note && (
+                                                            <p className="mt-2 text-[10px] bg-slate-50 p-2 rounded-lg border border-slate-100 text-slate-500 italic">
+                                                                "{step.note}"
+                                                            </p>
+                                                        )}
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        ));
+                                    })()}
+                                </div>
+                            </div>
+
+                            <div className="p-6 bg-slate-50/50 border-t border-slate-100 flex justify-end">
+                                <button 
+                                    onClick={() => {
+                                        setShowLifecycle(false);
+                                        setSelectedRecord(null);
+                                    }}
+                                    className="px-6 py-2 bg-slate-900 text-white rounded-xl text-xs font-black uppercase tracking-widest"
+                                >
+                                    Close
+                                </button>
+                            </div>
+                        </motion.div>
+                    </div>
+                )}
+            </AnimatePresence>
         </motion.div>
     );
 }
