@@ -141,7 +141,10 @@ exports.getBulkStock = async (req, res) => {
 
 // ─── POST: Create Online Sale ─────────────────────────────────────
 exports.createOnlineSale = async (req, res) => {
-    const { toBranchId, items, remarks, transferType, status = 'DRAFT' } = req.body;
+    const { 
+        toBranchId, items, remarks, transferType, status = 'DRAFT',
+        totalTaxAmount, cgstAmount, sgstAmount, igstAmount, roundOff, globalMetalRate 
+    } = req.body;
     let fromBranchId = req.body.fromBranchId;
     const user = req.user || { id: 1 };
 
@@ -200,8 +203,8 @@ exports.createOnlineSale = async (req, res) => {
                     quantity: qty,
                     unitCost: effectiveMetalCost,  // effective (override-aware) unit cost
                     taxPercent: parseFloat(item.taxPercent || 0),
-                    taxAmount: 0,
-                    totalCost,
+                    taxAmount: parseFloat(item.taxAmount || 0),
+                    totalCost: parseFloat(item.totalCost || totalCost),
                     grossWeight: grossWt,
                     netWeight: netWt,
                     stoneWeight: stoneWt,
@@ -238,7 +241,13 @@ exports.createOnlineSale = async (req, res) => {
                     transferDate: effectiveDate,
                     status: status === 'SUBMITTED' ? 'PENDING' : 'DRAFT',
                     createdById: user.id,
-                    totalValue,
+                    totalValue: parseFloat(req.body.totalValue || totalValue),
+                    totalTaxAmount: parseFloat(totalTaxAmount || 0),
+                    cgstAmount: parseFloat(cgstAmount || 0),
+                    sgstAmount: parseFloat(sgstAmount || 0),
+                    igstAmount: parseFloat(igstAmount || 0),
+                    roundOff: parseFloat(roundOff || 0),
+                    globalMetalRate: globalMetalRate ? parseFloat(globalMetalRate) : null,
                     isReceived: false,
                     visibleInReceive: false,
                     items: { create: transferItems }

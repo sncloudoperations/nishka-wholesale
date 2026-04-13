@@ -60,6 +60,9 @@ export default function OnlineSale() {
     const [headerCollapsed, setHeaderCollapsed] = useState(false);
     const [submitting, setSubmitting] = useState(false);
     const [isLoaded, setIsLoaded] = useState(false);
+    const [globalMetalRate, setGlobalMetalRate] = useState('');
+    const [taxPercent, setTaxPercent] = useState(3);
+    const [roundOff, setRoundOff] = useState(0);
 
     // History State
     const [onlineSales, setOnlineSales] = useState([]);
@@ -353,20 +356,50 @@ export default function OnlineSale() {
 
     const totals = items.reduce((acc, i) => {
         const q = parseFloat(i.quantity || 1);
-        // Use override if present, else fall back to system metalCost
-        const hasOverride = i.overrideMetalValue !== '' && i.overrideMetalValue != null;
-        const effectiveMetal = hasOverride
-            ? parseFloat(i.overrideMetalValue)
-            : parseFloat(i.metalCost || 0);
+        const netWt = parseFloat(i.netWeight || 0);
+
+        // Global Metal Rate logic: 
+        // If globalMetalRate is set, it overrides EVERYTHING.
+        // If not, use per-item overrideMetalValue.
+        // Fallback to original metalCost.
+        let effectiveMetalRate = 0;
+        let effectiveMetal = 0;
+
+        if (globalMetalRate && !isNaN(parseFloat(globalMetalRate))) {
+            effectiveMetalRate = parseFloat(globalMetalRate);
+            effectiveMetal = effectiveMetalRate * netWt;
+        } else if (i.overrideMetalValue !== '' && i.overrideMetalValue != null) {
+            effectiveMetal = parseFloat(i.overrideMetalValue);
+        } else {
+            effectiveMetal = parseFloat(i.metalCost || 0);
+        }
+
         acc.grossWt += parseFloat(i.grossWeight || 0) * q;
-        acc.netWt += parseFloat(i.netWeight || 0) * q;
+        acc.netWt += netWt * q;
         acc.stoneWt += parseFloat(i.stoneWeight || 0) * q;
         acc.metalCost += effectiveMetal * q;
         acc.stoneCost += parseFloat(i.stoneCost || 0) * q;
         acc.makingCost += parseFloat(i.makingCost || 0) * q;
-        acc.totalValue += (effectiveMetal + parseFloat(i.stoneCost || 0) + parseFloat(i.makingCost || 0)) * q;
+        
+        const itemTaxPercent = parseFloat(i.taxPercent || taxPercent || 0);
+        const itemTaxAmount = (effectiveMetal + parseFloat(i.stoneCost || 0) + parseFloat(i.makingCost || 0)) * (itemTaxPercent / 100);
+        
+        acc.totalTax += itemTaxAmount * q;
+        acc.totalValue += (effectiveMetal + parseFloat(i.stoneCost || 0) + parseFloat(i.makingCost || 0) + itemTaxAmount) * q;
         return acc;
-    }, { grossWt: 0, netWt: 0, stoneWt: 0, metalCost: 0, stoneCost: 0, makingCost: 0, totalValue: 0 });
+    }, { grossWt: 0, netWt: 0, stoneWt: 0, metalCost: 0, stoneCost: 0, makingCost: 0, totalTax: 0, totalValue: 0 });
+
+    // GST Breakdown based on state
+    const sourceBranch = branches.find(b => b.id.toString() === fromBranchId);
+    const destBranch = branches.find(b => b.id.toString() === toBranchId);
+    const isInterState = sourceBranch && destBranch && sourceBranch.state?.trim().toLowerCase() !== destBranch.state?.trim().toLowerCase();
+
+    const cgst = isInterState ? 0 : totals.totalTax / 2;
+    const sgst = isInterState ? 0 : totals.totalTax / 2;
+    const igst = isInterState ? totals.totalTax : 0;
+
+    const netAmount = Math.round(totals.totalValue + parseFloat(roundOff || 0));
+    const finalRoundOff = netAmount - (totals.totalValue + parseFloat(roundOff || 0));
 
     const handleSubmit = async (statusOverride = 'SUBMITTED') => {
         if (!fromBranchId) { toast.error('Select source branch'); return; }
@@ -379,28 +412,50 @@ export default function OnlineSale() {
             const payload = {
                 fromBranchId, toBranchId, transferType, remarks,
                 status: statusOverride,
-                items: items.map(i => ({
-                    barcodeId: i.barcodeId,
-                    barcodeNo: i.barcodeNo,
-                    productId: i.productId,
-                    quantity: i.quantity,
-                    metalCost: i.metalCost,
-                    stoneCost: i.stoneCost,
-                    makingCost: i.makingCost,
-                    grossWeight: i.grossWeight,
-                    netWeight: i.netWeight,
-                    stoneWeight: i.stoneWeight,
-                    purity: i.purity,
-                    designCode: i.designCode,
-                    modelName: i.modelName,
-                    categoryName: i.categoryName,
-                    salePrice: i.salePrice,
-                    // Override fields — null if not entered
-                    overrideMetalValue: (i.overrideMetalValue !== '' && i.overrideMetalValue != null)
-                        ? parseFloat(i.overrideMetalValue)
-                        : null,
-                    baseTouch: i.baseTouch || null,
-                }))
+                totalValue: netAmount,
+                totalTaxAmount: totals.totalTax,
+                cgstAmount: cgst,
+                sgstAmount: sgst,
+                igstAmount: igst,
+                roundOff: finalRoundOff,
+                globalMetalRate: globalMetalRate !== '' ? parseFloat(globalMetalRate) : null,
+                items: items.map(i => {
+                    const q = parseFloat(i.quantity || 1);
+                    const netWt = parseFloat(i.netWeight || 0);
+                    let effectiveMetal = 0;
+                    if (globalMetalRate && !isNaN(parseFloat(globalMetalRate))) {
+                        effectiveMetal = parseFloat(globalMetalRate) * netWt;
+                    } else if (i.overrideMetalValue !== '' && i.overrideMetalValue != null) {
+                        effectiveMetal = parseFloat(i.overrideMetalValue);
+                    } else {
+                        effectiveMetal = parseFloat(i.metalCost || 0);
+                    }
+                    const itemTaxPercent = parseFloat(i.taxPercent || taxPercent || 0);
+                    const itemTaxAmount = (effectiveMetal + parseFloat(i.stoneCost || 0) + parseFloat(i.makingCost || 0)) * (itemTaxPercent / 100);
+
+                    return {
+                        barcodeId: i.barcodeId,
+                        barcodeNo: i.barcodeNo,
+                        productId: i.productId,
+                        quantity: i.quantity,
+                        metalCost: i.metalCost,
+                        stoneCost: i.stoneCost,
+                        makingCost: i.makingCost,
+                        grossWeight: i.grossWeight,
+                        netWeight: i.netWeight,
+                        stoneWeight: i.stoneWeight,
+                        purity: i.purity,
+                        designCode: i.designCode,
+                        modelName: i.modelName,
+                        categoryName: i.categoryName,
+                        salePrice: i.salePrice,
+                        taxPercent: itemTaxPercent,
+                        taxAmount: itemTaxAmount,
+                        totalCost: effectiveMetal + parseFloat(i.stoneCost || 0) + parseFloat(i.makingCost || 0) + itemTaxAmount,
+                        overrideMetalValue: effectiveMetal,
+                        baseTouch: i.baseTouch || null,
+                    };
+                })
             };
             const { data } = await api.post('/online-sales', payload);
             const isSubmitted = statusOverride === 'SUBMITTED';
@@ -650,7 +705,7 @@ export default function OnlineSale() {
                         <div className="px-6 py-3 border-b border-slate-100 bg-slate-50/70 flex items-center justify-between">
                             <div className="flex items-center gap-2">
                                 <FaBarcode size={14} className="text-slate-400" />
-                                <span className="text-[10px] font-black text-slate-500 uppercase tracking-widest">SKU Entry</span>
+                                <span className="text-[10px] font-black text-slate-500 uppercase tracking-widest">Digital Input Zone</span>
                             </div>
                             <div className="flex items-center gap-2">
                                 <button
@@ -670,12 +725,13 @@ export default function OnlineSale() {
                                 </button>
                             </div>
                         </div>
-                        <div className="p-4">
-                            <div className="relative max-w-lg">
+                        <div className="p-4 grid grid-cols-1 lg:grid-cols-12 gap-4">
+                            <div className="lg:col-span-8 relative">
+                                <label className="text-[9px] font-black text-slate-400 uppercase tracking-widest absolute -top-2 left-3 bg-white px-1 z-10">Barcode / SKU Scanner</label>
                                 <FaBarcode className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-300" size={18} />
                                 <input
                                     ref={barcodeRef}
-                                    className={`w-full pl-12 pr-4 py-3 font-mono text-sm border rounded-xl transition-all ${scanning
+                                    className={`w-full h-12 pl-12 pr-4 font-mono text-sm border rounded-xl transition-all ${scanning
                                         ? 'border-emerald-400 ring-2 ring-emerald-200 bg-emerald-50/30 focus:outline-none'
                                         : 'border-slate-200 bg-slate-50 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary/50'
                                         }`}
@@ -685,6 +741,23 @@ export default function OnlineSale() {
                                     onKeyDown={handleBarcodeScan}
                                     autoComplete="off"
                                 />
+                            </div>
+                            <div className="lg:col-span-4 relative group">
+                                <label className="text-[9px] font-black text-slate-400 uppercase tracking-widest absolute -top-2 left-3 bg-white px-1 z-10 group-focus-within:text-primary transition-colors" style={globalMetalRate ? { color: theme.primaryColor } : {}}>New Metal Value (Per Gram)</label>
+                                <div className="absolute left-4 top-1/2 -translate-y-1/2 font-black text-slate-300 pointer-events-none" style={globalMetalRate ? { color: theme.primaryColor } : {}}>₹</div>
+                                <input
+                                    type="number"
+                                    className="w-full h-12 pl-10 pr-4 font-black text-lg border border-slate-200 bg-slate-50 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary/50 transition-all text-slate-800 placeholder:text-slate-300 placeholder:font-medium"
+                                    placeholder="Enter Rate..."
+                                    value={globalMetalRate}
+                                    onChange={e => setGlobalMetalRate(e.target.value)}
+                                />
+                                {globalMetalRate && (
+                                    <div className="absolute top-1/2 -translate-y-1/2 right-4 flex items-center gap-1 animate-pulse">
+                                        <div className="w-2 h-2 rounded-full bg-emerald-500"></div>
+                                        <span className="text-[8px] font-black text-emerald-600 uppercase tracking-tighter">Live Override</span>
+                                    </div>
+                                )}
                             </div>
                         </div>
                     </div>
@@ -940,10 +1013,7 @@ export default function OnlineSale() {
                                                 <FiLayers size={14} className="text-slate-400" />
                                             </td>
                                             <td className="py-4 px-4 text-[10px] uppercase tracking-widest text-slate-500" colSpan="3">
-                                                Consolidated Sale Totals
-                                                {items.some(i => i.overrideMetalValue !== '' && i.overrideMetalValue != null) && (
-                                                    <span className="ml-2 px-2 py-0.5 bg-amber-100 text-amber-700 text-[9px] font-black rounded-full uppercase">Override Active</span>
-                                                )}
+                                                Consolidated Weight Totals
                                             </td>
                                             <td className="py-4 px-4 text-right text-xs text-slate-800">
                                                 {totals.grossWt.toFixed(3)}g
@@ -954,8 +1024,8 @@ export default function OnlineSale() {
                                             <td className="py-4 px-4 text-right text-xs text-slate-800">
                                                 {totals.stoneWt.toFixed(3)}g
                                             </td>
-                                            <td className="py-4 px-4 text-right text-sm font-black" style={{ color: theme.primaryColor }}>
-                                                ₹{totals.totalValue.toLocaleString()}
+                                            <td className="py-4 px-4 text-right text-sm font-black text-slate-400">
+                                                Summary
                                             </td>
                                             <td></td>
                                             <td></td>
@@ -964,20 +1034,121 @@ export default function OnlineSale() {
                                 )}
                             </table>
                         </div>
-                        <div className="border-t border-slate-100 px-6 py-4 flex items-center justify-between bg-white">
-                            <span className="text-xs text-slate-400">{items.length} item(s) selected</span>
-                            <div className="flex items-center gap-3">
-                                <button 
-                                    onClick={handleReset}
-                                    className="px-6 py-2.5 rounded-xl text-xs font-black uppercase tracking-wider text-slate-400 hover:bg-slate-50 border border-slate-200 transition-colors"
-                                >
-                                    Reset Form
-                                </button>
-                                <button onClick={() => handleSubmit('SUBMITTED')} disabled={submitting || items.length === 0} className="px-6 py-2.5 rounded-xl text-xs font-black uppercase tracking-wider text-white bg-primary" style={{ backgroundColor: theme.primaryColor }}>
-                                    Submit Sale
-                                </button>
+
+                        {/* NEW: Summary & Billing Section */}
+                        {items.length > 0 && (
+                            <div className="bg-slate-50 border-t border-slate-200 p-6">
+                                <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
+                                    <div className="space-y-4">
+                                        <div className="flex items-center gap-2 mb-2">
+                                            <div className="w-1.5 h-6 rounded-full" style={{ backgroundColor: theme.primaryColor }}></div>
+                                            <h3 className="text-sm font-black text-slate-800 uppercase tracking-tight">Billing Parameters</h3>
+                                        </div>
+                                        <div className="grid grid-cols-2 gap-4">
+                                            <div className="space-y-1.5">
+                                                <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Apply GST %</label>
+                                                <input 
+                                                    type="number" 
+                                                    className="w-full h-10 px-3 bg-white border border-slate-200 rounded-xl text-sm font-bold focus:ring-2 focus:ring-primary/20 outline-none"
+                                                    value={taxPercent}
+                                                    onChange={e => setTaxPercent(e.target.value)}
+                                                />
+                                            </div>
+                                            <div className="space-y-1.5">
+                                                <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Round Off adjustment</label>
+                                                <input 
+                                                    type="number" 
+                                                    className="w-full h-10 px-3 bg-white border border-slate-200 rounded-xl text-sm font-bold focus:ring-2 focus:ring-primary/20 outline-none"
+                                                    value={roundOff}
+                                                    step="0.01"
+                                                    onChange={e => setRoundOff(e.target.value)}
+                                                />
+                                            </div>
+                                        </div>
+                                        <div className="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+                                            <div className="flex items-center gap-2 text-primary mb-3">
+                                                <FiMapPin size={12} style={{ color: theme.primaryColor }} />
+                                                <span className="text-[10px] font-black uppercase tracking-widest">Interstate Logic Check</span>
+                                            </div>
+                                            <div className="flex justify-between items-center bg-slate-50 p-3 rounded-lg">
+                                                <div className="text-[10px] font-bold text-slate-600">
+                                                    {sourceBranch?.state} → {destBranch?.state}
+                                                </div>
+                                                <div className={`px-2 py-0.5 rounded-full text-[9px] font-black uppercase ${isInterState ? 'bg-indigo-100 text-indigo-700' : 'bg-emerald-100 text-emerald-700'}`}>
+                                                    {isInterState ? 'IGST Applicable' : 'CGST + SGST Applicable'}
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-lg shadow-slate-200/50">
+                                        <div className="bg-slate-900 px-6 py-4 flex justify-between items-center text-white">
+                                            <span className="text-[10px] font-black uppercase tracking-widest opacity-60">Grand Summary</span>
+                                            <span className="text-[10px] font-black uppercase tracking-widest">{items.length} Items</span>
+                                        </div>
+                                        <div className="p-6 space-y-4">
+                                            <div className="space-y-2 pb-4 border-b border-slate-100">
+                                                <div className="flex justify-between text-xs">
+                                                    <span className="text-slate-500 font-medium">Sub-Total (Taxable Value)</span>
+                                                    <span className="font-bold text-slate-800">₹{(totals.totalValue - totals.totalTax).toLocaleString('en-IN', { minimumFractionDigits: 2 })}</span>
+                                                </div>
+                                                {!isInterState ? (
+                                                    <>
+                                                        <div className="flex justify-between text-xs">
+                                                            <span className="text-slate-500 font-medium">CGST ({taxPercent/2}%)</span>
+                                                            <span className="font-bold text-slate-800">₹{cgst.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</span>
+                                                        </div>
+                                                        <div className="flex justify-between text-xs">
+                                                            <span className="text-slate-500 font-medium">SGST ({taxPercent/2}%)</span>
+                                                            <span className="font-bold text-slate-800">₹{sgst.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</span>
+                                                        </div>
+                                                    </>
+                                                ) : (
+                                                    <div className="flex justify-between text-xs text-indigo-600">
+                                                        <span className="font-medium">IGST ({taxPercent}%)</span>
+                                                        <span className="font-bold">₹{igst.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</span>
+                                                    </div>
+                                                )}
+                                                <div className="flex justify-between text-xs">
+                                                    <span className="text-slate-500 font-medium">Total Tax</span>
+                                                    <span className="font-bold text-slate-800">₹{totals.totalTax.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</span>
+                                                </div>
+                                                {finalRoundOff !== 0 && (
+                                                    <div className="flex justify-between text-xs italic text-slate-400">
+                                                        <span>Round Off</span>
+                                                        <span>{finalRoundOff > 0 ? '+' : ''}{finalRoundOff.toFixed(2)}</span>
+                                                    </div>
+                                                )}
+                                            </div>
+                                            <div className="flex justify-between items-end">
+                                                <div className="flex flex-col">
+                                                    <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">Total Payable</span>
+                                                    <div className="text-3xl font-black tracking-tight" style={{ color: theme.primaryColor }}>
+                                                        ₹{netAmount.toLocaleString('en-IN')}
+                                                    </div>
+                                                </div>
+                                                <div className="flex items-center gap-2">
+                                                    <button 
+                                                        onClick={handleReset}
+                                                        className="px-6 py-3 rounded-xl text-[11px] font-black uppercase tracking-wider text-slate-400 hover:bg-slate-50 border border-slate-200 transition-all active:scale-95"
+                                                    >
+                                                        Discard
+                                                    </button>
+                                                    <button 
+                                                        onClick={() => handleSubmit('SUBMITTED')} 
+                                                        disabled={submitting || items.length === 0} 
+                                                        className="px-8 py-3 rounded-xl text-[11px] font-black uppercase tracking-wider text-white shadow-xl shadow-primary/20 hover:opacity-90 transition-all active:scale-95 disabled:opacity-50"
+                                                        style={{ backgroundColor: theme.primaryColor }}
+                                                    >
+                                                        {submitting ? 'Processing...' : 'Complete & Post'}
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
                             </div>
-                        </div>
+                        )}
                     </div>
                 </div>
             )}
@@ -1397,21 +1568,37 @@ export default function OnlineSale() {
                                     </div>
 
                                     {/* Summary Stats Cabinet */}
-                                    <div className="w-72 space-y-1 bg-slate-50 p-4 rounded-2xl border border-slate-200">
-                                        <div className="flex justify-between text-[11px] font-bold text-slate-500 uppercase tracking-widest">
-                                            <span>Mtl Value</span>
-                                            <span className="font-black text-slate-800">₹{(selectedForPrint.items || []).reduce((acc, i) => acc + (i.overrideMetalValue != null ? parseFloat(i.overrideMetalValue) : parseFloat(i.metalCost || i.unitCost || 0)), 0).toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
+                                    <div className="w-72 space-y-1.5 bg-slate-50 p-4 rounded-2xl border border-slate-200">
+                                        <div className="flex justify-between text-[10px] font-bold text-slate-400 uppercase tracking-widest">
+                                            <span>Taxable Value</span>
+                                            <span className="text-slate-800">₹{(parseFloat(selectedForPrint.totalValue || 0) - parseFloat(selectedForPrint.totalTaxAmount || 0)).toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
                                         </div>
-                                        <div className="flex justify-between text-[11px] font-bold text-slate-500 uppercase tracking-widest">
-                                            <span>Stn Value</span>
-                                            <span className="font-black text-slate-800">₹{(selectedForPrint.items || []).reduce((acc, i) => acc + parseFloat(i.stoneCost || 0), 0).toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
-                                        </div>
-                                        <div className="flex justify-between text-[11px] font-bold text-slate-500 uppercase tracking-widest">
-                                            <span>Charges</span>
-                                            <span className="font-black text-slate-800">₹{(selectedForPrint.items || []).reduce((acc, i) => acc + parseFloat(i.makingCost || 0), 0).toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
-                                        </div>
-                                        <div className="flex justify-between text-[16px] font-black text-slate-900 border-t border-slate-300 pt-3 mt-3 tracking-tighter uppercase">
-                                            <span>Total Value</span>
+                                        {parseFloat(selectedForPrint.cgstAmount || 0) > 0 && (
+                                            <div className="flex justify-between text-[10px] font-bold text-slate-400 uppercase tracking-widest">
+                                                <span>CGST</span>
+                                                <span className="text-slate-800">₹{parseFloat(selectedForPrint.cgstAmount).toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
+                                            </div>
+                                        )}
+                                        {parseFloat(selectedForPrint.sgstAmount || 0) > 0 && (
+                                            <div className="flex justify-between text-[10px] font-bold text-slate-400 uppercase tracking-widest">
+                                                <span>SGST</span>
+                                                <span className="text-slate-800">₹{parseFloat(selectedForPrint.sgstAmount).toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
+                                            </div>
+                                        )}
+                                        {parseFloat(selectedForPrint.igstAmount || 0) > 0 && (
+                                            <div className="flex justify-between text-[10px] font-bold text-slate-400 uppercase tracking-widest text-indigo-600">
+                                                <span>IGST</span>
+                                                <span className="font-black">₹{parseFloat(selectedForPrint.igstAmount).toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
+                                            </div>
+                                        )}
+                                        {parseFloat(selectedForPrint.roundOff || 0) !== 0 && (
+                                            <div className="flex justify-between text-[10px] font-bold text-slate-400 uppercase tracking-widest italic">
+                                                <span>Round Off</span>
+                                                <span className="text-slate-600">{parseFloat(selectedForPrint.roundOff || 0) > 0 ? '+' : ''}{parseFloat(selectedForPrint.roundOff || 0).toFixed(2)}</span>
+                                            </div>
+                                        )}
+                                        <div className="flex justify-between text-[16px] font-black text-slate-900 border-t border-slate-300 pt-3 mt-1 tracking-tighter uppercase">
+                                            <span>Net Payable</span>
                                             <span style={{ color: theme.primaryColor }}>₹{parseFloat(selectedForPrint.totalValue || 0).toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
                                         </div>
                                     </div>

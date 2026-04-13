@@ -258,7 +258,21 @@ async function main() {
             { type: 'SALES_RETURN', role: 'MAKING_COLLECTED', side: 'DEBIT', ledger: 'Making Charges Collected' },
             { type: 'SALES_RETURN', role: 'TAX_CGST', side: 'DEBIT', ledger: 'Output CGST' },
             { type: 'SALES_RETURN', role: 'TAX_SGST', side: 'DEBIT', ledger: 'Output SGST' },
-            { type: 'SALES_RETURN', role: 'TAX_IGST', side: 'DEBIT', ledger: 'Output IGST' }
+            { type: 'SALES_RETURN', role: 'TAX_IGST', side: 'DEBIT', ledger: 'Output IGST' },
+
+            // ONLINE_SALE Rules (Dispatch/Submit side)
+            { type: 'ONLINE_SALE', role: 'MAIN_ACCOUNT', side: 'DEBIT', ledger: 'Walk-in Customer' },
+            { type: 'ONLINE_SALE', role: 'METAL_SALES', side: 'CREDIT', ledger: 'Gold Sales' },
+            { type: 'ONLINE_SALE', role: 'MAKING_COLLECTED', side: 'CREDIT', ledger: 'Making Charges Collected' },
+            { type: 'ONLINE_SALE', role: 'STONE_SALES', side: 'CREDIT', ledger: 'Stone Stock A/c' },
+            { type: 'ONLINE_SALE', role: 'TAX_CGST', side: 'CREDIT', ledger: 'Output CGST' },
+            { type: 'ONLINE_SALE', role: 'TAX_SGST', side: 'CREDIT', ledger: 'Output SGST' },
+            { type: 'ONLINE_SALE', role: 'TAX_IGST', side: 'CREDIT', ledger: 'Output IGST' },
+            { type: 'ONLINE_SALE', role: 'ROUND_OFF', side: 'CREDIT', ledger: 'Round Off Expense' },
+
+            // ONLINE_SALE_RECEIPT Rules (Receive side)
+            { type: 'ONLINE_SALE_RECEIPT', role: 'MAIN_ACCOUNT', side: 'DEBIT', ledger: 'Gold Stock A/c' },
+            { type: 'ONLINE_SALE_RECEIPT', role: 'PAYMENT_ACCOUNT', side: 'CREDIT', ledger: 'Sundry Debtors' }
         ];
 
         for (const r of rules) {
