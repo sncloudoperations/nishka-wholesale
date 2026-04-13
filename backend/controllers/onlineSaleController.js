@@ -407,9 +407,9 @@ exports.getOnlineSales = async (req, res) => {
 
     const parsedBranchId = branchId ? parseInt(branchId) : null;
 
+    const currentBranchId = parsedBranchId || req.user.branchId;
+
     const where = {
-        ...(type === 'outgoing' && parsedBranchId ? { fromBranchId: parsedBranchId } : {}),
-        ...(type === 'incoming' && parsedBranchId ? { toBranchId: parsedBranchId } : {}),
         ...(status ? { status } : {}),
         ...(search ? {
             OR: [
@@ -418,6 +418,22 @@ exports.getOnlineSales = async (req, res) => {
             ]
         } : {})
     };
+
+    // Strict tab filtering
+    if (type === 'outgoing') {
+        if (currentBranchId) where.fromBranchId = currentBranchId;
+    } else if (type === 'incoming') {
+        if (currentBranchId) where.toBranchId = currentBranchId;
+    } else {
+        // For general list or when type is not specified, scope to branch if not admin
+        // or if a branch context is available.
+        if (currentBranchId) {
+            where.OR = [
+                { fromBranchId: currentBranchId },
+                { toBranchId: currentBranchId }
+            ];
+        }
+    }
 
     const skip = (parseInt(page) - 1) * parseInt(limit);
 
