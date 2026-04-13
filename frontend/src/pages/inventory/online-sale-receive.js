@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef, Fragment } from 'react';
-import api from '@/lib/api';
+import api, { getServerUrl } from '@/lib/api';
 import {
     FiDownload, FiCheckCircle, FiPackage, FiInfo, FiClock, FiPrinter,
     FiPlus, FiSearch, FiTrash2, FiChevronDown, FiChevronUp,
@@ -170,26 +170,57 @@ export default function OnlineSaleReceive() {
 
     const fmt = (v, decimals = 3) => (parseFloat(v) || 0).toFixed(decimals);
     const fmtCur = (v) => `₹${(parseFloat(v) || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-    const detailCell = (label, value) => (
+    const detailCell = (label, value, highlight = false) => (
         <div className="flex flex-col gap-0.5">
             <span className="text-[8px] font-black text-slate-400 uppercase tracking-widest">{label}</span>
-            <span className="text-[10px] font-bold text-slate-700">{value || '—'}</span>
+            <span className={`text-[10px] font-bold ${highlight ? 'text-primary' : 'text-slate-700'}`}>{value || '—'}</span>
         </div>
     );
 
     const ExpandableItemRow = ({ item, isVerified }) => {
         const isExpanded = expandedItemId === item.id;
+        const [fullDetails, setFullDetails] = useState(null);
+        const [loadingDetails, setLoadingDetails] = useState(false);
+        const [zoom, setZoom] = useState(false);
+        const [lensPos, setLensPos] = useState({ x: 0, y: 0 });
+        const imgRef = useRef(null);
+
         const toggle = () => setExpandedItemId(isExpanded ? null : item.id);
+
+        useEffect(() => {
+            if (isExpanded && item.barcodeId && !fullDetails) {
+                fetchFullDetails();
+            }
+        }, [isExpanded, item.barcodeId]);
+
+        const fetchFullDetails = async () => {
+            setLoadingDetails(true);
+            try {
+                const { data } = await api.get(`/barcodes/${item.barcodeId}`);
+                setFullDetails(data);
+            } catch (err) {
+                console.error("Failed to fetch barcode details:", err);
+            } finally {
+                setLoadingDetails(false);
+            }
+        };
+
+        const handleMouseMove = (e) => {
+            if (!imgRef.current) return;
+            const { left, top, width, height } = imgRef.current.getBoundingClientRect();
+            const x = ((e.pageX - left - window.scrollX) / width) * 100;
+            const y = ((e.pageY - top - window.scrollY) / height) * 100;
+            setLensPos({ x, y });
+        };
+
+        const d = fullDetails || item; // Fallback to basic item if not fetched
 
         return (
             <div className={`rounded-xl border overflow-hidden transition-all ${
                 isVerified ? 'bg-emerald-50/30 border-emerald-100' : 'bg-white border-slate-100 shadow-sm'
             }`}>
-                {/* Summary Row — card body is NOT clickable */}
-                <div className={`p-2.5 flex items-center justify-between cursor-default ${
-                    isVerified ? '' : ''
-                }`}>
-                    {/* Left: barcode icon + labels */}
+                {/* Summary Row */}
+                <div className="p-2.5 flex items-center justify-between cursor-default">
                     <div className="flex items-center gap-3">
                         <div className={`w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0 ${
                             isVerified ? 'bg-emerald-100 text-emerald-600' : 'bg-slate-50 text-slate-400'
@@ -204,99 +235,144 @@ export default function OnlineSaleReceive() {
                         </div>
                     </div>
 
-                    {/* Right: weight info + expand icon */}
                     <div className="flex items-center gap-3">
                         <div className="text-right">
                             <div className="font-black text-slate-700 font-mono text-[11px]">{fmt(item.grossWeight)}g</div>
                             <div className="text-[9px] text-slate-400 font-bold uppercase tracking-tighter">{item.purity}</div>
                         </div>
 
-                        {/* ▶ Expand trigger — ONLY this button toggles the panel */}
                         <button
                             type="button"
                             onClick={toggle}
-                            title={isExpanded ? 'Collapse details' : 'Expand details'}
-                            className={`w-6 h-6 rounded-full flex items-center justify-center cursor-pointer transition-all
-                                focus:outline-none focus:ring-2 focus:ring-offset-1
-                                ${isExpanded
-                                    ? 'bg-slate-200 text-slate-600 hover:bg-slate-300'
-                                    : 'bg-slate-100 text-slate-400 hover:bg-slate-200 hover:text-slate-600'
-                                }`}
-                            style={{ focusRingColor: 'currentColor' }}
+                            className={`w-6 h-6 rounded-full flex items-center justify-center transition-all bg-slate-100 text-slate-400 hover:bg-slate-200 hover:text-slate-600 ${isExpanded ? 'bg-slate-200 text-slate-600' : ''}`}
                         >
-                            <FiChevronDown
-                                size={12}
-                                className={`transition-transform duration-200 ${isExpanded ? 'rotate-180' : ''}`}
-                            />
+                            <FiChevronDown size={12} className={`transition-transform duration-200 ${isExpanded ? 'rotate-180' : ''}`} />
                         </button>
                     </div>
                 </div>
 
                 {/* Inline Expand Panel */}
                 {isExpanded && (
-                    <div className="border-t border-slate-100 bg-white">
-                        {/* A. Basic Info */}
-                        <div className="px-4 pt-3 pb-2">
-                            <div className="text-[8px] font-black text-slate-400 uppercase tracking-widest mb-2 flex items-center gap-1.5">
-                                <span className="w-3 h-px bg-slate-200 inline-block" />
-                                Basic Info
+                    <div className="border-t border-slate-100 bg-white animate-in slide-in-from-top-2 duration-200">
+                        {loadingDetails ? (
+                            <div className="p-10 flex flex-col items-center justify-center gap-3 text-slate-400">
+                                <div className="w-6 h-6 border-2 border-primary border-t-transparent rounded-full animate-spin" />
+                                <span className="text-[10px] font-black uppercase tracking-widest">Fetching Rich Details...</span>
                             </div>
-                            <div className="grid grid-cols-3 gap-x-6 gap-y-2">
-                                {detailCell('SKU / Barcode', item.skuCode)}
-                                {detailCell('Model', item.modelName)}
-                                {detailCell('Category', item.categoryName)}
-                            </div>
-                        </div>
+                        ) : (
+                            <div className="p-4 space-y-5">
+                                {/* Row 1: Image & Overview */}
+                                <div className="flex flex-col md:flex-row gap-5">
+                                    <div
+                                        className="w-24 h-24 bg-white rounded-xl border border-slate-200 overflow-hidden flex-shrink-0 relative cursor-crosshair group"
+                                        onMouseEnter={() => setZoom(true)}
+                                        onMouseLeave={() => setZoom(false)}
+                                        onMouseMove={handleMouseMove}
+                                    >
+                                        {(d.productModel?.imageUrl || d.product?.imageUrl) ? (
+                                            <>
+                                                <img
+                                                    ref={imgRef}
+                                                    src={getServerUrl(d.productModel?.imageUrl || d.product?.imageUrl)}
+                                                    alt="Product"
+                                                    className="w-full h-full object-cover"
+                                                />
+                                                {zoom && (
+                                                    <div
+                                                        className="absolute left-full ml-4 top-0 w-48 h-48 z-[10] bg-white rounded-xl border border-slate-200 shadow-2xl overflow-hidden pointer-events-none"
+                                                        style={{
+                                                            backgroundImage: `url(${getServerUrl(d.productModel?.imageUrl || d.product?.imageUrl)})`,
+                                                            backgroundPosition: `${lensPos.x}% ${lensPos.y}%`,
+                                                            backgroundSize: '400%',
+                                                            backgroundRepeat: 'no-repeat'
+                                                        }}
+                                                    />
+                                                )}
+                                            </>
+                                        ) : (
+                                            <div className="w-full h-full flex items-center justify-center text-slate-200">
+                                                <FiPackage size={24} />
+                                            </div>
+                                        )}
+                                    </div>
+                                    <div className="flex-grow">
+                                        <div className="text-[10px] font-black uppercase text-primary tracking-widest mb-1">Product Overview</div>
+                                        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                                            {detailCell('Design Code', d.productModel?.designCode || d.designCode || '—')}
+                                            {detailCell('HUID', d.huid || '—')}
+                                            {detailCell('Purity', d.purity || (d.product?.purity) || '—')}
+                                            {detailCell('Metal Type', d.product?.metalType || d.metalType || 'GOLD')}
+                                        </div>
+                                        <div className="mt-3 p-2 bg-slate-50 rounded-lg border border-slate-100">
+                                            <span className="text-[9px] font-black text-slate-400 uppercase tracking-widest block mb-0.5">Supplier / Origin</span>
+                                            <span className="text-[11px] font-bold text-slate-600">{d.purchase?.supplier?.name || d.supplierName || 'Internal Transfer'}</span>
+                                        </div>
+                                    </div>
+                                </div>
 
-                        <div className="mx-4 border-t border-dashed border-slate-100" />
+                                {/* Row 2: Weights & Logic Grid */}
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-6 bg-slate-50/50 p-4 rounded-xl border border-slate-100">
+                                    {/* Weights */}
+                                    <div className="space-y-3">
+                                        <div className="text-[9px] font-black uppercase text-slate-400 tracking-widest flex items-center gap-2">
+                                            <span className="w-2 h-2 rounded-full bg-indigo-400" /> Stock & Weight
+                                        </div>
+                                        <div className="grid grid-cols-2 gap-x-4 gap-y-3">
+                                            {detailCell('Gross Weight', `${fmt(d.grossWeight)} g`)}
+                                            {detailCell('Stone Weight', `${fmt(d.stoneWeight)} g`)}
+                                            {detailCell('Net Weight', `${fmt(d.netWeight)} g`, true)}
+                                            {detailCell('Purchase Cost', d.purchaseCost ? `₹${Number(d.purchaseCost).toLocaleString()}` : '—')}
+                                        </div>
+                                    </div>
 
-                        {/* B. Metal Details */}
-                        <div className="px-4 py-2">
-                            <div className="text-[8px] font-black text-slate-400 uppercase tracking-widest mb-2 flex items-center gap-1.5">
-                                <span className="w-3 h-px bg-slate-200 inline-block" />
-                                Metal Details
-                            </div>
-                            <div className="grid grid-cols-3 gap-x-6 gap-y-2">
-                                {detailCell('Purity', item.purity)}
-                                {detailCell('Gold Rate', item.goldRate ? `₹${parseFloat(item.goldRate).toLocaleString('en-IN')}/g` : null)}
-                                {detailCell('Metal Type', item.metalType || '—')}
-                            </div>
-                        </div>
+                                    {/* Pricing Logic */}
+                                    <div className="space-y-3">
+                                        <div className="text-[9px] font-black uppercase text-slate-400 tracking-widest flex items-center gap-2">
+                                            <span className="w-2 h-2 rounded-full bg-amber-400" /> Pricing & Logic
+                                        </div>
+                                        <div className="grid grid-cols-2 gap-x-4 gap-y-3">
+                                            {detailCell('Making Logic', 
+                                                d.productModel?.makingChargePercent > 0 ? `${d.productModel.makingChargePercent}%` :
+                                                d.productModel?.makingChargePerGram > 0 ? `₹${d.productModel.makingChargePerGram}/g` :
+                                                d.productModel?.makingChargeFixed > 0 ? `₹${d.productModel.makingChargeFixed} (Fixed)` : 'Board Rate'
+                                            )}
+                                            {detailCell('Price Spec', d.priceSpec || '—', true)}
+                                            {detailCell('MRP Info', d.productModel?.mrpRate > 0 ? `₹${d.productModel.mrpRate} (${d.productModel.isMrpTaxInclusive ? 'Incl' : 'Excl'})` : 'Board Rate')}
+                                            {detailCell('Billing Touch', d.touch ? `${d.touch}%` : d.productModel?.touchPercent ? `${d.productModel.touchPercent}%` : '—')}
+                                        </div>
+                                    </div>
+                                </div>
 
-                        <div className="mx-4 border-t border-dashed border-slate-100" />
-
-                        {/* C. Weight Details */}
-                        <div className="px-4 py-2">
-                            <div className="text-[8px] font-black text-slate-400 uppercase tracking-widest mb-2 flex items-center gap-1.5">
-                                <span className="w-3 h-px bg-slate-200 inline-block" />
-                                Weight Details
-                            </div>
-                            <div className="grid grid-cols-3 gap-x-6 gap-y-2">
-                                {detailCell('Gross Wt', `${fmt(item.grossWeight)}g`)}
-                                {detailCell('Net Wt', `${fmt(item.netWeight)}g`)}
-                                {detailCell('Stone Wt', `${fmt(item.stoneWeight)}g`)}
-                            </div>
-                        </div>
-
-                        <div className="mx-4 border-t border-dashed border-slate-100" />
-
-                        {/* D. Pricing Details */}
-                        <div className="px-4 pt-2 pb-3">
-                            <div className="text-[8px] font-black text-slate-400 uppercase tracking-widest mb-2 flex items-center gap-1.5">
-                                <span className="w-3 h-px bg-slate-200 inline-block" />
-                                Pricing Details
-                            </div>
-                            <div className="grid grid-cols-5 gap-x-4 gap-y-2">
-                                {detailCell('Metal Value', fmtCur(item.goldCost))}
-                                {detailCell('Stone Value', fmtCur(item.stoneCost))}
-                                {detailCell('Making', fmtCur(item.makingCost))}
-                                {detailCell('Other Charges', fmtCur(item.otherCharges))}
-                                <div className="flex flex-col gap-0.5">
-                                    <span className="text-[8px] font-black text-slate-400 uppercase tracking-widest">Total Value</span>
-                                    <span className="text-[11px] font-black" style={{ color: '#059669' }}>{fmtCur(item.totalCost || item.salePrice)}</span>
+                                {/* Row 3: Metal & Pricing Breakdown */}
+                                <div>
+                                    <div className="text-[10px] font-black uppercase text-slate-400 tracking-widest mb-3 flex items-center gap-2">
+                                        Pricing Breakdown <span className="h-px bg-slate-100 flex-grow" />
+                                    </div>
+                                    <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
+                                        <div className="bg-white p-3 rounded-xl border border-slate-100 shadow-sm">
+                                            <p className="text-[9px] font-black text-slate-400 uppercase mb-1">Metal Value</p>
+                                            <p className="text-xs font-black text-slate-700">{fmtCur(fullDetails ? d.metalCost : item.goldCost)}</p>
+                                        </div>
+                                        <div className="bg-white p-3 rounded-xl border border-slate-100 shadow-sm">
+                                            <p className="text-[9px] font-black text-slate-400 uppercase mb-1">Stone Value</p>
+                                            <p className="text-xs font-black text-slate-700">{fmtCur(d.stoneCost || d.stoneCharge)}</p>
+                                        </div>
+                                        <div className="bg-white p-3 rounded-xl border border-slate-100 shadow-sm">
+                                            <p className="text-[9px] font-black text-slate-400 uppercase mb-1">Making Charge</p>
+                                            <p className="text-xs font-black text-slate-700">{fmtCur(d.makingCost)}</p>
+                                        </div>
+                                        <div className="bg-white p-3 rounded-xl border border-slate-100 shadow-sm">
+                                            <p className="text-[9px] font-black text-slate-400 uppercase mb-1">Other Charges</p>
+                                            <p className="text-xs font-black text-slate-700">{fmtCur(d.otherCost || d.otherCharges)}</p>
+                                        </div>
+                                        <div className="bg-primary/5 p-3 rounded-xl border border-primary/20 shadow-sm">
+                                            <p className="text-[9px] font-black text-primary uppercase mb-1">Total Value</p>
+                                            <p className="text-sm font-black text-primary">{fmtCur(d.grandTotal || d.totalCost || d.salePrice)}</p>
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
-                        </div>
+                        )}
                     </div>
                 )}
             </div>

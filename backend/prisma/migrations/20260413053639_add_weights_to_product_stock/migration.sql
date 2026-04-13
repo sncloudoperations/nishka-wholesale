@@ -1,0 +1,3 @@
+-- AlterTable
+ALTER TABLE "ProductStock" ADD COLUMN     "grossWeight" DECIMAL(10,3) NOT NULL DEFAULT 0,
+ADD COLUMN     "netWeight" DECIMAL(10,3) NOT NULL DEFAULT 0;

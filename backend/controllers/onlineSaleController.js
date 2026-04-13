@@ -353,19 +353,30 @@ exports.receiveOnlineSale = async (req, res) => {
                 }
             });
 
-            // 2. Move barcodes to destination branch
+            // 2. Move barcodes to destination branch & update Stock Balance
             for (const item of onlineSale.items) {
                 if (item.barcodeId) {
                     await tx.barcodeMaster.update({
                         where: { id: item.barcodeId },
                         data: { branchId: onlineSale.toBranchId, status: 'Available' }
                     });
-                } else if (item.productId) {
-                    // Product-level stock update fallback
+                }
+                
+                if (item.productId) {
                     await tx.productStock.upsert({
                         where: { branchId_productId: { branchId: onlineSale.toBranchId, productId: item.productId } },
-                        update: { quantity: { increment: item.quantity } },
-                        create: { branchId: onlineSale.toBranchId, productId: item.productId, quantity: item.quantity }
+                        update: { 
+                            quantity: { increment: item.quantity },
+                            grossWeight: { increment: parseFloat(item.grossWeight || 0) * (parseInt(item.quantity) || 1) },
+                            netWeight: { increment: parseFloat(item.netWeight || 0) * (parseInt(item.quantity) || 1) }
+                        },
+                        create: { 
+                            branchId: onlineSale.toBranchId, 
+                            productId: item.productId, 
+                            quantity: item.quantity,
+                            grossWeight: parseFloat(item.grossWeight || 0) * (parseInt(item.quantity) || 1),
+                            netWeight: parseFloat(item.netWeight || 0) * (parseInt(item.quantity) || 1)
+                        }
                     });
                 }
             }
@@ -540,10 +551,16 @@ exports.handleOnlineSaleCancelAction = async (req, res) => {
                             where: { id: item.barcodeId },
                             data: { status: 'Available' }
                         });
-                    } else if (item.productId && onlineSale.status !== 'DRAFT') {
+                    }
+                    
+                    if (item.productId && onlineSale.status !== 'DRAFT') {
                         await tx.productStock.update({
                             where: { branchId_productId: { branchId: onlineSale.fromBranchId, productId: item.productId } },
-                            data: { quantity: { increment: item.quantity } }
+                            data: { 
+                                quantity: { increment: item.quantity },
+                                grossWeight: { increment: parseFloat(item.grossWeight || 0) * (parseInt(item.quantity) || 1) },
+                                netWeight: { increment: parseFloat(item.netWeight || 0) * (parseInt(item.quantity) || 1) }
+                            }
                         });
                     }
                 }

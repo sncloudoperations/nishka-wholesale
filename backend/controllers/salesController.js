@@ -91,7 +91,11 @@ exports.createSale = async (req, res) => {
 
         await tx.productStock.update({
           where: { branchId_productId: { branchId, productId: parseInt(item.productId) } },
-          data: { quantity: { decrement: parseInt(item.quantity) } }
+          data: { 
+            quantity: { decrement: parseInt(item.quantity) },
+            grossWeight: { decrement: parseFloat(item.grossWeight || 0) * (parseInt(item.quantity) || 1) },
+            netWeight: { decrement: parseFloat(item.netWeight || 0) * (parseInt(item.quantity) || 1) }
+          }
         });
       }
 
@@ -265,7 +269,11 @@ exports.cancelSale = async (req, res) => {
               productId: item.productId
             }
           },
-          data: { quantity: { increment: item.quantity } }
+          data: { 
+            quantity: { increment: item.quantity },
+            grossWeight: { increment: parseFloat(item.grossWeight || 0) },
+            netWeight: { increment: parseFloat(item.netWeight || 0) }
+          }
         });
       }
 

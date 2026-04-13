@@ -218,7 +218,9 @@ exports.deletePurchase = async (req, res) => {
             }
           },
           data: {
-            quantity: { decrement: item.quantity }
+            quantity: { decrement: item.quantity },
+            grossWeight: { decrement: parseFloat(item.grossWeight || 0) * (parseInt(item.quantity) || 1) },
+            netWeight: { decrement: parseFloat(item.netWeight || 0) * (parseInt(item.quantity) || 1) }
           }
         });
       }

@@ -324,19 +324,30 @@ exports.receiveTransfer = async (req, res) => {
         data: { status: 'RECEIVED', receivedById: user.id, receivedAt: new Date() }
       });
 
-      // 2. Move barcodes to destination branch
+      // 2. Move barcodes to destination branch & update Stock Balance
       for (const item of transfer.items) {
         if (item.barcodeId) {
           await tx.barcodeMaster.update({
             where: { id: item.barcodeId },
             data: { branchId: transfer.toBranchId, status: 'Available' }
           });
-        } else if (item.productId) {
-          // Product-level stock update fallback
+        }
+        
+        if (item.productId) {
           await tx.productStock.upsert({
             where: { branchId_productId: { branchId: transfer.toBranchId, productId: item.productId } },
-            update: { quantity: { increment: item.quantity } },
-            create: { branchId: transfer.toBranchId, productId: item.productId, quantity: item.quantity }
+            update: { 
+              quantity: { increment: item.quantity },
+              grossWeight: { increment: parseFloat(item.grossWeight || 0) * (parseInt(item.quantity) || 1) },
+              netWeight: { increment: parseFloat(item.netWeight || 0) * (parseInt(item.quantity) || 1) }
+            },
+            create: { 
+              branchId: transfer.toBranchId, 
+              productId: item.productId, 
+              quantity: item.quantity,
+              grossWeight: parseFloat(item.grossWeight || 0) * (parseInt(item.quantity) || 1),
+              netWeight: parseFloat(item.netWeight || 0) * (parseInt(item.quantity) || 1)
+            }
           });
         }
       }
@@ -433,10 +444,16 @@ exports.cancelTransfer = async (req, res) => {
             where: { id: item.barcodeId },
             data: { status: 'Available' }
           });
-        } else if (item.productId && transfer.status !== 'DRAFT') {
+        }
+        
+        if (item.productId && transfer.status !== 'DRAFT') {
           await tx.productStock.update({
             where: { branchId_productId: { branchId: transfer.fromBranchId, productId: item.productId } },
-            data: { quantity: { increment: item.quantity } }
+            data: { 
+              quantity: { increment: item.quantity },
+              grossWeight: { increment: parseFloat(item.grossWeight || 0) * (parseInt(item.quantity) || 1) },
+              netWeight: { increment: parseFloat(item.netWeight || 0) * (parseInt(item.quantity) || 1) }
+            }
           });
         }
       }

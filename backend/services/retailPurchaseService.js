@@ -186,8 +186,18 @@ class RetailPurchaseService {
         for (const item of processedItems) {
             await tx.productStock.upsert({
                 where: { branchId_productId: { branchId, productId: item.productId } },
-                update: { quantity: { increment: item.quantity } },
-                create: { branchId, productId: item.productId, quantity: item.quantity }
+                update: { 
+                    quantity: { increment: item.quantity },
+                    grossWeight: { increment: parseFloat(item.grossWeight || 0) * (parseInt(item.quantity) || 1) },
+                    netWeight: { increment: parseFloat(item.netWeight || 0) * (parseInt(item.quantity) || 1) }
+                },
+                create: { 
+                    branchId, 
+                    productId: item.productId, 
+                    quantity: item.quantity,
+                    grossWeight: parseFloat(item.grossWeight || 0) * (parseInt(item.quantity) || 1),
+                    netWeight: parseFloat(item.netWeight || 0) * (parseInt(item.quantity) || 1)
+                }
             });
 
             await tx.product.update({
