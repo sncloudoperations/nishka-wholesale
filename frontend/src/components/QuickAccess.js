@@ -5,6 +5,7 @@ import {
     FiChevronLeft, FiChevronRight, FiSettings, FiX, FiCheck, FiSearch,
     FiPlus, FiMinus, FiGrip
 } from 'react-icons/fi';
+import { hasAccess } from '@/utils/permissionUtils';
 import { useTabs } from '@/context/TabContext';
 import { useTheme } from '@/context/ThemeContext';
 import { MENU_STRUCTURE } from '@/lib/menuStructure';
@@ -40,11 +41,7 @@ const checkPermission = (user, module) => {
     if (!user) return false;
     if (user.role === 'admin') return true;
     const allowedModules = user.allowedModules || [];
-    // Full group access: "INVENTORY"
-    if (allowedModules.includes(module.group)) return true;
-    // Specific item access: "INVENTORY:Stock Receipt"
-    if (allowedModules.includes(`${module.group}:${module.name}`)) return true;
-    return false;
+    return hasAccess(allowedModules, module.group, module.name);
 };
 
 // ─── Customization Modal ─────────────────────────────────────────

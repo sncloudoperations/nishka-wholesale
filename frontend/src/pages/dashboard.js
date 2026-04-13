@@ -1,9 +1,13 @@
 import { useState, useEffect, useRef } from 'react';
 import { useFullScreen } from '@/hooks/useFullScreen';
 import api, { getServerUrl } from '@/lib/api';
-import {
-  FiDollarSign, FiShoppingBag, FiBox, FiUsers, FiTrendingUp, FiArrowUpRight, FiPrinter, FiGift, FiPieChart, FiMaximize2, FiMinimize2
+import { 
+  FiPackage, FiUsers, FiShoppingBag, FiTrendingUp, FiArrowUpRight, 
+  FiArrowDownRight, FiCheckCircle, FiClock, FiAlertCircle, FiBriefcase,
+  FiArrowRight, FiInfo, FiBarChart2, FiDollarSign, FiCalendar, FiChevronRight,
+  FiFileText, FiSearch, FiLayout, FiMaximize2, FiMinimize2, FiSettings, FiGrid, FiActivity, FiBox, FiPieChart, FiPrinter
 } from 'react-icons/fi';
+import { hasAccess as checkPermission } from '@/utils/permissionUtils';
 import { HiOutlineReceiptRefund } from 'react-icons/hi';
 import { TbBusinessplan } from 'react-icons/tb';
 import { useReactToPrint } from 'react-to-print';
@@ -134,16 +138,13 @@ export default function Dashboard() {
 
   // Permissions Helper
   const hasAccess = (moduleName) => {
-    if (!userData) return false;
-    if (userData.role === 'admin') return true;
-    return userData.allowedModules?.includes(moduleName);
+    if (userData?.role === 'admin') return true;
+    return checkPermission(userData?.allowedModules, moduleName);
   };
 
   const hasItemAccess = (group, item) => {
-    if (!userData) return false;
-    if (userData.role === 'admin') return true;
-    if (userData.allowedModules?.includes(group)) return true;
-    return userData.allowedModules?.includes(`${group}:${item}`);
+    if (userData?.role === 'admin') return true;
+    return checkPermission(userData?.allowedModules, group, item);
   };
 
   if (loading) {

@@ -10,7 +10,8 @@ import { formatDate } from '@/utils/dateUtils';
 import SearchableSelect from '@/components/SearchableSelect';
 import { showDeleteConfirm } from '@/utils/sweetAlert';
 import UserIDCard from '@/components/UserIDCard';
-import { FiExternalLink } from 'react-icons/fi';
+import { FiExternalLink, FiCopy, FiRefreshCw as FiReset } from 'react-icons/fi';
+import { hasAccess } from '@/utils/permissionUtils';
 
 
 export default function Users() {
@@ -321,20 +322,72 @@ export default function Users() {
     }
   };
 
-  const toggleModule = (module) => {
+  const toggleModule = (moduleKey, type = 'NONE') => {
     setFormData(prev => {
-      const current = prev.allowedModules || [];
-      // Handle Parent Category Toggle
-      if (!module.includes(':') && module !== 'DASHBOARD') {
-        // Logic for parent toggle if needed, currently implicit
+      const currentModules = prev.allowedModules && !Array.isArray(prev.allowedModules) 
+        ? prev.allowedModules 
+        : { moduleAccess: {}, customPermissions: [] };
+
+      const newModuleAccess = { ...(currentModules.moduleAccess || {}) };
+      let newCustomPermissions = [...(currentModules.customPermissions || [])];
+
+      if (moduleKey.includes(':')) {
+        // Individual permission toggle
+        if (newCustomPermissions.includes(moduleKey)) {
+          newCustomPermissions = newCustomPermissions.filter(p => p !== moduleKey);
+        } else {
+          newCustomPermissions.push(moduleKey);
+        }
+      } else {
+        // Module-level access change
+        newModuleAccess[moduleKey] = type;
+        if (type === 'FULL' || type === 'NONE') {
+          // Remove individual permissions if we switch to FULL or NONE
+          newCustomPermissions = newCustomPermissions.filter(p => !p.startsWith(`${moduleKey}:`));
+        }
       }
 
-      if (current.includes(module)) {
-        return { ...prev, allowedModules: current.filter(m => m !== module) };
-      } else {
-        return { ...prev, allowedModules: [...current, module] };
-      }
+      return {
+        ...prev,
+        allowedModules: {
+          moduleAccess: newModuleAccess,
+          customPermissions: newCustomPermissions
+        }
+      };
     });
+  };
+
+  const handleCopyAccess = async (sourceUserId) => {
+    if (!sourceUserId) return;
+    
+    try {
+      const { data } = await api.get(`/users/${sourceUserId}/permissions`);
+      
+      const result = await showDeleteConfirm(
+        'Copy Access?',
+        'This will overwrite the current user\'s access permissions with the selected employee\'s permissions. Proceed?',
+        'Yes, copy access',
+        '#3b82f6'
+      );
+
+      if (result.isConfirmed) {
+        setFormData(prev => ({
+          ...prev,
+          allowedModules: data
+        }));
+        toast.success('Access permissions copied successfully');
+      }
+    } catch (err) {
+      toast.error('Failed to fetch user permissions');
+    }
+  };
+
+  const resetAccess = () => {
+    setFormData(prev => ({
+      ...prev,
+      allowedModules: { moduleAccess: {}, customPermissions: [] }
+    }));
+    toast.info('Permissions reset to None');
   };
 
   const dashboardModule = 'DASHBOARD';
@@ -343,23 +396,14 @@ export default function Users() {
   const currentUserPermissions = currentUser?.allowedModules || [];
 
   const canShowModule = (moduleKey) => {
-    // If not admin, or even if admin, only show modules that the current user has access to
     if (!moduleKey) return false;
-    if (currentUserPermissions.includes(moduleKey)) return true;
-
-    // Check if parent group is allowed
+    if (isAdmin) return true;
+    
     if (moduleKey.includes(':')) {
-      const parent = moduleKey.split(':')[0];
-      if (currentUserPermissions.includes(parent)) return true;
+        const [group, item] = moduleKey.split(':');
+        return hasAccess(currentUserPermissions, group, item);
     }
-
-    // Check if any child module is allowed (e.g. they have MASTER:Branch Master, so they should see MASTER)
-    if (!moduleKey.includes(':')) {
-      // It's a root module like 'MASTER'
-      return currentUserPermissions.some(perm => perm.startsWith(`${moduleKey}:`));
-    }
-
-    return false;
+    return hasAccess(currentUserPermissions, moduleKey);
   };
 
   const toggleGroupExpand = (groupKey) => {
@@ -959,141 +1003,142 @@ export default function Users() {
 
               {/* Access Tab */}
               <div className={activeTab === 'access' ? 'block' : 'hidden'}>
-                <div className="bg-slate-50 p-5 rounded-xl border border-slate-100">
-                  <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-3 flex items-center gap-2">
-                    <div className="w-1 h-3 rounded-full" style={{ backgroundColor: theme.primaryColor }}></div>
-                    Module Permissions
-                  </label>
-
-                  {/* Dashboard separate */}
-                  {canShowModule(dashboardModule) && (
-                    <div className="mb-3">
-                      <label className="relative inline-flex items-center cursor-pointer p-2.5 rounded-lg border transition-all hover:bg-slate-50 border-slate-200">
-                        <input
-                          type="checkbox"
-                          checked={formData.allowedModules?.includes(dashboardModule)}
-                          onChange={() => toggleModule(dashboardModule)}
-                          className="sr-only peer"
-                        />
-                        <div className={`w-11 h-6 bg-slate-200 peer-focus:outline-none peer-focus:ring-2 rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all after:shadow-sm`} style={formData.allowedModules?.includes(dashboardModule) ? { backgroundColor: theme.primaryColor } : {}}></div>
-                        <span className={`ml-3 text-[10px] font-bold tracking-tight uppercase ${formData.allowedModules?.includes(dashboardModule) ? '' : 'text-slate-500'}`} style={formData.allowedModules?.includes(dashboardModule) ? { color: theme.primaryColor } : {}}>DASHBOARD</span>
-                      </label>
-                    </div>
-                  )}
-
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    {MENU_STRUCTURE.filter(group => canShowModule(group.title)).map(group => {
-                      const isGroupExpanded = expandedGroups.includes(group.title);
-                      return (
-                        <div key={group.title} className="bg-white rounded-xl border border-slate-200 overflow-hidden">
-                          {/* Group Header */}
-                          <div
-                            onClick={() => toggleGroupExpand(group.title)}
-                            className="flex items-center justify-between p-3 bg-slate-50/50 cursor-pointer hover:bg-slate-100/50 transition-colors border-b border-slate-100"
-                          >
-                            <div className="flex items-center gap-2">
-                              <label className="relative inline-flex items-center cursor-pointer" onClick={e => e.stopPropagation()}>
-                                <input
-                                  type="checkbox"
-                                  checked={formData.allowedModules?.includes(group.title)}
-                                  onChange={() => toggleModule(group.title)}
-                                  className="sr-only peer"
-                                />
-                                <div className="w-9 h-5 bg-slate-200 peer-focus:outline-none peer-focus:ring-2 rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all after:shadow-sm" style={formData.allowedModules?.includes(group.title) ? { backgroundColor: theme.primaryColor } : {}}></div>
-                              </label>
-                              <span className="font-bold text-slate-700 text-xs uppercase tracking-wide">{group.title}</span>
-                            </div>
-                            <div className="text-slate-400">
-                              {isGroupExpanded ? <FiChevronDown /> : <FiChevronRight />}
-                            </div>
-                          </div>
-
-                          {/* Group Content */}
-                          {isGroupExpanded && (
-                            <div className="p-3 space-y-3 animate-in fade-in slide-in-from-top-1 duration-200">
-                              {/* Direct Items (e.g. Dashboard) */}
-                              {group.items && group.items.length > 0 && (
-                                <div className="space-y-1">
-                                  {group.items.filter(item => canShowModule(`${group.title}:${item.name}`)).map(item => {
-                                    const permissionKey = `${group.title}:${item.name}`;
-                                    const isParentSelected = formData.allowedModules?.includes(group.title);
-                                    const isSelected = formData.allowedModules?.includes(permissionKey);
-                                    return (
-                                      <label key={permissionKey} className={`flex items-center gap-2 cursor-pointer px-1 py-0.5 rounded hover:bg-slate-50 transition-colors ${isParentSelected ? 'opacity-50' : ''}`}>
-                                        <div className="relative inline-flex items-center cursor-pointer">
-                                          <input
-                                            type="checkbox"
-                                            checked={isSelected || isParentSelected}
-                                            onChange={() => toggleModule(permissionKey)}
-                                            disabled={isParentSelected}
-                                            className="sr-only peer"
+                                <div className="space-y-4 text-left">
+                                  {/* Copy Access Section */}
+                                  <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex flex-col sm:flex-row items-center gap-4">
+                                      <div className="flex-1 w-full text-left">
+                                          <label className="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1.5 flex items-center gap-2">
+                                              <FiCopy className="text-primary" /> Copy Access From Existing User
+                                          </label>
+                                          <SearchableSelect
+                                              options={[
+                                                  { value: '', label: 'Select User to Copy From' },
+                                                  ...users.filter(u => u.id !== editingId).map(u => ({
+                                                      value: u.id,
+                                                      label: `${u.name} (@${u.username})`
+                                                  }))
+                                              ]}
+                                              value=""
+                                              onChange={handleCopyAccess}
+                                              placeholder="Search User..."
                                           />
-                                          <div className="w-7 h-4 bg-slate-200 peer-focus:outline-none peer-focus:ring-2 rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-3 after:w-3 after:transition-all after:shadow-sm" style={isSelected || isParentSelected ? { backgroundColor: theme.primaryColor } : {}}></div>
-                                        </div>
-                                        <span className={`text-[11px] ${isSelected || isParentSelected ? 'text-slate-800 font-medium' : 'text-slate-500'}`}>{item.name}</span>
-                                      </label>
-                                    );
-                                  })}
-                                </div>
-                              )}
-
-                              {/* SubGroups (e.g. Transactions, Reports) */}
-                              {group.subGroups && group.subGroups.length > 0 && (
-                                <div className="space-y-3">
-                                  {group.subGroups.map(subGroup => {
-                                    const subKey = `${group.title}:${subGroup.name}`;
-                                    const isSubExpanded = expandedGroups.includes(subKey);
-                                    const hasVisibleItems = subGroup.items.some(item => canShowModule(`${group.title}:${item.name}`));
-
-                                    if (!hasVisibleItems) return null;
-
-                                    return (
-                                      <div key={subGroup.name} className="space-y-1 border-t border-slate-50 pt-2 first:border-0 first:pt-0">
-                                        <div
-                                          onClick={() => toggleGroupExpand(subKey)}
-                                          className="flex items-center justify-between py-1 cursor-pointer group/sub"
-                                        >
-                                          <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest group-hover/sub:text-primary transition-colors">{subGroup.name}</span>
-                                          <div className="text-slate-300 group-hover/sub:text-primary" style={{ '--primary-color': theme.primaryColor }} onMouseEnter={e => e.currentTarget.style.color = theme.primaryColor} onMouseLeave={e => e.currentTarget.style.color = ''}>
-                                            {isSubExpanded ? <FiChevronDown size={12} /> : <FiChevronRight size={12} />}
-                                          </div>
-                                        </div>
-
-                                        {isSubExpanded && (
-                                          <div className="space-y-1 pl-1">
-                                            {subGroup.items.filter(item => canShowModule(`${group.title}:${item.name}`)).map(item => {
-                                              const permissionKey = `${group.title}:${item.name}`;
-                                              const isParentSelected = formData.allowedModules?.includes(group.title);
-                                              const isSelected = formData.allowedModules?.includes(permissionKey);
-                                              return (
-                                                <label key={permissionKey} className={`flex items-center gap-2 cursor-pointer px-1 py-0.5 rounded hover:bg-slate-50 transition-colors ${isParentSelected ? 'opacity-50' : ''}`}>
-                                                  <div className="relative inline-flex items-center cursor-pointer">
-                                                    <input
-                                                      type="checkbox"
-                                                      checked={isSelected || isParentSelected}
-                                                      onChange={() => toggleModule(permissionKey)}
-                                                      disabled={isParentSelected}
-                                                      className="sr-only peer"
-                                                    />
-                                                    <div className="w-7 h-4 bg-slate-200 peer-focus:outline-none peer-focus:ring-2 rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-3 after:w-3 after:transition-all after:shadow-sm" style={isSelected || isParentSelected ? { backgroundColor: theme.primaryColor } : {}}></div>
-                                                  </div>
-                                                  <span className={`text-[11px] ${isSelected || isParentSelected ? 'text-slate-800 font-medium' : 'text-slate-500'}`}>{item.name}</span>
-                                                </label>
-                                              );
-                                            })}
-                                          </div>
-                                        )}
                                       </div>
-                                    );
-                                  })}
+                                      <button
+                                          type="button"
+                                          onClick={resetAccess}
+                                          className="h-11 px-4 border-2 border-slate-100 text-slate-400 hover:text-red-500 hover:border-red-100 rounded-xl transition-all flex items-center justify-center gap-2 text-[10px] font-black uppercase tracking-widest"
+                                      >
+                                          <FiReset /> Reset All
+                                      </button>
+                                  </div>
+
+                                  <div className="bg-slate-50 p-5 rounded-xl border border-slate-100">
+                                      <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-3 flex items-center gap-2">
+                                          <div className="w-1 h-3 rounded-full" style={{ backgroundColor: theme.primaryColor }}></div>
+                                          Module Permissions
+                                      </label>
+                                      <div className="grid grid-cols-1 gap-4">
+                                          {MENU_STRUCTURE.filter(group => canShowModule(group.title)).map(group => {
+                                              const isGroupExpanded = expandedGroups.includes(group.title);
+                                              
+                                              // Determine current state
+                                              const moduleSettings = formData.allowedModules && !Array.isArray(formData.allowedModules) 
+                                                  ? (formData.allowedModules.moduleAccess?.[group.title] || 'NONE')
+                                                  : (Array.isArray(formData.allowedModules) && formData.allowedModules.includes(group.title) ? 'FULL' : 'NONE');
+
+                                              return (
+                                                  <div key={group.title} className="bg-white rounded-xl border border-slate-200 overflow-hidden shadow-sm hover:shadow-md transition-shadow">
+                                                      <div className="flex flex-col sm:flex-row sm:items-center justify-between p-4 bg-slate-50/50 border-b border-slate-100 gap-4">
+                                                          <div className="flex items-center gap-3">
+                                                              <div className="w-8 h-8 rounded-lg bg-white flex items-center justify-center shadow-sm text-slate-400 group-hover:text-primary transition-colors">
+                                                                  {group.icon && <group.icon />}
+                                                              </div>
+                                                              <div>
+                                                                  <span className="font-black text-slate-700 text-xs uppercase tracking-wider">{group.title}</span>
+                                                                  <p className="text-[9px] text-slate-400 font-medium">Control access levels for this module</p>
+                                                              </div>
+                                                          </div>
+
+                                                          <div className="flex bg-slate-100 p-1 rounded-xl border border-slate-200 self-start sm:self-center">
+                                                              {[
+                                                                  { label: 'None', val: 'NONE', color: 'bg-white text-slate-400 shadow-sm' },
+                                                                  { label: 'Custom', val: 'CUSTOM', color: 'bg-amber-500 text-white shadow-lg shadow-amber-200' },
+                                                                  { label: 'Full', val: 'FULL', color: 'bg-emerald-500 text-white shadow-lg shadow-emerald-200' }
+                                                              ].map(state => (
+                                                                  <button
+                                                                      key={state.val}
+                                                                      type="button"
+                                                                      onClick={() => toggleModule(group.title, state.val)}
+                                                                      className={`px-4 py-1.5 rounded-lg text-[9px] font-black uppercase tracking-widest transition-all ${moduleSettings === state.val ? state.color : 'text-slate-400 hover:text-slate-600'}`}
+                                                                  >
+                                                                      {state.label}
+                                                                  </button>
+                                                              ))}
+                                                          </div>
+                                                          
+                                                          <button 
+                                                              type="button"
+                                                              onClick={() => toggleGroupExpand(group.title)}
+                                                              className="p-2 text-slate-400 hover:bg-slate-100 rounded-lg transition-all"
+                                                          >
+                                                              {isGroupExpanded ? <FiChevronDown /> : <FiChevronRight />}
+                                                          </button>
+                                                      </div>
+
+                                                      {isGroupExpanded && (
+                                                          <div className="p-4 space-y-4 animate-in slide-in-from-top-2 duration-300">
+                                                              {moduleSettings === 'FULL' && (
+                                                                  <div className="p-3 bg-emerald-50 border border-emerald-100 rounded-xl flex items-center gap-3">
+                                                                      <FiCheckCircle className="text-emerald-500" />
+                                                                      <span className="text-[10px] font-bold text-emerald-700 uppercase tracking-tight">Full access enabled. All sub-permissions are automatically granted.</span>
+                                                                  </div>
+                                                              )}
+                                                              {moduleSettings === 'NONE' && (
+                                                                  <div className="p-3 bg-slate-50 border border-slate-100 rounded-xl flex items-center gap-3 opacity-60">
+                                                                      <div className="w-1.5 h-1.5 rounded-full bg-slate-300"></div>
+                                                                      <span className="text-[10px] font-bold text-slate-500 uppercase tracking-tight">Access is restricted. Set to 'Custom' or 'Full' to enable features.</span>
+                                                                  </div>
+                                                              )}
+                                                              
+                                                              {(moduleSettings === 'CUSTOM' || moduleSettings === 'FULL') && group.subGroups && group.subGroups.map(subGroup => (
+                                                                  <div key={subGroup.name} className={`space-y-2 border-l-2 pl-4 transition-all ${moduleSettings === 'FULL' ? 'opacity-40 border-slate-100' : 'border-primary/20'}`}>
+                                                                      <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">{subGroup.name}</span>
+                                                                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                                                                          {subGroup.items.filter(item => canShowModule(`${group.title}:${item.name}`)).map(item => {
+                                                                              const permissionKey = `${group.title}:${item.name}`;
+                                                                              const isFull = moduleSettings === 'FULL';
+                                                                              
+                                                                              // Robust selection check
+                                                                              const isTrulySelected = isFull || (formData.allowedModules && !Array.isArray(formData.allowedModules) && formData.allowedModules.customPermissions?.includes(permissionKey));
+
+                                                                              return (
+                                                                                  <label key={permissionKey} className={`flex items-center gap-3 cursor-pointer p-2 rounded-xl transition-all ${isTrulySelected ? 'bg-primary/5' : 'hover:bg-slate-50'} ${isFull ? 'cursor-not-allowed' : ''}`}>
+                                                                                      <div className="relative inline-flex items-center">
+                                                                                          <input
+                                                                                              type="checkbox"
+                                                                                              checked={isTrulySelected}
+                                                                                              onChange={() => !isFull && toggleModule(permissionKey)}
+                                                                                              disabled={isFull}
+                                                                                              className="sr-only peer"
+                                                                                          />
+                                                                                          <div className="w-9 h-5 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all after:shadow-sm" style={isTrulySelected ? { backgroundColor: theme.primaryColor } : {}}></div>
+                                                                                      </div>
+                                                                                      <span className={`text-[11px] uppercase tracking-tight font-bold ${isTrulySelected ? 'text-slate-800' : 'text-slate-500'}`}>{item.name}</span>
+                                                                                  </label>
+                                                                              );
+                                                                          })}
+                                                                      </div>
+                                                                  </div>
+                                                              ))}
+                                                          </div>
+                                                      )}
+                                                  </div>
+                                              );
+                                          })}
+                                      </div>
+                                  </div>
                                 </div>
-                              )}
                             </div>
-                          )}
-                        </div>
-                      );
-                    })}
-                  </div>
 
                   {/* Terminal Selection */}
                   <div className="mt-4 bg-white p-3 rounded-lg border border-slate-200">
@@ -1129,7 +1174,6 @@ export default function Users() {
                     </div>
                   </div>
                 </div>
-              </div>
 
               {/* Salary & Labour Tab */}
               <div className={activeTab === 'salary' ? 'block' : 'hidden'}>

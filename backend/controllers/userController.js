@@ -479,3 +479,18 @@ exports.uploadDocument = async (req, res) => {
     res.status(500).json({ error: err.message });
   }
 };
+
+// Get specific user permissions
+exports.getEmployeePermissions = async (req, res) => {
+  const { id } = req.params;
+  try {
+    const user = await prisma.user.findUnique({
+      where: { id: parseInt(id) },
+      select: { allowedModules: true }
+    });
+    if (!user) return res.status(404).json({ error: 'User not found' });
+    res.json(user.allowedModules || []);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+};

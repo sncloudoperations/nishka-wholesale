@@ -15,5 +15,6 @@ router.put('/:id/password', userController.updatePassword);
 router.post('/:id/profile-image', upload.single('image'), userController.uploadProfileImage);
 router.post('/upload-document', upload.single('document'), userController.uploadDocument);
 router.patch('/:id/toggle-status', userController.toggleUserStatus);
+router.get('/:id/permissions', userController.getEmployeePermissions);
 
 module.exports = router;

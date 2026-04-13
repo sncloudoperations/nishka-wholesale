@@ -5,6 +5,7 @@ import { MENU_STRUCTURE } from '@/lib/menuStructure';
 import { useTheme } from '@/context/ThemeContext';
 import { useTabs } from '@/context/TabContext';
 import { FiChevronDown, FiGrid, FiSearch, FiSettings, FiChevronLeft, FiMoreHorizontal } from 'react-icons/fi';
+import { hasAccess } from '@/utils/permissionUtils';
 
 export default function TopNavigation({ isMobile = false, onClose = () => { } }) {
   const router = useRouter();
@@ -141,13 +142,13 @@ export default function TopNavigation({ isMobile = false, onClose = () => { } })
 
         // Skip group if no item is accessible
         const hasAccessibleItems = allItems.some(item =>
-          hasFullGroupAccess || allowedModules.includes(`${group.title}:${item.name}`)
+          hasAccess(allowedModules, group.title, item.name)
         );
         if (!hasAccessibleItems) return;
 
         allItems.forEach(item => {
-          const hasAccess = user.role === 'admin' || hasFullGroupAccess || allowedModules.includes(`${group.title}:${item.name}`);
-          if (hasAccess && item.name.toLowerCase().includes(searchTerm.toLowerCase())) {
+          const isAllowed = user.role === 'admin' || hasAccess(allowedModules, group.title, item.name);
+          if (isAllowed && item.name.toLowerCase().includes(searchTerm.toLowerCase())) {
             results.push({ ...item, group: group.title });
           }
         });
@@ -163,8 +164,8 @@ export default function TopNavigation({ isMobile = false, onClose = () => { } })
     const hasFullGroupAccess = allowedModules.includes(group.title);
 
     const filterItems = (items) => items?.filter(item => {
-      if (user.role === 'admin' || hasFullGroupAccess) return true;
-      if (allowedModules.includes(`${group.title}:${item.name}`)) return true;
+      if (user.role === 'admin') return true;
+      if (hasAccess(allowedModules, group.title, item.name)) return true;
       return false;
     }) || [];
 

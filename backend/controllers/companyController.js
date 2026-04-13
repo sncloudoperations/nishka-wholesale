@@ -1,4 +1,5 @@
 const prisma = require('../utils/prismaClient');
+const { hasAccess } = require('../utils/permissionUtils');
 
 // In-Memory Cache for company profile
 let cachedCompany = null;
@@ -51,7 +52,7 @@ exports.getCompanyProfile = async (req, res) => {
 // Update Company Profile
 exports.updateCompanyProfile = async (req, res) => {
   const hasSettingsPermission = req.user.role === 'admin' ||
-    req.user.allowedModules?.some(m => m.toUpperCase() === 'SETTINGS');
+    hasAccess(req.user.allowedModules, 'SETTINGS');
 
   if (!hasSettingsPermission) {
     return res.status(403).json({ error: 'Only administrators or users with Settings permission can update company profile' });

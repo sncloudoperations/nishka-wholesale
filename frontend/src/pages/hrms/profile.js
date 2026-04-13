@@ -281,16 +281,39 @@ export default function MyProfile() {
                         </h3>
                         <div className="space-y-6">
                             <div>
-                                <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2">Allowed Modules</p>
+                                <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2">System Access Permissions</p>
                                 <div className="flex flex-wrap gap-2">
-                                    {(profile.allowedModules || []).slice(0, 6).map(mod => (
-                                        <span key={mod} className="px-3 py-1 bg-black/10 hover:bg-black/20 transition-colors rounded-full text-[10px] font-bold border border-white/10 uppercase tracking-tight">
-                                            {mod.includes(':') ? mod.split(':')[1] : mod}
-                                        </span>
-                                    ))}
-                                    {profile.allowedModules?.length > 6 && (
-                                        <span className="px-3 py-1 bg-primary/20 text-primary rounded-full text-[10px] font-bold" style={{ backgroundColor: `${theme.primaryColor}20`, color: theme.primaryColor }}>
-                                            +{profile.allowedModules.length - 6} more
+                                    {profile.allowedModules && !Array.isArray(profile.allowedModules) ? (
+                                        <>
+                                            {/* Show FULL access modules */}
+                                            {Object.entries(profile.allowedModules.moduleAccess || {})
+                                                .filter(([_, type]) => type === 'FULL')
+                                                .map(([mod]) => (
+                                                    <span key={mod} className="px-3 py-1 bg-emerald-500/20 text-emerald-100 rounded-full text-[9px] font-black border border-emerald-500/30 uppercase tracking-tight">
+                                                        {mod}: FULL
+                                                    </span>
+                                                ))
+                                            }
+                                            {/* Show CUSTOM access summary */}
+                                            {Object.entries(profile.allowedModules.moduleAccess || {})
+                                                .filter(([_, type]) => type === 'CUSTOM')
+                                                .map(([mod]) => (
+                                                    <span key={mod} className="px-3 py-1 bg-amber-500/20 text-amber-100 rounded-full text-[9px] font-black border border-amber-500/30 uppercase tracking-tight">
+                                                        {mod}: CUSTOM ({profile.allowedModules.customPermissions?.filter(p => p.startsWith(`${mod}:`)).length || 0})
+                                                    </span>
+                                                ))
+                                            }
+                                        </>
+                                    ) : (
+                                        (profile.allowedModules || []).slice(0, 8).map(mod => (
+                                            <span key={mod} className="px-3 py-1 bg-black/10 hover:bg-black/20 transition-colors rounded-full text-[10px] font-bold border border-white/10 uppercase tracking-tight">
+                                                {mod.includes(':') ? mod.split(':')[1] : mod}
+                                            </span>
+                                        ))
+                                    )}
+                                    {Array.isArray(profile.allowedModules) && profile.allowedModules.length > 8 && (
+                                        <span className="px-3 py-1 bg-white/10 text-white rounded-full text-[10px] font-bold">
+                                            +{profile.allowedModules.length - 8} more
                                         </span>
                                     )}
                                 </div>
