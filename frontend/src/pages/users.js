@@ -1138,7 +1138,6 @@ export default function Users() {
                                       </div>
                                   </div>
                                 </div>
-                            </div>
 
                   {/* Terminal Selection */}
                   <div className="mt-4 bg-white p-3 rounded-lg border border-slate-200">
