@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef, useCallback, Fragment } from 'react';
-import api from '@/lib/api';
+import api, { getServerUrl } from '@/lib/api';
 import {
     FiPlus, FiTrash2, FiSend, FiPrinter, FiSearch, FiLayers, FiChevronDown,
     FiChevronRight, FiCheck, FiX, FiAlertTriangle, FiClock, FiTruck, FiPackage,
