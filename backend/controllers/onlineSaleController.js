@@ -81,7 +81,7 @@ exports.getBulkStock = async (req, res) => {
 
     try {
         const where = {
-            status: 'Available',
+            status: 'Approved',
             ...(branchId ? { branchId: parseInt(branchId) } : {}),
             ...(purity ? { purity } : {}),
             ...(search ? {
@@ -358,7 +358,7 @@ exports.receiveOnlineSale = async (req, res) => {
                 if (item.barcodeId) {
                     await tx.barcodeMaster.update({
                         where: { id: item.barcodeId },
-                        data: { branchId: onlineSale.toBranchId, status: 'Available' }
+                        data: { branchId: onlineSale.toBranchId, status: 'Approved' }
                     });
                 }
                 
@@ -549,7 +549,7 @@ exports.handleOnlineSaleCancelAction = async (req, res) => {
                     if (item.barcodeId) {
                         await tx.barcodeMaster.update({
                             where: { id: item.barcodeId },
-                            data: { status: 'Available' }
+                            data: { status: 'Approved' }
                         });
                     }
                     

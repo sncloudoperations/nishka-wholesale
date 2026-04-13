@@ -1,5 +1,23 @@
 const prisma = require('../utils/prismaClient');
 const sequenceUtils = require('../utils/sequenceUtils');
+const { postTransaction } = require('../services/dynamicPostingService');
+
+// Helper to record history
+const recordBarcodeHistory = async (tx, barcodeId, action, details, userId) => {
+    try {
+        await tx.barcodeHistory.create({
+            data: {
+                barcodeId,
+                action,
+                details,
+                userId,
+                date: new Date()
+            }
+        });
+    } catch (err) {
+        console.error('Error recording barcode history:', err);
+    }
+};
 
 // ─── POST: Create Online Sale Receive (DRAFT) ──────────────────────────
 exports.createOnlineReceive = async (req, res) => {
@@ -464,7 +482,8 @@ exports.approveOnlineReceive = async (req, res) => {
                             stoneWeight: item.stoneWeight,
                             netWeight: item.netWeight,
                             purchaseCost: item.totalCost,
-                            status: 'Available',
+                            status: 'Approved',
+                            isLocked: false,
                             createdById: receipt.receivedById,
                             stones: {
                                 create: item.stones.map(s => ({
@@ -483,6 +502,9 @@ exports.approveOnlineReceive = async (req, res) => {
                         where: { id: item.id },
                         data: { barcodeId: barcode.id }
                     });
+
+                    // Log History
+                    await recordBarcodeHistory(tx, barcode.id, 'Received', `Received via ${receipt.receiptType} Receipt: ${receipt.receiptNo}`, receipt.receivedById);
 
                     // 4. Update ProductStock
                     if (item.productId) {
@@ -535,9 +557,13 @@ exports.approveOnlineReceive = async (req, res) => {
                         where: { id: barcode.id },
                         data: {
                             branchId: receipt.branchId,
-                            status: 'Available'
+                            status: 'Approved',
+                            isLocked: false
                         }
                     });
+
+                    // Log History
+                    await recordBarcodeHistory(tx, barcode.id, 'Received', `Received via Online Sale Receipt: ${receipt.receiptNo}`, receipt.receivedById);
 
                     // 2. Update ProductStock (CRITICAL FIX: Stock Balance Update)
                     if (item.productId) {
@@ -592,6 +618,14 @@ exports.approveOnlineReceive = async (req, res) => {
                         visibleInReceive: false
                     }
                 });
+            }
+
+            // ─── ACCOUNTING: Dynamic Posting ───
+            try {
+                const totalAmount = receipt.items.reduce((s, i) => s + parseFloat(i.totalCost || 0), 0);
+                await postTransaction(tx, 'ONLINE_SALE_RECEIPT', { ...receipt, totalAmount }, receipt.receivedById, `OSR-${receipt.receiptNo}`, `Online Sale Receipt: ${receipt.receiptNo}`);
+            } catch (accErr) {
+                console.error('[OnlineSaleReceive] Accounting posting failed (non-critical):', accErr);
             }
 
             return await tx.onlineSaleReceive.update({
