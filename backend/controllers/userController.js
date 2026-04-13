@@ -78,7 +78,16 @@ exports.getUsers = async (req, res) => {
       branchId: true,
       allowedModules: true,
       profileImage: true,
-      themeColor: true
+      themeColor: true,
+      isActive: true, // Added for UI status indicators
+      employeeProfile: {
+        select: {
+          designation: { select: { name: true } },
+          department: { select: { name: true } },
+          email: true,
+          phone: true
+        }
+      }
     };
 
     const { branchId } = req.query;

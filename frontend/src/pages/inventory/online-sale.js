@@ -13,6 +13,7 @@ import { toast } from 'react-toastify';
 import SearchableSelect from '@/components/SearchableSelect';
 import { useTheme } from '@/context/ThemeContext';
 import OnlineSaleBulkModal from '@/components/OnlineSaleBulkModal';
+import ExpandableBarcodeRow from '@/components/ExpandableBarcodeRow';
 import Head from 'next/head';
 
 // ─── Status Config ────────────────────────────────────────────────
@@ -83,6 +84,8 @@ export default function OnlineSale() {
     // Cancel request state
     const [showCancelRequestModal, setShowCancelRequestModal] = useState(false);
     const [requestingCancelOrder, setRequestingCancelOrder] = useState(null);
+    const [showDetailsModal, setShowDetailsModal] = useState(false);
+    const [selectedSaleForDetails, setSelectedSaleForDetails] = useState(null);
     const [cancelReason, setCancelReason] = useState('');
     const [cancelApprovers, setCancelApprovers] = useState([]);
     const [selectedCancelAdminId, setSelectedCancelAdminId] = useState('');
@@ -1052,7 +1055,18 @@ export default function OnlineSale() {
                                                         <FiXCircle size={14} />
                                                     </button>
                                                 )}
-                                                {/* Lifecycle */}
+                                                 {/* View Details */}
+                                                 <button
+                                                     onClick={() => {
+                                                         setSelectedSaleForDetails(t);
+                                                         setShowDetailsModal(true);
+                                                     }}
+                                                     title="View Sale Details"
+                                                     className="w-8 h-8 flex items-center justify-center rounded-lg bg-emerald-50 text-emerald-600 hover:bg-emerald-500 hover:text-white transition-all border border-emerald-100 active:scale-95"
+                                                 >
+                                                     <FiEye size={14} />
+                                                 </button>
+                                                 {/* Lifecycle */}
                                                 <button
                                                     onClick={() => openLifecycle(t)}
                                                     title="View Lifecycle"
@@ -1570,6 +1584,102 @@ export default function OnlineSale() {
                                 {lifecycleOrder.items?.length} item(s) · {lifecycleOrder.transferType}
                             </div>
                             <StatusBadge status={lifecycleOrder.status} />
+                        </div>
+                    </div>
+                </div>
+            )}
+
+            {/* ── Sale Details Modal (Rich View) ────────────────────────── */}
+            {showDetailsModal && selectedSaleForDetails && (
+                <div className="fixed inset-0 z-[250] flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+                    <div className="bg-white rounded-[2.5rem] shadow-2xl w-full max-w-2xl overflow-hidden flex flex-col max-h-[90vh] animate-in fade-in zoom-in duration-200">
+                        {/* Header */}
+                        <div className="px-8 py-6 border-b border-slate-100 flex items-center justify-between bg-white sticky top-0 z-10">
+                            <div className="flex items-center gap-4">
+                                <div className="w-12 h-12 rounded-2xl bg-primary/10 flex items-center justify-center text-primary" style={{ color: theme.primaryColor, backgroundColor: `${theme.primaryColor}15` }}>
+                                    <FiPackage size={24} />
+                                </div>
+                                <div>
+                                    <h3 className="font-black text-slate-800 text-lg leading-tight tracking-tight">Sale Details</h3>
+                                    <p className="text-xs text-slate-400 font-mono mt-0.5 uppercase tracking-widest">{selectedSaleForDetails.transferNo}</p>
+                                </div>
+                            </div>
+                            <div className="flex items-center gap-3">
+                                <div className="hidden sm:flex flex-col items-end mr-4">
+                                    <span className="text-[10px] font-black text-slate-300 uppercase tracking-widest">Status</span>
+                                    <StatusBadge status={selectedSaleForDetails.status} />
+                                </div>
+                                <button 
+                                    onClick={() => setShowDetailsModal(false)}
+                                    className="p-3 rounded-2xl bg-slate-50 text-slate-400 hover:bg-slate-100 hover:text-slate-600 transition-all active:scale-90"
+                                >
+                                    <FiX size={20} />
+                                </button>
+                            </div>
+                        </div>
+
+                        {/* Summary Bar */}
+                        <div className="px-8 py-4 bg-slate-50/50 border-b border-slate-100 flex flex-wrap gap-y-4 items-center justify-between">
+                            <div className="flex items-center gap-2">
+                                <div className="flex flex-col">
+                                    <span className="text-[9px] font-black text-slate-400 uppercase tracking-widest">Movement</span>
+                                    <div className="flex items-center gap-2">
+                                        <span className="text-xs font-black text-slate-700">{selectedSaleForDetails.fromBranch?.name}</span>
+                                        <FiTruck size={12} className="text-slate-300" />
+                                        <span className="text-xs font-black text-slate-700">{selectedSaleForDetails.toBranch?.name}</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div className="flex items-center gap-6">
+                                <div className="flex flex-col items-end">
+                                    <span className="text-[9px] font-black text-slate-400 uppercase tracking-widest">Total Value</span>
+                                    <span className="text-sm font-black text-primary" style={{ color: theme.primaryColor }}>
+                                        ₹{parseFloat(selectedSaleForDetails.totalValue || 0).toLocaleString()}
+                                    </span>
+                                </div>
+                                <div className="flex flex-col items-end">
+                                    <span className="text-[9px] font-black text-slate-400 uppercase tracking-widest">Items</span>
+                                    <span className="text-sm font-black text-slate-800">{selectedSaleForDetails.items?.length || 0} PCS</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        {/* Body - Scrollable List */}
+                        <div className="flex-1 overflow-y-auto p-6 space-y-3 bg-slate-50/30">
+                            <div className="flex items-center justify-between px-2 mb-1">
+                                <h4 className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em]">Product Catalogue</h4>
+                                <span className="text-[9px] font-bold text-slate-400 bg-white px-2 py-1 rounded-lg border border-slate-100">Click to expand details</span>
+                            </div>
+                            
+                            {(selectedSaleForDetails.items || []).map((item, idx) => (
+                                <ExpandableBarcodeRow 
+                                    key={item.id} 
+                                    item={item} 
+                                    isVerified={selectedSaleForDetails.status === 'RECEIVED'}
+                                    isInitiallyExpanded={false}
+                                />
+                            ))}
+
+                            {(!selectedSaleForDetails.items || selectedSaleForDetails.items.length === 0) && (
+                                <div className="py-12 text-center text-slate-400">
+                                    <FiPackage size={48} className="mx-auto mb-3 opacity-20" />
+                                    <p className="text-sm font-bold uppercase tracking-widest opacity-40">No items in this sale</p>
+                                </div>
+                            )}
+                        </div>
+
+                        {/* Footer */}
+                        <div className="px-8 py-5 border-t border-slate-100 bg-white flex items-center justify-between">
+                            <div className="flex items-center gap-2 text-[10px] text-slate-400 font-medium italic">
+                                <FiClock size={12} />
+                                Last updated: {new Date(selectedSaleForDetails.updatedAt || selectedSaleForDetails.createdAt).toLocaleString('en-IN')}
+                            </div>
+                            <button
+                                onClick={() => setShowDetailsModal(false)}
+                                className="px-8 py-3 rounded-2xl bg-slate-900 text-white text-xs font-black uppercase tracking-widest hover:bg-slate-800 transition-all shadow-lg shadow-slate-200 active:scale-95"
+                            >
+                                Close View
+                            </button>
                         </div>
                     </div>
                 </div>

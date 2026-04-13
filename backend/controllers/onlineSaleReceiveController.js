@@ -362,7 +362,10 @@ exports.getOnlineReceiveDetails = async (req, res) => {
             where: { id: parseInt(id) },
             include: {
                 items: {
-                    include: { stones: true }
+                    include: { 
+                        stones: true,
+                        product: { select: { name: true } }
+                    }
                 },
                 branch: true,
                 fromBranch: true,
