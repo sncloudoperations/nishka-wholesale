@@ -10,6 +10,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { toast } from 'react-toastify';
 import Link from 'next/link';
 import moment from 'moment';
+import { useTheme } from '@/context/ThemeContext';
 
 const STATUS_OPTIONS = [
     { label: 'All', value: 'ALL' },
@@ -21,13 +22,13 @@ const STATUS_OPTIONS = [
 ];
 
 const STATUS_BADGE = {
-    PENDING: { bg: 'bg-amber-50', text: 'text-amber-700', border: 'border-amber-200', icon: FiAlertCircle },
-    APPROVED: { bg: 'bg-green-50', text: 'text-green-700', border: 'border-green-200', icon: FiCheckCircle },
-    VERIFIED: { bg: 'bg-green-50', text: 'text-green-700', border: 'border-green-200', icon: FiCheckCircle },
-    REJECTED: { bg: 'bg-red-50', text: 'text-red-700', border: 'border-red-200', icon: FiXCircle },
-    CONSUMED: { bg: 'bg-slate-50', text: 'text-slate-600', border: 'border-slate-200', icon: FiCheckCircle },
-    EXPIRED: { bg: 'bg-slate-50', text: 'text-slate-400', border: 'border-slate-200', icon: FiClock },
-    CANCELLED: { bg: 'bg-red-50', text: 'text-red-700', border: 'border-red-200', icon: FiXCircle },
+    PENDING: { key: 'warning', icon: FiAlertCircle },
+    APPROVED: { key: 'success', icon: FiCheckCircle },
+    VERIFIED: { key: 'success', icon: FiCheckCircle },
+    REJECTED: { key: 'danger', icon: FiXCircle },
+    CONSUMED: { key: 'textSecondary', icon: FiCheckCircle },
+    EXPIRED: { key: 'textSecondary', icon: FiClock },
+    CANCELLED: { key: 'danger', icon: FiXCircle },
 };
 
 const TABS = [
@@ -37,6 +38,7 @@ const TABS = [
 ];
 
 export default function ApprovalHistory() {
+    const { theme } = useTheme();
     const [activeTab, setActiveTab] = useState('EDITS');
     const [records, setRecords] = useState([]);
     const [loading, setLoading] = useState(true);
@@ -103,8 +105,17 @@ export default function ApprovalHistory() {
     const StatusBadge = ({ status }) => {
         const cfg = STATUS_BADGE[status] || STATUS_BADGE.CONSUMED;
         const Icon = cfg.icon;
+        const color = theme[cfg.key] || theme.primaryColor;
+        
         return (
-            <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider border ${cfg.bg} ${cfg.text} ${cfg.border}`}>
+            <span 
+                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider border"
+                style={{ 
+                    backgroundColor: `${color}15`, 
+                    color: color, 
+                    borderColor: `${color}30` 
+                }}
+            >
                 <Icon size={10} />
                 {status}
             </span>
@@ -129,7 +140,7 @@ export default function ApprovalHistory() {
                         </Link>
                         <div>
                             <h1 className="text-2xl font-black text-slate-800 tracking-tight flex items-center gap-2">
-                                <MdEditNote className="text-amber-500" size={26} />
+                                <MdEditNote style={{ color: theme.primaryColor }} size={26} />
                                 Approval History
                             </h1>
                             <p className="text-slate-500 text-xs font-bold uppercase tracking-widest mt-0.5 text-ellipsis overflow-hidden whitespace-nowrap max-w-[300px]">
@@ -147,9 +158,13 @@ export default function ApprovalHistory() {
                                     onClick={() => setActiveTab(tab.id)}
                                     className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-black uppercase tracking-wider transition-all ${
                                         activeTab === tab.id 
-                                        ? 'bg-slate-900 text-white shadow-md' 
-                                        : 'text-slate-400 hover:text-slate-600 hover:bg-slate-50'
+                                        ? 'text-white shadow-md' 
+                                        : 'text-slate-400 hover:text-slate-600'
                                     }`}
+                                    style={{
+                                        backgroundColor: activeTab === tab.id ? theme.primaryColor : 'transparent',
+                                        border: activeTab === tab.id ? 'none' : `1px solid ${theme.primaryColor}20`
+                                    }}
                                 >
                                     <tab.icon size={14} />
                                     {tab.label}
@@ -183,7 +198,12 @@ export default function ApprovalHistory() {
                                 value={filters.search}
                                 onChange={handleChange}
                                 placeholder={activeTab === 'EDITS' ? "Search invoice..." : activeTab === 'OTPS' ? "Search customer/vouchers..." : "Search sale no..."}
-                                className="w-full bg-slate-50 border-none rounded-2xl px-4 py-2.5 text-sm font-bold focus:ring-2 focus:ring-amber-400/20 transition-all placeholder:text-slate-300"
+                                className="w-full bg-slate-50 border-none rounded-2xl px-4 py-2.5 text-sm font-bold transition-all placeholder:text-slate-300"
+                                style={{
+                                    boxShadow: `0 0 0 0px ${theme.primaryColor}20`
+                                }}
+                                onFocus={(e) => e.target.style.boxShadow = `0 0 0 3px ${theme.primaryColor}20`}
+                                onBlur={(e) => e.target.style.boxShadow = 'none'}
                             />
                         </div>
 
@@ -196,7 +216,12 @@ export default function ApprovalHistory() {
                                 name="status"
                                 value={filters.status}
                                 onChange={handleChange}
-                                className="w-full bg-slate-50 border-none rounded-2xl px-4 py-2.5 text-sm font-bold focus:ring-2 focus:ring-amber-400/20 transition-all appearance-none"
+                                className="w-full bg-slate-50 border-none rounded-2xl px-4 py-2.5 text-sm font-bold transition-all appearance-none"
+                                style={{
+                                    boxShadow: `0 0 0 0px ${theme.primaryColor}20`
+                                }}
+                                onFocus={(e) => e.target.style.boxShadow = `0 0 0 3px ${theme.primaryColor}20`}
+                                onBlur={(e) => e.target.style.boxShadow = 'none'}
                             >
                                 {STATUS_OPTIONS.map(opt => (
                                     <option key={opt.value} value={opt.value}>{opt.label}</option>
@@ -214,7 +239,12 @@ export default function ApprovalHistory() {
                                 name="dateFrom"
                                 value={filters.dateFrom}
                                 onChange={handleChange}
-                                className="w-full bg-slate-50 border-none rounded-2xl px-4 py-2.5 text-sm font-bold focus:ring-2 focus:ring-amber-400/20 transition-all"
+                                className="w-full bg-slate-50 border-none rounded-2xl px-4 py-2.5 text-sm font-bold transition-all"
+                                style={{
+                                    boxShadow: `0 0 0 0px ${theme.primaryColor}20`
+                                }}
+                                onFocus={(e) => e.target.style.boxShadow = `0 0 0 3px ${theme.primaryColor}20`}
+                                onBlur={(e) => e.target.style.boxShadow = 'none'}
                             />
                         </div>
 
@@ -228,7 +258,12 @@ export default function ApprovalHistory() {
                                 name="dateTo"
                                 value={filters.dateTo}
                                 onChange={handleChange}
-                                className="w-full bg-slate-50 border-none rounded-2xl px-4 py-2.5 text-sm font-bold focus:ring-2 focus:ring-amber-400/20 transition-all"
+                                className="w-full bg-slate-50 border-none rounded-2xl px-4 py-2.5 text-sm font-bold transition-all"
+                                style={{
+                                    boxShadow: `0 0 0 0px ${theme.primaryColor}20`
+                                }}
+                                onFocus={(e) => e.target.style.boxShadow = `0 0 0 3px ${theme.primaryColor}20`}
+                                onBlur={(e) => e.target.style.boxShadow = 'none'}
                             />
                         </div>
 
@@ -236,7 +271,8 @@ export default function ApprovalHistory() {
                         <div className="flex gap-2">
                             <button
                                 onClick={() => fetchHistory()}
-                                className="flex-1 bg-slate-900 text-white font-black py-2.5 rounded-2xl text-xs uppercase tracking-widest hover:bg-black transition-all shadow-lg active:scale-95"
+                                className="flex-1 text-white font-black py-2.5 rounded-2xl text-xs uppercase tracking-widest transition-all shadow-lg active:scale-95 hover:brightness-110"
+                                style={{ backgroundColor: theme.primaryColor }}
                             >
                                 Apply
                             </button>
@@ -346,7 +382,15 @@ export default function ApprovalHistory() {
                                         </td>
                                     </tr>
                                 ) : records.map((rec) => (
-                                    <tr key={rec.id} className="hover:bg-slate-50/60 transition-colors group">
+                                    <tr 
+                                        key={rec.id} 
+                                        className="transition-colors group"
+                                        style={{
+                                            '--hover-bg': `${theme.primaryColor}08`
+                                        }}
+                                        onMouseEnter={(e) => e.currentTarget.style.backgroundColor = 'var(--hover-bg)'}
+                                        onMouseLeave={(e) => e.currentTarget.style.backgroundColor = 'transparent'}
+                                    >
                                         <td className="px-6 py-4 whitespace-nowrap">
                                             <StatusBadge status={rec.status} />
                                         </td>
@@ -354,7 +398,13 @@ export default function ApprovalHistory() {
                                         {activeTab === 'EDITS' ? (
                                             <>
                                                 <td className="px-6 py-4">
-                                                    <span className="font-black text-slate-800 text-xs tracking-tight group-hover:text-amber-600 transition-colors">
+                                                    <span 
+                                                        className="font-black text-slate-800 text-xs tracking-tight transition-colors"
+                                                        style={{ 
+                                                            color: 'inherit',
+                                                            '--hover-color': theme.primaryColor
+                                                        }}
+                                                    >
                                                         {rec.sale?.invoiceNumber || '—'}
                                                     </span>
                                                 </td>
@@ -365,8 +415,11 @@ export default function ApprovalHistory() {
                                                 </td>
                                                 <td className="px-6 py-4">
                                                     <div className="flex items-center gap-2">
-                                                        <div className="w-6 h-6 rounded-full bg-blue-100 flex items-center justify-center flex-shrink-0">
-                                                            <FiUser size={10} className="text-blue-500" />
+                                                        <div 
+                                                            className="w-6 h-6 rounded-full flex items-center justify-center flex-shrink-0"
+                                                            style={{ backgroundColor: `${theme.primaryColor}15`, color: theme.primaryColor }}
+                                                        >
+                                                            <FiUser size={10} />
                                                         </div>
                                                         <span className="text-slate-700 font-semibold text-xs truncate max-w-[120px]">
                                                             {rec.requestedBy?.name || rec.requestedBy?.username || '—'}
@@ -375,8 +428,11 @@ export default function ApprovalHistory() {
                                                 </td>
                                                 <td className="px-6 py-4">
                                                     <div className="flex items-center gap-2">
-                                                        <div className="w-6 h-6 rounded-full bg-purple-100 flex items-center justify-center flex-shrink-0">
-                                                            <FiShield size={10} className="text-purple-500" />
+                                                        <div 
+                                                            className="w-6 h-6 rounded-full flex items-center justify-center flex-shrink-0"
+                                                            style={{ backgroundColor: `${theme.primaryColor}15`, color: theme.primaryColor }}
+                                                        >
+                                                            <FiShield size={10} />
                                                         </div>
                                                         <span className="text-slate-700 font-semibold text-xs truncate max-w-[120px]">
                                                             {rec.admin?.name || rec.admin?.username || '—'}
@@ -397,7 +453,13 @@ export default function ApprovalHistory() {
                                         ) : activeTab === 'ONLINE_SALE' ? (
                                             <>
                                                 <td className="px-6 py-4 whitespace-nowrap">
-                                                    <span className="font-black text-slate-800 text-xs tracking-tight group-hover:text-amber-600 transition-colors">
+                                                    <span 
+                                                        className="font-black text-slate-800 text-xs tracking-tight transition-colors"
+                                                        style={{ 
+                                                            color: 'inherit',
+                                                            '--hover-color': theme.primaryColor
+                                                        }}
+                                                    >
                                                         {rec.onlineSale?.transferNo || '—'}
                                                     </span>
                                                 </td>
@@ -420,8 +482,11 @@ export default function ApprovalHistory() {
                                                 </td>
                                                 <td className="px-6 py-4">
                                                     <div className="flex items-center gap-2">
-                                                        <div className="w-6 h-6 rounded-full bg-blue-100 flex items-center justify-center flex-shrink-0">
-                                                            <FiUser size={10} className="text-blue-500" />
+                                                        <div 
+                                                            className="w-6 h-6 rounded-full flex items-center justify-center flex-shrink-0"
+                                                            style={{ backgroundColor: `${theme.primaryColor}15`, color: theme.primaryColor }}
+                                                        >
+                                                            <FiUser size={10} />
                                                         </div>
                                                         <span className="text-slate-700 font-semibold text-xs truncate max-w-[120px]">
                                                             {rec.requestedBy?.name || rec.requestedBy?.username || '—'}
@@ -430,8 +495,11 @@ export default function ApprovalHistory() {
                                                 </td>
                                                 <td className="px-6 py-4">
                                                     <div className="flex items-center gap-2">
-                                                        <div className="w-6 h-6 rounded-full bg-purple-100 flex items-center justify-center flex-shrink-0">
-                                                            <FiShield size={10} className="text-purple-500" />
+                                                        <div 
+                                                            className="w-6 h-6 rounded-full flex items-center justify-center flex-shrink-0"
+                                                            style={{ backgroundColor: `${theme.primaryColor}15`, color: theme.primaryColor }}
+                                                        >
+                                                            <FiShield size={10} />
                                                         </div>
                                                         <span className="text-slate-700 font-semibold text-xs truncate max-w-[120px]">
                                                             {rec.admin?.name || rec.admin?.username || 'Pending'}
@@ -449,7 +517,19 @@ export default function ApprovalHistory() {
                                                             setSelectedRecord(rec);
                                                             setShowLifecycle(true);
                                                         }}
-                                                        className="p-2 rounded-xl bg-slate-50 text-slate-400 hover:bg-slate-900 hover:text-white transition-all active:scale-90 shadow-sm border border-slate-100"
+                                                        className="p-2 rounded-xl bg-slate-50 text-slate-400 transition-all active:scale-90 shadow-sm border border-slate-100"
+                                                        style={{
+                                                            '--hover-bg': theme.primaryColor,
+                                                            '--hover-text': '#ffffff'
+                                                        }}
+                                                        onMouseEnter={(e) => {
+                                                            e.currentTarget.style.backgroundColor = 'var(--hover-bg)';
+                                                            e.currentTarget.style.color = 'var(--hover-text)';
+                                                        }}
+                                                        onMouseLeave={(e) => {
+                                                            e.currentTarget.style.backgroundColor = '';
+                                                            e.currentTarget.style.color = '';
+                                                        }}
                                                         title="View Lifecycle"
                                                     >
                                                         <FiActivity size={14} />
@@ -476,14 +556,27 @@ export default function ApprovalHistory() {
                                                 </td>
                                                 <td className="px-6 py-4">
                                                     <div className="flex flex-col">
-                                                        <span className="text-blue-600 font-black text-xs truncate max-w-[100px]">{rec.planName || '—'}</span>
-                                                        <span className="text-red-500 text-[10px] font-bold">{rec.dueDate ? moment(rec.dueDate).format('DD/MM/YYYY') : '—'}</span>
+                                                        <span 
+                                                            className="font-black text-xs truncate max-w-[100px]"
+                                                            style={{ color: theme.primaryColor }}
+                                                        >
+                                                            {rec.planName || '—'}
+                                                        </span>
+                                                        <span 
+                                                            className="text-[10px] font-bold"
+                                                            style={{ color: theme.danger }}
+                                                        >
+                                                            {rec.dueDate ? moment(rec.dueDate).format('DD/MM/YYYY') : '—'}
+                                                        </span>
                                                     </div>
                                                 </td>
                                                 <td className="px-6 py-4">
                                                     <div className="flex items-center gap-2">
-                                                        <div className="w-6 h-6 rounded-full bg-blue-100 flex items-center justify-center flex-shrink-0">
-                                                            <FiUser size={10} className="text-blue-500" />
+                                                        <div 
+                                                            className="w-6 h-6 rounded-full flex items-center justify-center flex-shrink-0"
+                                                            style={{ backgroundColor: `${theme.primaryColor}15`, color: theme.primaryColor }}
+                                                        >
+                                                            <FiUser size={10} />
                                                         </div>
                                                         <span className="text-slate-700 font-semibold text-xs truncate max-w-[120px]">
                                                             {rec.requestedBy?.name || rec.requestedBy?.username || '—'}
@@ -492,8 +585,11 @@ export default function ApprovalHistory() {
                                                 </td>
                                                 <td className="px-6 py-4">
                                                     <div className="flex items-center gap-2">
-                                                        <div className="w-6 h-6 rounded-full bg-green-100 flex items-center justify-center flex-shrink-0">
-                                                            <FiShield size={10} className="text-green-500" />
+                                                        <div 
+                                                            className="w-6 h-6 rounded-full flex items-center justify-center flex-shrink-0"
+                                                            style={{ backgroundColor: `${theme.success}15`, color: theme.success }}
+                                                        >
+                                                            <FiShield size={10} />
                                                         </div>
                                                         <span className="text-slate-700 font-semibold text-xs truncate max-w-[120px]">
                                                             {rec.verifiedBy?.name || rec.verifiedBy?.username || <span className="text-slate-300">Pending</span>}
@@ -552,7 +648,10 @@ export default function ApprovalHistory() {
                         >
                             <div className="px-8 py-6 border-b border-slate-100 flex items-center justify-between">
                                 <div className="flex items-center gap-3">
-                                    <div className="w-10 h-10 rounded-2xl bg-amber-50 flex items-center justify-center text-amber-500">
+                                    <div 
+                                        className="w-10 h-10 rounded-2xl flex items-center justify-center"
+                                        style={{ backgroundColor: `${theme.primaryColor}15`, color: theme.primaryColor }}
+                                    >
                                         <FiActivity size={20} />
                                     </div>
                                     <div>
@@ -602,7 +701,7 @@ export default function ApprovalHistory() {
                                                 time: selectedRecord.createdAt,
                                                 user: selectedRecord.requestedBy?.name || selectedRecord.requestedBy?.username,
                                                 icon: FiAlertCircle,
-                                                color: 'bg-amber-50 text-amber-600',
+                                                style: { backgroundColor: `${theme.warning}15`, color: theme.warning },
                                                 note: selectedRecord.reason
                                             },
                                             ...(selectedRecord.status !== 'PENDING' ? [{
@@ -625,7 +724,10 @@ export default function ApprovalHistory() {
                                         return steps.map((step, idx) => (
                                             <div key={idx} className="flex gap-4">
                                                 <div className="flex flex-col items-center">
-                                                    <div className={`w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0 ${step.color}`}>
+                                                    <div 
+                                                        className={`w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0 ${step.color || ''}`}
+                                                        style={step.style}
+                                                    >
                                                         <step.icon size={16} />
                                                     </div>
                                                     {idx < steps.length - 1 && (
@@ -660,7 +762,8 @@ export default function ApprovalHistory() {
                                         setShowLifecycle(false);
                                         setSelectedRecord(null);
                                     }}
-                                    className="px-6 py-2 bg-slate-900 text-white rounded-xl text-xs font-black uppercase tracking-widest"
+                                    className="px-6 py-2 text-white rounded-xl text-xs font-black uppercase tracking-widest hover:brightness-110 transition-all"
+                                    style={{ backgroundColor: theme.primaryColor }}
                                 >
                                     Close
                                 </button>
