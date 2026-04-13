@@ -1254,16 +1254,31 @@ export default function OnlineSale() {
                                 {/* Movement & Meta Grid (Retail Purchase Style) */}
                                 <div className="grid grid-cols-[1fr_1.2fr] gap-8 items-start">
                                     {/* Left Side: Branch Information */}
-                                    <div className="grid grid-cols-1 gap-4 border border-slate-200 rounded-xl overflow-hidden divide-y divide-slate-100">
-                                        <div className="p-4 bg-slate-50/50">
-                                            <div className="text-[9px] font-black uppercase text-slate-400 tracking-widest mb-2">From Branch (Source)</div>
-                                            <div className="text-xs font-black text-slate-900 uppercase">{selectedForPrint.fromBranch?.name}</div>
-                                            <div className="text-[10px] text-slate-500 mt-1 uppercase leading-tight">{selectedForPrint.fromBranch?.address}</div>
-                                        </div>
-                                        <div className="p-4">
-                                            <div className="text-[9px] font-black uppercase text-slate-400 tracking-widest mb-2">To Branch (Destination)</div>
-                                            <div className="text-xs font-black text-slate-900 uppercase">{selectedForPrint.toBranch?.name}</div>
-                                            <div className="text-[10px] text-slate-500 mt-1 uppercase leading-tight">{selectedForPrint.toBranch?.address}</div>
+                                    <div className="grid grid-cols-1 gap-0 border border-slate-200 rounded-xl overflow-hidden bg-white">
+                                        <div className="p-5">
+                                            <div className="text-[9px] font-black uppercase text-slate-400 tracking-widest mb-2">Billed To / Consignee</div>
+                                            <div className="text-sm font-black text-slate-900 uppercase tracking-tight">{selectedForPrint.toBranch?.name}</div>
+                                            <div className="text-[10px] text-slate-600 mt-1 uppercase leading-snug font-bold max-w-[350px]">
+                                                {selectedForPrint.toBranch?.address}
+                                            </div>
+                                            <div className="mt-3 grid grid-cols-1 gap-1">
+                                                <div className="text-[10px] font-black text-slate-900 uppercase">
+                                                    GSTIN: <span className="text-slate-900 font-black">{selectedForPrint.toBranch?.gstin || 'URD'}</span>
+                                                </div>
+                                                <div className="flex gap-4">
+                                                    <div className="text-[10px] font-black text-slate-800 uppercase">
+                                                        State: <span className="text-slate-600">{selectedForPrint.toBranch?.state || 'N/A'}</span>
+                                                    </div>
+                                                    <div className="text-[10px] font-black text-slate-800 uppercase">
+                                                        Contact: <span className="text-slate-600">{selectedForPrint.toBranch?.phone || 'N/A'}</span>
+                                                    </div>
+                                                </div>
+                                                {selectedForPrint.toBranch?.email && (
+                                                    <div className="text-[10px] font-black text-slate-800 uppercase border-t border-slate-100 pt-1 mt-1">
+                                                        Email: <span className="text-slate-600 lowercase">{selectedForPrint.toBranch.email}</span>
+                                                    </div>
+                                                )}
+                                            </div>
                                         </div>
                                     </div>
 
