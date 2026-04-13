@@ -320,7 +320,7 @@ function BranchStaffPopup({ isOpen, onClose, branch, staff, loading, searchTerm,
             <FiSearch className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-primary transition-colors" />
             <input 
               type="text"
-              placeholder="Search staff by name, role or email..."
+              placeholder="Search by name, role, designation or department..."
               className="w-full bg-white border border-slate-200 rounded-2xl py-3 pl-11 pr-4 text-sm focus:ring-2 focus:ring-primary/20 transition-all shadow-sm outline-none"
               value={searchTerm}
               onChange={(e) => onSearchChange(e.target.value)}
@@ -360,12 +360,20 @@ function BranchStaffPopup({ isOpen, onClose, branch, staff, loading, searchTerm,
                     </div>
                     <div>
                       <h4 className="font-bold text-slate-800 text-sm group-hover:text-primary transition-colors">{user.name}</h4>
-                      <div className="flex items-center gap-1.5 mt-0.5 text-[9px] font-black uppercase tracking-widest">
+                      <div className="flex items-center gap-1.5 mt-0.5 text-[10px] text-slate-500 font-bold uppercase tracking-tight">
                         <span className={user.role === 'admin' ? 'text-purple-600' : 'text-blue-600'}>{user.role}</span>
-                        {user.employeeProfile?.designation?.name && <span className="text-slate-200">|</span>}
-                        {user.employeeProfile?.designation?.name && <span className="text-slate-500">{user.employeeProfile.designation.name}</span>}
-                        {user.employeeProfile?.department?.name && <span className="text-slate-200">|</span>}
-                        {user.employeeProfile?.department?.name && <span className="text-slate-400">{user.employeeProfile.department.name}</span>}
+                        {user.employeeProfile?.designation?.name && (
+                          <>
+                            <span className="text-slate-300 text-xs">•</span>
+                            <span>{user.employeeProfile.designation.name}</span>
+                          </>
+                        )}
+                        {user.employeeProfile?.department?.name && (
+                          <>
+                            <span className="text-slate-300 text-xs">•</span>
+                            <span>{user.employeeProfile.department.name}</span>
+                          </>
+                        )}
                       </div>
                       <div className="text-[10px] text-slate-400 font-medium mt-0.5">@{user.username}</div>
                       <div className="flex items-center gap-3 mt-1.5">

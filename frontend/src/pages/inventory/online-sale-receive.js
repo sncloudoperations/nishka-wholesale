@@ -405,7 +405,7 @@ export default function OnlineSaleReceive() {
                                     item={item} 
                                     isVerified={false} 
                                     currentlyExpandedId={expandedItemId}
-                                    onToggle={setExpandedItemId}
+                                    onToggle={(id) => setExpandedItemId(prev => prev === id ? null : id)}
                                 />
                             ))}
                         </div>
@@ -429,7 +429,7 @@ export default function OnlineSaleReceive() {
                                         item={item} 
                                         isVerified={true} 
                                         currentlyExpandedId={expandedItemId}
-                                        onToggle={setExpandedItemId}
+                                        onToggle={(id) => setExpandedItemId(prev => prev === id ? null : id)}
                                     />
                                 ))
                             )}
