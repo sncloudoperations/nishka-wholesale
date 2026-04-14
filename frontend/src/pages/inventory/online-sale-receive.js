@@ -11,6 +11,8 @@ import { toast } from 'react-toastify';
 import { useTheme } from '@/context/ThemeContext';
 import ExpandableBarcodeRow from '@/components/ExpandableBarcodeRow';
 import Head from 'next/head';
+import useFullScreen from '@/hooks/useFullScreen';
+import { FiMaximize, FiMinimize, FiMaximize2, FiMinimize2 } from 'react-icons/fi';
 
 const BEEP_SUCCESS = 'https://assets.mixkit.co/active_storage/sfx/2568/2568-preview.mp3';
 const BEEP_ERROR = 'https://assets.mixkit.co/active_storage/sfx/2573/2573-preview.mp3';
@@ -37,6 +39,9 @@ export default function OnlineSaleReceive() {
     const audioSuccess = useRef(null);
     const audioError = useRef(null);
     const barcodeInputRef = useRef(null);
+    const moduleRef = useRef(null);
+    const { isFullscreen, toggleFullScreen } = useFullScreen();
+    const isModuleFullscreen = isFullscreen;
 
     useEffect(() => {
         audioSuccess.current = new Audio(BEEP_SUCCESS);
@@ -55,11 +60,38 @@ export default function OnlineSaleReceive() {
     useEffect(() => {
         const savedView = localStorage.getItem('receiveViewType');
         if (savedView) setViewType(savedView);
+
+        // State Persistence: Load saved session
+        const savedSession = localStorage.getItem('activeReceiveSession');
+        if (savedSession) {
+            try {
+                const parsed = JSON.parse(savedSession);
+                setSession(parsed.session);
+                setUnverifiedItems(parsed.unverifiedItems);
+                setVerifiedItems(parsed.verifiedItems);
+                // toast.info(`Resumed verification for ${parsed.session.receiptNo}`);
+            } catch (e) {
+                console.error("Failed to parse saved session", e);
+                localStorage.removeItem('activeReceiveSession');
+            }
+        }
     }, []);
 
     const toggleViewType = (type) => {
         setViewType(type);
         localStorage.setItem('receiveViewType', type);
+    };
+
+    const saveSessionToStorage = (sess, unverified, verified) => {
+        localStorage.setItem('activeReceiveSession', JSON.stringify({
+            session: sess,
+            unverifiedItems: unverified,
+            verifiedItems: verified
+        }));
+    };
+
+    const clearSessionFromStorage = () => {
+        localStorage.removeItem('activeReceiveSession');
     };
 
     const fetchIncomingOrders = async () => {
@@ -102,8 +134,11 @@ export default function OnlineSaleReceive() {
             setLoading(true);
             const { data } = await api.post(`/online-sale-receive/start-verification/${transferId}`);
             setSession(data);
-            setUnverifiedItems(data.items.filter(i => i.verificationStatus === 'PENDING'));
-            setVerifiedItems(data.items.filter(i => i.verificationStatus === 'VERIFIED'));
+            const unverified = data.items.filter(i => i.verificationStatus === 'PENDING');
+            const verified = data.items.filter(i => i.verificationStatus === 'VERIFIED');
+            setUnverifiedItems(unverified);
+            setVerifiedItems(verified);
+            saveSessionToStorage(data, unverified, verified);
             setActiveTab('verification');
             toast.success('Verification session started');
         } catch (err) {
@@ -123,8 +158,12 @@ export default function OnlineSaleReceive() {
             
             // Move item from unverified to verified
             const item = data.item;
-            setUnverifiedItems(prev => prev.filter(i => i.skuCode !== item.skuCode));
-            setVerifiedItems(prev => [item, ...prev]);
+            const newUnverified = unverifiedItems.filter(i => i.skuCode !== item.skuCode);
+            const newVerified = [item, ...verifiedItems];
+            
+            setUnverifiedItems(newUnverified);
+            setVerifiedItems(newVerified);
+            saveSessionToStorage(session, newUnverified, newVerified);
             
             playSound(true);
             setBarcode('');
@@ -141,8 +180,12 @@ export default function OnlineSaleReceive() {
             await api.post(`/online-sale-receive/${session.id}/reverse-barcode`, { barcode: item.skuCode });
             
             // Move item back from verified to unverified
-            setVerifiedItems(prev => prev.filter(i => i.skuCode !== item.skuCode));
-            setUnverifiedItems(prev => [item, ...prev]);
+            const newVerified = verifiedItems.filter(i => i.skuCode !== item.skuCode);
+            const newUnverified = [item, ...unverifiedItems];
+            
+            setVerifiedItems(newVerified);
+            setUnverifiedItems(newUnverified);
+            saveSessionToStorage(session, newUnverified, newVerified);
             
             toast.info(`Verification reversed for: ${item.skuCode}`);
         } catch (err) {
@@ -164,8 +207,12 @@ export default function OnlineSaleReceive() {
                     await api.post(`/online-sale-receive/${session.id}/reset-all`);
                     
                     // Move all back
-                    setUnverifiedItems(prev => [...prev, ...verifiedItems]);
-                    setVerifiedItems([]);
+                    const newUnverified = [...unverifiedItems, ...verifiedItems];
+                    const newVerified = [];
+                    
+                    setUnverifiedItems(newUnverified);
+                    setVerifiedItems(newVerified);
+                    saveSessionToStorage(session, newUnverified, newVerified);
                     
                     toast.success('All verifications reset to pending');
                     setConfirmConfig(prev => ({ ...prev, show: false }));
@@ -195,8 +242,11 @@ export default function OnlineSaleReceive() {
                     setLoading(true);
                     await api.post(`/online-sale-receive/${session.id}/approve`);
                     toast.success('Inventory updated successfully!');
-                    setActiveTab('history');
+                    clearSessionFromStorage();
                     setSession(null);
+                    setUnverifiedItems([]);
+                    setVerifiedItems([]);
+                    setActiveTab('history');
                     setConfirmConfig(prev => ({ ...prev, show: false }));
                 } catch (err) {
                     toast.error(err.response?.data?.error || 'Finalization failed');
@@ -287,11 +337,21 @@ export default function OnlineSaleReceive() {
                                 <span>{order._count.items} Items</span>
                             </div>
                             <button
-                                onClick={() => startVerification(order.id)}
-                                className="w-full py-3 rounded-xl flex items-center justify-center gap-2 font-black text-xs uppercase tracking-widest text-white transition-all active:scale-95 shadow-md"
-                                style={{ backgroundColor: theme.primaryColor, boxShadow: `0 4px 12px ${theme.primaryColor}30` }}
+                                onClick={() => {
+                                    if (order.id === session?.originalTransferId) {
+                                        setActiveTab('verification');
+                                    } else {
+                                        startVerification(order.id);
+                                    }
+                                }}
+                                className={`w-full py-3 rounded-xl flex items-center justify-center gap-2 font-black text-xs uppercase tracking-widest text-white transition-all active:scale-95 shadow-md ${order.id === session?.originalTransferId ? 'animate-pulse' : ''}`}
+                                style={{ 
+                                    backgroundColor: order.id === session?.originalTransferId ? '#10b981' : theme.primaryColor, 
+                                    boxShadow: `0 4px 12px ${(order.id === session?.originalTransferId ? '#10b981' : theme.primaryColor)}30` 
+                                }}
                             >
-                                <FiZap className="fill-current" /> Initialize
+                                <FiZap className="fill-current" /> 
+                                {order.id === session?.originalTransferId ? 'Continue Initialization' : 'Initialize'}
                             </button>
                         </div>
                     ))}
@@ -330,11 +390,17 @@ export default function OnlineSaleReceive() {
                                     </td>
                                     <td className="px-4 py-4 text-right">
                                         <button
-                                            onClick={() => startVerification(order.id)}
-                                            className="px-6 py-2 rounded-xl text-white shadow-md hover:opacity-90 transition-all font-black text-[9px] uppercase tracking-widest flex items-center gap-1.5 ml-auto"
-                                            style={{ backgroundColor: theme.primaryColor }}
+                                            onClick={() => {
+                                                if (order.id === session?.originalTransferId) {
+                                                    setActiveTab('verification');
+                                                } else {
+                                                    startVerification(order.id);
+                                                }
+                                            }}
+                                            className={`px-6 py-2 rounded-xl text-white shadow-md hover:opacity-90 transition-all font-black text-[9px] uppercase tracking-widest flex items-center gap-1.5 ml-auto ${order.id === session?.originalTransferId ? 'animate-pulse' : ''}`}
+                                            style={{ backgroundColor: order.id === session?.originalTransferId ? '#10b981' : theme.primaryColor }}
                                         >
-                                            <FiZap size={12} /> Initialize
+                                            <FiZap size={12} /> {order.id === session?.originalTransferId ? 'Continue' : 'Initialize'}
                                         </button>
                                     </td>
                                 </tr>
@@ -543,12 +609,10 @@ export default function OnlineSaleReceive() {
     );
 
     return (
-        <div className="p-4 md:p-6 min-h-screen bg-slate-50/50">
+        <div ref={moduleRef} className={`flex flex-col ${isModuleFullscreen ? 'h-screen p-6 overflow-auto bg-slate-50 fixed inset-0 z-[999]' : 'p-4 md:p-6 min-h-screen bg-slate-50/50'} transition-all duration-500`}>
             <Head>
                 <title>Online Sale Receive | {theme.companyProfile?.companyName || 'ERP'}</title>
             </Head>
-
-
 
             {/* Header - More Compact */}
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
@@ -557,9 +621,18 @@ export default function OnlineSaleReceive() {
                         <FiPackage className="text-white" size={20} />
                     </div>
                     <div>
-                        <h1 className="text-xl font-black text-slate-900 tracking-tight">
-                            Online Sale Receive
-                        </h1>
+                        <div className="flex items-center gap-3">
+                            <h1 className="text-xl font-black text-slate-900 tracking-tight">
+                                Online Sale Receive
+                            </h1>
+                            <button
+                                onClick={() => toggleFullScreen(moduleRef.current)}
+                                className="p-2 rounded-lg bg-white border border-slate-200 text-slate-400 hover:text-primary transition-all shadow-sm"
+                                title={isModuleFullscreen ? "Exit Fullscreen" : "Fullscreen Mode"}
+                            >
+                                {isModuleFullscreen ? <FiMinimize2 size={16} /> : <FiMaximize2 size={16} />}
+                            </button>
+                        </div>
                         <p className="text-slate-400 font-black uppercase tracking-widest text-[9px] mt-0.5">
                             Stock Verification & Acceptance
                         </p>
@@ -568,7 +641,7 @@ export default function OnlineSaleReceive() {
                 
                 <div className="flex bg-white p-1 rounded-xl shadow-sm border border-slate-100">
                     <button
-                        onClick={() => { setActiveTab('pending_orders'); setSession(null); }}
+                        onClick={() => { setActiveTab('pending_orders'); }}
                         className={`px-5 py-2 rounded-lg text-[10px] font-black uppercase tracking-widest transition-all ${
                             activeTab === 'pending_orders' || activeTab === 'verification' 
                                 ? 'bg-slate-900 text-white shadow-md' 

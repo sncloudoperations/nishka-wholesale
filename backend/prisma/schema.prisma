@@ -3695,6 +3695,7 @@ model OnlineSaleReceiveItem {
   productId          Int?
   modelId            Int?
   modelName          String?
+  productName        String?
   categoryName       String?
   purity             String?
   grossWeight        Decimal                  @db.Decimal(10, 3)

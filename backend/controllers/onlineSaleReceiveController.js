@@ -247,7 +247,10 @@ exports.startVerification = async (req, res) => {
             // 3. Bulk-fetch BarcodeMaster for enriched product data
             const barcodeIds = transfer.items.map(i => i.barcodeId).filter(Boolean);
             const barcodeMasters = barcodeIds.length > 0
-                ? await tx.barcodeMaster.findMany({ where: { id: { in: barcodeIds } } })
+                ? await tx.barcodeMaster.findMany({ 
+                    where: { id: { in: barcodeIds } },
+                    include: { product: true }
+                  })
                 : [];
             const bmMap = {};
             barcodeMasters.forEach(bm => { bmMap[bm.id] = bm; });
@@ -279,6 +282,7 @@ exports.startVerification = async (req, res) => {
                                 productId: item.productId,
                                 modelName: item.modelName,
                                 categoryName: item.categoryName,
+                                productName: bm?.product?.name || item.productName || item.modelName || 'Unknown Product',
                                 purity: item.purity || bm?.purity,
                                 grossWeight: parseFloat(item.grossWeight || bm?.grossWeight || 0),
                                 stoneWeight: parseFloat(item.stoneWeight || bm?.stoneWeight || 0),

@@ -94,7 +94,9 @@ export default function ExpandableBarcodeRow({
                         <FaBarcode size={13} />
                     </div>
                     <div>
-                        <div className="font-black text-primary tracking-tighter uppercase text-[10px] leading-none mb-0.5">{getDisplayName(d)}</div>
+                        <div className="font-black text-primary tracking-tighter uppercase text-[10px] leading-none mb-0.5">
+                            {item.productName || getDisplayName(d)}
+                        </div>
                         <div className="flex items-center gap-1.5">
                             <span className="font-bold text-slate-800 tracking-tight leading-none text-[9px]">{item.skuCode || item.barcodeNo}</span>
                             <span className="text-[8px] text-slate-400 font-bold uppercase tracking-widest truncate">
