@@ -91,13 +91,6 @@ exports.getPendingTagWeightBarcodes = async (req, res) => {
 exports.updateBarcodeTagWeight = async (req, res) => {
     try {
         const { id } = req.params;
-        const { tagWeight } = req.body;
-
-        // Validate tag weight
-        const weight = parseFloat(tagWeight);
-        if (isNaN(weight) || weight <= 0) {
-            return res.status(400).json({ error: 'Invalid tag weight value' });
-        }
 
         // Fetch barcode with product details
         const barcode = await prisma.barcodeMaster.findUnique({
