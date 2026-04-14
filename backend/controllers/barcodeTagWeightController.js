@@ -3,7 +3,7 @@ const prisma = require('../utils/prismaClient');
 // Get barcodes pending tag weight configuration (only mandatory ones)
 exports.getPendingTagWeightBarcodes = async (req, res) => {
     try {
-        const { branchId, categoryId, productId, includeOptional } = req.query;
+        const { branchId, categoryId, productId, includeOptional, fromDate, toDate } = req.query;
         const isAdmin = req.user.role === 'admin';
         const effectiveBranchId = isAdmin ? branchId : req.user.branchId;
 
@@ -11,6 +11,17 @@ exports.getPendingTagWeightBarcodes = async (req, res) => {
             isTagWeightSet: false,
             status: 'Approved'
         };
+
+        // Date Filter
+        if (fromDate || toDate) {
+            where.createdAt = {};
+            if (fromDate) where.createdAt.gte = new Date(fromDate);
+            if (toDate) {
+                const end = new Date(toDate);
+                end.setHours(23, 59, 59, 999);
+                where.createdAt.lte = end;
+            }
+        }
 
         // If includeOptional is not 'true', only fetch barcodes for products where tag weight is mandatory
         if (includeOptional !== 'true') {
@@ -106,23 +117,23 @@ exports.updateBarcodeTagWeight = async (req, res) => {
             return res.status(404).json({ error: 'Barcode not found' });
         }
 
-        // Validate against product's min/max range
-        const minWeight = parseFloat(barcode.product.minTagWeight || 0);
-        const maxWeight = parseFloat(barcode.product.maxTagWeight || 0);
+        const { totalWeight } = req.body;
+        const total = parseFloat(totalWeight);
+        const gross = parseFloat(barcode.grossWeight);
 
-        if (minWeight > 0 && maxWeight > 0) {
-            if (weight < minWeight || weight > maxWeight) {
-                return res.status(400).json({
-                    error: `Tag weight must be between ${minWeight}g and ${maxWeight}g`
-                });
-            }
+        if (isNaN(total) || total < gross) {
+            return res.status(400).json({ error: `Total weight must be greater than or equal to gross weight (${gross}g)` });
         }
+
+        // Calculate tag weight
+        const weight = parseFloat((total - gross).toFixed(3));
 
         // Update barcode
         const updatedBarcode = await prisma.barcodeMaster.update({
             where: { id: parseInt(id) },
             data: {
                 tagWeight: weight,
+                totalWeight: total,
                 isTagWeightSet: true
             }
         });
@@ -137,7 +148,7 @@ exports.updateBarcodeTagWeight = async (req, res) => {
 // Get verified barcodes
 exports.getVerifiedTagWeightBarcodes = async (req, res) => {
     try {
-        const { branchId, categoryId, productId } = req.query;
+        const { branchId, categoryId, productId, fromDate, toDate } = req.query;
         const isAdmin = req.user.role === 'admin';
         const effectiveBranchId = isAdmin ? branchId : req.user.branchId;
 
@@ -145,6 +156,17 @@ exports.getVerifiedTagWeightBarcodes = async (req, res) => {
             isTagWeightSet: true,
             status: 'Approved'
         };
+
+        // Date Filter (for verified list, filtering by updatedAt makes more sense)
+        if (fromDate || toDate) {
+            where.updatedAt = {};
+            if (fromDate) where.updatedAt.gte = new Date(fromDate);
+            if (toDate) {
+                const end = new Date(toDate);
+                end.setHours(23, 59, 59, 999);
+                where.updatedAt.lte = end;
+            }
+        }
 
         if (categoryId) {
             where.product = {

@@ -156,12 +156,12 @@ export default function OnlineSale() {
         localStorage.setItem('onlineSaleDraftState', JSON.stringify(stateToSave));
     }, [fromBranchId, toBranchId, transferType, remarks, items, isLoaded]);
 
-    // Update margins when branch changes
+    // Update margins when toBranch changes
     useEffect(() => {
         if (!isLoaded || marginConfigs.length === 0) return;
         setItems(prev => prev.map(item => {
             const cfg = marginConfigs.find(c => 
-                c.branchId.toString() === fromBranchId.toString() && 
+                c.branchId.toString() === toBranchId.toString() && 
                 c.category.name === item.categoryName
             );
             const newMarginPct = cfg ? parseFloat(cfg.marginPercentage) : 0;
@@ -170,7 +170,7 @@ export default function OnlineSale() {
             }
             return item;
         }));
-    }, [fromBranchId, marginConfigs, isLoaded]);
+    }, [toBranchId, marginConfigs, isLoaded]);
 
     // Prevent Data Loss on Close
     useEffect(() => {
@@ -355,13 +355,15 @@ export default function OnlineSale() {
             _newlyAdded: true
         };
 
-        // Lookup margin from master
-        const cfg = marginConfigs.find(c => 
-            c.branchId.toString() === fromBranchId.toString() && 
-            c.category.name === sku.categoryName
-        );
-        if (cfg) {
-            newItem.marginPercentage = parseFloat(cfg.marginPercentage);
+        // Lookup margin from master using To Branch
+        if (toBranchId) {
+            const cfg = marginConfigs.find(c => 
+                c.branchId.toString() === toBranchId.toString() && 
+                c.category.name === sku.categoryName
+            );
+            if (cfg) {
+                newItem.marginPercentage = parseFloat(cfg.marginPercentage);
+            }
         }
 
         setItems(prev => [...prev, newItem]);
@@ -389,8 +391,9 @@ export default function OnlineSale() {
             hsnCode: s.hsnCode || '',
             taxPercent: parseFloat(s.taxPercent || 0),
             marginPercentage: (() => {
+                if (!toBranchId) return 0;
                 const cfg = marginConfigs.find(c => 
-                    c.branchId.toString() === fromBranchId.toString() && 
+                    c.branchId.toString() === toBranchId.toString() && 
                     c.category.name === s.categoryName
                 );
                 return cfg ? parseFloat(cfg.marginPercentage) : 0;

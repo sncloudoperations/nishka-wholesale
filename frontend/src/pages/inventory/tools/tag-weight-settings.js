@@ -15,7 +15,7 @@ export default function TagWeightSettings() {
     const [pendingBarcodes, setPendingBarcodes] = useState([]);
     const [verifiedBarcodes, setVerifiedBarcodes] = useState([]);
     const [selectedBarcode, setSelectedBarcode] = useState(null);
-    const [tagWeight, setTagWeight] = useState('');
+    const [totalWeight, setTotalWeight] = useState('');
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState('');
     const [scanning, setScanning] = useState(false);
@@ -27,10 +27,21 @@ export default function TagWeightSettings() {
     const [selectedCategory, setSelectedCategory] = useState('');
     const [selectedProduct, setSelectedProduct] = useState('');
     const [selectedBranch, setSelectedBranch] = useState('');
+    const [fromDate, setFromDate] = useState('');
+    const [toDate, setToDate] = useState('');
     const [includeOptional, setIncludeOptional] = useState(false);
 
     const weightInputRef = useRef(null);
     const searchInputRef = useRef(null);
+
+    // Derived Tag Weight
+    const calculatedTagWeight = useMemo(() => {
+        if (!selectedBarcode || !totalWeight) return 0;
+        const total = parseFloat(totalWeight);
+        const gross = parseFloat(selectedBarcode.grossWeight);
+        if (isNaN(total) || total < gross) return 0;
+        return (total - gross).toFixed(3);
+    }, [selectedBarcode, totalWeight]);
 
     // Weighing scale integration
     const { currentWeight, isConnected, connect, isStable } = useWeighingScale();
@@ -38,12 +49,12 @@ export default function TagWeightSettings() {
     useEffect(() => {
         fetchInitialData();
         fetchBarcodes();
-    }, [selectedCategory, selectedProduct, selectedBranch, includeOptional]);
+    }, [selectedCategory, selectedProduct, selectedBranch, includeOptional, fromDate, toDate]);
 
     // Auto-fill weight from scale when stable
     useEffect(() => {
         if (isConnected && isStable && selectedBarcode) {
-            setTagWeight(currentWeight.toFixed(3));
+            setTotalWeight(currentWeight.toFixed(3));
         }
     }, [currentWeight, isStable, isConnected, selectedBarcode]);
 
@@ -76,7 +87,9 @@ export default function TagWeightSettings() {
                 categoryId: selectedCategory,
                 productId: selectedProduct,
                 branchId: selectedBranch,
-                includeOptional: includeOptional
+                includeOptional: includeOptional,
+                fromDate,
+                toDate
             };
 
             const [pendingRes, verifiedRes] = await Promise.all([
@@ -108,7 +121,7 @@ export default function TagWeightSettings() {
 
     const handleSelectBarcode = (barcode) => {
         setSelectedBarcode(barcode);
-        setTagWeight(barcode.tagWeight > 0 ? barcode.tagWeight.toString() : '');
+        setTotalWeight(barcode.totalWeight > 0 ? barcode.totalWeight.toString() : (barcode.tagWeight > 0 ? (Number(barcode.grossWeight) + Number(barcode.tagWeight)).toString() : ''));
         setError('');
         setTimeout(() => weightInputRef.current?.focus(), 100);
     };
@@ -117,31 +130,36 @@ export default function TagWeightSettings() {
         e.preventDefault();
         if (!selectedBarcode) return;
 
-        const weight = parseFloat(tagWeight);
-        if (isNaN(weight) || weight <= 0) {
-            setError('Please enter a valid weight');
+        const total = parseFloat(totalWeight);
+        const gross = parseFloat(selectedBarcode.grossWeight);
+
+        if (isNaN(total) || total < gross) {
+            setError(`Total weight must be >= gross weight (${gross}g)`);
             return;
         }
 
+        const tagWt = parseFloat(calculatedTagWeight);
         const min = parseFloat(selectedBarcode.product.minTagWeight || 0);
         const max = parseFloat(selectedBarcode.product.maxTagWeight || 0);
 
+        // Warning logic
         if (min > 0 && max > 0) {
-            if (weight < min || weight > max) {
-                setError(`Weight must be between ${min}g and ${max}g`);
-                return;
+            if (tagWt < min || tagWt > max) {
+                if (!window.confirm(`Warning: Calculated Tag Weight (${tagWt}g) is outside the expected range (${min}g - ${max}g). Proceed?`)) {
+                    return;
+                }
             }
         }
 
         try {
             setLoading(true);
-            await api.put(`/barcodes/${selectedBarcode.id}/tag-weight`, { tagWeight: weight });
-            toast.success(`Tag Weight Set for ${selectedBarcode.barcodeNo}`);
+            await api.put(`/barcodes/${selectedBarcode.id}/tag-weight`, { totalWeight: total });
+            toast.success(`Tag Weight Saved for ${selectedBarcode.barcodeNo}`);
             setSelectedBarcode(null);
-            setTagWeight('');
+            setTotalWeight('');
             fetchBarcodes();
         } catch (err) {
-            toast.error(err.response?.data?.error || 'Failed to set tag weight');
+            toast.error(err.response?.data?.error || 'Failed to save weight');
         } finally {
             setLoading(false);
         }
@@ -257,6 +275,26 @@ export default function TagWeightSettings() {
                     </select>
                 </div>
 
+                <div className="flex flex-col gap-1.5 min-w-[130px]">
+                    <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">From Date</span>
+                    <input 
+                        type="date"
+                        value={fromDate}
+                        onChange={e => setFromDate(e.target.value)}
+                        className="h-11 rounded-xl bg-slate-50 border border-slate-200 px-3 text-xs font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-primary/20"
+                    />
+                </div>
+
+                <div className="flex flex-col gap-1.5 min-w-[130px]">
+                    <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">To Date</span>
+                    <input 
+                        type="date"
+                        value={toDate}
+                        onChange={e => setToDate(e.target.value)}
+                        className="h-11 rounded-xl bg-slate-50 border border-slate-200 px-3 text-xs font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-primary/20"
+                    />
+                </div>
+
                 <div className="flex-1 min-w-[300px]">
                     <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1 mb-1.5 block">Search Barcode</span>
                     <div className="relative">
@@ -275,7 +313,14 @@ export default function TagWeightSettings() {
                 </div>
 
                 <button 
-                    onClick={() => { setSelectedCategory(''); setSelectedProduct(''); setSelectedBranch(''); setIncludeOptional(false); }}
+                    onClick={() => { 
+                        setSelectedCategory(''); 
+                        setSelectedProduct(''); 
+                        setSelectedBranch(''); 
+                        setIncludeOptional(false); 
+                        setFromDate(''); 
+                        setToDate(''); 
+                    }}
                     className="h-11 px-4 text-[10px] font-black uppercase tracking-widest text-slate-400 hover:text-red-500 transition-colors"
                 >
                     Reset
@@ -356,7 +401,7 @@ export default function TagWeightSettings() {
                             <div className="p-8 border-b flex justify-between items-center relative overflow-hidden">
                                 <div className="absolute top-0 right-0 w-32 h-32 bg-primary/5 rounded-full -mr-16 -mt-16"></div>
                                 <div className="z-10">
-                                    <h3 className="text-2xl font-black text-slate-800 tracking-tight">Set Tag Weight</h3>
+                                    <h3 className="text-2xl font-black text-slate-800 tracking-tight">Assign Weight</h3>
                                     <p className="text-[11px] font-bold text-slate-400 uppercase tracking-widest mt-1">Barcode: {selectedBarcode.barcodeNo}</p>
                                 </div>
                                 <button onClick={() => setSelectedBarcode(null)} className="p-3 bg-slate-50 text-slate-400 hover:text-slate-600 rounded-2xl transition-all z-10"><FiX size={20} /></button>
@@ -388,29 +433,43 @@ export default function TagWeightSettings() {
                                 )}
 
                                 {/* Input */}
-                                <div className="space-y-3">
-                                    <div className="flex justify-between items-end px-1">
-                                        <label className="text-[11px] font-black text-slate-400 uppercase tracking-widest">Enter New Tag Weight</label>
-                                        {isConnected && isStable && (
-                                            <span className="text-[10px] font-bold text-emerald-500 animate-pulse flex items-center gap-1">
-                                                <FiCheckCircle /> Reading Stable
-                                            </span>
-                                        )}
+                                <div className="space-y-6">
+                                    <div className="space-y-2">
+                                        <div className="flex justify-between items-end px-1">
+                                            <label className="text-[11px] font-black text-slate-400 uppercase tracking-widest">Enter Total Weight (Incl. Tag)</label>
+                                            {isConnected && isStable && (
+                                                <span className="text-[10px] font-bold text-emerald-500 animate-pulse flex items-center gap-1">
+                                                    <FiCheckCircle /> Reading Stable
+                                                    </span>
+                                            )}
+                                        </div>
+                                        <div className="relative group">
+                                            <input 
+                                                ref={weightInputRef}
+                                                type="number"
+                                                step="0.001"
+                                                className={`w-full h-20 px-8 rounded-3xl bg-slate-50 border-4 ${error ? 'border-rose-200' : 'border-slate-100'} focus:border-primary focus:bg-white text-4xl font-black text-slate-800 transition-all outline-none placeholder:text-slate-200`}
+                                                placeholder="0.000"
+                                                value={totalWeight}
+                                                onChange={e => setTotalWeight(e.target.value)}
+                                                style={{ caretColor: primaryColor }}
+                                                autoFocus
+                                            />
+                                            <span className="absolute right-8 top-1/2 -translate-y-1/2 text-2xl font-black text-slate-300 tracking-tight">grams</span>
+                                        </div>
                                     </div>
-                                    <div className="relative group">
-                                        <input 
-                                            ref={weightInputRef}
-                                            type="number"
-                                            step="0.001"
-                                            className={`w-full h-20 px-8 rounded-3xl bg-slate-50 border-4 ${error ? 'border-rose-200' : 'border-slate-100'} focus:border-primary focus:bg-white text-4xl font-black text-slate-800 transition-all outline-none placeholder:text-slate-200`}
-                                            placeholder="0.000"
-                                            value={tagWeight}
-                                            onChange={e => setTagWeight(e.target.value)}
-                                            style={{ caretColor: primaryColor }}
-                                            autoFocus
-                                        />
-                                        <span className="absolute right-8 top-1/2 -translate-y-1/2 text-2xl font-black text-slate-300 tracking-tight">grams</span>
+
+                                    {/* Calculated View */}
+                                    <div className="bg-primary/5 rounded-3xl p-6 border border-primary/10 flex justify-between items-center">
+                                        <div>
+                                            <p className="text-[10px] font-black text-primary uppercase tracking-[0.2em]">Tag Weight (Auto Calculated)</p>
+                                            <p className="text-3xl font-black text-slate-800 tracking-tight mt-1">{calculatedTagWeight} <span className="text-sm text-slate-400">g</span></p>
+                                        </div>
+                                        <div className="w-12 h-12 rounded-2xl bg-white shadow-sm flex items-center justify-center text-primary">
+                                            <FiRefreshCw className={loading ? 'animate-spin' : ''} />
+                                        </div>
                                     </div>
+                                    
                                     {error && (
                                         <div className="flex items-center gap-2 px-2 text-rose-500 animate-bounce">
                                             <FiAlertTriangle size={14} />
@@ -429,7 +488,7 @@ export default function TagWeightSettings() {
                                     </button>
                                     <button 
                                         type="submit"
-                                        disabled={loading || !tagWeight}
+                                        disabled={loading || !totalWeight}
                                         className="flex-[2] h-16 rounded-2xl bg-primary text-white font-black text-xs uppercase tracking-widest shadow-xl shadow-primary/30 transition-all active:scale-95 disabled:grayscale"
                                         style={{ backgroundColor: primaryColor }}
                                     >

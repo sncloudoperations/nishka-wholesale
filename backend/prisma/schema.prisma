@@ -2129,6 +2129,7 @@ model BarcodeMaster {
   grandTotal       Decimal?            @default(0) @db.Decimal(15, 2)
   isMrpTaxInclusive Boolean             @default(true)
   tagWeight        Decimal?            @default(0) @db.Decimal(10, 3)
+  totalWeight      Decimal?            @default(0) @db.Decimal(10, 3)
   isTagWeightSet   Boolean             @default(false)
   status           String              @default("Draft")
   createdById      Int?
