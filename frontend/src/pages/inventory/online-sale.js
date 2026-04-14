@@ -319,6 +319,8 @@ export default function OnlineSale() {
             baseTouch: sku.baseTouch || '',
             touch: parseFloat(sku.touch || 0),
             touchCode: sku.touchCode || '',
+            hsnCode: sku.hsnCode || '',
+            taxPercent: parseFloat(sku.taxPercent || 0),
             _newlyAdded: true
         }]);
         setTimeout(() => {
@@ -341,6 +343,8 @@ export default function OnlineSale() {
             baseTouch: s.baseTouch || '',
             touch: parseFloat(s.touch || 0),
             touchCode: s.touchCode || '',
+            hsnCode: s.hsnCode || '',
+            taxPercent: parseFloat(s.taxPercent || 0),
         }))]);
         setShowBulkModal(false);
         toast.success(`${newItems.length} items added`);
@@ -351,6 +355,11 @@ export default function OnlineSale() {
     const updateItem = (barcodeNo, field, value) => {
         setItems(prev => prev.map(i => i.barcodeNo === barcodeNo ? { ...i, [field]: value } : i));
     };
+
+    // GST Breakdown based on state
+    const sourceBranch = branches.find(b => b.id.toString() === fromBranchId);
+    const destBranch = branches.find(b => b.id.toString() === toBranchId);
+    const isInterState = sourceBranch && destBranch && sourceBranch.state?.trim().toLowerCase() !== destBranch.state?.trim().toLowerCase();
 
     const totals = items.reduce((acc, i) => {
         const q = parseFloat(i.quantity || 1);
@@ -372,22 +381,24 @@ export default function OnlineSale() {
         acc.stoneCost += parseFloat(i.stoneCost || 0) * q;
         acc.makingCost += parseFloat(i.makingCost || 0) * q;
         
-        const itemTaxPercent = parseFloat(i.taxPercent || taxPercent || 0);
+        const itemTaxPercent = parseFloat(i.taxPercent || 0);
         const itemTaxAmount = (effectiveMetal + parseFloat(i.stoneCost || 0) + parseFloat(i.makingCost || 0)) * (itemTaxPercent / 100);
         
+        const itemCgst = isInterState ? 0 : (itemTaxAmount / 2);
+        const itemSgst = isInterState ? 0 : (itemTaxAmount / 2);
+        const itemIgst = isInterState ? itemTaxAmount : 0;
+
+        acc.cgst += itemCgst * q;
+        acc.sgst += itemSgst * q;
+        acc.igst += itemIgst * q;
         acc.totalTax += itemTaxAmount * q;
         acc.totalValue += (effectiveMetal + parseFloat(i.stoneCost || 0) + parseFloat(i.makingCost || 0) + itemTaxAmount) * q;
         return acc;
-    }, { grossWt: 0, netWt: 0, stoneWt: 0, metalCost: 0, stoneCost: 0, makingCost: 0, totalTax: 0, totalValue: 0 });
+    }, { grossWt: 0, netWt: 0, stoneWt: 0, metalCost: 0, stoneCost: 0, makingCost: 0, totalTax: 0, totalValue: 0, cgst: 0, sgst: 0, igst: 0 });
 
-    // GST Breakdown based on state
-    const sourceBranch = branches.find(b => b.id.toString() === fromBranchId);
-    const destBranch = branches.find(b => b.id.toString() === toBranchId);
-    const isInterState = sourceBranch && destBranch && sourceBranch.state?.trim().toLowerCase() !== destBranch.state?.trim().toLowerCase();
-
-    const cgst = isInterState ? 0 : totals.totalTax / 2;
-    const sgst = isInterState ? 0 : totals.totalTax / 2;
-    const igst = isInterState ? totals.totalTax : 0;
+    const cgst = totals.cgst;
+    const sgst = totals.sgst;
+    const igst = totals.igst;
 
     const netAmount = Math.round(totals.totalValue + parseFloat(roundOff || 0));
     const finalRoundOff = netAmount - (totals.totalValue + parseFloat(roundOff || 0));
@@ -416,8 +427,12 @@ export default function OnlineSale() {
                     const effectiveMetal = (globalMetalRate && !isNaN(parseFloat(globalMetalRate)))
                         ? parseFloat(globalMetalRate) * netWt
                         : parseFloat(i.metalCost || 0);
-                    const itemTaxPercent = parseFloat(i.taxPercent || taxPercent || 0);
+                    const itemTaxPercent = parseFloat(i.taxPercent || 0);
                     const itemTaxAmount = (effectiveMetal + parseFloat(i.stoneCost || 0) + parseFloat(i.makingCost || 0)) * (itemTaxPercent / 100);
+
+                    const itemCgst = isInterState ? 0 : (itemTaxAmount / 2);
+                    const itemSgst = isInterState ? 0 : (itemTaxAmount / 2);
+                    const itemIgst = isInterState ? itemTaxAmount : 0;
 
                     return {
                         barcodeId: i.barcodeId,
@@ -435,8 +450,12 @@ export default function OnlineSale() {
                         modelName: i.modelName,
                         categoryName: i.categoryName,
                         salePrice: i.salePrice,
+                        hsnCode: i.hsnCode || '',
                         taxPercent: itemTaxPercent,
                         taxAmount: itemTaxAmount,
+                        cgstAmount: itemCgst,
+                        sgstAmount: itemSgst,
+                        igstAmount: itemIgst,
                         totalCost: effectiveMetal + parseFloat(i.stoneCost || 0) + parseFloat(i.makingCost || 0) + itemTaxAmount,
                         baseTouch: i.baseTouch || null,
                     };
@@ -762,6 +781,7 @@ export default function OnlineSale() {
                                     <tr className="text-left border-b border-slate-100">
                                         <th className="py-3 px-4 text-[10px] font-black text-slate-400 uppercase tracking-widest w-6"></th>
                                         <th className="py-3 px-4 text-[10px] font-black text-slate-400 uppercase tracking-widest">SKU / Model</th>
+                                        <th className="py-3 px-4 text-[10px] font-black text-slate-400 uppercase tracking-widest">HSN</th>
                                         <th className="py-3 px-4 text-[10px] font-black text-slate-400 uppercase tracking-widest">Category</th>
                                         <th className="py-3 px-4 text-[10px] font-black text-slate-400 uppercase tracking-widest">Purity</th>
                                         <th className="py-3 px-4 text-[10px] font-black text-slate-400 uppercase tracking-widest text-right">Gr.Wt</th>
@@ -792,6 +812,7 @@ export default function OnlineSale() {
                                                     </button>
                                                 </td>
                                                 <td className="py-3 px-4 text-xs font-bold">{item.barcodeNo} <br /><span className="text-[10px] text-slate-400">{item.modelName}</span></td>
+                                                <td className="py-3 px-4 text-xs font-medium text-slate-500">{item.hsnCode || '—'}</td>
                                                 <td className="py-3 px-4 text-xs">{item.categoryName}</td>
                                                 <td className="py-3 px-4 text-xs">
                                                     <div className="font-bold text-slate-700">
@@ -949,9 +970,23 @@ export default function OnlineSale() {
                                                                         </div>
                                                                     </div>
                                                                     <div className="pt-3 border-t border-slate-800 flex flex-col gap-1">
-                                                                        <span className="text-[9px] text-slate-500 uppercase font-bold tracking-widest">Grand Item Total</span>
+                                                                        <div className="flex justify-between items-center text-[10px] text-slate-500 uppercase font-black mb-1">
+                                                                            <span>Taxable Value</span>
+                                                                            <span>₹{grandTotal.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</span>
+                                                                        </div>
+                                                                        <div className="flex justify-between items-center text-[10px] text-slate-400 uppercase font-black mb-2">
+                                                                            <span>GST ({parseFloat(item.taxPercent || 0)}%)</span>
+                                                                            <span className="text-emerald-400">
+                                                                                {isInterState ? (
+                                                                                    `IGST: ₹${(grandTotal * (parseFloat(item.taxPercent || 0) / 100)).toLocaleString(undefined, { minimumFractionDigits: 2 })}`
+                                                                                ) : (
+                                                                                    `CGST+SGST: ₹${(grandTotal * (parseFloat(item.taxPercent || 0) / 100)).toLocaleString(undefined, { minimumFractionDigits: 2 })}`
+                                                                                )}
+                                                                            </span>
+                                                                        </div>
+                                                                        <span className="text-[9px] text-slate-500 uppercase font-bold tracking-widest">Item Total (Incl. Tax)</span>
                                                                         <span className={`text-lg font-black ${isRateActive ? 'text-emerald-400' : 'text-white'}`}>
-                                                                            ₹{grandTotal.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                                                                            ₹{(grandTotal * (1 + parseFloat(item.taxPercent || 0) / 100)).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                                                                         </span>
                                                                         {isRateActive && (
                                                                             <span className="text-[9px] text-slate-500">
@@ -1012,12 +1047,14 @@ export default function OnlineSale() {
                                         </div>
                                         <div className="grid grid-cols-2 gap-4">
                                             <div className="space-y-1.5">
-                                                <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Apply GST %</label>
+                                                <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">System GST % (Auto-derived)</label>
                                                 <input 
                                                     type="number" 
-                                                    className="w-full h-10 px-3 bg-white border border-slate-200 rounded-xl text-sm font-bold focus:ring-2 focus:ring-primary/20 outline-none"
+                                                    className="w-full h-10 px-3 bg-slate-100 border border-slate-200 rounded-xl text-sm font-bold text-slate-400 cursor-not-allowed outline-none"
                                                     value={taxPercent}
-                                                    onChange={e => setTaxPercent(e.target.value)}
+                                                    readOnly
+                                                    disabled
+                                                    title="GST is now calculated per-item based on product configuration"
                                                 />
                                             </div>
                                             <div className="space-y-1.5">

@@ -60,6 +60,8 @@ exports.getSkuDetails = async (req, res) => {
             metalCost: parseFloat(barcode.metalCost || barcode.purchaseCost || 0),
             stoneCost: parseFloat(barcode.stoneCost || barcode.stoneCharge || 0),
             makingCost: parseFloat(barcode.makingCost || 0),
+            hsnCode: barcode.product?.hsnCode || '',
+            taxPercent: parseFloat(barcode.product?.taxPercent || barcode.product?.taxRate || 0),
             status: barcode.status,
             stones: (barcode.stones || []).map(s => ({
                 stoneName: s.stone?.name || 'Stone',
@@ -123,6 +125,8 @@ exports.getBulkStock = async (req, res) => {
                 netWeight: parseFloat(b.netWeight || 0),
                 purchaseCost: parseFloat(b.purchaseCost || 0),
                 stoneCharge: parseFloat(b.stoneCharge || 0),
+                hsnCode: b.product?.hsnCode || '',
+                taxPercent: parseFloat(b.product?.taxPercent || b.product?.taxRate || 0),
                 stones: (b.stones || []).map(s => ({
                     stoneName: s.stone?.name || 'Stone',
                     pieces: s.pieces || 0,
@@ -204,6 +208,10 @@ exports.createOnlineSale = async (req, res) => {
                     unitCost: effectiveMetalCost,  // effective (override-aware) unit cost
                     taxPercent: parseFloat(item.taxPercent || 0),
                     taxAmount: parseFloat(item.taxAmount || 0),
+                    cgstAmount: parseFloat(item.cgstAmount || 0),
+                    sgstAmount: parseFloat(item.sgstAmount || 0),
+                    igstAmount: parseFloat(item.igstAmount || 0),
+                    hsnCode: item.hsnCode || null,
                     totalCost: parseFloat(item.totalCost || totalCost),
                     grossWeight: grossWt,
                     netWeight: netWt,
