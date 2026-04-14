@@ -316,8 +316,6 @@ export default function OnlineSale() {
             metalCost: parseFloat(sku.metalCost || sku.purchaseCost || 0),
             stoneCost: parseFloat(sku.stoneCost || sku.stoneCharge || 0),
             makingCost: parseFloat(sku.makingCost || 0),
-            // New override fields
-            overrideMetalValue: '',       // blank = not overridden
             baseTouch: sku.baseTouch || '',
             touch: parseFloat(sku.touch || 0),
             touchCode: sku.touchCode || '',
@@ -358,18 +356,11 @@ export default function OnlineSale() {
         const q = parseFloat(i.quantity || 1);
         const netWt = parseFloat(i.netWeight || 0);
 
-        // Global Metal Rate logic: 
-        // If globalMetalRate is set, it overrides EVERYTHING.
-        // If not, use per-item overrideMetalValue.
-        // Fallback to original metalCost.
-        let effectiveMetalRate = 0;
+        // Rate-based Metal Value: globalMetalRate (per gram) × Net Weight
+        // Falls back to original metalCost if no global rate is entered.
         let effectiveMetal = 0;
-
         if (globalMetalRate && !isNaN(parseFloat(globalMetalRate))) {
-            effectiveMetalRate = parseFloat(globalMetalRate);
-            effectiveMetal = effectiveMetalRate * netWt;
-        } else if (i.overrideMetalValue !== '' && i.overrideMetalValue != null) {
-            effectiveMetal = parseFloat(i.overrideMetalValue);
+            effectiveMetal = parseFloat(globalMetalRate) * netWt;
         } else {
             effectiveMetal = parseFloat(i.metalCost || 0);
         }
@@ -420,16 +411,11 @@ export default function OnlineSale() {
                 roundOff: finalRoundOff,
                 globalMetalRate: globalMetalRate !== '' ? parseFloat(globalMetalRate) : null,
                 items: items.map(i => {
-                    const q = parseFloat(i.quantity || 1);
                     const netWt = parseFloat(i.netWeight || 0);
-                    let effectiveMetal = 0;
-                    if (globalMetalRate && !isNaN(parseFloat(globalMetalRate))) {
-                        effectiveMetal = parseFloat(globalMetalRate) * netWt;
-                    } else if (i.overrideMetalValue !== '' && i.overrideMetalValue != null) {
-                        effectiveMetal = parseFloat(i.overrideMetalValue);
-                    } else {
-                        effectiveMetal = parseFloat(i.metalCost || 0);
-                    }
+                    // Rate-based metal calculation only
+                    const effectiveMetal = (globalMetalRate && !isNaN(parseFloat(globalMetalRate)))
+                        ? parseFloat(globalMetalRate) * netWt
+                        : parseFloat(i.metalCost || 0);
                     const itemTaxPercent = parseFloat(i.taxPercent || taxPercent || 0);
                     const itemTaxAmount = (effectiveMetal + parseFloat(i.stoneCost || 0) + parseFloat(i.makingCost || 0)) * (itemTaxPercent / 100);
 
@@ -438,7 +424,7 @@ export default function OnlineSale() {
                         barcodeNo: i.barcodeNo,
                         productId: i.productId,
                         quantity: i.quantity,
-                        metalCost: i.metalCost,
+                        metalCost: effectiveMetal,
                         stoneCost: i.stoneCost,
                         makingCost: i.makingCost,
                         grossWeight: i.grossWeight,
@@ -452,7 +438,6 @@ export default function OnlineSale() {
                         taxPercent: itemTaxPercent,
                         taxAmount: itemTaxAmount,
                         totalCost: effectiveMetal + parseFloat(i.stoneCost || 0) + parseFloat(i.makingCost || 0) + itemTaxAmount,
-                        overrideMetalValue: effectiveMetal,
                         baseTouch: i.baseTouch || null,
                     };
                 })
@@ -743,19 +728,19 @@ export default function OnlineSale() {
                                 />
                             </div>
                             <div className="lg:col-span-4 relative group">
-                                <label className="text-[9px] font-black text-slate-400 uppercase tracking-widest absolute -top-2 left-3 bg-white px-1 z-10 group-focus-within:text-primary transition-colors" style={globalMetalRate ? { color: theme.primaryColor } : {}}>New Metal Value (Per Gram)</label>
+                                <label className="text-[9px] font-black text-slate-400 uppercase tracking-widest absolute -top-2 left-3 bg-white px-1 z-10 group-focus-within:text-primary transition-colors" style={globalMetalRate ? { color: theme.primaryColor } : {}}>Metal Rate (Per Gram)</label>
                                 <div className="absolute left-4 top-1/2 -translate-y-1/2 font-black text-slate-300 pointer-events-none" style={globalMetalRate ? { color: theme.primaryColor } : {}}>₹</div>
                                 <input
                                     type="number"
                                     className="w-full h-12 pl-10 pr-4 font-black text-lg border border-slate-200 bg-slate-50 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary/50 transition-all text-slate-800 placeholder:text-slate-300 placeholder:font-medium"
-                                    placeholder="Enter Rate..."
+                                    placeholder="Rate per gram…"
                                     value={globalMetalRate}
                                     onChange={e => setGlobalMetalRate(e.target.value)}
                                 />
                                 {globalMetalRate && (
                                     <div className="absolute top-1/2 -translate-y-1/2 right-4 flex items-center gap-1 animate-pulse">
                                         <div className="w-2 h-2 rounded-full bg-emerald-500"></div>
-                                        <span className="text-[8px] font-black text-emerald-600 uppercase tracking-tighter">Live Override</span>
+                                        <span className="text-[8px] font-black text-emerald-600 uppercase tracking-tighter">Applied Globally</span>
                                     </div>
                                 )}
                             </div>
@@ -782,22 +767,18 @@ export default function OnlineSale() {
                                         <th className="py-3 px-4 text-[10px] font-black text-slate-400 uppercase tracking-widest text-right">Gr.Wt</th>
                                         <th className="py-3 px-4 text-[10px] font-black text-slate-400 uppercase tracking-widest text-right">Net.Wt</th>
                                         <th className="py-3 px-4 text-[10px] font-black text-slate-400 uppercase tracking-widest text-right">St.Wt</th>
-                                        <th className="py-3 px-4 text-[10px] font-black text-slate-400 uppercase tracking-widest text-right">Cost</th>
-                                        <th className="py-3 px-4 text-[10px] font-black text-slate-400 uppercase tracking-widest text-center">
-                                            <span className="flex items-center justify-center gap-1">
-                                                New Metal Value
-                                                <span className="w-2 h-2 rounded-full bg-amber-400 inline-block" title="Override active when filled" />
-                                            </span>
-                                        </th>
+                                        <th className="py-3 px-4 text-[10px] font-black text-slate-400 uppercase tracking-widest text-right">Metal Value</th>
+                                        <th className="py-3 px-4 text-[10px] font-black text-slate-400 uppercase tracking-widest text-right">Total Cost</th>
                                         <th className="py-3 px-4 text-[10px] font-black text-slate-400 uppercase tracking-widest text-center">Action</th>
                                     </tr>
                                 </thead>
                                 <tbody>
                                     {items.map((item) => {
-                                        const hasOverride = item.overrideMetalValue !== '' && item.overrideMetalValue != null;
-                                        const effectiveMetal = hasOverride
-                                            ? parseFloat(item.overrideMetalValue)
+                                        const netWt = parseFloat(item.netWeight || 0);
+                                        const effectiveMetal = (globalMetalRate && !isNaN(parseFloat(globalMetalRate)))
+                                            ? parseFloat(globalMetalRate) * netWt
                                             : parseFloat(item.metalCost || 0);
+                                        const isRateApplied = globalMetalRate && !isNaN(parseFloat(globalMetalRate));
                                         const itemTotal = effectiveMetal + parseFloat(item.stoneCost || 0) + parseFloat(item.makingCost || 0);
                                         return (
                                         <Fragment key={item.barcodeNo}>
@@ -829,45 +810,28 @@ export default function OnlineSale() {
                                                 <td className="py-3 px-4 text-right text-xs">{parseFloat(item.netWeight).toFixed(3)}g</td>
                                                 <td className="py-3 px-4 text-right text-xs">{parseFloat(item.stoneWeight).toFixed(3)}g</td>
                                                 <td className="py-3 px-4 text-right text-xs font-black">
-                                                    <div className={hasOverride ? 'text-amber-600' : 'text-slate-800'}>₹{itemTotal.toLocaleString()}</div>
-                                                    {hasOverride && <div className="text-[9px] line-through text-slate-400">₹{(parseFloat(item.metalCost||0) + parseFloat(item.stoneCost||0) + parseFloat(item.makingCost||0)).toLocaleString()}</div>}
-                                                </td>
-                                                {/* ── New Metal Value Override Input ────────────────── */}
-                                                <td className="py-3 px-4">
-                                                    <div className="relative flex items-center justify-center">
-                                                        <input
-                                                            type="number"
-                                                            min="0"
-                                                            step="0.01"
-                                                            placeholder="Override…"
-                                                            value={item.overrideMetalValue}
-                                                            onChange={e => {
-                                                                const val = e.target.value;
-                                                                if (val === '' || (parseFloat(val) >= 0)) {
-                                                                    updateItem(item.barcodeNo, 'overrideMetalValue', val);
-                                                                }
-                                                            }}
-                                                            className={`w-28 text-right text-xs px-2 py-1.5 rounded-lg border transition-all focus:outline-none focus:ring-2 ${
-                                                                hasOverride
-                                                                    ? 'border-amber-300 bg-amber-50 text-amber-700 font-black focus:ring-amber-200'
-                                                                    : 'border-slate-200 bg-slate-50 text-slate-600 focus:ring-slate-200'
-                                                            }`}
-                                                        />
-                                                        {hasOverride && (
-                                                            <span
-                                                                className="absolute -top-1.5 -right-1.5 w-2.5 h-2.5 rounded-full bg-amber-400 border-2 border-white shadow"
-                                                                title="Metal value overridden"
-                                                            />
-                                                        )}
+                                                    <div className={isRateApplied ? 'text-emerald-600' : 'text-slate-800'}>
+                                                        ₹{effectiveMetal.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                                                     </div>
+                                                    {isRateApplied && (
+                                                        <div className="text-[9px] text-emerald-500 font-medium">
+                                                            {parseFloat(globalMetalRate).toLocaleString()} × {netWt.toFixed(3)}g
+                                                        </div>
+                                                    )}
+                                                </td>
+                                                <td className="py-3 px-4 text-right text-xs font-black text-slate-800">
+                                                    ₹{itemTotal.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                                                 </td>
                                                 <td className="py-3 px-4 text-center">
                                                     <button onClick={() => removeItem(item.barcodeNo)} className="text-red-400 hover:text-red-600"><FiTrash2 size={14} /></button>
                                                 </td>
                                             </tr>
                                             {expandedRows.has(item.barcodeNo) && (() => {
-                                                const hasOvr = item.overrideMetalValue !== '' && item.overrideMetalValue != null;
-                                                const effMetal = hasOvr ? parseFloat(item.overrideMetalValue) : parseFloat(item.metalCost || 0);
+                                                const expNetWt = parseFloat(item.netWeight || 0);
+                                                const isRateActive = globalMetalRate && !isNaN(parseFloat(globalMetalRate));
+                                                const effMetal = isRateActive
+                                                    ? parseFloat(globalMetalRate) * expNetWt
+                                                    : parseFloat(item.metalCost || 0);
                                                 const grandTotal = effMetal + parseFloat(item.stoneCost || 0) + parseFloat(item.makingCost || 0);
                                                 return (
                                                 <tr className="bg-slate-50/50 border-b border-slate-100">
@@ -901,29 +865,29 @@ export default function OnlineSale() {
                                                                     </div>
                                                                     <div className="flex justify-between text-xs">
                                                                         <span className="text-slate-500 font-medium">Net Weight</span>
-                                                                        <span className="font-bold text-slate-700">{parseFloat(item.netWeight).toFixed(3)}g</span>
+                                                                        <span className="font-bold text-slate-700">{expNetWt.toFixed(3)}g</span>
                                                                     </div>
-                                                                    {/* Original Metal Value — always shown */}
-                                                                    <div className="flex justify-between items-center text-xs">
-                                                                        <span className="text-slate-500 font-medium">Original Metal Value</span>
-                                                                        <div className="flex items-center gap-1">
-                                                                            <span className={`font-bold ${hasOvr ? 'text-slate-300 line-through' : 'text-slate-800'}`}>
-                                                                                ₹{parseFloat(item.metalCost || 0).toLocaleString()}
-                                                                            </span>
-                                                                            {!hasOvr && (
-                                                                                <span className="text-[8px] bg-emerald-100 text-emerald-700 font-black px-1.5 py-0.5 rounded-full uppercase">ACTIVE</span>
-                                                                            )}
+                                                                    {/* Metal Rate Source */}
+                                                                    {isRateActive ? (
+                                                                        <div className="flex justify-between items-center text-xs pt-2 border-t border-dashed border-slate-100">
+                                                                            <span className="text-emerald-600 font-black uppercase tracking-tighter">Rate Applied (Global)</span>
+                                                                            <span className="font-black text-emerald-700">₹{parseFloat(globalMetalRate).toLocaleString()}/g</span>
                                                                         </div>
-                                                                    </div>
-                                                                    {/* Override Metal Value — highlighted when set */}
-                                                                    <div className={`flex justify-between items-center text-xs pt-2 border-t border-dashed border-slate-100 ${hasOvr ? '' : 'opacity-40'}`}>
-                                                                        <span className="text-amber-600 font-black uppercase tracking-tighter">Override Metal Value</span>
+                                                                    ) : (
+                                                                        <div className="flex justify-between items-center text-xs pt-2 border-t border-dashed border-slate-100">
+                                                                            <span className="text-slate-500 font-medium">Original Metal Value</span>
+                                                                            <span className="font-bold text-slate-800">₹{parseFloat(item.metalCost || 0).toLocaleString()}</span>
+                                                                        </div>
+                                                                    )}
+                                                                    {/* Effective Metal Value */}
+                                                                    <div className="flex justify-between items-center text-xs pt-1">
+                                                                        <span className="font-black uppercase tracking-tighter" style={{ color: isRateActive ? '#10b981' : '#64748b' }}>Metal Value</span>
                                                                         <div className="flex items-center gap-1">
-                                                                            <span className={`font-black ${hasOvr ? 'text-amber-700' : 'text-slate-400'}`}>
-                                                                                {hasOvr ? `₹${parseFloat(item.overrideMetalValue).toLocaleString()}` : '—'}
+                                                                            <span className="font-black" style={{ color: isRateActive ? '#059669' : '#1e293b' }}>
+                                                                                ₹{effMetal.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                                                                             </span>
-                                                                            {hasOvr && (
-                                                                                <span className="text-[8px] bg-amber-100 text-amber-700 font-black px-1.5 py-0.5 rounded-full uppercase">ACTIVE</span>
+                                                                            {isRateActive && (
+                                                                                <span className="text-[8px] bg-emerald-100 text-emerald-700 font-black px-1.5 py-0.5 rounded-full uppercase">LIVE</span>
                                                                             )}
                                                                         </div>
                                                                     </div>
@@ -972,8 +936,8 @@ export default function OnlineSale() {
                                                                 <div className="bg-slate-900 rounded-xl p-4 space-y-4 shadow-xl">
                                                                     <div className="space-y-2">
                                                                         <div className="flex justify-between text-[10px] text-slate-400 uppercase font-black">
-                                                                            <span>Metal {hasOvr ? <span className="text-amber-400 lowercase normal-case">(overridden)</span> : ''}</span>
-                                                                            <span className={hasOvr ? 'text-amber-400' : ''}>₹{effMetal.toLocaleString()}</span>
+                                                                            <span>Metal {isRateActive ? <span className="text-emerald-400 lowercase normal-case">(rate × wt)</span> : ''}</span>
+                                                                            <span className={isRateActive ? 'text-emerald-400' : ''}>₹{effMetal.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
                                                                         </div>
                                                                         <div className="flex justify-between text-[10px] text-slate-400 uppercase font-black">
                                                                             <span>Stones</span>
@@ -986,12 +950,12 @@ export default function OnlineSale() {
                                                                     </div>
                                                                     <div className="pt-3 border-t border-slate-800 flex flex-col gap-1">
                                                                         <span className="text-[9px] text-slate-500 uppercase font-bold tracking-widest">Grand Item Total</span>
-                                                                        <span className={`text-lg font-black ${hasOvr ? 'text-amber-400' : 'text-white'}`}>
-                                                                            ₹{grandTotal.toLocaleString()}
+                                                                        <span className={`text-lg font-black ${isRateActive ? 'text-emerald-400' : 'text-white'}`}>
+                                                                            ₹{grandTotal.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                                                                         </span>
-                                                                        {hasOvr && (
-                                                                            <span className="text-[9px] text-slate-500 line-through">
-                                                                                was ₹{(parseFloat(item.metalCost||0) + parseFloat(item.stoneCost||0) + parseFloat(item.makingCost||0)).toLocaleString()}
+                                                                        {isRateActive && (
+                                                                            <span className="text-[9px] text-slate-500">
+                                                                                Rate: ₹{parseFloat(globalMetalRate).toLocaleString()}/g × {expNetWt.toFixed(3)}g
                                                                             </span>
                                                                         )}
                                                                     </div>
@@ -1024,10 +988,12 @@ export default function OnlineSale() {
                                             <td className="py-4 px-4 text-right text-xs text-slate-800">
                                                 {totals.stoneWt.toFixed(3)}g
                                             </td>
-                                            <td className="py-4 px-4 text-right text-sm font-black text-slate-400">
-                                                Summary
+                                            <td className="py-4 px-4 text-right text-sm font-black" style={{ color: theme.primaryColor }}>
+                                                ₹{totals.metalCost.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                                             </td>
-                                            <td></td>
+                                            <td className="py-4 px-4 text-right text-sm font-black text-slate-800">
+                                                ₹{(totals.metalCost + totals.stoneCost + totals.makingCost).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                                            </td>
                                             <td></td>
                                         </tr>
                                     </tfoot>
