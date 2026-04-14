@@ -166,6 +166,9 @@ export default function RetailPurchase() {
   const [showOtherChargesModal, setShowOtherChargesModal] = useState(false);
   const [taxFree, setTaxFree] = useState(false);
   const [touchwise, setTouchwise] = useState(false);
+  const [prnId, setPrnId] = useState('');
+  const [prns, setPrns] = useState([]);
+  const [loadingPrns, setLoadingPrns] = useState(false);
 
   // Line Item Entry State
   const [entry, setEntry] = useState({
@@ -428,6 +431,9 @@ export default function RetailPurchase() {
           setInvoiceDate(bDate);
         }
       }
+
+      // Fetch Pending PRNs
+      fetchPrns(currentBranchId || branchId);
     } catch (err) {
       console.error(err);
     }
@@ -443,6 +449,58 @@ export default function RetailPurchase() {
     } catch (err) {
       toast.error("Failed to load history");
     }
+  };
+
+  const fetchPrns = async (bId) => {
+    if (!bId) return;
+    setLoadingPrns(true);
+    try {
+      const { data } = await api.get('/prns', { params: { branchId: bId, status: 'PENDING' } });
+      setPrns(data);
+    } catch (e) {
+      console.error(e);
+    } finally {
+      setLoadingPrns(false);
+    }
+  };
+
+  const handlePrnSelect = (id) => {
+    const selected = prns.find(p => p.id.toString() === id);
+    if (!selected) {
+      setPrnId('');
+      return;
+    }
+
+    setPrnId(id);
+    setSupplier(selected.supplierId.toString());
+    
+    // Convert PRN items to Retail Purchase rows
+    const prnRows = selected.items.map(it => ({
+      id: Date.now() + Math.random(),
+      productId: it.productId.toString(),
+      productName: it.product?.name || it.description,
+      productCode: it.product?.sku || '',
+      category: it.product?.category?.name || '',
+      categoryId: it.product?.categoryId || '',
+      hsn: it.product?.hsn || '',
+      quantity: it.quantity,
+      grossWeight: it.grossWeight || 0,
+      stoneWeight: it.stoneWeight || 0,
+      netWeight: it.netWeight || 0,
+      purity: it.purity || '92.000',
+      boardRate: boardRate,
+      conversionFactor: 99.5,
+      taxPercent: 3,
+      unitCost: it.unitCost,
+      metalRate: it.unitCost, // Falls back to PRN rate
+      taxableAmount: it.totalCost,
+      totalAmount: it.totalCost, // Simplified initial load
+      stones: [],
+      platinum: []
+    }));
+    
+    setRows(prnRows);
+    toast.info(`Loaded ${prnRows.length} items from PRN ${selected.prnNumber}`);
   };
 
   useEffect(() => {
@@ -797,7 +855,8 @@ export default function RetailPurchase() {
           itemPureWeight: parseFloat(r.itemPureWeight || r.pureWeight || 0),
           pureDifference: parseFloat(r.pureDifference || 0),
           stones: r.stones
-        }))
+        })),
+        prnId: prnId ? parseInt(prnId) : null
       };
 
       const response = await api.post('/retail/purchase-entry', payload);
@@ -1082,6 +1141,32 @@ export default function RetailPurchase() {
 
             {/* Collapsible Content */}
             <div className={`transition-all duration-300 ease-in-out ${headerCollapsed ? 'max-h-0 overflow-hidden opacity-0 py-0' : 'max-h-[600px] opacity-100 p-5'}`}>
+              
+              {/* Link PRN Section (New) */}
+              <div className="mb-4 p-3 bg-indigo-50/50 rounded-xl border border-indigo-100/50 flex items-center gap-4">
+                 <div className="flex items-center gap-2 text-indigo-500">
+                    <FiLayers size={16} />
+                    <span className="text-[10px] font-black uppercase tracking-widest">Link PRN (Optional)</span>
+                 </div>
+                 <div className="flex-1 max-w-md">
+                    <SearchableSelect
+                      options={prns.map(p => ({ value: p.id.toString(), label: `${p.prnNumber} — ${p.supplier?.name} (₹${parseFloat(p.totalAmount).toLocaleString()})` }))}
+                      value={prnId}
+                      onChange={handlePrnSelect}
+                      placeholder={loadingPrns ? "Loading receipts..." : "Auto-fill from Purchase Receipt..."}
+                      className="bg-white"
+                    />
+                 </div>
+                 {prnId && (
+                    <button 
+                       onClick={() => handlePrnSelect('')}
+                       className="p-1 px-3 rounded-lg bg-indigo-100 text-indigo-600 text-[9px] font-black uppercase hover:bg-indigo-200"
+                    >
+                       Clear Link
+                    </button>
+                 )}
+              </div>
+
               <div className="grid grid-cols-1 md:grid-cols-12 gap-4">
 
                 {/* Row 1: Supplier (4), Invoice No (4), Date (2), Payment (2) */}

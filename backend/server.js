@@ -183,6 +183,8 @@ app.use('/api/dashboard', require('./routes/dashboardRoutes'));
 app.use('/api/users', require('./routes/userRoutes'));
 app.use('/api/customers', require('./routes/customerRoutes'));
 app.use('/api/suppliers', require('./routes/supplierRoutes'));
+app.use('/api/purchase-orders', require('./routes/purchaseOrderRoutes'));
+app.use('/api/prns', require('./routes/prnRoutes'));
 app.use('/api/accounts', require('./routes/accountsRoutes'));
 app.use('/api/branches', require('./routes/branchRoutes'));
 app.use('/api/calculation-profiles', require('./routes/calculationProfileRoutes'));

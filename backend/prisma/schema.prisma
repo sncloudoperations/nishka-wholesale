@@ -213,6 +213,8 @@ model Branch {
   crmInteractions           CRMInteraction[]
   counters                  Counter[]
   salesReturns              SalesReturn[]
+  purchaseOrders            PurchaseOrder[]
+  prns                      PRN[]
 }
 
 model CalculationProfile {
@@ -458,6 +460,8 @@ model Supplier {
   isActive         Boolean             @default(false)
   assignedTo       Int?
   assignedUser     User?               @relation("AssignedToUser", fields: [assignedTo], references: [id])
+  purchaseOrders   PurchaseOrder[]
+  prns             PRN[]
 }
 
 
@@ -560,6 +564,8 @@ model Product {
   onlineReceiptItems     OnlineSaleReceiveItem[]
   salesReturnItems       SalesReturnItem[]
   jobWorkIssueItems      JobWorkIssueItem[]
+  purchaseOrderItems     PurchaseOrderItem[]
+  prnItems               PRNItem[]
 
   @@index([categoryId])
   @@index([brandId])
@@ -702,6 +708,8 @@ model RetailPurchase {
   items              RetailPurchaseItem[]
   purchaseReturns    RetailPurchaseReturn[]
   barcodes           BarcodeMaster[]
+  prnId              Int?
+  prn                PRN?             @relation(fields: [prnId], references: [id])
 
   @@index([branchId])
   @@index([purchaseDate])
@@ -754,6 +762,95 @@ model RetailPurchaseItem {
   @@index([purchaseId])
   @@index([productId])
 }
+
+model PurchaseOrder {
+  id          Int                 @id @default(autoincrement())
+  poNumber    String              @unique
+  supplierId  Int
+  branchId    Int
+  status      String              @default("DRAFT") // DRAFT | ORDERED | PARTIAL | COMPLETED | CANCELLED
+  orderDate   DateTime            @default(now())
+  expectedDate DateTime?
+  remarks     String?
+  totalAmount Decimal             @default(0) @db.Decimal(15, 2)
+  createdById Int?
+  createdAt   DateTime            @default(now())
+  updatedAt   DateTime            @updatedAt
+  supplier    Supplier            @relation(fields: [supplierId], references: [id])
+  branch      Branch              @relation(fields: [branchId], references: [id])
+  items       PurchaseOrderItem[]
+  prns        PRN[]
+
+  @@index([branchId])
+  @@index([supplierId])
+}
+
+model PurchaseOrderItem {
+  id              Int           @id @default(autoincrement())
+  purchaseOrderId Int
+  productId       Int
+  description     String?
+  quantity        Int           @default(1)
+  grossWeight     Decimal?      @db.Decimal(10, 3)
+  netWeight       Decimal?      @db.Decimal(10, 3)
+  unitCost        Decimal       @default(0) @db.Decimal(15, 2)
+  totalCost       Decimal       @default(0) @db.Decimal(15, 2)
+  purity          String?
+  receivedQty     Int           @default(0)
+  purchaseOrder   PurchaseOrder @relation(fields: [purchaseOrderId], references: [id], onDelete: Cascade)
+  product         Product       @relation(fields: [productId], references: [id])
+  prnItems        PRNItem[]
+
+  @@index([purchaseOrderId])
+  @@index([productId])
+}
+
+model PRN {
+  id              Int       @id @default(autoincrement())
+  prnNumber       String    @unique
+  purchaseOrderId Int?
+  supplierId      Int
+  branchId        Int
+  status          String    @default("PENDING") // PENDING | CONVERTED | CANCELLED
+  receiptDate     DateTime  @default(now())
+  remarks         String?
+  totalAmount     Decimal   @default(0) @db.Decimal(15, 2)
+  createdById     Int?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+  purchaseOrder   PurchaseOrder? @relation(fields: [purchaseOrderId], references: [id])
+  supplier        Supplier  @relation(fields: [supplierId], references: [id])
+  branch          Branch    @relation(fields: [branchId], references: [id])
+  items           PRNItem[]
+  retailPurchases RetailPurchase[]
+
+  @@index([branchId])
+  @@index([supplierId])
+  @@index([purchaseOrderId])
+}
+
+model PRNItem {
+  id                  Int               @id @default(autoincrement())
+  prnId               Int
+  purchaseOrderItemId Int?
+  productId           Int
+  description         String?
+  quantity            Int               @default(1)
+  grossWeight         Decimal?          @db.Decimal(10, 3)
+  stoneWeight         Decimal?          @db.Decimal(10, 3)
+  netWeight           Decimal?          @db.Decimal(10, 3)
+  purity              String?
+  unitCost            Decimal           @default(0) @db.Decimal(15, 2)
+  totalCost           Decimal           @default(0) @db.Decimal(15, 2)
+  prn                 PRN               @relation(fields: [prnId], references: [id], onDelete: Cascade)
+  purchaseOrderItem   PurchaseOrderItem? @relation(fields: [purchaseOrderItemId], references: [id])
+  product             Product           @relation(fields: [productId], references: [id])
+
+  @@index([prnId])
+  @@index([productId])
+  @@index([purchaseOrderItemId])
+}
+
 
 model Sale {
   id                  Int                @id @default(autoincrement())

@@ -63,7 +63,8 @@ exports.createPurchase = async (req, res) => {
           boardRate: req.body.boardRate,
           taxFree: req.body.taxFree,
           touchwise: req.body.touchwise,
-          userId: user.id
+          userId: user.id,
+          prnId: req.body.prnId
       });
     });
 

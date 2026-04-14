@@ -167,6 +167,8 @@ export const MENU_STRUCTURE = [
       {
         name: 'Transactions', icon: FiActivity,
         items: [
+          { name: 'Purchase Order', icon: FiShoppingCart, path: '/inventory/purchase-order' },
+          { name: 'PRN Generate', icon: FiLayers, path: '/inventory/prn-generate' },
           { name: 'Wholesale Purchase Entry', icon: FiShoppingBag, path: '/wholesale-purchase' },
           { name: 'Wholesale Purchase Return', icon: FiTruck, path: '/wholesale-purchase-return' },
           { name: 'Retail Purchase Entry', icon: FiShoppingBag, path: '/retail-purchase' },

@@ -360,6 +360,75 @@ exports.verifyBarcode = async (req, res) => {
     }
 };
 
+// ─── POST: Reverse Barcode Verification ──────────────────────────
+exports.reverseBarcode = async (req, res) => {
+    const { id } = req.params; // Receipt ID
+    const { barcode } = req.body;
+
+    if (!id || id === 'undefined' || isNaN(parseInt(id))) {
+        return res.status(400).json({ error: 'Valid Receipt ID is required' });
+    }
+
+    try {
+        const item = await prisma.onlineSaleReceiveItem.findFirst({
+            where: {
+                receiptId: parseInt(id),
+                skuCode: barcode
+            }
+        });
+
+        if (!item) return res.status(404).json({ error: 'Item not found in this receipt' });
+
+        const updatedItem = await prisma.onlineSaleReceiveItem.update({
+            where: { id: item.id },
+            data: { 
+                verificationStatus: 'PENDING', 
+                purityVerified: false, 
+                weightVerified: false 
+            }
+        });
+
+        // Always set status to PARTIALLY_VERIFIED when reversing a verified item
+        await prisma.onlineSaleReceive.update({
+            where: { id: parseInt(id) },
+            data: { status: 'PARTIALLY_VERIFIED' }
+        });
+
+        res.json({ message: 'Barcode verification reversed', item: updatedItem });
+    } catch (error) {
+        res.status(500).json({ error: error.message });
+    }
+};
+
+// ─── POST: Reset All Barcodes ───────────────────────────────────────
+exports.resetAllBarcodes = async (req, res) => {
+    const { id } = req.params; // Receipt ID
+
+    if (!id || id === 'undefined' || isNaN(parseInt(id))) {
+        return res.status(400).json({ error: 'Valid Receipt ID is required' });
+    }
+
+    try {
+        await prisma.onlineSaleReceiveItem.updateMany({
+            where: { receiptId: parseInt(id) },
+            data: { 
+                verificationStatus: 'PENDING', 
+                purityVerified: false, 
+                weightVerified: false 
+            }
+        });
+
+        await prisma.onlineSaleReceive.update({
+            where: { id: parseInt(id) },
+            data: { status: 'PENDING' }
+        });
+
+        res.json({ message: 'All barcodes reset to pending' });
+    } catch (error) {
+        res.status(500).json({ error: error.message });
+    }
+};
+
 // ─── GET: Details ───────────────────────────────────────────────
 exports.getOnlineReceiveDetails = async (req, res) => {
     const { id } = req.params;

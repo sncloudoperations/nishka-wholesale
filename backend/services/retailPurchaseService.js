@@ -27,7 +27,8 @@ class RetailPurchaseService {
         boardRate = 0,
         taxFree = false,
         touchwise = false,
-        userId
+        userId,
+        prnId = null
     }) {
         // 1. Resolve Company and effective date
         const branch = await tx.branch.findUnique({ where: { id: branchId } });
@@ -177,10 +178,19 @@ class RetailPurchaseService {
                 otherChargeDetails: otherChargeDetails || [],
                 touchwise: touchwise === true,
                 taxFree: taxFree === true,
-                items: { create: processedItems }
+                items: { create: processedItems },
+                prnId: prnId ? parseInt(prnId) : null
             },
             include: { supplier: { include: { tds: true } }, items: { include: { product: true } } }
         });
+
+        // 6.1 Update PRN Status if linked
+        if (prnId) {
+            await tx.prn.update({
+                where: { id: parseInt(prnId) },
+                data: { status: 'CONVERTED' }
+            });
+        }
 
         // 7. Update Inventory & Unit Cost
         for (const item of processedItems) {

@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import api, { getServerUrl } from '@/lib/api';
-import { FiChevronDown, FiPackage } from 'react-icons/fi';
+import { FiChevronDown, FiPackage, FiRotateCcw } from 'react-icons/fi';
 import { FaBarcode } from 'react-icons/fa';
 
 /**
@@ -12,7 +12,8 @@ export default function ExpandableBarcodeRow({
     isVerified = false, 
     isInitiallyExpanded = false,
     onToggle = null, // Optional controlled state
-    currentlyExpandedId = null // Optional controlled state
+    currentlyExpandedId = null, // Optional controlled state
+    onReverse = null // Optional reverse action
 }) {
     // Internal expansion state if not controlled
     const [internalExpanded, setInternalExpanded] = useState(isInitiallyExpanded);
@@ -69,7 +70,13 @@ export default function ExpandableBarcodeRow({
     );
 
     const getDisplayName = (data) => {
-        return data.product?.name || data.productName || data.productModel?.name || data.modelName || data.categoryName || 'Unknown Product';
+        // user wants Product Name as Primary
+        return data.product?.name || data.productName || data.categoryName || 'Unknown Product';
+    };
+
+    const getModelName = (data) => {
+        // user wants Model Name as Secondary
+        return data.productModel?.name || data.modelName || '';
     };
 
     const d = fullDetails || item; // Fallback to basic item if not fetched
@@ -91,7 +98,7 @@ export default function ExpandableBarcodeRow({
                         <div className="flex items-center gap-1.5">
                             <span className="font-bold text-slate-800 tracking-tight leading-none text-[9px]">{item.skuCode || item.barcodeNo}</span>
                             <span className="text-[8px] text-slate-400 font-bold uppercase tracking-widest truncate">
-                                {item.categoryName} {item.modelName ? `· ${item.modelName}` : ''}
+                                {item.categoryName} {getModelName(d) ? `· ${getModelName(d)}` : ''}
                             </span>
                         </div>
                     </div>
@@ -103,13 +110,25 @@ export default function ExpandableBarcodeRow({
                         <div className="text-[9px] text-slate-400 font-bold uppercase tracking-tighter">{item.purity}</div>
                     </div>
 
-                    <button
-                        type="button"
-                        onClick={toggle}
-                        className={`w-6 h-6 rounded-full flex items-center justify-center transition-all bg-slate-100 text-slate-400 hover:bg-slate-200 hover:text-slate-600 ${isExpanded ? 'bg-slate-200 text-slate-600' : ''}`}
-                    >
-                        <FiChevronDown size={12} className={`transition-transform duration-200 ${isExpanded ? 'rotate-180' : ''}`} />
-                    </button>
+                    <div className="flex items-center gap-1.5">
+                        {isVerified && onReverse && (
+                            <button
+                                type="button"
+                                onClick={(e) => { e.stopPropagation(); onReverse(); }}
+                                title="Reverse Verification"
+                                className="w-6 h-6 rounded-full flex items-center justify-center transition-all bg-amber-50 text-amber-500 hover:bg-amber-100 border border-amber-100 shadow-sm"
+                            >
+                                <FiRotateCcw size={10} />
+                            </button>
+                        )}
+                        <button
+                            type="button"
+                            onClick={toggle}
+                            className={`w-6 h-6 rounded-full flex items-center justify-center transition-all bg-slate-100 text-slate-400 hover:bg-slate-200 hover:text-slate-600 ${isExpanded ? 'bg-slate-200 text-slate-600' : ''}`}
+                        >
+                            <FiChevronDown size={12} className={`transition-transform duration-200 ${isExpanded ? 'rotate-180' : ''}`} />
+                        </button>
+                    </div>
                 </div>
             </div>
 

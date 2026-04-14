@@ -4,7 +4,7 @@ import {
     FiDownload, FiCheckCircle, FiPackage, FiInfo, FiClock, FiPrinter,
     FiPlus, FiSearch, FiTrash2, FiChevronDown, FiChevronUp,
     FiSave, FiArrowLeft, FiAlertCircle, FiFilter, FiSettings,
-    FiZap, FiPieChart, FiBarChart2, FiGrid, FiList
+    FiZap, FiPieChart, FiBarChart2, FiGrid, FiList, FiRefreshCw, FiRotateCcw, FiX
 } from 'react-icons/fi';
 import { FaBarcode } from 'react-icons/fa';
 import { toast } from 'react-toastify';
@@ -32,6 +32,7 @@ export default function OnlineSaleReceive() {
     const [barcode, setBarcode] = useState('');
     const [viewType, setViewType] = useState('card'); // 'card' | 'grid'
     const [expandedItemId, setExpandedItemId] = useState(null); // inline expand state
+    const [confirmConfig, setConfirmConfig] = useState({ show: false, title: '', message: '', action: null, type: 'primary' });
     
     const audioSuccess = useRef(null);
     const audioError = useRef(null);
@@ -134,6 +135,49 @@ export default function OnlineSaleReceive() {
         }
     };
 
+    const handleReverseBarcode = async (item) => {
+        try {
+            setLoading(true);
+            await api.post(`/online-sale-receive/${session.id}/reverse-barcode`, { barcode: item.skuCode });
+            
+            // Move item back from verified to unverified
+            setVerifiedItems(prev => prev.filter(i => i.skuCode !== item.skuCode));
+            setUnverifiedItems(prev => [item, ...prev]);
+            
+            toast.info(`Verification reversed for: ${item.skuCode}`);
+        } catch (err) {
+            toast.error(err.response?.data?.error || 'Failed to reverse verification');
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    const handleResetAll = async () => {
+        setConfirmConfig({
+            show: true,
+            title: 'Reset All Verifications?',
+            message: 'Are you sure you want to move all verified items back to pending? This will reset your progress for this session.',
+            type: 'amber',
+            action: async () => {
+                try {
+                    setLoading(true);
+                    await api.post(`/online-sale-receive/${session.id}/reset-all`);
+                    
+                    // Move all back
+                    setUnverifiedItems(prev => [...prev, ...verifiedItems]);
+                    setVerifiedItems([]);
+                    
+                    toast.success('All verifications reset to pending');
+                    setConfirmConfig(prev => ({ ...prev, show: false }));
+                } catch (err) {
+                    toast.error(err.response?.data?.error || 'Failed to reset all items');
+                } finally {
+                    setLoading(false);
+                }
+            }
+        });
+    };
+
     const finalizeReceive = async () => {
         // Strict Validation: Block if any items are unverified
         if (unverifiedItems.length > 0) {
@@ -141,19 +185,26 @@ export default function OnlineSaleReceive() {
             return;
         }
 
-        if (!confirm('All items verified. Approve and update stock?')) return;
-
-        try {
-            setLoading(true);
-            await api.post(`/online-sale-receive/${session.id}/approve`);
-            toast.success('Inventory updated successfully!');
-            setActiveTab('history');
-            setSession(null);
-        } catch (err) {
-            toast.error(err.response?.data?.error || 'Finalization failed');
-        } finally {
-            setLoading(false);
-        }
+        setConfirmConfig({
+            show: true,
+            title: 'Update Inventory?',
+            message: `Are you sure you want to approve this receipt? This will move ${verifiedItems.length} items into your branch stock.`,
+            type: 'emerald',
+            action: async () => {
+                try {
+                    setLoading(true);
+                    await api.post(`/online-sale-receive/${session.id}/approve`);
+                    toast.success('Inventory updated successfully!');
+                    setActiveTab('history');
+                    setSession(null);
+                    setConfirmConfig(prev => ({ ...prev, show: false }));
+                } catch (err) {
+                    toast.error(err.response?.data?.error || 'Finalization failed');
+                } finally {
+                    setLoading(false);
+                }
+            }
+        });
     };
 
     const StatsCard = ({ label, value, subValue, icon: Icon, color }) => (
@@ -323,7 +374,13 @@ export default function OnlineSaleReceive() {
                             onClick={() => setActiveTab('pending_orders')}
                             className="px-4 py-2 rounded-xl bg-slate-50 text-slate-500 font-black text-[10px] uppercase tracking-widest hover:bg-slate-100 transition-all border border-slate-200/50"
                         >
-                            Cancel
+                            Back
+                        </button>
+                        <button
+                            onClick={handleResetAll}
+                            className="px-4 py-2 rounded-xl bg-amber-50 text-amber-600 font-black text-[10px] uppercase tracking-widest hover:bg-amber-100 transition-all border border-amber-200/50 flex items-center gap-2"
+                        >
+                            <FiRefreshCw size={12} /> Reset
                         </button>
                         <button
                             onClick={finalizeReceive}
@@ -430,6 +487,7 @@ export default function OnlineSaleReceive() {
                                         isVerified={true} 
                                         currentlyExpandedId={expandedItemId}
                                         onToggle={(id) => setExpandedItemId(prev => prev === id ? null : id)}
+                                        onReverse={() => handleReverseBarcode(item)}
                                     />
                                 ))
                             )}
@@ -542,6 +600,48 @@ export default function OnlineSaleReceive() {
             {loading && (
                 <div className="fixed inset-0 bg-white/40 backdrop-blur-[2px] z-[500] flex items-center justify-center">
                     <div className="w-10 h-10 border-4 border-slate-200 border-t-slate-800 rounded-full animate-spin" style={{ borderTopColor: theme.primaryColor }} />
+                </div>
+            )}
+
+            {/* Confirm Modal */}
+            {confirmConfig.show && (
+                <div className="fixed inset-0 z-[600] flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+                    <div className="bg-white rounded-3xl shadow-2xl max-w-sm w-full overflow-hidden animate-in zoom-in-95 duration-200">
+                        <div className="p-6">
+                            <div className={`w-12 h-12 rounded-2xl flex items-center justify-center mb-4 ${
+                                confirmConfig.type === 'red' ? 'bg-red-50 text-red-500' :
+                                confirmConfig.type === 'amber' ? 'bg-amber-50 text-amber-500' :
+                                confirmConfig.type === 'emerald' ? 'bg-emerald-50 text-emerald-500' :
+                                'bg-indigo-50 text-indigo-500'
+                            }`}>
+                                <FiAlertCircle size={24} />
+                            </div>
+                            <h3 className="text-lg font-black text-slate-800 tracking-tight leading-none mb-2">{confirmConfig.title}</h3>
+                            <p className="text-slate-500 text-xs leading-relaxed font-medium">
+                                {confirmConfig.message}
+                            </p>
+                        </div>
+                        <div className="px-6 py-4 bg-slate-50 border-t border-slate-100 flex items-center justify-end gap-3">
+                            <button
+                                onClick={() => setConfirmConfig(prev => ({ ...prev, show: false }))}
+                                className="px-5 py-2 rounded-xl text-xs font-black uppercase tracking-widest text-slate-400 hover:text-slate-600 transition-colors"
+                            >
+                                Cancel
+                            </button>
+                            <button
+                                onClick={confirmConfig.action}
+                                className={`px-6 py-2 rounded-xl text-xs font-black uppercase tracking-widest text-white shadow-lg shadow-indigo-100 transition-all active:scale-95`}
+                                style={{ backgroundColor: 
+                                    confirmConfig.type === 'red' ? '#ef4444' : 
+                                    confirmConfig.type === 'amber' ? '#f59e0b' : 
+                                    confirmConfig.type === 'emerald' ? '#10b981' : 
+                                    theme.primaryColor 
+                                }}
+                            >
+                                Confirm
+                            </button>
+                        </div>
+                    </div>
                 </div>
             )}
         </div>
