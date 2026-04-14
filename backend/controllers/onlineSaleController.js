@@ -226,6 +226,8 @@ exports.createOnlineSale = async (req, res) => {
                     designCode: item.designCode || null,
                     modelName: item.modelName || null,
                     categoryName: item.categoryName || null,
+                    marginPercentage: parseFloat(item.marginPercentage || 0),
+                    marginAmount: parseFloat(item.marginAmount || 0),
                 });
             }
 

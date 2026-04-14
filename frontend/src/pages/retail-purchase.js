@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useTheme } from '../context/ThemeContext';
 import { Resizable } from 'react-resizable';
 import api, { getServerUrl } from '@/lib/api';
-import { FiPlus, FiTrash, FiTrash2, FiSave, FiTruck, FiEye, FiRefreshCw, FiPrinter, FiPlusCircle, FiHexagon, FiChevronDown, FiChevronUp, FiSearch, FiTag, FiActivity, FiList, FiClock, FiUser, FiCalendar, FiUploadCloud, FiMaximize, FiMinimize, FiLayers, FiImage } from 'react-icons/fi';
+import { FiPlus, FiTrash, FiTrash2, FiSave, FiTruck, FiEye, FiRefreshCw, FiPrinter, FiPlusCircle, FiHexagon, FiChevronDown, FiChevronUp, FiSearch, FiTag, FiActivity, FiList, FiClock, FiUser, FiCalendar, FiUploadCloud, FiMaximize, FiMinimize, FiLayers, FiImage, FiEdit2, FiCheck, FiX } from 'react-icons/fi';
 import { toast } from 'react-toastify';
 import { showDeleteConfirm, showSuccess, showError, showConfirm } from '@/utils/sweetAlert';
 import SearchableSelect from '@/components/SearchableSelect';
@@ -213,6 +213,12 @@ export default function RetailPurchase() {
     platinum: [] // Array of platinum details
   });
 
+  // Inline Editing State
+  const [editingRowIndex, setEditingRowIndex] = useState(null);
+  const [editEntry, setEditEntry] = useState(null);
+  const [showEditPuritySuggestions, setShowEditPuritySuggestions] = useState(false);
+  const editPurityRef = useRef(null);
+
   // Details Modal
   const [selectedPurchase, setSelectedPurchase] = useState(null);
   const [expandedItems, setExpandedItems] = useState([]); // Array of item IDs to show stones for
@@ -365,10 +371,13 @@ export default function RetailPurchase() {
       if (purityRef.current && !purityRef.current.contains(event.target)) {
         setShowPuritySuggestions(false);
       }
+      if (editPurityRef.current && !editPurityRef.current.contains(event.target)) {
+        setShowEditPuritySuggestions(false);
+      }
     }
     document.addEventListener("mousedown", handleClickOutside);
     return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, [purityRef]);
+  }, [purityRef, editPurityRef]);
 
   useEffect(() => {
     fetchData();
@@ -609,6 +618,59 @@ export default function RetailPurchase() {
     }));
   }, [entry.grossWeight, entry.stoneWeight, entry.purity, entry.boardRate, boardRate, entry.stoneValue, entry.taxPercent, entry.baseTouch, entry.otherCharges, entry.tdsPercent, taxFree, entry.makingPercentage, entry.makingGram, entry.pieceRate, touchwise, entry.conversionFactor]);
 
+  // Calculation Logic for Inline Edit
+  useEffect(() => {
+    if (!editEntry) return;
+
+    // Basic weight calculation
+    const gross = parseFloat(editEntry.grossWeight) || 0;
+    const stoneWt = parseFloat(editEntry.stoneWeight) || 0;
+    const platinumWt = parseFloat(editEntry.platinumWeight) || 0;
+    const net = gross - stoneWt - platinumWt;
+
+    const activeBranch = branches.find(b => b.id.toString() === selectedBranch.toString());
+    const purchaseFormulas = activeBranch?.calculationProfile?.formulas?.find(f => f.moduleName === 'PURCHASE')?.formulas || null;
+
+    // Use centralized calculation engine
+    const results = JewelleryRetailPurchaseCalculationEngine.calculateRow({
+      netWeight: net,
+      baseTouch: editEntry.baseTouch,
+      touch: editEntry.purity,
+      boardRate: editEntry.boardRate || boardRate,
+      gstPercent: editEntry.taxPercent,
+      tdsPercent: editEntry.tdsPercent,
+      stoneAmount: editEntry.stoneValue,
+      platinumAmount: editEntry.platinumAmount,
+      platinumWeight: editEntry.platinumWeight,
+      otherCharges: editEntry.otherCharges,
+      taxFree,
+      makingPercentage: editEntry.makingPercentage,
+      makingGram: editEntry.makingGram,
+      pieceRate: editEntry.pieceRate,
+      touchwise,
+      conversionFactor: editEntry.conversionFactor,
+      formulas: purchaseFormulas
+    });
+
+    setEditEntry(prev => ({
+      ...prev,
+      netWeight: results.netWeight,
+      pureWeight: results.pureWeight,
+      makingChargePerGram: results.makingPerGram,
+      makingTotal: results.makingAmount,
+      taxAmount: results.gstAmount,
+      metalRate: results.finalRate,
+      totalAmount: parseFloat(results.grandTotal),
+      rate995: results.rate995,
+      metalAmount: results.metalAmount,
+      taxableAmount: results.taxableAmount,
+      tdsAmount: results.tdsAmount,
+      itemPureWeight: results.itemPureWeight,
+      pureDifference: results.pureDifference,
+      metalValue: results.metalValue
+    }));
+  }, [editEntry?.grossWeight, editEntry?.stoneWeight, editEntry?.purity, editEntry?.boardRate, boardRate, editEntry?.stoneValue, editEntry?.taxPercent, editEntry?.baseTouch, editEntry?.otherCharges, editEntry?.tdsPercent, taxFree, editEntry?.makingPercentage, editEntry?.makingGram, editEntry?.pieceRate, touchwise, editEntry?.conversionFactor]);
+
 
   // Fix: Auto-select branch for staff/managers based on their assigned branch
   useEffect(() => {
@@ -669,7 +731,35 @@ export default function RetailPurchase() {
   };
 
   const removeRow = (index) => {
+    if (editingRowIndex === index) setEditingRowIndex(null);
     setRows(rows.filter((_, i) => i !== index));
+  };
+
+  const startEditingRow = (index) => {
+    setEditingRowIndex(index);
+    setEditEntry({ ...rows[index] });
+  };
+
+  const cancelEditingRow = () => {
+    setEditingRowIndex(null);
+    setEditEntry(null);
+    setShowEditPuritySuggestions(false);
+  };
+
+  const handleEditEntryChange = (field, value) => {
+    setEditEntry(prev => ({ ...prev, [field]: value }));
+  };
+
+  const saveEditedRow = () => {
+    if (!editEntry.productId) { toast.error("Select a product"); return; }
+    if (parseFloat(editEntry.grossWeight) <= 0) { toast.error("Gross Weight required"); return; }
+
+    const updatedRows = [...rows];
+    updatedRows[editingRowIndex] = { ...editEntry };
+    setRows(updatedRows);
+    setEditingRowIndex(null);
+    setEditEntry(null);
+    toast.success("Row updated successfully");
   };
 
   const handleReset = async () => {
@@ -1576,6 +1666,199 @@ export default function RetailPurchase() {
                         );
                       }
 
+                      const isEditing = editingRowIndex === index;
+                      const activeEntry = isEditing ? editEntry : row;
+
+                      if (isEditing) {
+                        return (
+                          <tr key={index} className="bg-primary/5 border-b-2 border-primary/20 shadow-md animate-in fade-in duration-200">
+                            <td className="border-r border-slate-100 text-center font-black text-primary bg-primary/5 text-[10px] uppercase">EDIT</td>
+                            
+                            {/* 1: LEDGER (Category) */}
+                            <td className="border-r border-slate-100 p-0 bg-white">
+                              <SearchableSelect
+                                variant="grid"
+                                options={categories.map(c => ({ value: c.id, label: c.name }))}
+                                value={editEntry.categoryId}
+                                onChange={val => { handleEditEntryChange('categoryId', val); handleEditEntryChange('productId', ''); }}
+                                placeholder="Cat"
+                                className="h-7 text-[10px] font-black bg-white"
+                              />
+                            </td>
+
+                            {/* 2: PRODUCT */}
+                            <td className="border-r border-slate-100 p-0 bg-white shadow-inner">
+                              <SearchableSelect
+                                variant="grid"
+                                options={products.filter(p => !editEntry.categoryId || p.categoryId == editEntry.categoryId).map(p => ({ value: p.id, label: p.name }))}
+                                value={editEntry.productId}
+                                onChange={val => {
+                                  const p = products.find(x => x.id == val);
+                                  handleEditEntryChange('productId', val);
+                                  handleEditEntryChange('productName', p?.name);
+                                  handleEditEntryChange('productCode', p?.barcode);
+                                  handleEditEntryChange('hsn', p?.hsnCode || '');
+                                  handleEditEntryChange('categoryId', p?.categoryId || editEntry.categoryId);
+                                  handleEditEntryChange('baseTouch', p?.baseTouch ? parseFloat(p.baseTouch) : 0);
+                                  handleEditEntryChange('purity', p?.baseTouch ? parseFloat(p.baseTouch) : '92.000');
+                                  if (p?.makingChargeType === 'per_gram') handleEditEntryChange('makingChargePerGram', parseFloat(p?.makingCharge));
+                                  if (p?.makingChargeType === 'fixed') handleEditEntryChange('makingTotal', parseFloat(p?.makingCharge));
+                                  if (p?.taxRate) handleEditEntryChange('taxPercent', parseFloat(p?.taxRate));
+                                }}
+                                placeholder="Product"
+                                className="h-7 text-[11px] font-semibold bg-white"
+                              />
+                            </td>
+
+                            {/* 3: HSN */}
+                            <td className="border-r border-slate-100 p-0 shadow-inner">
+                              <input type="text" className="w-full h-7 px-2 text-center text-[11px] border-0 focus:ring-1 focus:ring-inset focus:ring-primary bg-white font-semibold" value={editEntry.hsn || ''} onChange={e => handleEditEntryChange('hsn', e.target.value)} />
+                            </td>
+
+                            {/* 4: QTY */}
+                            <td className="border-r border-slate-100 p-0">
+                              <input type="number" className="w-full h-7 px-2 text-right text-[11px] border-0 focus:ring-1 focus:ring-inset focus:ring-primary bg-white font-semibold" value={editEntry.quantity || 0} onChange={e => handleEditEntryChange('quantity', e.target.value)} />
+                            </td>
+
+                            {/* 5: GROSS */}
+                            <td className="border-r border-slate-100 p-0">
+                              <input type="number" className="w-full h-7 px-2 text-right text-[11px] border-0 focus:ring-1 focus:ring-inset focus:ring-primary bg-white font-semibold" value={editEntry.grossWeight || 0} onChange={e => handleEditEntryChange('grossWeight', e.target.value)} />
+                            </td>
+
+                            {/* 6: STONE */}
+                            <td className="border-r border-slate-100 p-0 bg-white">
+                              <div className="flex items-center justify-between px-1">
+                                <input type="number" className="w-full h-7 px-1 text-right text-[11px] border-0 focus:ring-0 bg-transparent font-semibold" value={editEntry.stoneWeight || 0} onChange={e => handleEditEntryChange('stoneWeight', e.target.value)} />
+                                <button
+                                  onClick={() => {
+                                    setCurrentStones(editEntry.stones || []);
+                                    setShowStoneModal(true);
+                                    // Note: we'll need to update editEntry when modal saves
+                                  }}
+                                  className="ml-1 p-0.5 text-primary hover:bg-primary-light rounded transition-colors"
+                                >
+                                  <FiHexagon size={12} />
+                                </button>
+                              </div>
+                            </td>
+
+                            {/* 7: PLATINUM */}
+                            <td className="border-r border-slate-100 p-0 bg-white">
+                              <div className="flex items-center justify-between px-1">
+                                <input type="number" className="w-full h-7 px-1 text-right text-[11px] border-0 focus:ring-0 bg-transparent font-semibold" value={editEntry.platinumWeight || 0} onChange={e => handleEditEntryChange('platinumWeight', e.target.value)} />
+                                <button onClick={() => setShowPlatinumModal(true)} className="ml-1 p-0.5 text-primary hover:bg-primary-light rounded transition-colors"><FiHexagon size={12} /></button>
+                              </div>
+                            </td>
+
+                            {/* 8: NET */}
+                            <td className="border-r border-slate-100 p-0"><input type="number" className="w-full h-7 px-2 text-right text-[11px] border-0 bg-slate-50 text-slate-800 font-semibold cursor-not-allowed" value={editEntry.netWeight || 0} disabled /></td>
+                            
+                            {/* 9: BASE T */}
+                            <td className="border-r border-slate-100 p-0"><input type="number" className="w-full h-7 px-2 text-right text-[11px] border-0 bg-slate-50 text-slate-500 cursor-not-allowed font-medium" value={editEntry.baseTouch || 0} disabled /></td>
+
+                            {/* 10: TOUCH */}
+                            <td className="border-r border-slate-100 p-0 shadow-sm relative" ref={editPurityRef}>
+                              <div className="flex items-center h-full">
+                                <input
+                                  type="number" step="0.001"
+                                  className="w-full h-7 px-2 text-right text-[11px] font-bold text-primary border-0 focus:ring-1 focus:ring-inset focus:ring-primary bg-white"
+                                  value={editEntry.purity || ''}
+                                  onChange={e => handleEditEntryChange('purity', e.target.value)}
+                                  onFocus={() => setShowEditPuritySuggestions(true)}
+                                />
+                                <button className="px-1 text-slate-400 hover:text-primary transition-colors" onClick={() => setShowEditPuritySuggestions(!showEditPuritySuggestions)}>
+                                  <FiChevronDown size={12} className={`transition-transform ${showEditPuritySuggestions ? 'rotate-180' : ''}`} />
+                                </button>
+                              </div>
+                              {showEditPuritySuggestions && (
+                                <div className="absolute top-full left-0 w-48 bg-white border border-slate-200 shadow-xl rounded-lg z-[100] mt-1 py-1 max-h-60 overflow-y-auto">
+                                  {purityOptions.map((opt) => (
+                                    <button key={opt.value} className="w-full text-left px-3 py-1.5 text-[11px] font-semibold text-slate-700 hover:bg-primary-light hover:text-primary transition-colors flex justify-between items-center"
+                                      onClick={() => { handleEditEntryChange('purity', opt.value); setShowEditPuritySuggestions(false); }}>
+                                      <span>{opt.label}</span>
+                                      <span className="text-[10px] text-slate-400">{opt.value}%</span>
+                                    </button>
+                                  ))}
+                                </div>
+                              )}
+                            </td>
+
+                            {/* 11: PURE */}
+                            <td className="border-r border-slate-100 p-0"><input type="number" className="w-full h-7 px-2 text-right text-[11px] border-0 bg-slate-50 text-slate-900 font-semibold cursor-not-allowed" value={editEntry.pureWeight || 0} disabled /></td>
+                            
+                            {/* 12: ITEM PURE */}
+                            <td className="border-r border-slate-100 p-0"><input type="number" className="w-full h-7 px-2 text-right text-[11px] border-0 bg-slate-50 text-slate-900 font-semibold cursor-not-allowed" value={editEntry.itemPureWeight || 0} disabled /></td>
+                            
+                            {/* 13: PURE DIFF */}
+                            <td className="border-r border-slate-100 p-0"><input type="number" className="w-full h-7 px-2 text-right text-[11px] border-0 bg-slate-50 text-slate-900 font-semibold cursor-not-allowed" value={editEntry.pureDifference || 0} disabled /></td>
+
+                            {/* 14: RATE */}
+                            <td className="border-r border-slate-100 p-0">
+                               <input type="number" className="w-full h-7 px-2 text-right text-[11px] border-0 focus:ring-1 focus:ring-inset focus:ring-primary bg-white font-black text-primary" value={editEntry.boardRate || boardRate} onChange={e => handleEditEntryChange('boardRate', e.target.value)} />
+                            </td>
+
+                            {/* 15: 995 RATE */}
+                            <td className="border-r border-slate-100 p-0"><input type="number" className="w-full h-7 px-2 text-right text-[11px] border-0 bg-slate-50 text-slate-900 font-semibold cursor-not-allowed" value={editEntry.rate995 || 0} disabled /></td>
+
+                            {/* 16: METAL VALUE */}
+                            <td className="border-r border-slate-100 p-0"><input type="number" className="w-full h-7 px-2 text-right text-[11px] border-0 bg-slate-100/50 text-primary font-black cursor-not-allowed" value={editEntry.metalValue || 0} disabled /></td>
+
+                            {/* 17: MKG % */}
+                            <td className="border-r border-slate-100 p-0"><input type="number" className="w-full h-7 px-2 text-right text-[11px] border-0 focus:ring-1 focus:ring-inset focus:ring-primary bg-white font-semibold" value={editEntry.makingPercentage || ''} onChange={e => handleEditEntryChange('makingPercentage', e.target.value)} /></td>
+
+                            {/* 18: MKG/G */}
+                            <td className="border-r border-slate-100 p-0"><input type="number" className="w-full h-7 px-2 text-right text-[11px] border-0 focus:ring-1 focus:ring-inset focus:ring-primary bg-white font-semibold" value={editEntry.makingGram || ''} onChange={e => handleEditEntryChange('makingGram', e.target.value)} /></td>
+
+                            {/* 19: PC RATE */}
+                            <td className="border-r border-slate-100 p-0"><input type="number" className="w-full h-7 px-2 text-right text-[11px] border-0 focus:ring-1 focus:ring-inset focus:ring-primary bg-white font-semibold" value={editEntry.pieceRate || ''} onChange={e => handleEditEntryChange('pieceRate', e.target.value)} /></td>
+
+                            {/* 20: MARGIN (Hidden) */}
+                            <td className="border-r border-slate-100 p-0 hidden leading-none"></td>
+
+                            {/* 21: CONV% */}
+                            <td className="border-r border-slate-100 p-0"><input type="number" className="w-full h-7 px-2 text-right text-[11px] border-0 focus:ring-1 focus:ring-inset focus:ring-primary bg-white" value={editEntry.conversionFactor || 99.5} onChange={e => handleEditEntryChange('conversionFactor', e.target.value)} /></td>
+
+                            {/* 22: FINAL */}
+                            <td className="border-r border-slate-100 p-0"><input type="number" className="w-full h-7 px-2 text-right text-[11px] border-0 bg-slate-50 text-slate-900 font-semibold cursor-not-allowed" value={parseFloat(editEntry.metalRate || 0).toFixed(2)} disabled /></td>
+
+                            {/* 23: METAL VAL (Hidden) */}
+                            <td className="border-r border-slate-100 p-0 hidden leading-none"></td>
+
+                            {/* 24: ST RATE (Hidden) */}
+                            <td className="border-r border-slate-100 p-0 hidden"></td>
+
+                            {/* 25: MK/G */}
+                            <td className="border-r border-slate-100 p-0"><input type="number" className="w-full h-7 px-2 text-right text-[11px] border-0 focus:ring-1 focus:ring-inset focus:ring-primary bg-white font-semibold" value={editEntry.makingChargePerGram || 0} onChange={e => handleEditEntryChange('makingChargePerGram', e.target.value)} /></td>
+
+                            {/* 26: MK AMT */}
+                            <td className="border-r border-slate-100 p-0"><input type="number" className="w-full h-7 px-2 text-right text-[11px] border-0 bg-slate-50 text-slate-500 cursor-not-allowed font-medium" value={editEntry.makingTotal || 0} disabled /></td>
+
+                            {/* 27: ST VAL */}
+                            <td className="border-r border-slate-100 p-0"><input type="number" className="w-full h-7 px-2 text-right text-[11px] border-0 focus:ring-1 focus:ring-inset focus:ring-primary bg-white font-semibold" value={editEntry.stoneValue || 0} onChange={e => handleEditEntryChange('stoneValue', e.target.value)} /></td>
+
+                            {/* 28: TAX% */}
+                            <td className="border-r border-slate-100 p-0"><input type="number" className="w-full h-7 px-2 text-right text-[11px] border-0 focus:ring-1 focus:ring-inset focus:ring-primary bg-white font-semibold text-primary" value={editEntry.taxPercent || 3} onChange={e => handleEditEntryChange('taxPercent', e.target.value)} /></td>
+
+                            {/* 29: TDS% */}
+                            <td className="border-r border-slate-100 p-0"><input type="number" className="w-full h-7 px-2 text-right text-[11px] border-0 focus:ring-1 focus:ring-inset focus:ring-primary bg-white font-semibold text-slate-800" value={editEntry.tdsPercent || 0} onChange={e => handleEditEntryChange('tdsPercent', e.target.value)} /></td>
+
+                            {/* 30: TAX AMOUNT */}
+                            <td className="border-r border-slate-100 p-0"><input type="number" className="w-full h-7 px-2 text-right text-[11px] border-0 bg-slate-50 text-slate-900 font-semibold cursor-not-allowed" value={editEntry.taxAmount || 0} disabled /></td>
+
+                            {/* 31: TOTAL */}
+                            <td className="border-r border-slate-100 text-right px-2 font-black text-primary bg-primary/10 flex items-center justify-end h-7 text-[11px]">₹{(parseFloat(editEntry.totalAmount) || 0).toFixed(2)}</td>
+
+                            {/* 32: ACTIONS */}
+                            <td className="p-0.5 text-center bg-slate-50">
+                              <div className="flex flex-col gap-0.5">
+                                <button onClick={saveEditedRow} className="w-full h-5 bg-green-600 text-white flex items-center justify-center rounded shadow-sm hover:bg-green-700 transition-colors" title="Save Changes"><FiCheck size={12} /></button>
+                                <button onClick={cancelEditingRow} className="w-full h-5 bg-slate-400 text-white flex items-center justify-center rounded shadow-sm hover:bg-slate-500 transition-colors" title="Cancel Edit"><FiX size={12} /></button>
+                              </div>
+                            </td>
+                          </tr>
+                        );
+                      }
+
                       return (
                         <tr key={index} className="hover:bg-slate-50 group border-b border-slate-100 transition-colors">
                           <td className="border-r border-slate-100 text-center px-1 py-1 text-[11px] font-semibold text-slate-400">{index + 1}</td>
@@ -1633,9 +1916,10 @@ export default function RetailPurchase() {
                           <td className="border-r border-slate-100 text-right px-2 py-1 text-[11px] text-slate-600 font-medium">₹{(parseFloat(row.taxAmount) || 0).toLocaleString()}</td>
                           <td className="border-r border-slate-100 text-right px-2 py-1 text-[11px] font-semibold text-slate-900 bg-slate-100/50">₹{(parseFloat(row.totalAmount) || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}</td>
                           <td className="text-center py-1 px-1">
-                            <button onClick={() => removeRow(index)} className="text-slate-300 hover:text-red-500 transition-all p-1 rounded-md hover:bg-red-50 active:scale-95 shadow-none">
-                              <FiTrash size={12} />
-                            </button>
+                            <div className="flex items-center justify-center gap-1">
+                              <button onClick={() => startEditingRow(index)} className="text-slate-300 hover:text-primary transition-all p-1 rounded-md hover:bg-primary-light active:scale-95 shadow-none" title="Edit Item"><FiEdit2 size={12} /></button>
+                              <button onClick={() => removeRow(index)} className="text-slate-300 hover:text-red-500 transition-all p-1 rounded-md hover:bg-red-50 active:scale-95 shadow-none" title="Delete Item"><FiTrash size={12} /></button>
+                            </div>
                           </td>
                         </tr>
                       );
@@ -2531,12 +2815,18 @@ export default function RetailPurchase() {
         initialStones={currentStones}
         isPurchaseEntry={true}
         onSave={(updatedStones, totalWt, totalVal) => {
-          setEntry(prev => ({
-            ...prev,
-            stones: updatedStones,
-            stoneWeight: totalWt,
-            stoneValue: totalVal
-          }));
+          if (editingRowIndex !== null) {
+            handleEditEntryChange('stones', updatedStones);
+            handleEditEntryChange('stoneWeight', totalWt);
+            handleEditEntryChange('stoneValue', totalVal);
+          } else {
+            setEntry(prev => ({
+              ...prev,
+              stones: updatedStones,
+              stoneWeight: totalWt,
+              stoneValue: totalVal
+            }));
+          }
         }}
       />
 
@@ -2545,12 +2835,18 @@ export default function RetailPurchase() {
         onClose={() => setShowPlatinumModal(false)}
         initialPlatinum={entry.platinum}
         onSave={(updatedPlatinum, totalWt, totalVal) => {
-          setEntry(prev => ({
-            ...prev,
-            platinum: updatedPlatinum,
-            platinumWeight: totalWt,
-            platinumAmount: totalVal
-          }));
+          if (editingRowIndex !== null) {
+            handleEditEntryChange('platinum', updatedPlatinum);
+            handleEditEntryChange('platinumWeight', totalWt);
+            handleEditEntryChange('platinumAmount', totalVal);
+          } else {
+            setEntry(prev => ({
+              ...prev,
+              platinum: updatedPlatinum,
+              platinumWeight: totalWt,
+              platinumAmount: totalVal
+            }));
+          }
         }}
       />
 

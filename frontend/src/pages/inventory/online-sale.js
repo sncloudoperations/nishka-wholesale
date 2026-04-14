@@ -100,6 +100,18 @@ export default function OnlineSale() {
     const [loadingRequests, setLoadingRequests] = useState(false);
     const [requestActionLoading, setRequestActionLoading] = useState(null); // ID of request being processed
 
+    // Margin Master State
+    const [marginConfigs, setMarginConfigs] = useState([]);
+
+    const fetchMarginConfigs = async () => {
+        try {
+            const { data } = await api.get('/margin-master', { params: { isActive: true } });
+            setMarginConfigs(data);
+        } catch (err) {
+            console.error('Failed to fetch margins', err);
+        }
+    };
+
     // ─── Init ─────────────────────────────────────────────────────
     useEffect(() => {
         const user = JSON.parse(localStorage.getItem('user') || '{}');
@@ -128,6 +140,7 @@ export default function OnlineSale() {
 
         api.get('/branches').then(r => setBranches(r.data)).catch(console.error);
         api.get('/company').then(r => setCompany(r.data)).catch(console.error);
+        fetchMarginConfigs();
     }, []);
 
     // Save State on Change
@@ -142,6 +155,22 @@ export default function OnlineSale() {
         };
         localStorage.setItem('onlineSaleDraftState', JSON.stringify(stateToSave));
     }, [fromBranchId, toBranchId, transferType, remarks, items, isLoaded]);
+
+    // Update margins when branch changes
+    useEffect(() => {
+        if (!isLoaded || marginConfigs.length === 0) return;
+        setItems(prev => prev.map(item => {
+            const cfg = marginConfigs.find(c => 
+                c.branchId.toString() === fromBranchId.toString() && 
+                c.category.name === item.categoryName
+            );
+            const newMarginPct = cfg ? parseFloat(cfg.marginPercentage) : 0;
+            if (item.marginPercentage !== newMarginPct) {
+                return { ...item, marginPercentage: newMarginPct };
+            }
+            return item;
+        }));
+    }, [fromBranchId, marginConfigs, isLoaded]);
 
     // Prevent Data Loss on Close
     useEffect(() => {
@@ -309,7 +338,7 @@ export default function OnlineSale() {
     };
 
     const addItem = (sku) => {
-        setItems(prev => [...prev, {
+        const newItem = {
             ...sku,
             quantity: 1,
             // Use API-returned metalCost directly (already mapped from barcode.metalCost || purchaseCost)
@@ -321,8 +350,21 @@ export default function OnlineSale() {
             touchCode: sku.touchCode || '',
             hsnCode: sku.hsnCode || '',
             taxPercent: parseFloat(sku.taxPercent || 0),
+            marginPercentage: 0, // Will be set below
+            marginAmount: 0,
             _newlyAdded: true
-        }]);
+        };
+
+        // Lookup margin from master
+        const cfg = marginConfigs.find(c => 
+            c.branchId.toString() === fromBranchId.toString() && 
+            c.category.name === sku.categoryName
+        );
+        if (cfg) {
+            newItem.marginPercentage = parseFloat(cfg.marginPercentage);
+        }
+
+        setItems(prev => [...prev, newItem]);
         setTimeout(() => {
             setItems(prev => prev.map(i => i.barcodeNo === sku.barcodeNo ? { ...i, _newlyAdded: false } : i));
         }, 2000);
@@ -344,7 +386,16 @@ export default function OnlineSale() {
             touch: parseFloat(s.touch || 0),
             touchCode: s.touchCode || '',
             hsnCode: s.hsnCode || '',
+            hsnCode: s.hsnCode || '',
             taxPercent: parseFloat(s.taxPercent || 0),
+            marginPercentage: (() => {
+                const cfg = marginConfigs.find(c => 
+                    c.branchId.toString() === fromBranchId.toString() && 
+                    c.category.name === s.categoryName
+                );
+                return cfg ? parseFloat(cfg.marginPercentage) : 0;
+            })(),
+            marginAmount: 0
         }))]);
         setShowBulkModal(false);
         toast.success(`${newItems.length} items added`);
@@ -380,9 +431,16 @@ export default function OnlineSale() {
         acc.metalCost += effectiveMetal * q;
         acc.stoneCost += parseFloat(i.stoneCost || 0) * q;
         acc.makingCost += parseFloat(i.makingCost || 0) * q;
-        
+
         const itemTaxPercent = parseFloat(i.taxPercent || 0);
-        const itemTaxAmount = (effectiveMetal + parseFloat(i.stoneCost || 0) + parseFloat(i.makingCost || 0)) * (itemTaxPercent / 100);
+        const taxableValue = (effectiveMetal + parseFloat(i.stoneCost || 0) + parseFloat(i.makingCost || 0));
+        
+        // Calculate Margin
+        const marginPct = parseFloat(i.marginPercentage || 0);
+        const marginAmount = taxableValue * (marginPct / 100);
+        i.marginAmount = marginAmount; // Update item object for display
+
+        const itemTaxAmount = taxableValue * (itemTaxPercent / 100);
         
         const itemCgst = isInterState ? 0 : (itemTaxAmount / 2);
         const itemSgst = isInterState ? 0 : (itemTaxAmount / 2);
@@ -392,9 +450,10 @@ export default function OnlineSale() {
         acc.sgst += itemSgst * q;
         acc.igst += itemIgst * q;
         acc.totalTax += itemTaxAmount * q;
-        acc.totalValue += (effectiveMetal + parseFloat(i.stoneCost || 0) + parseFloat(i.makingCost || 0) + itemTaxAmount) * q;
+        acc.totalMargin += marginAmount * q;
+        acc.totalValue += (taxableValue + itemTaxAmount) * q;
         return acc;
-    }, { grossWt: 0, netWt: 0, stoneWt: 0, metalCost: 0, stoneCost: 0, makingCost: 0, totalTax: 0, totalValue: 0, cgst: 0, sgst: 0, igst: 0 });
+    }, { grossWt: 0, netWt: 0, stoneWt: 0, metalCost: 0, stoneCost: 0, makingCost: 0, totalTax: 0, totalValue: 0, cgst: 0, sgst: 0, igst: 0, totalMargin: 0 });
 
     const cgst = totals.cgst;
     const sgst = totals.sgst;
@@ -458,6 +517,8 @@ export default function OnlineSale() {
                         igstAmount: itemIgst,
                         totalCost: effectiveMetal + parseFloat(i.stoneCost || 0) + parseFloat(i.makingCost || 0) + itemTaxAmount,
                         baseTouch: i.baseTouch || null,
+                        marginPercentage: parseFloat(i.marginPercentage || 0),
+                        marginAmount: parseFloat(i.marginAmount || 0),
                     };
                 })
             };
@@ -788,6 +849,7 @@ export default function OnlineSale() {
                                         <th className="py-3 px-4 text-[10px] font-black text-slate-400 uppercase tracking-widest text-right">Net.Wt</th>
                                         <th className="py-3 px-4 text-[10px] font-black text-slate-400 uppercase tracking-widest text-right">St.Wt</th>
                                         <th className="py-3 px-4 text-[10px] font-black text-slate-400 uppercase tracking-widest text-right">Metal Value</th>
+                                        <th className="py-3 px-4 text-[10px] font-black text-slate-400 uppercase tracking-widest text-right">Margin</th>
                                         <th className="py-3 px-4 text-[10px] font-black text-slate-400 uppercase tracking-widest text-right">Total Cost</th>
                                         <th className="py-3 px-4 text-[10px] font-black text-slate-400 uppercase tracking-widest text-center">Action</th>
                                     </tr>
@@ -839,6 +901,14 @@ export default function OnlineSale() {
                                                             {parseFloat(globalMetalRate).toLocaleString()} × {netWt.toFixed(3)}g
                                                         </div>
                                                     )}
+                                                </td>
+                                                <td className="py-3 px-4 text-right text-xs font-black">
+                                                    <div className="text-primary" style={{ color: theme.primaryColor }}>
+                                                        ₹{parseFloat(item.marginAmount || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                                                    </div>
+                                                    <div className="text-[9px] text-slate-400 font-medium">
+                                                        {parseFloat(item.marginPercentage || 0)}%
+                                                    </div>
                                                 </td>
                                                 <td className="py-3 px-4 text-right text-xs font-black text-slate-800">
                                                     ₹{itemTotal.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
@@ -974,6 +1044,10 @@ export default function OnlineSale() {
                                                                             <span>Taxable Value</span>
                                                                             <span>₹{grandTotal.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</span>
                                                                         </div>
+                                                                        <div className="flex justify-between items-center text-[10px] text-primary uppercase font-black mb-1" style={{ color: theme.primaryColor }}>
+                                                                            <span>Margin ({parseFloat(item.marginPercentage || 0)}%)</span>
+                                                                            <span>+ ₹{parseFloat(item.marginAmount || 0).toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
+                                                                        </div>
                                                                         <div className="flex justify-between items-center text-[10px] text-slate-400 uppercase font-black mb-2">
                                                                             <span>GST ({parseFloat(item.taxPercent || 0)}%)</span>
                                                                             <span className="text-emerald-400">
@@ -1025,6 +1099,9 @@ export default function OnlineSale() {
                                             </td>
                                             <td className="py-4 px-4 text-right text-sm font-black" style={{ color: theme.primaryColor }}>
                                                 ₹{totals.metalCost.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                                            </td>
+                                            <td className="py-4 px-4 text-right text-sm font-black text-primary" style={{ color: theme.primaryColor }}>
+                                                ₹{totals.totalMargin.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                                             </td>
                                             <td className="py-4 px-4 text-right text-sm font-black text-slate-800">
                                                 ₹{(totals.metalCost + totals.stoneCost + totals.makingCost).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}

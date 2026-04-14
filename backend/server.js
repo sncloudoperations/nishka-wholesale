@@ -249,6 +249,7 @@ app.use('/api/schemes/master', require('./routes/schemeMasterRoutes'));
 app.use('/api/stock-receipts', require('./routes/stockReceiptRoutes'));
 app.use('/api/online-sales', require('./routes/onlineSaleRoutes'));
 app.use('/api/online-sale-receive', require('./routes/onlineSaleReceiveRoutes'));
+app.use('/api/margin-master', require('./routes/marginMasterRoutes'));
 const customerRepairRoutes = require('./routes/customerRepairRoutes');
 app.use('/api/repairs', customerRepairRoutes);
 app.use('/api/schemes/registrations', require('./routes/schemeRegistrationRoutes'));

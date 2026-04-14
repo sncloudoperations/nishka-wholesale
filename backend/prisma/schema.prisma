@@ -215,6 +215,7 @@ model Branch {
   salesReturns              SalesReturn[]
   purchaseOrders            PurchaseOrder[]
   prns                      PRN[]
+  marginMasters             MarginMaster[]
 }
 
 model CalculationProfile {
@@ -482,6 +483,7 @@ model Category {
   oldGoldItems     OldGoldItem[]        @relation("OldGoldCategories")
   oldGoldSaleItems OldGoldSaleItem[]    @relation("OldGoldSaleCategories")
   crmVisits        CRMVisit[]
+  marginMasters    MarginMaster[]
 }
 
 model SubCategory {
@@ -3636,6 +3638,8 @@ model OnlineSaleItem {
   categoryName String?
   product      Product?   @relation(fields: [productId], references: [id])
   transfer     OnlineSale @relation(fields: [transferId], references: [id], onDelete: Cascade)
+  marginPercentage Decimal?   @db.Decimal(10, 2)
+  marginAmount     Decimal?   @db.Decimal(15, 2)
 }
 
 model OnlineSaleCancelRequest {
@@ -4093,3 +4097,18 @@ model CRMReminder {
   @@index([customerId])
   @@index([staffId])
 }
+
+model MarginMaster {
+  id               Int      @id @default(autoincrement())
+  branchId         Int
+  categoryId       Int
+  marginPercentage Decimal  @db.Decimal(10, 2)
+  isActive         Boolean  @default(true)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+  branch           Branch   @relation(fields: [branchId], references: [id])
+  category         Category @relation(fields: [categoryId], references: [id])
+
+  @@unique([branchId, categoryId])
+}
+
