@@ -129,10 +129,16 @@ export default function PRNGenerate() {
   }, { count: 0, amount: 0 });
 
   const handleSubmit = async () => {
-    if (!branchId) return toast.error('Select branch');
-    if (!selectedPO) return toast.error('No Purchase Order selected');
-    if (items.length === 0) return toast.error('No items to receive');
-    if (items.some(i => !i.quantity)) return toast.error('Quantity cannot be zero');
+    if (!branchId) return toast.error('Required: Select branch');
+    if (!selectedPO) return toast.error('Required: No Purchase Order selected');
+    if (!selectedPO.supplierId) return toast.error('Required: Supplier information missing in PO');
+    if (items.length === 0) return toast.error('Required: No items to receive');
+    if (items.some(i => !i.quantity || i.quantity <= 0)) return toast.error('Validation: Quantity must be greater than zero');
+    
+    const totalValue = items.reduce((acc, i) => acc + (parseFloat(i.totalCost) || 0), 0);
+    if (totalValue <= 0) {
+        return toast.error('Validation: Receipt total value must be greater than zero');
+    }
 
     setSubmitting(true);
     try {
@@ -163,7 +169,9 @@ export default function PRNGenerate() {
       setActiveTab('history');
       fetchOpenPOs(branchId);
     } catch (err) {
-      toast.error(err.response?.data?.error || 'Failed to generate PRN');
+      const errorMsg = err.response?.data?.error || 'Failed to generate PRN. Please check connection and data.';
+      toast.error(errorMsg);
+      console.error('Submit PRN Error:', err);
     } finally {
       setSubmitting(false);
     }

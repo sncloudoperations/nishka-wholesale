@@ -186,7 +186,7 @@ class RetailPurchaseService {
 
         // 6.1 Update PRN Status if linked
         if (prnId) {
-            await tx.prn.update({
+            await tx.pRN.update({
                 where: { id: parseInt(prnId) },
                 data: { status: 'CONVERTED' }
             });

@@ -10,13 +10,22 @@ exports.createPRN = async (req, res) => {
     : user?.branchId;
 
   if (!branchId) return res.status(403).json({ error: 'Branch ID is required' });
+  if (!supplierId) return res.status(400).json({ error: 'Supplier is required' });
   if (!items || items.length === 0) return res.status(400).json({ error: 'PRN must have at least one item' });
 
   try {
+    // Check if models exist on prisma client
+    if (!prisma.pRN) {
+        console.error('Critical Error: Prisma model "pRN" is not initialized.');
+        return res.status(500).json({ error: 'System configuration error: PRN service not initialized.' });
+    }
+
     const result = await prisma.$transaction(async (tx) => {
+      if (!tx.pRN) throw new Error('Internal Error: pRN service unavailable in transaction');
+
       const prnNumber = await SequenceUtils.getNextVoucherNumber(tx, branchId, 'PRN', receiptDate || new Date());
 
-      const prn = await tx.prn.create({
+      const prn = await tx.pRN.create({
         data: {
           prnNumber,
           purchaseOrderId: purchaseOrderId ? parseInt(purchaseOrderId) : null,
@@ -92,7 +101,11 @@ exports.createPRN = async (req, res) => {
     res.status(201).json(result);
   } catch (error) {
     console.error('Create PRN Error:', error);
-    res.status(500).json({ error: error.message });
+    // User-friendly error message
+    const message = error.message.includes('Foreign key constraint') 
+        ? 'Invalid Reference: Linked PO or Supplier not found.'
+        : 'Unable to generate PRN. Please check required data.';
+    res.status(500).json({ error: message, details: error.message });
   }
 };
 
@@ -112,7 +125,7 @@ exports.getPRNs = async (req, res) => {
     if (supplierId) where.supplierId = parseInt(supplierId);
     if (purchaseOrderId) where.purchaseOrderId = parseInt(purchaseOrderId);
 
-    const prns = await prisma.prn.findMany({
+    const prns = await prisma.pRN.findMany({
       where,
       include: {
         supplier: true,
@@ -138,7 +151,7 @@ exports.getPRNs = async (req, res) => {
 exports.getPRNById = async (req, res) => {
   const { id } = req.params;
   try {
-    const prn = await prisma.prn.findUnique({
+    const prn = await prisma.pRN.findUnique({
       where: { id: parseInt(id) },
       include: {
         supplier: true,
@@ -164,7 +177,7 @@ exports.updatePRNStatus = async (req, res) => {
   const { status } = req.body;
 
   try {
-    const prn = await prisma.prn.update({
+    const prn = await prisma.pRN.update({
       where: { id: parseInt(id) },
       data: { status }
     });
