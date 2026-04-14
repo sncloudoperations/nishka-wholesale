@@ -3,23 +3,38 @@ const prisma = require('../utils/prismaClient');
 // Get barcodes pending tag weight configuration (only mandatory ones)
 exports.getPendingTagWeightBarcodes = async (req, res) => {
     try {
-        const { branchId } = req.query;
+        const { branchId, categoryId, productId, includeOptional } = req.query;
         const isAdmin = req.user.role === 'admin';
         const effectiveBranchId = isAdmin ? branchId : req.user.branchId;
 
         const where = {
             isTagWeightSet: false,
-            status: 'Approved',
-            product: {
-                isTagWeightMandatory: true  // Only fetch barcodes for products where tag weight is mandatory
-            }
+            status: 'Approved'
         };
+
+        // If includeOptional is not 'true', only fetch barcodes for products where tag weight is mandatory
+        if (includeOptional !== 'true') {
+            where.product = {
+                isTagWeightMandatory: true
+            };
+        }
+
+        // Add Category filter
+        if (categoryId) {
+            where.product = {
+                ...where.product,
+                categoryId: parseInt(categoryId)
+            };
+        }
+
+        // Add Product filter
+        if (productId) {
+            where.productId = parseInt(productId);
+        }
 
         // Add branch filter if applicable
         if (effectiveBranchId) {
-            where.purchase = {
-                branchId: parseInt(effectiveBranchId)
-            };
+            where.branchId = parseInt(effectiveBranchId);
         }
 
         const barcodes = await prisma.barcodeMaster.findMany({
@@ -115,6 +130,81 @@ exports.updateBarcodeTagWeight = async (req, res) => {
         res.json(updatedBarcode);
     } catch (error) {
         console.error('Error updating barcode tag weight:', error);
+        res.status(500).json({ error: error.message });
+    }
+};
+
+// Get verified barcodes
+exports.getVerifiedTagWeightBarcodes = async (req, res) => {
+    try {
+        const { branchId, categoryId, productId } = req.query;
+        const isAdmin = req.user.role === 'admin';
+        const effectiveBranchId = isAdmin ? branchId : req.user.branchId;
+
+        const where = {
+            isTagWeightSet: true,
+            status: 'Approved'
+        };
+
+        if (categoryId) {
+            where.product = {
+                categoryId: parseInt(categoryId)
+            };
+        }
+
+        if (productId) {
+            where.productId = parseInt(productId);
+        }
+
+        if (effectiveBranchId) {
+            where.branchId = parseInt(effectiveBranchId);
+        }
+
+        const barcodes = await prisma.barcodeMaster.findMany({
+            where,
+            include: {
+                product: {
+                    select: {
+                        id: true,
+                        name: true,
+                        barcode: true,
+                        minTagWeight: true,
+                        maxTagWeight: true,
+                        isTagWeightMandatory: true,
+                        category: {
+                            select: {
+                                name: true
+                            }
+                        }
+                    }
+                }
+            },
+            orderBy: { updatedAt: 'desc' }
+        });
+
+        res.json(barcodes);
+    } catch (error) {
+        console.error('Error fetching verified tag weight barcodes:', error);
+        res.status(500).json({ error: error.message });
+    }
+};
+
+// Reverse barcode tag weight
+exports.reverseBarcodeTagWeight = async (req, res) => {
+    try {
+        const { id } = req.params;
+
+        const updatedBarcode = await prisma.barcodeMaster.update({
+            where: { id: parseInt(id) },
+            data: {
+                tagWeight: 0,
+                isTagWeightSet: false
+            }
+        });
+
+        res.json(updatedBarcode);
+    } catch (error) {
+        console.error('Error reversing barcode tag weight:', error);
         res.status(500).json({ error: error.message });
     }
 };

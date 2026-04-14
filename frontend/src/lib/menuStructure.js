@@ -5,7 +5,7 @@ import {
   FiDatabase, FiTarget, FiShoppingCart, FiUsers as FiUserGroup, FiArchive, FiFileText,
   FiPieChart, FiClipboard, FiRefreshCw, FiList, FiActivity, FiCalendar, FiArrowDownLeft, FiArrowUpRight, FiKey, FiDroplet,
   FiLock, FiMessageSquare, FiMonitor, FiSearch, FiPercent, FiHexagon, FiTrendingUp, FiTrendingDown, FiServer,
-  FiZap, FiTool, FiGift, FiUserPlus, FiUser, FiGlobe, FiBell, FiMapPin
+  FiZap, FiTool, FiGift, FiUserPlus, FiUser, FiGlobe, FiBell, FiMapPin, FiAward
 } from 'react-icons/fi';
 import { TbBarcode, TbReportAnalytics, TbReceipt, TbHammer, TbChartInfographic, TbDiamond } from 'react-icons/tb';
 
@@ -197,6 +197,7 @@ export const MENU_STRUCTURE = [
           { name: 'SKU Enquiry', icon: FiSearch, path: '/sku-enquiry' },
           { name: 'SKU Generation', icon: TbBarcode, path: '/barcode-generation' },
           { name: 'SKU Reverse', icon: FiRefreshCw, path: '/inventory/sku-reverse' },
+          { name: 'Tag Weight Settings', icon: FiAward, path: '/inventory/tools/tag-weight-settings' },
         ]
       },
       {
