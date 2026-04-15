@@ -947,7 +947,7 @@ exports.getSkuDetails = async (req, res) => {
         // 3. Construct Response
         // Mapping as per requirement
         const model = barcode.product?.productModels?.find(m => m.id === barcode.designId) || barcode.product?.productModels?.[0];
-        const baseTouch = parseFloat(model?.touchPercent || barcode.product?.baseTouch || 0);
+        const baseTouch = parseFloat(barcode.baseTouch || model?.touchPercent || barcode.product?.baseTouch || 0);
 
         // Calculate a formatted modelMakingSpec for frontend display consistency
         let modelMakingSpec = "";
@@ -955,7 +955,7 @@ exports.getSkuDetails = async (req, res) => {
             if (model.mrpRate && parseFloat(model.mrpRate) > 0) {
                 modelMakingSpec = `₹${model.mrpRate} MRP`;
             } else if (model.useTouchCalculation !== false) {
-                modelMakingSpec = `${(parseFloat(model.touchPercent || 0) - parseFloat(barcode.product?.baseTouch || 0)).toFixed(2)}% Touch`;
+                modelMakingSpec = `${(parseFloat(model.touchPercent || 0) - baseTouch).toFixed(2)}% Touch`;
             } else if (model.makingChargeFixed && parseFloat(model.makingChargeFixed) > 0) {
                 modelMakingSpec = `₹${model.makingChargeFixed} Fixed`;
             } else if (model.makingChargePercent && parseFloat(model.makingChargePercent) > 0) {

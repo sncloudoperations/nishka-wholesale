@@ -46,6 +46,7 @@ export default function BarcodeGeneration() {
         category: '',
         categoryId: '',
         purity: '',
+        baseTouch: '',
         touch: '',
         grossWeight: 0,
         stoneWeight: 0,
@@ -329,6 +330,8 @@ export default function BarcodeGeneration() {
             categoryId: line.categoryId,
             labelTemplateId: line.labelTemplateId, // Capture template ID
             purity: line.purity,
+            baseTouch: line.baseTouch || '',
+            touch: line.enteredTouch ?? line.touch ?? line.purity ?? '',
             grossWeight: eff.effectiveGrossBal > 0 ? eff.effectiveGrossBal.toFixed(3) : 0,
             stoneWeight: 0, // Default to 0 stone weight initially
             otherWeight: 0,
@@ -511,6 +514,7 @@ export default function BarcodeGeneration() {
             stoneCost: stoneCost.toFixed(2),
             barcodeStoneValue: (parseFloat(entry.barcodeStoneValue) || 0).toFixed(2),
             platinumCost: platinumCost.toFixed(2),
+            baseTouch: entry.baseTouch,
             touch: entry.touch,
             touchCode: entry.touchCode,
             templateId: entry.labelTemplateId, // Store template ID
@@ -619,6 +623,7 @@ export default function BarcodeGeneration() {
             otherWeight: b.otherWeight,
             netWeight: b.netWeight,
             quantity: b.quantity || 1,
+            baseTouch: b.baseTouch,
             touch: b.touch,
             touchCode: b.touchCode,
             isManual: true, // Force manual during edit so user can't accidentally regen? Or keep sequence? Let's keep it manual.
@@ -715,6 +720,7 @@ export default function BarcodeGeneration() {
                     stoneCost: b.stoneCost,
                     platinumCost: b.platinumCost,
                     otherCost: b.otherCost,
+                    baseTouch: b.baseTouch,
                     touch: b.touch,
                     touchCode: b.touchCode,
                     designId: b.designId,
@@ -953,8 +959,8 @@ export default function BarcodeGeneration() {
                                                 ...entry,
                                                 designId: val,
                                                 designCode: d?.name || '',
-                                                touch: d?.touchPercent || '',
-                                                touchCode: d?.touchCode || '',
+                                                touch: selectedLine ? entry.touch : (d?.touchPercent || ''),
+                                                touchCode: d?.touchCode || entry.touchCode || '',
                                                 mcPercent: d?.makingChargePercent || 0,
                                                 mcPerGram: d?.makingChargePerGram || 0,
                                                 pieceRate: d?.makingChargeFixed || 0,
@@ -970,15 +976,26 @@ export default function BarcodeGeneration() {
                                     {entry.designId && showModelCard && (
                                         <ModelCard
                                             model={designs.find(d => d.id === entry.designId)}
-                                            onClear={() => setEntry({ ...entry, designId: '', designCode: '', touch: '', touchCode: '' })}
+                                            onClear={() => setEntry({ ...entry, designId: '', designCode: '', touch: selectedLine ? entry.touch : '', touchCode: selectedLine ? entry.touchCode : '' })}
                                         />
                                     )}
                                 </div>
                             </div>
 
-                            <div className="grid grid-cols-2 gap-3">
+                            <div className="grid grid-cols-3 gap-3">
                                 <div>
-                                    <label className="text-[10px] text-slate-400 font-bold uppercase tracking-widest block mb-1 pl-1">Touch %</label>
+                                    <label className="text-[10px] text-slate-400 font-bold uppercase tracking-widest block mb-1 pl-1">Base Touch</label>
+                                    <input
+                                        type="number"
+                                        step="0.001"
+                                        className="w-full h-10 px-3 border border-slate-200 bg-slate-50 text-slate-500 rounded-xl text-sm font-bold outline-none shadow-sm transition-all cursor-not-allowed"
+                                        value={entry.baseTouch || ''}
+                                        readOnly
+                                        placeholder="0.000"
+                                    />
+                                </div>
+                                <div>
+                                    <label className="text-[10px] text-slate-400 font-bold uppercase tracking-widest block mb-1 pl-1">Touch (Entered)</label>
                                     <input
                                         type="number"
                                         step="0.01"

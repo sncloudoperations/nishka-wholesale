@@ -2111,6 +2111,7 @@ model BarcodeMaster {
   netWeight        Decimal             @db.Decimal(10, 3)
   platinumWeight   Decimal             @default(0) @db.Decimal(10, 3)
   purchaseCost     Decimal?            @db.Decimal(15, 2)
+  baseTouch        Decimal?            @default(0) @db.Decimal(10, 3)
   touch            Decimal?            @db.Decimal(10, 3)
   touchCode        String?
   stoneCharge      Decimal?            @default(0) @db.Decimal(15, 2)

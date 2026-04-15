@@ -26,6 +26,7 @@ export default function BarcodeDetailsModal({ isOpen, onClose, barcodeId, direct
     });
 
     const toggleCard = (key) => setCollapsed(prev => ({ ...prev, [key]: !prev[key] }));
+    const formatTouch = (value) => value !== undefined && value !== null && value !== '' ? `${value}%` : '-';
 
     // --- Edit Request Workflow State ---
     const [editRequest, setEditRequest] = useState(null); // { status, id, adminName, adminNote }
@@ -325,8 +326,9 @@ export default function BarcodeDetailsModal({ isOpen, onClose, barcodeId, direct
                                         <div className="pt-2 border-t border-slate-200/60 space-y-2.5">
                                             {isEditing ? (
                                                 <>
+                                                    <DetailRow label="Base Touch" value={formatTouch(details.baseTouch)} />
                                                     <div className="flex justify-between items-center">
-                                                        <span className="text-xs text-slate-500 font-medium">Billing Touch</span>
+                                                        <span className="text-xs text-slate-500 font-medium">Touch (Entered)</span>
                                                         <div className="flex items-center gap-1 justify-end w-24">
                                                             <input
                                                                 type="number" step="0.01"
@@ -352,7 +354,8 @@ export default function BarcodeDetailsModal({ isOpen, onClose, barcodeId, direct
                                                 </>
                                             ) : (
                                                 <>
-                                                    <DetailRow label="Billing Touch" value={details.touch ? `${details.touch}%` : '-'} />
+                                                    <DetailRow label="Base Touch" value={formatTouch(details.baseTouch)} />
+                                                    <DetailRow label="Touch (Entered)" value={formatTouch(details.touch)} />
                                                     <DetailRow label="Stone Charge" value={Number(details.stoneCharge) ? `₹ ${Number(details.stoneCharge).toFixed(2)}` : '-'} />
                                                 </>
                                             )}
@@ -440,8 +443,8 @@ export default function BarcodeDetailsModal({ isOpen, onClose, barcodeId, direct
                                 onToggle={() => toggleCard('tracking')}
                             >
                                 <div className="grid grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-3">
-                                    <DetailRow label="Supplier" value={details.purchase?.supplier?.name || '-'} />
-                                    <DetailRow label="Invoice" value={details.purchase?.invoiceNumber || '-'} />
+                                    <DetailRow label="Supplier" value={details.purchase?.supplier?.name || details.retailPurchase?.supplier?.name || '-'} />
+                                    <DetailRow label="Invoice" value={details.purchase?.invoiceNumber || details.retailPurchase?.invoiceNumber || '-'} />
                                     <DetailRow label="Status" value={
                                         <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${details.status === 'Approved' ? 'bg-green-100 text-green-700' : 'bg-amber-100 text-amber-700'}`}>
                                             {details.status}

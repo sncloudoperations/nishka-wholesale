@@ -79,7 +79,7 @@ exports.getBarcodablePurchaseLines = async (req, res) => {
                 const usedStones = await prisma.barcodeStone.findMany({
                     where: {
                         barcode: {
-                            purchaseItemId: item.id
+                            ...(isRetail ? { retailPurchaseItemId: item.id } : { purchaseItemId: item.id })
                         }
                     },
                     select: {
@@ -121,6 +121,8 @@ exports.getBarcodablePurchaseLines = async (req, res) => {
                     categoryId: item.product.category?.id,
                     labelTemplateId: item.product.category?.labelTemplateId,
                     purity: item.product.purity || '-',
+                    baseTouch: item.baseTouch,
+                    enteredTouch: item.purity,
                     lockedBy: item.lockedBy,
                     stones: stonesWithBalance,
                     metalAmount: parseFloat(item.unitCost || 0) * parseFloat(item.netWeight || 0),
@@ -219,7 +221,8 @@ exports.createBarcodeDrafts = async (req, res) => {
             for (const b of barcodes) {
                 // Sanitize optional fields: convert empty strings to null for Prisma
                 const designId = b.designId && b.designId !== '' ? parseInt(b.designId) : null;
-                const touch = b.touch !== undefined && b.touch !== null && b.touch !== '' ? parseFloat(b.touch) : null;
+                const baseTouch = b.baseTouch !== undefined && b.baseTouch !== null && b.baseTouch !== '' ? parseFloat(b.baseTouch) : (line.baseTouch !== undefined && line.baseTouch !== null ? parseFloat(line.baseTouch) : 0);
+                const touch = b.touch !== undefined && b.touch !== null && b.touch !== '' ? parseFloat(b.touch) : (line.purity !== undefined && line.purity !== null && line.purity !== '' ? parseFloat(line.purity) : null);
                 const touchCode = b.touchCode && b.touchCode !== '' ? b.touchCode : null;
                 const stoneCharge = b.stoneCharge !== undefined && b.stoneCharge !== null && b.stoneCharge !== '' ? parseFloat(b.stoneCharge) : 0;
 
@@ -239,6 +242,8 @@ exports.createBarcodeDrafts = async (req, res) => {
                         netWeight: parseFloat(b.netWeight) || 0,
                         platinumWeight: b.platinumWeight !== undefined && b.platinumWeight !== null && b.platinumWeight !== '' ? parseFloat(b.platinumWeight) : 0,
                         purchaseCost: b.purchaseCost ? parseFloat(b.purchaseCost) : null,
+                        purity: b.purity || null,
+                        baseTouch: baseTouch,
                         metalCost: b.metalCost ? parseFloat(b.metalCost) : 0,
                         makingCost: b.makingCost ? parseFloat(b.makingCost) : 0,
                         stoneCost: b.stoneCost ? parseFloat(b.stoneCost) : 0,
@@ -574,6 +579,9 @@ exports.searchBarcodes = async (req, res) => {
                 purchase: {
                     include: { supplier: true }
                 },
+                retailPurchase: {
+                    include: { supplier: true }
+                },
                 design: true,
                 createdBy: {
                     select: { name: true, username: true }
@@ -629,7 +637,7 @@ exports.searchBarcodes = async (req, res) => {
             category: b.product?.category?.name,
             categoryId: b.product?.category?.id,
             labelTemplateId: b.product?.category?.labelTemplateId,
-            supplierName: b.purchase?.supplier?.name,
+            supplierName: b.purchase?.supplier?.name || b.retailPurchase?.supplier?.name,
             designId: b.designId,
             grossWeight: b.grossWeight,
             netWeight: b.netWeight,
@@ -637,6 +645,7 @@ exports.searchBarcodes = async (req, res) => {
             status: b.status,
             createdAt: b.createdAt,
             purity: b.purity || b.product?.purity || (b.touch ? `${b.touch}%` : '-'),
+            baseTouch: b.baseTouch,
             huid: b.huid,
             designCode: b.designCode,
             designId: b.designId,
@@ -753,6 +762,7 @@ exports.getBarcode = async (req, res) => {
             include: {
                 product: { include: { category: true } },
                 purchase: { include: { supplier: true } },
+                retailPurchase: { include: { supplier: true } },
                 createdBy: { select: { name: true, username: true } },
                 stockLedger: { orderBy: { createdAt: 'desc' }, take: 5 }, // Recent movements
                 stones: { include: { stone: true } }

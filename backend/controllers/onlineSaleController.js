@@ -49,7 +49,7 @@ exports.getSkuDetails = async (req, res) => {
             purity: barcode.purity || barcode.product?.purity || (barcode.product?.baseTouch != null ? barcode.product.baseTouch.toString() : ''),
             karat: barcode.product?.karat || '',
             // Touch / base touch from product master and barcode
-            baseTouch: barcode.product?.baseTouch != null ? barcode.product.baseTouch.toString() : '',
+            baseTouch: barcode.baseTouch != null ? barcode.baseTouch.toString() : (barcode.product?.baseTouch != null ? barcode.product.baseTouch.toString() : ''),
             touch: parseFloat(barcode.touch || 0),
             touchCode: barcode.touchCode || barcode.design?.touchCode || '',
             grossWeight: parseFloat(barcode.grossWeight || 0),
