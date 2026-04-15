@@ -416,6 +416,27 @@ export default function SchemeEnrollment() {
                                         </div>
                                     </div>
 
+                                    {selectedScheme?.agreement && (
+                                        <div className="grid grid-cols-1 md:grid-cols-4 gap-4 p-5 bg-white rounded-[2rem] border border-slate-100 shadow-sm">
+                                            <div>
+                                                <p className="text-[9px] font-black text-slate-400 uppercase tracking-widest">Agreement</p>
+                                                <p className="font-black text-slate-800">{selectedScheme.agreement.name}</p>
+                                            </div>
+                                            <div>
+                                                <p className="text-[9px] font-black text-slate-400 uppercase tracking-widest">Installments</p>
+                                                <p className="font-black text-slate-800">{selectedScheme.agreement.installmentCount}</p>
+                                            </div>
+                                            <div>
+                                                <p className="text-[9px] font-black text-slate-400 uppercase tracking-widest">Eligibility</p>
+                                                <p className="font-black text-slate-800">{selectedScheme.agreement.minimumInstallments || 0} EMI min</p>
+                                            </div>
+                                            <div>
+                                                <p className="text-[9px] font-black text-slate-400 uppercase tracking-widest">Weight Booking</p>
+                                                <p className="font-black text-slate-800">{selectedScheme.agreement.weightBookingApplicable ? 'Applicable' : 'No'}</p>
+                                            </div>
+                                        </div>
+                                    )}
+
                                     {/* Selected Scheme Details Brief */}
                                     <div className="space-y-4">
                                         <div className="flex items-center justify-between gap-3">

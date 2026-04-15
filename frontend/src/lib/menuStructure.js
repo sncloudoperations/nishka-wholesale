@@ -411,6 +411,8 @@ export const MENU_STRUCTURE = [
         name: 'Master', icon: FiDatabase,
         items: [
           { name: 'Scheme Master', icon: FiLayers, path: '/schemes/master' },
+          { name: 'Scheme Agreement', icon: FiFileText, path: '/schemes/agreement' },
+          { name: 'Advance Booking', icon: FiCalendar, path: '/schemes/advance-booking' },
         ]
       },
       {

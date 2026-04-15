@@ -103,7 +103,7 @@ export default function SchemeReceipt() {
             const emiAmount = Number(selectedOption.scheme.emiAmount) || 0;
             let initialWeight = 0;
 
-            if (selectedOption.scheme.allowGoldWeight && todayGoldRate > 0) {
+            if ((selectedOption.scheme.agreement?.weightBookingApplicable || selectedOption.scheme.allowGoldWeight) && todayGoldRate > 0) {
                 initialWeight = (emiAmount / todayGoldRate).toFixed(3);
             }
 
@@ -141,7 +141,7 @@ export default function SchemeReceipt() {
         const amount = e.target.value;
         let weight = formData.goldWeight;
 
-        if (selectedReg?.scheme?.allowGoldWeight && Number(formData.goldRate) > 0) {
+        if ((selectedReg?.scheme?.agreement?.weightBookingApplicable || selectedReg?.scheme?.allowGoldWeight) && Number(formData.goldRate) > 0) {
             weight = (Number(amount) / Number(formData.goldRate)).toFixed(3);
         }
 
@@ -156,7 +156,7 @@ export default function SchemeReceipt() {
         const rate = e.target.value;
         let weight = formData.goldWeight;
 
-        if (selectedReg?.scheme?.allowGoldWeight && Number(rate) > 0) {
+        if ((selectedReg?.scheme?.agreement?.weightBookingApplicable || selectedReg?.scheme?.allowGoldWeight) && Number(rate) > 0) {
             weight = (Number(formData.amount) / Number(rate)).toFixed(3);
         }
 
@@ -333,7 +333,7 @@ export default function SchemeReceipt() {
                                                 </div>
 
                                                 <AnimatePresence>
-                                                    {selectedReg.scheme.allowGoldWeight && (
+                                                    {(selectedReg.scheme.agreement?.weightBookingApplicable || selectedReg.scheme.allowGoldWeight) && (
                                                         <motion.div
                                                             initial={{ opacity: 0, scale: 0.9 }}
                                                             animate={{ opacity: 1, scale: 1 }}
@@ -523,6 +523,12 @@ export default function SchemeReceipt() {
                                                 <span className="text-white/60 text-[10px] font-black uppercase tracking-widest">Active Scheme</span>
                                                 <span className="font-bold">{selectedReg.scheme.name}</span>
                                             </div>
+                                            {selectedReg.scheme.agreement && (
+                                                <div className="flex justify-between items-end border-b border-white/10 pb-4">
+                                                    <span className="text-white/60 text-[10px] font-black uppercase tracking-widest">Agreement</span>
+                                                    <span className="font-bold text-right">{selectedReg.scheme.agreement.name}</span>
+                                                </div>
+                                            )}
                                             <div className="flex justify-between items-end border-b border-white/10 pb-4">
                                                 <span className="text-white/60 text-[10px] font-black uppercase tracking-widest">EMI Policy</span>
                                                 <span className={`px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-widest ${selectedReg.scheme.emiType === 'FLEXIBLE' ? 'bg-amber-400 text-amber-900' : selectedReg.scheme.emiType === 'MULTIPLIER' ? 'bg-white text-primary' : 'bg-white/20 text-white'}`}>
@@ -531,7 +537,7 @@ export default function SchemeReceipt() {
                                             </div>
                                             <div className="flex justify-between items-end border-b border-white/10 pb-4">
                                                 <span className="text-white/60 text-[10px] font-black uppercase tracking-widest">Paid / Total</span>
-                                                <span className="font-black text-2xl">{(selectedReg.emis || []).length} <span className="text-sm font-medium text-white/40">/ {selectedReg.scheme.durationMonths}</span></span>
+                                                <span className="font-black text-2xl">{(selectedReg.emis || []).length} <span className="text-sm font-medium text-white/40">/ {selectedReg.scheme.agreement?.installmentCount || selectedReg.scheme.durationMonths}</span></span>
                                             </div>
                                             <div className="flex justify-between items-end border-b border-white/10 pb-4">
                                                 <span className="text-white/60 text-[10px] font-black uppercase tracking-widest">Total Collected</span>

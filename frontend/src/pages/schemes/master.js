@@ -11,6 +11,7 @@ export default function SchemeMaster() {
     const { theme } = useTheme();
     const [schemes, setSchemes] = useState([]);
     const [branches, setBranches] = useState([]);
+    const [agreements, setAgreements] = useState([]);
     const [user, setUser] = useState(null);
     const [loading, setLoading] = useState(true);
     const [isModalOpen, setIsModalOpen] = useState(false);
@@ -29,6 +30,7 @@ export default function SchemeMaster() {
         emiAmount: 0,
         bonusType: 'PERCENTAGE',
         bonusValue: 0,
+        agreementId: '',
         allowGoldWeight: false,
         isActive: true,
         // Application Number Config
@@ -46,6 +48,7 @@ export default function SchemeMaster() {
         setUser(storedUser);
         fetchSchemes();
         fetchBranches();
+        fetchAgreements();
     }, []);
 
     const fetchBranches = async () => {
@@ -65,6 +68,15 @@ export default function SchemeMaster() {
             console.error('Error fetching schemes:', error);
         } finally {
             setLoading(false);
+        }
+    };
+
+    const fetchAgreements = async () => {
+        try {
+            const res = await api.get('/schemes/agreements');
+            setAgreements(res.data.filter(a => a.isActive));
+        } catch (error) {
+            console.error('Error fetching scheme agreements:', error);
         }
     };
 
@@ -106,6 +118,7 @@ export default function SchemeMaster() {
             emiAmount: 0,
             bonusType: 'PERCENTAGE',
             bonusValue: 0,
+            agreementId: '',
             allowGoldWeight: false,
             isActive: true,
             appNumberPrefix: '',
@@ -129,6 +142,7 @@ export default function SchemeMaster() {
             emiAmount: scheme.emiAmount,
             bonusType: scheme.bonusType || 'PERCENTAGE',
             bonusValue: scheme.bonusValue || 0,
+            agreementId: scheme.agreementId || '',
             allowGoldWeight: scheme.allowGoldWeight,
             isActive: scheme.isActive,
             appNumberPrefix: scheme.appNumberPrefix || '',
@@ -242,6 +256,7 @@ export default function SchemeMaster() {
                         <tr>
                             <th className="px-6 py-4 text-xs font-bold text-slate-500 uppercase">Scheme Name</th>
                             <th className="px-6 py-4 text-xs font-bold text-slate-500 uppercase">Branch</th>
+                            <th className="px-6 py-4 text-xs font-bold text-slate-500 uppercase">Agreement</th>
                             <th className="px-6 py-4 text-xs font-bold text-slate-500 uppercase">Duration</th>
                             <th className="px-6 py-4 text-xs font-bold text-slate-500 uppercase">EMI (₹)</th>
                             <th className="px-6 py-4 text-xs font-bold text-slate-500 uppercase">Sequences</th>
@@ -265,6 +280,12 @@ export default function SchemeMaster() {
                                     </td>
                                     <td className="px-6 py-4">
                                         <div className="font-bold text-slate-700">{scheme.branch?.name || 'All Branches'}</div>
+                                    </td>
+                                    <td className="px-6 py-4">
+                                        <div className="font-bold text-slate-700">{scheme.agreement?.name || 'Legacy Rules'}</div>
+                                        <div className="text-[10px] font-bold uppercase text-slate-400">
+                                            {scheme.agreement ? `${scheme.agreement.installmentCount} installments` : 'Scheme fields'}
+                                        </div>
                                     </td>
                                     <td className="px-6 py-4">
                                         <div className="font-bold text-slate-700">{scheme.durationMonths} Months</div>
@@ -366,6 +387,21 @@ export default function SchemeMaster() {
                                                             />
                                                         </div>
                                                     )}
+                                                    <div>
+                                                        <label className="block text-xs font-black text-slate-400 uppercase tracking-wider mb-2 ml-1">Scheme Agreement</label>
+                                                        <SearchableSelect
+                                                            options={[
+                                                                { value: '', label: 'Use legacy scheme rules' },
+                                                                ...agreements.map(a => ({ value: a.id, label: a.name }))
+                                                            ]}
+                                                            value={formData.agreementId || ''}
+                                                            onChange={(val) => setFormData({ ...formData, agreementId: val })}
+                                                            placeholder="Select Agreement"
+                                                        />
+                                                        <p className="mt-2 text-[10px] font-bold text-slate-400 uppercase tracking-wide">
+                                                            Linked agreements control eligibility, bonus, duration, and weight booking behavior.
+                                                        </p>
+                                                    </div>
                                                 </div>
                                                 <div className="grid grid-cols-2 gap-4">
                                                     <div>
