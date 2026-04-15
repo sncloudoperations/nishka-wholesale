@@ -2,9 +2,8 @@ import { useState, useEffect, useRef } from 'react';
 import { useFullScreen } from '@/hooks/useFullScreen';
 import { useTheme } from '@/context/ThemeContext';
 import api from '@/lib/api';
-import { FiPlus, FiEdit, FiTrash2, FiSearch, FiPercent, FiMaximize2, FiMinimize2, FiToggleLeft, FiToggleRight, FiCheckCircle, FiXCircle } from 'react-icons/fi';
+import { FiPlus, FiEdit, FiSearch, FiPercent, FiMaximize2, FiMinimize2, FiToggleLeft, FiToggleRight, FiCheckCircle, FiXCircle } from 'react-icons/fi';
 import { toast } from 'react-toastify';
-import { showDeleteConfirm, showSuccess, showError } from '@/utils/sweetAlert';
 import SearchableSelect from '@/components/SearchableSelect';
 
 export default function StoneMarginMaster() {
@@ -14,6 +13,13 @@ export default function StoneMarginMaster() {
     const [margins, setMargins] = useState([]);
     const [loading, setLoading] = useState(true);
     const [searchTerm, setSearchTerm] = useState('');
+    const [canManage, setCanManage] = useState(false);
+    const [filters, setFilters] = useState({
+        fromBranchId: '',
+        toBranchId: '',
+        stoneId: '',
+        status: '' // '', 'true', 'false'
+    });
     const [showModal, setShowModal] = useState(false);
     const [editingMargin, setEditingMargin] = useState(null);
     const [formData, setFormData] = useState({
@@ -28,8 +34,15 @@ export default function StoneMarginMaster() {
     const [stones, setStones] = useState([]);
 
     const fetchMargins = async () => {
+        setLoading(true);
         try {
-            const { data } = await api.get('/stone-margin-master');
+            const params = {};
+            if (filters.fromBranchId) params.fromBranchId = filters.fromBranchId;
+            if (filters.toBranchId) params.toBranchId = filters.toBranchId;
+            if (filters.stoneId) params.stoneId = filters.stoneId;
+            if (filters.status !== '') params.isActive = filters.status;
+
+            const { data } = await api.get('/stone-margin-master', { params });
             setMargins(data);
         } catch (error) {
             toast.error('Failed to fetch stone margin configurations');
@@ -53,13 +66,43 @@ export default function StoneMarginMaster() {
     };
 
     useEffect(() => {
-        fetchMargins();
         fetchDependencies();
     }, []);
+
+    useEffect(() => {
+        if (typeof window === 'undefined') return;
+        try {
+            const user = JSON.parse(localStorage.getItem('user') || '{}');
+            setCanManage(user?.role === 'admin' || user?.branchType === 'HEAD_OFFICE');
+        } catch {
+            setCanManage(false);
+        }
+    }, []);
+
+    useEffect(() => {
+        fetchMargins();
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [filters.fromBranchId, filters.toBranchId, filters.stoneId, filters.status]);
 
     const handleSubmit = async (e) => {
         e.preventDefault();
         try {
+            if (!formData.fromBranchId || !formData.toBranchId || !formData.stoneId) {
+                toast.error('Please select From Branch, To Branch, and Stone');
+                return;
+            }
+
+            const duplicateExists = margins.some((m) =>
+                m.id !== editingMargin?.id &&
+                m.fromBranchId?.toString() === formData.fromBranchId &&
+                m.toBranchId?.toString() === formData.toBranchId &&
+                m.stoneId?.toString() === formData.stoneId
+            );
+            if (!editingMargin && duplicateExists) {
+                toast.error('Duplicate configuration: From Branch + To Branch + Stone already exists');
+                return;
+            }
+
             const payload = {
                 ...formData,
                 marginPercentage: parseFloat(formData.marginPercentage)
@@ -77,19 +120,6 @@ export default function StoneMarginMaster() {
             fetchMargins();
         } catch (error) {
             toast.error(error.response?.data?.error || 'Operation failed');
-        }
-    };
-
-    const handleDelete = async (id) => {
-        const result = await showDeleteConfirm();
-        if (result.isConfirmed) {
-            try {
-                await api.delete(`/stone-margin-master/${id}`);
-                showSuccess('Deleted!', 'Stone margin configuration has been removed.');
-                fetchMargins();
-            } catch (error) {
-                showError('Error!', error.response?.data?.error || 'Failed to delete configuration');
-            }
         }
     };
 
@@ -144,13 +174,15 @@ export default function StoneMarginMaster() {
                     <p className="text-slate-500 text-sm mt-1 font-medium">Configure from-branch, to-branch, and stone specific sale margins</p>
                 </div>
                 <div className="flex items-center gap-3">
-                    <button
-                        onClick={() => openModal()}
-                        className="flex items-center gap-2 px-5 py-2.5 bg-gradient-to-r from-primary to-primary-dark text-white rounded-xl font-bold text-sm shadow-lg shadow-primary/25 hover:shadow-primary/40 hover:-translate-y-0.5 transition-all active:scale-95"
-                        style={{ backgroundColor: theme.primaryColor }}
-                    >
-                        <FiPlus className="text-lg" /> Add Stone Margin
-                    </button>
+                    {canManage && (
+                        <button
+                            onClick={() => openModal()}
+                            className="flex items-center gap-2 px-5 py-2.5 bg-gradient-to-r from-primary to-primary-dark text-white rounded-xl font-bold text-sm shadow-lg shadow-primary/25 hover:shadow-primary/40 hover:-translate-y-0.5 transition-all active:scale-95"
+                            style={{ backgroundColor: theme.primaryColor }}
+                        >
+                            <FiPlus className="text-lg" /> Add Stone Margin
+                        </button>
+                    )}
                     <div className="w-px h-8 bg-slate-200 mx-1"></div>
                     <button
                         onClick={() => toggleFullScreen(moduleRef.current)}
@@ -172,10 +204,73 @@ export default function StoneMarginMaster() {
                         onChange={(e) => setSearchTerm(e.target.value)}
                     />
                 </div>
+                <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
+                    <div>
+                        <label className="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">From Branch</label>
+                        <SearchableSelect
+                            variant="compact"
+                            options={[{ value: '', label: 'All' }, ...branches.map(b => ({ value: b.id.toString(), label: b.name }))]}
+                            value={filters.fromBranchId}
+                            onChange={(val) => setFilters((p) => ({ ...p, fromBranchId: val }))}
+                            placeholder="All"
+                            fixed={true}
+                        />
+                    </div>
+
+                    <div>
+                        <label className="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">To Branch</label>
+                        <SearchableSelect
+                            variant="compact"
+                            options={[{ value: '', label: 'All' }, ...branches.map(b => ({ value: b.id.toString(), label: b.name }))]}
+                            value={filters.toBranchId}
+                            onChange={(val) => setFilters((p) => ({ ...p, toBranchId: val }))}
+                            placeholder="All"
+                            fixed={true}
+                        />
+                    </div>
+
+                    <div>
+                        <label className="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">Stone</label>
+                        <SearchableSelect
+                            variant="compact"
+                            options={[{ value: '', label: 'All' }, ...stones.map(s => ({ value: s.id.toString(), label: s.name }))]}
+                            value={filters.stoneId}
+                            onChange={(val) => setFilters((p) => ({ ...p, stoneId: val }))}
+                            placeholder="All"
+                            fixed={true}
+                        />
+                    </div>
+
+                    <div>
+                        <label className="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">Status</label>
+                        <SearchableSelect
+                            variant="compact"
+                            options={[
+                                { value: '', label: 'All' },
+                                { value: 'true', label: 'Active' },
+                                { value: 'false', label: 'Inactive' }
+                            ]}
+                            value={filters.status}
+                            onChange={(val) => setFilters((p) => ({ ...p, status: val }))}
+                            placeholder="All"
+                            fixed={true}
+                        />
+                    </div>
+
+                    <div className="flex items-end">
+                        <button
+                            type="button"
+                            onClick={() => setFilters({ fromBranchId: '', toBranchId: '', stoneId: '', status: '' })}
+                            className="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 transition-all font-bold text-xs"
+                        >
+                            Clear Filters
+                        </button>
+                    </div>
+                </div>
             </div>
 
             <div className="flex-1 overflow-y-auto thin-scrollbar rounded-xl border border-slate-200 bg-white">
-                <table className="table-modern w-full">
+                <table className="table-modern table-compact w-full">
                     <thead>
                         <tr>
                             <th>From Branch</th>
@@ -197,28 +292,36 @@ export default function StoneMarginMaster() {
                                     <td className="font-bold text-slate-700">{margin.fromBranch.name}</td>
                                     <td className="font-bold text-slate-700">{margin.toBranch.name}</td>
                                     <td className="font-medium text-slate-600">
-                                        <span className="px-3 py-1 bg-slate-100 rounded-lg">{margin.stone.name}</span>
+                                        <span className="px-2 py-0.5 bg-slate-100 rounded-md text-xs">{margin.stone.name}</span>
                                     </td>
                                     <td className="text-center">
-                                        <span className="text-lg font-black text-primary" style={{ color: theme.primaryColor }}>{margin.marginPercentage}%</span>
+                                        <span className="text-sm font-bold" style={{ color: theme.primaryColor }}>{margin.marginPercentage}%</span>
                                     </td>
                                     <td className="text-center">
-                                        <button
-                                            onClick={() => toggleStatus(margin)}
-                                            className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider transition-all ${margin.isActive ? 'bg-emerald-50 text-emerald-600 border border-emerald-100' : 'bg-rose-50 text-rose-600 border border-rose-100'}`}
-                                        >
-                                            {margin.isActive ? <FiCheckCircle /> : <FiXCircle />}
-                                            {margin.isActive ? 'Active' : 'Inactive'}
-                                        </button>
+                                        {canManage ? (
+                                            <button
+                                                onClick={() => toggleStatus(margin)}
+                                                className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider transition-all ${margin.isActive ? 'bg-emerald-50 text-emerald-600 border border-emerald-100' : 'bg-rose-50 text-rose-600 border border-rose-100'}`}
+                                            >
+                                                {margin.isActive ? <FiCheckCircle /> : <FiXCircle />}
+                                                {margin.isActive ? 'Active' : 'Inactive'}
+                                            </button>
+                                        ) : (
+                                            <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider ${margin.isActive ? 'bg-emerald-50 text-emerald-600 border border-emerald-100' : 'bg-rose-50 text-rose-600 border border-rose-100'}`}>
+                                                {margin.isActive ? <FiCheckCircle /> : <FiXCircle />}
+                                                {margin.isActive ? 'Active' : 'Inactive'}
+                                            </span>
+                                        )}
                                     </td>
                                     <td className="text-right">
                                         <div className="flex justify-end gap-2">
-                                            <button onClick={() => openModal(margin)} className="p-2 hover:bg-slate-100 rounded text-slate-600 transition-colors">
-                                                <FiEdit />
-                                            </button>
-                                            <button onClick={() => handleDelete(margin.id)} className="p-2 hover:bg-red-50 rounded text-red-500 transition-colors">
-                                                <FiTrash2 />
-                                            </button>
+                                            {canManage ? (
+                                                <button onClick={() => openModal(margin)} className="p-1.5 hover:bg-slate-100 rounded text-slate-600 transition-colors">
+                                                    <FiEdit />
+                                                </button>
+                                            ) : (
+                                                <span className="text-xs text-slate-400">—</span>
+                                            )}
                                         </div>
                                     </td>
                                 </tr>
@@ -285,7 +388,7 @@ export default function StoneMarginMaster() {
                                         required
                                         type="number"
                                         step="0.01"
-                                        className="input w-full pl-11 font-black text-lg"
+                                        className="input w-full pl-11 font-bold"
                                         placeholder="0.00"
                                         value={formData.marginPercentage}
                                         onChange={(e) => setFormData({ ...formData, marginPercentage: e.target.value })}
