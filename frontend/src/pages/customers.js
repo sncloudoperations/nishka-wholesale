@@ -245,20 +245,22 @@ export default function Customers() {
             <FiList /> Grid View
           </button>
         </div>
-        <div className="text-xs text-slate-400 font-bold uppercase tracking-widest">
-          Showing {filteredCustomers.length} Customers
-        </div>
+      <div className="text-xs text-slate-400 font-bold uppercase tracking-widest">
+        Showing {filteredCustomers.length} Customers
+      </div>
       </div>
 
-      {viewMode === 'card' ? renderCardView() : renderGridView()}
+      <div className="flex-1 overflow-y-auto thin-scrollbar pr-2">
+        {viewMode === 'card' ? renderCardView() : renderGridView()}
 
-      {filteredCustomers.length === 0 && !loading && (
-        <div className="col-span-full text-center py-20 text-slate-400 bg-white rounded-2xl border border-dashed border-slate-200 mt-6">
-          <FiSearch size={48} className="mx-auto mb-4 opacity-20" />
-          <p className="text-lg font-medium">No customers found</p>
-          <p className="text-sm">Try adjusting your search or add a new customer.</p>
-        </div>
-      )}
+        {filteredCustomers.length === 0 && !loading && (
+          <div className="col-span-full text-center py-20 text-slate-400 bg-white rounded-2xl border border-dashed border-slate-200 mt-6">
+            <FiSearch size={48} className="mx-auto mb-4 opacity-20" />
+            <p className="text-lg font-medium">No customers found</p>
+            <p className="text-sm">Try adjusting your search or add a new customer.</p>
+          </div>
+        )}
+      </div>
 
       {/* History Modal */}
       {historyCustomer && (

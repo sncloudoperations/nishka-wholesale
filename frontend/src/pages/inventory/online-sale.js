@@ -4,7 +4,7 @@ import {
     FiPlus, FiTrash2, FiSend, FiPrinter, FiSearch, FiLayers, FiChevronDown,
     FiChevronRight, FiCheck, FiX, FiAlertTriangle, FiClock, FiTruck, FiPackage,
     FiFilter, FiRefreshCw, FiDownload, FiEye, FiCheckCircle, FiSlash, FiActivity,
-    FiMapPin, FiUser, FiXCircle
+    FiMapPin, FiUser, FiXCircle, FiMaximize2, FiMinimize2
 } from 'react-icons/fi';
 import { FaBarcode } from 'react-icons/fa';
 import { BsGridFill } from 'react-icons/bs';
@@ -14,6 +14,7 @@ import SearchableSelect from '@/components/SearchableSelect';
 import { useTheme } from '@/context/ThemeContext';
 import OnlineSaleBulkModal from '@/components/OnlineSaleBulkModal';
 import ExpandableBarcodeRow from '@/components/ExpandableBarcodeRow';
+import useFullScreen from '@/hooks/useFullScreen';
 import Head from 'next/head';
 
 // ─── Status Config ────────────────────────────────────────────────
@@ -77,8 +78,11 @@ export default function OnlineSale() {
     const [confirmConfig, setConfirmConfig] = useState({ show: false, title: '', message: '', action: null, type: 'primary' });
 
     const barcodeRef = useRef(null);
+    const saleItemsRef = useRef(null);
     const printRef = useRef(null);
+    const { isFullscreen, fullscreenElement, toggleFullScreen } = useFullScreen();
     const handlePrint = useReactToPrint({ contentRef: printRef });
+    const isSaleItemsFullscreen = isFullscreen && fullscreenElement === saleItemsRef.current;
 
     // History extra state
     const [showPrintModal, setShowPrintModal] = useState(false);
@@ -754,10 +758,12 @@ export default function OnlineSale() {
             </div>
 
             {activeTab === 'new' && (
-                <div className="p-6 space-y-5 max-w-7xl mx-auto">
+                <div className="px-4 sm:px-6 py-4 w-full">
+                    <div className="grid grid-cols-1 xl:grid-cols-12 gap-5">
+                    <div className="xl:col-span-12">
                     <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
                         <div
-                            className="px-6 py-3 border-b border-slate-100 bg-slate-50/70 flex items-center justify-between cursor-pointer select-none hover:bg-slate-100/80 transition-colors"
+                            className="px-4 py-2 border-b border-slate-100 bg-slate-50/70 flex items-center justify-between cursor-pointer select-none hover:bg-slate-100/80 transition-colors"
                             onClick={() => setHeaderCollapsed(c => !c)}
                         >
                             <div className="flex items-center gap-2">
@@ -770,10 +776,10 @@ export default function OnlineSale() {
                             </div>
                         </div>
                         {!headerCollapsed && (
-                            <div className="p-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 items-end">
-                                <div className="flex flex-col gap-1.5">
-                                    <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">From Branch *</label>
-                                    <div className={`h-10 ${currentUser?.role !== 'admin' ? 'pointer-events-none opacity-60' : ''}`}>
+                            <div className="p-3 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 items-end text-xs">
+                                <div className="flex flex-col gap-1">
+                                    <label className="text-[9px] font-black text-slate-400 uppercase tracking-wider">From Branch *</label>
+                                    <div className={`h-9 ${currentUser?.role !== 'admin' ? 'pointer-events-none opacity-60' : ''}`}>
                                         <SearchableSelect
                                             options={branches.map(b => ({ value: b.id.toString(), label: b.name }))}
                                             value={fromBranchId}
@@ -783,8 +789,8 @@ export default function OnlineSale() {
                                         />
                                     </div>
                                 </div>
-                                <div className="flex flex-col gap-1.5">
-                                    <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">To Branch *</label>
+                                <div className="flex flex-col gap-1">
+                                    <label className="text-[9px] font-black text-slate-400 uppercase tracking-wider">To Branch *</label>
                                     <SearchableSelect
                                         fixed
                                         options={branches.filter(b => b.id.toString() !== fromBranchId).map(b => ({ value: b.id.toString(), label: b.name }))}
@@ -793,20 +799,20 @@ export default function OnlineSale() {
                                         placeholder="Select destination…"
                                     />
                                 </div>
-                                <div className="flex flex-col gap-1.5">
-                                    <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Sale Type</label>
+                                <div className="flex flex-col gap-1">
+                                    <label className="text-[9px] font-black text-slate-400 uppercase tracking-wider">Sale Type</label>
                                     <select
-                                        className="input h-10 w-full font-bold text-sm"
+                                        className="input h-9 w-full font-bold text-xs"
                                         value={transferType}
                                         onChange={e => setTransferType(e.target.value)}
                                     >
                                         {TRANSFER_TYPES.map(t => <option key={t}>{t}</option>)}
                                     </select>
                                 </div>
-                                <div className="flex flex-col gap-1.5">
-                                    <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Remarks</label>
+                                <div className="flex flex-col gap-1">
+                                    <label className="text-[9px] font-black text-slate-400 uppercase tracking-wider">Remarks</label>
                                     <input
-                                        className="input h-10 w-full text-sm"
+                                        className="input h-9 w-full text-xs"
                                         placeholder="Internal notes…"
                                         value={remarks}
                                         onChange={e => setRemarks(e.target.value)}
@@ -815,9 +821,11 @@ export default function OnlineSale() {
                             </div>
                         )}
                     </div>
+                    </div>
 
+                    <div className="xl:col-span-12">
                     <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-                        <div className="px-6 py-3 border-b border-slate-100 bg-slate-50/70 flex items-center justify-between">
+                        <div className="px-4 py-2 border-b border-slate-100 bg-slate-50/70 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
                             <div className="flex items-center gap-2">
                                 <FaBarcode size={14} className="text-slate-400" />
                                 <span className="text-[10px] font-black text-slate-500 uppercase tracking-widest">Digital Input Zone</span>
@@ -840,13 +848,13 @@ export default function OnlineSale() {
                                 </button>
                             </div>
                         </div>
-                        <div className="p-4 grid grid-cols-1 lg:grid-cols-12 gap-4">
-                            <div className="lg:col-span-8 relative">
+                        <div className="p-3 grid grid-cols-1 lg:grid-cols-12 gap-3">
+                            <div className="lg:col-span-9 relative">
                                 <label className="text-[9px] font-black text-slate-400 uppercase tracking-widest absolute -top-2 left-3 bg-white px-1 z-10">Barcode / SKU Scanner</label>
                                 <FaBarcode className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-300" size={18} />
                                 <input
                                     ref={barcodeRef}
-                                    className={`w-full h-12 pl-12 pr-4 font-mono text-sm border rounded-xl transition-all ${scanning
+                                    className={`w-full h-10 pl-12 pr-4 font-mono text-sm border rounded-xl transition-all ${scanning
                                         ? 'border-emerald-400 ring-2 ring-emerald-200 bg-emerald-50/30 focus:outline-none'
                                         : 'border-slate-200 bg-slate-50 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary/50'
                                         }`}
@@ -857,37 +865,46 @@ export default function OnlineSale() {
                                     autoComplete="off"
                                 />
                             </div>
-                            <div className="lg:col-span-4 relative group">
+                            <div className="lg:col-span-3 relative group">
                                 <label className="text-[9px] font-black text-slate-400 uppercase tracking-widest absolute -top-2 left-3 bg-white px-1 z-10 group-focus-within:text-primary transition-colors" style={globalMetalRate ? { color: theme.primaryColor } : {}}>Metal Rate (Per Gram)</label>
                                 <div className="absolute left-4 top-1/2 -translate-y-1/2 font-black text-slate-300 pointer-events-none" style={globalMetalRate ? { color: theme.primaryColor } : {}}>₹</div>
                                 <input
                                     type="number"
-                                    className="w-full h-12 pl-10 pr-4 font-black text-lg border border-slate-200 bg-slate-50 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary/50 transition-all text-slate-800 placeholder:text-slate-300 placeholder:font-medium"
+                                    className="w-full h-10 pl-10 pr-4 font-black text-sm border border-slate-200 bg-slate-50 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary/50 transition-all text-slate-800 placeholder:text-slate-300 placeholder:font-medium"
                                     placeholder="Rate per gram…"
                                     value={globalMetalRate}
                                     onChange={e => setGlobalMetalRate(e.target.value)}
                                 />
                                 {globalMetalRate && (
                                     <div className="absolute top-1/2 -translate-y-1/2 right-4 flex items-center gap-1 animate-pulse">
-                                        <div className="w-2 h-2 rounded-full bg-emerald-500"></div>
-                                        <span className="text-[8px] font-black text-emerald-600 uppercase tracking-tighter">Applied Globally</span>
+                                        <div className="w-2 h-2 rounded-full" style={{ backgroundColor: theme.success }}></div>
+                                        <span className="text-[8px] font-black uppercase tracking-tighter" style={{ color: theme.success }}>Applied Globally</span>
                                     </div>
                                 )}
                             </div>
                         </div>
                     </div>
+                    </div>
 
-                    <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-                        <div className="px-6 py-3 border-b border-slate-100 bg-slate-50/70 flex items-center justify-between">
+                    <div className="xl:col-span-12">
+                    <div ref={saleItemsRef} className={`bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden ${isSaleItemsFullscreen ? 'h-screen rounded-none border-0 flex flex-col' : ''}`}>
+                        <div className="px-4 py-2 border-b border-slate-100 bg-slate-50/70 flex items-center justify-between">
                             <div className="flex items-center gap-2">
                                 <FiPackage size={14} className="text-slate-400" />
                                 <span className="text-[10px] font-black text-slate-500 uppercase tracking-widest">
                                     Sale Items {items.length > 0 && <span className="ml-2 px-2 py-0.5 rounded-full text-white text-[9px]" style={{ backgroundColor: theme.primaryColor }}>{items.length}</span>}
                                 </span>
                             </div>
+                            <button
+                                onClick={() => toggleFullScreen(saleItemsRef.current)}
+                                className="p-2 text-slate-500 hover:text-primary hover:bg-white border border-slate-200 rounded-lg transition-all shadow-sm"
+                                title={isSaleItemsFullscreen ? 'Exit Full Screen' : 'Full Screen Sale Items'}
+                            >
+                                {isSaleItemsFullscreen ? <FiMinimize2 size={16} /> : <FiMaximize2 size={16} />}
+                            </button>
                         </div>
-                        <div className="overflow-x-auto">
-                            <table className="w-full text-sm">
+                        <div className={`overflow-x-auto ${isSaleItemsFullscreen ? 'flex-1 overflow-y-auto' : ''}`}>
+                            <table className="w-full text-xs [&_th]:px-3 [&_th]:py-2 [&_th]:text-[9px] [&_td]:px-3 [&_td]:py-2">
                                 <thead>
                                     <tr className="text-left border-b border-slate-100">
                                         <th className="py-3 px-4 text-[10px] font-black text-slate-400 uppercase tracking-widest w-6"></th>
@@ -979,12 +996,12 @@ export default function OnlineSale() {
                                                 const grandTotal = effMetal + parseFloat(item.stoneCost || 0) + parseFloat(item.makingCost || 0);
                                                 return (
                                                 <tr className="bg-slate-50/50 border-b border-slate-100">
-                                                    <td colSpan="10" className="py-6 px-12">
-                                                        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+                                                    <td colSpan="12" className="py-4 px-6">
+                                                        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
                                                             {/* Metal Details */}
-                                                            <div className="space-y-3">
+                                                            <div className="space-y-3 lg:col-span-4">
                                                                 <h4 className="text-[10px] font-black uppercase tracking-widest text-slate-400 flex items-center gap-2">
-                                                                    <div className="w-1.5 h-1.5 rounded-full bg-amber-400"></div> Metal Breakdown
+                                                                    <div className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: theme.warning }}></div> Metal Breakdown
                                                                 </h4>
                                                                 <div className="bg-white rounded-xl border border-slate-200/60 p-4 space-y-2.5 shadow-sm">
                                                                     <div className="flex justify-between text-xs">
@@ -1025,9 +1042,9 @@ export default function OnlineSale() {
                                                                     )}
                                                                     {/* Effective Metal Value */}
                                                                     <div className="flex justify-between items-center text-xs pt-1">
-                                                                        <span className="font-black uppercase tracking-tighter" style={{ color: isRateActive ? '#10b981' : '#64748b' }}>Metal Value</span>
+                                                                        <span className="font-black uppercase tracking-tighter" style={{ color: isRateActive ? theme.success : theme.textSecondary }}>Metal Value</span>
                                                                         <div className="flex items-center gap-1">
-                                                                            <span className="font-black" style={{ color: isRateActive ? '#059669' : '#1e293b' }}>
+                                                                            <span className="font-black" style={{ color: isRateActive ? theme.success : theme.textPrimary }}>
                                                                                 ₹{effMetal.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                                                                             </span>
                                                                             {isRateActive && (
@@ -1039,9 +1056,9 @@ export default function OnlineSale() {
                                                             </div>
 
                                                             {/* Stone Details */}
-                                                            <div className="space-y-3">
+                                                            <div className="space-y-3 lg:col-span-4">
                                                                 <h4 className="text-[10px] font-black uppercase tracking-widest text-slate-400 flex items-center gap-2">
-                                                                    <div className="w-1.5 h-1.5 rounded-full bg-blue-400"></div> Stone Mapping
+                                                                    <div className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: theme.info }}></div> Stone Mapping
                                                                 </h4>
                                                                 <div className="bg-white rounded-xl border border-slate-200/60 p-4 space-y-2.5 shadow-sm min-h-[120px]">
                                                                     {(item.stones && item.stones.length > 0) ? (
@@ -1073,11 +1090,11 @@ export default function OnlineSale() {
                                                             </div>
 
                                                             {/* Charges & Final */}
-                                                            <div className="space-y-3">
+                                                            <div className="space-y-3 lg:col-span-4">
                                                                 <h4 className="text-[10px] font-black uppercase tracking-widest text-slate-400 flex items-center gap-2">
-                                                                    <div className="w-1.5 h-1.5 rounded-full bg-emerald-400"></div> Final Calculation
+                                                                    <div className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: theme.success }}></div> Final Calculation
                                                                 </h4>
-                                                                <div className="bg-slate-900 rounded-xl p-4 space-y-4 shadow-xl">
+                                                                <div className="rounded-xl p-4 space-y-4 shadow-sm border" style={{ backgroundColor: theme.surface, borderColor: theme.border }}>
                                                                     <div className="space-y-2">
                                                                         <div className="flex justify-between text-[10px] text-slate-400 uppercase font-black">
                                                                             <span>Metal {isRateActive ? <span className="text-emerald-400 lowercase normal-case">(rate × wt)</span> : ''}</span>
@@ -1092,7 +1109,7 @@ export default function OnlineSale() {
                                                                             <span className="text-emerald-400">+ ₹{parseFloat(item.makingCost || 0).toLocaleString()}</span>
                                                                         </div>
                                                                     </div>
-                                                                    <div className="pt-3 border-t border-slate-800 flex flex-col gap-1">
+                                                                    <div className="pt-3 border-t border-slate-200 flex flex-col gap-1">
                                                                         <div className="flex justify-between items-center text-[10px] text-slate-500 uppercase font-black mb-1">
                                                                             <span>Taxable Value</span>
                                                                             <span>₹{grandTotal.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</span>
@@ -1107,7 +1124,7 @@ export default function OnlineSale() {
                                                                     </div>
                                                                         <div className="flex justify-between items-center text-[10px] text-slate-400 uppercase font-black mb-2">
                                                                             <span>GST ({parseFloat(item.taxPercent || 0)}%)</span>
-                                                                            <span className="text-emerald-400">
+                                                                            <span style={{ color: theme.success }}>
                                                                                 {isInterState ? (
                                                                                     `IGST: ₹${(grandTotal * (parseFloat(item.taxPercent || 0) / 100)).toLocaleString(undefined, { minimumFractionDigits: 2 })}`
                                                                                 ) : (
@@ -1116,7 +1133,7 @@ export default function OnlineSale() {
                                                                             </span>
                                                                         </div>
                                                                         <span className="text-[9px] text-slate-500 uppercase font-bold tracking-widest">Item Total (Incl. Tax)</span>
-                                                                        <span className={`text-lg font-black ${isRateActive ? 'text-emerald-400' : 'text-white'}`}>
+                                                                        <span className="text-lg font-black" style={{ color: isRateActive ? theme.success : theme.primaryColor }}>
                                                                             ₹{(grandTotal * (1 + parseFloat(item.taxPercent || 0) / 100)).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                                                                         </span>
                                                                         {isRateActive && (
@@ -1142,7 +1159,7 @@ export default function OnlineSale() {
                                             <td className="py-4 px-4 text-center">
                                                 <FiLayers size={14} className="text-slate-400" />
                                             </td>
-                                            <td className="py-4 px-4 text-[10px] uppercase tracking-widest text-slate-500" colSpan="3">
+                                            <td className="py-4 px-4 text-[10px] uppercase tracking-widest text-slate-500" colSpan="4">
                                                 Consolidated Weight Totals
                                             </td>
                                             <td className="py-4 px-4 text-right text-xs text-slate-800">
@@ -1174,7 +1191,7 @@ export default function OnlineSale() {
                         </div>
 
                         {/* NEW: Summary & Billing Section */}
-                        {items.length > 0 && (
+                        {items.length > 0 && !isSaleItemsFullscreen && (
                             <div className="bg-slate-50 border-t border-slate-200 p-6">
                                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
                                     <div className="space-y-4">
@@ -1222,7 +1239,10 @@ export default function OnlineSale() {
                                     </div>
 
                                     <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-lg shadow-slate-200/50">
-                                        <div className="bg-slate-900 px-6 py-4 flex justify-between items-center text-white">
+                                        <div
+                                            className="px-6 py-4 flex justify-between items-center text-white"
+                                            style={{ background: `linear-gradient(135deg, ${theme.primaryColor}, ${theme.secondaryColor})` }}
+                                        >
                                             <span className="text-[10px] font-black uppercase tracking-widest opacity-60">Grand Summary</span>
                                             <span className="text-[10px] font-black uppercase tracking-widest">{items.length} Items</span>
                                         </div>
@@ -1259,6 +1279,24 @@ export default function OnlineSale() {
                                                         <span>{finalRoundOff > 0 ? '+' : ''}{finalRoundOff.toFixed(2)}</span>
                                                     </div>
                                                 )}
+
+                                                <div className="pt-3 mt-2 border-t border-dashed border-slate-100">
+                                                    <div className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-2">Margin Breakdown</div>
+                                                    <div className="space-y-1.5">
+                                                        <div className="flex justify-between text-xs">
+                                                            <span className="text-slate-500 font-medium">Metal Margin</span>
+                                                            <span className="font-bold" style={{ color: theme.primaryColor }}>â‚¹{totals.metalMargin.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</span>
+                                                        </div>
+                                                        <div className="flex justify-between text-xs">
+                                                            <span className="text-slate-500 font-medium">Stone Margin</span>
+                                                            <span className="font-bold" style={{ color: theme.primaryColor }}>â‚¹{totals.stoneMargin.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</span>
+                                                        </div>
+                                                        <div className="flex justify-between text-xs">
+                                                            <span className="text-slate-600 font-black">Total Margin</span>
+                                                            <span className="font-black" style={{ color: theme.primaryColor }}>â‚¹{totals.totalMargin.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</span>
+                                                        </div>
+                                                    </div>
+                                                </div>
                                             </div>
                                             <div className="flex justify-between items-end">
                                                 <div className="flex flex-col">
@@ -1289,6 +1327,8 @@ export default function OnlineSale() {
                                 </div>
                             </div>
                         )}
+                    </div>
+                    </div>
                     </div>
                 </div>
             )}
@@ -2119,7 +2159,8 @@ export default function OnlineSale() {
                             </div>
                             <button
                                 onClick={() => setShowDetailsModal(false)}
-                                className="px-8 py-3 rounded-2xl bg-slate-900 text-white text-xs font-black uppercase tracking-widest hover:bg-slate-800 transition-all shadow-lg shadow-slate-200 active:scale-95"
+                                className="px-8 py-3 rounded-2xl text-white text-xs font-black uppercase tracking-widest hover:opacity-90 transition-all shadow-lg shadow-slate-200 active:scale-95"
+                                style={{ backgroundColor: theme.primaryColor }}
                             >
                                 Close View
                             </button>

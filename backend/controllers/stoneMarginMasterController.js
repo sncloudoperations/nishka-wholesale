@@ -4,11 +4,12 @@ const canManageMargins = (user) => user?.role === 'admin' || user?.branchType ==
 
 exports.getAllStoneMargins = async (req, res) => {
     try {
-        const { fromBranchId, toBranchId, isActive } = req.query;
+        const { fromBranchId, toBranchId, stoneId, isActive } = req.query;
         const where = {};
 
         if (fromBranchId) where.fromBranchId = parseInt(fromBranchId);
         if (toBranchId) where.toBranchId = parseInt(toBranchId);
+        if (stoneId) where.stoneId = parseInt(stoneId);
         if (isActive !== undefined) where.isActive = isActive === 'true';
 
         const margins = await prisma.stoneMarginMaster.findMany({
@@ -69,12 +70,17 @@ exports.updateStoneMargin = async (req, res) => {
     }
 
     const { id } = req.params;
-    const { marginPercentage, isActive } = req.body;
+    const { fromBranchId, toBranchId, stoneId, marginPercentage, isActive } = req.body;
 
     try {
         const data = {};
+        if (fromBranchId !== undefined) data.fromBranchId = parseInt(fromBranchId);
+        if (toBranchId !== undefined) data.toBranchId = parseInt(toBranchId);
+        if (stoneId !== undefined) data.stoneId = parseInt(stoneId);
         if (marginPercentage !== undefined) data.marginPercentage = parseFloat(marginPercentage);
-        if (isActive !== undefined) data.isActive = isActive;
+        if (isActive !== undefined) {
+            data.isActive = typeof isActive === 'string' ? isActive === 'true' : !!isActive;
+        }
 
         const margin = await prisma.stoneMarginMaster.update({
             where: { id: parseInt(id) },
@@ -88,6 +94,9 @@ exports.updateStoneMargin = async (req, res) => {
 
         res.json(margin);
     } catch (error) {
+        if (error.code === 'P2002') {
+            return res.status(400).json({ error: 'Stone margin configuration already exists for this from branch, to branch, and stone' });
+        }
         res.status(500).json({ error: error.message });
     }
 };

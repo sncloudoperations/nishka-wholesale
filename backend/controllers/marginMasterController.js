@@ -3,7 +3,7 @@ const prisma = require('../utils/prismaClient');
 // Get All Margin Configurations
 exports.getAllMargins = async (req, res) => {
     try {
-        const { branchId, fromBranchId, toBranchId, isActive } = req.query;
+        const { branchId, fromBranchId, toBranchId, categoryId, isActive } = req.query;
         let where = {};
 
         if (branchId) {
@@ -14,6 +14,9 @@ exports.getAllMargins = async (req, res) => {
         }
         if (toBranchId) {
             where.toBranchId = parseInt(toBranchId);
+        }
+        if (categoryId) {
+            where.categoryId = parseInt(categoryId);
         }
 
         if (isActive !== undefined) {
@@ -75,11 +78,16 @@ exports.updateMargin = async (req, res) => {
         return res.status(403).json({ error: 'Only administrators or Head Office can update margins' });
     }
     const { id } = req.params;
-    const { marginPercentage, isActive } = req.body;
+    const { fromBranchId, toBranchId, categoryId, marginPercentage, isActive } = req.body;
     try {
         const data = {};
+        if (fromBranchId !== undefined) data.fromBranchId = parseInt(fromBranchId);
+        if (toBranchId !== undefined) data.toBranchId = parseInt(toBranchId);
+        if (categoryId !== undefined) data.categoryId = parseInt(categoryId);
         if (marginPercentage !== undefined) data.marginPercentage = parseFloat(marginPercentage);
-        if (isActive !== undefined) data.isActive = isActive;
+        if (isActive !== undefined) {
+            data.isActive = typeof isActive === 'string' ? isActive === 'true' : !!isActive;
+        }
 
         const margin = await prisma.marginMaster.update({
             where: { id: parseInt(id) },
@@ -92,6 +100,9 @@ exports.updateMargin = async (req, res) => {
         });
         res.json(margin);
     } catch (error) {
+        if (error.code === 'P2002') {
+            return res.status(400).json({ error: 'Margin configuration already exists for this from branch, to branch, and category' });
+        }
         res.status(500).json({ error: error.message });
     }
 };
