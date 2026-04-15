@@ -77,12 +77,12 @@ export default function OnlineSale() {
     const [selectedForPrint, setSelectedForPrint] = useState(null);
     const [confirmConfig, setConfirmConfig] = useState({ show: false, title: '', message: '', action: null, type: 'primary' });
 
+    const moduleRef = useRef(null);
     const barcodeRef = useRef(null);
-    const saleItemsRef = useRef(null);
     const printRef = useRef(null);
     const { isFullscreen, fullscreenElement, toggleFullScreen } = useFullScreen();
     const handlePrint = useReactToPrint({ contentRef: printRef });
-    const isSaleItemsFullscreen = isFullscreen && fullscreenElement === saleItemsRef.current;
+    const isModuleFullscreen = isFullscreen && fullscreenElement === moduleRef.current;
 
     // History extra state
     const [showPrintModal, setShowPrintModal] = useState(false);
@@ -704,7 +704,7 @@ export default function OnlineSale() {
     };
 
     return (
-        <div className="min-h-screen bg-slate-50/50">
+        <div ref={moduleRef} className={`min-h-screen bg-slate-50/50 ${isModuleFullscreen ? 'h-screen overflow-y-auto' : ''}`}>
             <Head>
                 <title>Online Sale | {theme.companyProfile?.companyName || 'Jewellery ERP'}</title>
             </Head>
@@ -720,14 +720,13 @@ export default function OnlineSale() {
                             <p className="text-[10px] text-slate-400 font-medium uppercase tracking-widest">Digital Order fulfillment</p>
                         </div>
                     </div>
-                    <div className="flex items-center gap-2">
-                        <button
-                            onClick={() => setActiveTab('new')}
-                            className="px-4 py-2 rounded-xl text-xs font-black uppercase tracking-wider border border-slate-200 text-slate-600 hover:bg-slate-50 transition-colors"
-                        >
-                            + New Sale
-                        </button>
-                    </div>
+                    <button
+                        onClick={() => toggleFullScreen(moduleRef.current)}
+                        className="p-2.5 text-slate-500 hover:text-primary hover:bg-slate-50 border border-slate-200 rounded-xl transition-all shadow-sm"
+                        title={isModuleFullscreen ? 'Exit Online Sale Full Screen' : 'Online Sale Full Screen'}
+                    >
+                        {isModuleFullscreen ? <FiMinimize2 size={18} /> : <FiMaximize2 size={18} />}
+                    </button>
                 </div>
 
                 <div className="flex gap-1 mt-4">
@@ -887,7 +886,7 @@ export default function OnlineSale() {
                     </div>
 
                     <div className="xl:col-span-12">
-                    <div ref={saleItemsRef} className={`bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden ${isSaleItemsFullscreen ? 'h-screen rounded-none border-0 flex flex-col' : ''}`}>
+                    <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
                         <div className="px-4 py-2 border-b border-slate-100 bg-slate-50/70 flex items-center justify-between">
                             <div className="flex items-center gap-2">
                                 <FiPackage size={14} className="text-slate-400" />
@@ -895,15 +894,8 @@ export default function OnlineSale() {
                                     Sale Items {items.length > 0 && <span className="ml-2 px-2 py-0.5 rounded-full text-white text-[9px]" style={{ backgroundColor: theme.primaryColor }}>{items.length}</span>}
                                 </span>
                             </div>
-                            <button
-                                onClick={() => toggleFullScreen(saleItemsRef.current)}
-                                className="p-2 text-slate-500 hover:text-primary hover:bg-white border border-slate-200 rounded-lg transition-all shadow-sm"
-                                title={isSaleItemsFullscreen ? 'Exit Full Screen' : 'Full Screen Sale Items'}
-                            >
-                                {isSaleItemsFullscreen ? <FiMinimize2 size={16} /> : <FiMaximize2 size={16} />}
-                            </button>
                         </div>
-                        <div className={`overflow-x-auto ${isSaleItemsFullscreen ? 'flex-1 overflow-y-auto' : ''}`}>
+                        <div className="overflow-x-auto">
                             <table className="w-full text-xs [&_th]:px-3 [&_th]:py-2 [&_th]:text-[9px] [&_td]:px-3 [&_td]:py-2">
                                 <thead>
                                     <tr className="text-left border-b border-slate-100">
@@ -1191,7 +1183,7 @@ export default function OnlineSale() {
                         </div>
 
                         {/* NEW: Summary & Billing Section */}
-                        {items.length > 0 && !isSaleItemsFullscreen && (
+                        {items.length > 0 && (
                             <div className="bg-slate-50 border-t border-slate-200 p-6">
                                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
                                     <div className="space-y-4">
@@ -1285,15 +1277,15 @@ export default function OnlineSale() {
                                                     <div className="space-y-1.5">
                                                         <div className="flex justify-between text-xs">
                                                             <span className="text-slate-500 font-medium">Metal Margin</span>
-                                                            <span className="font-bold" style={{ color: theme.primaryColor }}>â‚¹{totals.metalMargin.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</span>
+                                                            <span className="font-bold" style={{ color: theme.primaryColor }}>₹{totals.metalMargin.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</span>
                                                         </div>
                                                         <div className="flex justify-between text-xs">
                                                             <span className="text-slate-500 font-medium">Stone Margin</span>
-                                                            <span className="font-bold" style={{ color: theme.primaryColor }}>â‚¹{totals.stoneMargin.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</span>
+                                                            <span className="font-bold" style={{ color: theme.primaryColor }}>₹{totals.stoneMargin.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</span>
                                                         </div>
                                                         <div className="flex justify-between text-xs">
                                                             <span className="text-slate-600 font-black">Total Margin</span>
-                                                            <span className="font-black" style={{ color: theme.primaryColor }}>â‚¹{totals.totalMargin.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</span>
+                                                            <span className="font-black" style={{ color: theme.primaryColor }}>₹{totals.totalMargin.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</span>
                                                         </div>
                                                     </div>
                                                 </div>
