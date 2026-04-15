@@ -416,7 +416,7 @@ export default function OnlineSale() {
         if (newItems.length < selected.length) {
             toast.warning(`${selected.length - newItems.length} duplicate(s) skipped`);
         }
-        setItems(prev => [...prev, ...newItems.map(s => ({
+        const itemsToAdd = newItems.map(s => applyMargins({
             ...s,
             quantity: 1,
             metalCost: parseFloat(s.metalCost || s.purchaseCost || 0),
@@ -427,7 +427,6 @@ export default function OnlineSale() {
             touch: parseFloat(s.touch || 0),
             touchCode: s.touchCode || '',
             hsnCode: s.hsnCode || '',
-            hsnCode: s.hsnCode || '',
             taxPercent: parseFloat(s.taxPercent || 0),
             marginPercentage: 0,
             marginAmount: 0,
@@ -435,7 +434,8 @@ export default function OnlineSale() {
             metalMarginAmount: 0,
             stoneMarginPercentage: 0,
             stoneMarginAmount: 0
-        })).map(item => applyMargins(item)))]);
+        }));
+        setItems(prev => [...prev, ...itemsToAdd]);
         setShowBulkModal(false);
         toast.success(`${newItems.length} items added`);
     };
