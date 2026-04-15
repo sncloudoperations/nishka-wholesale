@@ -215,7 +215,10 @@ model Branch {
   salesReturns              SalesReturn[]
   purchaseOrders            PurchaseOrder[]
   prns                      PRN[]
-  marginMasters             MarginMaster[]
+  outgoingMarginMasters     MarginMaster[]          @relation("MarginFromBranch")
+  incomingMarginMasters     MarginMaster[]          @relation("MarginToBranch")
+  outgoingStoneMargins      StoneMarginMaster[]     @relation("StoneMarginFromBranch")
+  incomingStoneMargins      StoneMarginMaster[]     @relation("StoneMarginToBranch")
 }
 
 model CalculationProfile {
@@ -2461,6 +2464,7 @@ model StoneMaster {
   createdAt        DateTime              @default(now())
   updatedAt        DateTime              @updatedAt
   barcodeStones    BarcodeStone[]
+  stoneMarginMasters StoneMarginMaster[]
   productionIssues ProductionIssueItem[]
   purchaseStones   PurchaseItemStone[]
   retailPurchaseStones RetailPurchaseItemStone[]
@@ -3642,6 +3646,10 @@ model OnlineSaleItem {
   transfer     OnlineSale @relation(fields: [transferId], references: [id], onDelete: Cascade)
   marginPercentage Decimal?   @db.Decimal(10, 2)
   marginAmount     Decimal?   @db.Decimal(15, 2)
+  metalMarginPercentage Decimal? @db.Decimal(10, 2)
+  metalMarginAmount     Decimal? @db.Decimal(15, 2)
+  stoneMarginPercentage Decimal? @db.Decimal(10, 2)
+  stoneMarginAmount     Decimal? @db.Decimal(15, 2)
 }
 
 model OnlineSaleCancelRequest {
@@ -4102,15 +4110,33 @@ model CRMReminder {
 
 model MarginMaster {
   id               Int      @id @default(autoincrement())
-  branchId         Int
+  fromBranchId     Int
+  toBranchId       Int
   categoryId       Int
   marginPercentage Decimal  @db.Decimal(10, 2)
   isActive         Boolean  @default(true)
   createdAt        DateTime @default(now())
   updatedAt        DateTime @updatedAt
-  branch           Branch   @relation(fields: [branchId], references: [id])
+  fromBranch       Branch   @relation("MarginFromBranch", fields: [fromBranchId], references: [id])
+  toBranch         Branch   @relation("MarginToBranch", fields: [toBranchId], references: [id])
   category         Category @relation(fields: [categoryId], references: [id])
 
-  @@unique([branchId, categoryId])
+  @@unique([fromBranchId, toBranchId, categoryId])
+}
+
+model StoneMarginMaster {
+  id               Int         @id @default(autoincrement())
+  fromBranchId     Int
+  toBranchId       Int
+  stoneId          Int
+  marginPercentage Decimal     @db.Decimal(10, 2)
+  isActive         Boolean     @default(true)
+  createdAt        DateTime    @default(now())
+  updatedAt        DateTime    @updatedAt
+  fromBranch       Branch      @relation("StoneMarginFromBranch", fields: [fromBranchId], references: [id])
+  toBranch         Branch      @relation("StoneMarginToBranch", fields: [toBranchId], references: [id])
+  stone            StoneMaster @relation(fields: [stoneId], references: [id])
+
+  @@unique([fromBranchId, toBranchId, stoneId])
 }
 

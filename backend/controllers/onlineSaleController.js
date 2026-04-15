@@ -45,6 +45,7 @@ exports.getSkuDetails = async (req, res) => {
             productId: barcode.productId,
             modelName: barcode.design?.name || barcode.product?.name || 'N/A',
             categoryName: barcode.product?.category?.name || 'N/A',
+            categoryId: barcode.product?.categoryId || null,
             designCode: barcode.designCode || barcode.design?.designCode || '',
             purity: barcode.purity || barcode.product?.purity || (barcode.product?.baseTouch != null ? barcode.product.baseTouch.toString() : ''),
             karat: barcode.product?.karat || '',
@@ -64,6 +65,7 @@ exports.getSkuDetails = async (req, res) => {
             taxPercent: parseFloat(barcode.product?.taxPercent || barcode.product?.taxRate || 0),
             status: barcode.status,
             stones: (barcode.stones || []).map(s => ({
+                stoneId: s.stoneId,
                 stoneName: s.stone?.name || 'Stone',
                 pieces: s.pieces || 0,
                 weight: parseFloat(s.weight || 0),
@@ -118,6 +120,7 @@ exports.getBulkStock = async (req, res) => {
                 productId: b.productId,
                 modelName: b.design?.name || b.product?.name || 'N/A',
                 categoryName: b.product?.category?.name || 'N/A',
+                categoryId: b.product?.categoryId || null,
                 designCode: b.designCode || b.design?.designCode || '',
                 purity: b.purity || '',
                 grossWeight: parseFloat(b.grossWeight || 0),
@@ -128,6 +131,7 @@ exports.getBulkStock = async (req, res) => {
                 hsnCode: b.product?.hsnCode || '',
                 taxPercent: parseFloat(b.product?.taxPercent || b.product?.taxRate || 0),
                 stones: (b.stones || []).map(s => ({
+                    stoneId: s.stoneId,
                     stoneName: s.stone?.name || 'Stone',
                     pieces: s.pieces || 0,
                     weight: parseFloat(s.weight || 0),
@@ -175,6 +179,17 @@ exports.createOnlineSale = async (req, res) => {
 
             let totalGrossWt = 0, totalNetWt = 0, totalStoneWt = 0, totalValue = 0;
             const transferItems = [];
+            const marginWhere = {
+                fromBranchId: parseInt(fromBranchId),
+                toBranchId: parseInt(toBranchId),
+                isActive: true
+            };
+            const [metalMargins, stoneMargins] = await Promise.all([
+                tx.marginMaster.findMany({ where: marginWhere }),
+                tx.stoneMarginMaster.findMany({ where: marginWhere })
+            ]);
+            const metalMarginMap = new Map(metalMargins.map(m => [m.categoryId, parseFloat(m.marginPercentage || 0)]));
+            const stoneMarginMap = new Map(stoneMargins.map(m => [m.stoneId, parseFloat(m.marginPercentage || 0)]));
 
             for (const item of items) {
                 const qty = parseInt(item.quantity) || 1;
@@ -194,6 +209,30 @@ exports.createOnlineSale = async (req, res) => {
                 const grossWt = parseFloat(item.grossWeight || 0);
                 const netWt = parseFloat(item.netWeight || 0);
                 const stoneWt = parseFloat(item.stoneWeight || 0);
+                let categoryId = item.categoryId ? parseInt(item.categoryId) : null;
+                let barcodeStones = Array.isArray(item.stones) ? item.stones : [];
+
+                if (item.barcodeId) {
+                    const barcode = await tx.barcodeMaster.findUnique({
+                        where: { id: parseInt(item.barcodeId) },
+                        include: {
+                            product: { select: { categoryId: true } },
+                            stones: true
+                        }
+                    });
+                    categoryId = barcode?.product?.categoryId || categoryId;
+                    barcodeStones = barcode?.stones || barcodeStones;
+                }
+
+                const metalMarginPercentage = categoryId ? (metalMarginMap.get(categoryId) || 0) : 0;
+                const metalMarginAmount = effectiveMetalCost * (metalMarginPercentage / 100);
+                const stoneMarginAmount = barcodeStones.reduce((sum, stone) => {
+                    const pct = stoneMarginMap.get(parseInt(stone.stoneId)) || 0;
+                    const amount = parseFloat(stone.amount || stone.barcodeStoneAmount || 0);
+                    return sum + (amount * (pct / 100));
+                }, 0);
+                const stoneMarginPercentage = stoneCost > 0 ? (stoneMarginAmount / stoneCost) * 100 : 0;
+                const marginAmount = metalMarginAmount + stoneMarginAmount;
 
                 totalGrossWt += grossWt * qty;
                 totalNetWt += netWt * qty;
@@ -226,8 +265,12 @@ exports.createOnlineSale = async (req, res) => {
                     designCode: item.designCode || null,
                     modelName: item.modelName || null,
                     categoryName: item.categoryName || null,
-                    marginPercentage: parseFloat(item.marginPercentage || 0),
-                    marginAmount: parseFloat(item.marginAmount || 0),
+                    marginPercentage: metalMarginPercentage,
+                    marginAmount,
+                    metalMarginPercentage,
+                    metalMarginAmount,
+                    stoneMarginPercentage,
+                    stoneMarginAmount,
                 });
             }
 

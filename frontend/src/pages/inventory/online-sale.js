@@ -102,14 +102,70 @@ export default function OnlineSale() {
 
     // Margin Master State
     const [marginConfigs, setMarginConfigs] = useState([]);
+    const [stoneMarginConfigs, setStoneMarginConfigs] = useState([]);
 
     const fetchMarginConfigs = async () => {
         try {
-            const { data } = await api.get('/margin-master', { params: { isActive: true } });
-            setMarginConfigs(data);
+            const [metalRes, stoneRes] = await Promise.all([
+                api.get('/margin-master', { params: { isActive: true } }),
+                api.get('/stone-margin-master', { params: { isActive: true } })
+            ]);
+            setMarginConfigs(metalRes.data);
+            setStoneMarginConfigs(stoneRes.data);
         } catch (err) {
             console.error('Failed to fetch margins', err);
         }
+    };
+
+    const getMetalMarginPercentage = (item) => {
+        if (!fromBranchId || !toBranchId) return 0;
+        const cfg = marginConfigs.find(c =>
+            c.fromBranchId?.toString() === fromBranchId.toString() &&
+            c.toBranchId?.toString() === toBranchId.toString() &&
+            (c.categoryId?.toString() === item.categoryId?.toString() || c.category?.name === item.categoryName)
+        );
+        return cfg ? parseFloat(cfg.marginPercentage) : 0;
+    };
+
+    const getStoneMarginDetails = (item) => {
+        if (!fromBranchId || !toBranchId || !Array.isArray(item.stones)) {
+            return { percentage: 0, amount: 0 };
+        }
+
+        const amount = item.stones.reduce((sum, stone) => {
+            const cfg = stoneMarginConfigs.find(c =>
+                c.fromBranchId?.toString() === fromBranchId.toString() &&
+                c.toBranchId?.toString() === toBranchId.toString() &&
+                c.stoneId?.toString() === stone.stoneId?.toString()
+            );
+            const pct = cfg ? parseFloat(cfg.marginPercentage) : 0;
+            return sum + ((parseFloat(stone.amount || 0) || 0) * (pct / 100));
+        }, 0);
+        const stoneCost = parseFloat(item.stoneCost || item.stoneCharge || 0);
+        return {
+            percentage: stoneCost > 0 ? (amount / stoneCost) * 100 : 0,
+            amount
+        };
+    };
+
+    const applyMargins = (item) => {
+        const metalMarginPercentage = getMetalMarginPercentage(item);
+        const stoneMargin = getStoneMarginDetails(item);
+        const effectiveMetal = (globalMetalRate && !isNaN(parseFloat(globalMetalRate)))
+            ? parseFloat(globalMetalRate) * (parseFloat(item.netWeight || 0) || 0)
+            : parseFloat(item.metalCost || 0);
+        const metalMarginAmount = effectiveMetal * (metalMarginPercentage / 100);
+        const marginAmount = metalMarginAmount + stoneMargin.amount;
+
+        return {
+            ...item,
+            metalMarginPercentage,
+            metalMarginAmount,
+            stoneMarginPercentage: stoneMargin.percentage,
+            stoneMarginAmount: stoneMargin.amount,
+            marginPercentage: metalMarginPercentage,
+            marginAmount
+        };
     };
 
     // ─── Init ─────────────────────────────────────────────────────
@@ -156,21 +212,11 @@ export default function OnlineSale() {
         localStorage.setItem('onlineSaleDraftState', JSON.stringify(stateToSave));
     }, [fromBranchId, toBranchId, transferType, remarks, items, isLoaded]);
 
-    // Update margins when toBranch changes
+    // Update margins when branch pair or margin masters change
     useEffect(() => {
-        if (!isLoaded || marginConfigs.length === 0) return;
-        setItems(prev => prev.map(item => {
-            const cfg = marginConfigs.find(c => 
-                c.branchId.toString() === toBranchId.toString() && 
-                c.category.name === item.categoryName
-            );
-            const newMarginPct = cfg ? parseFloat(cfg.marginPercentage) : 0;
-            if (item.marginPercentage !== newMarginPct) {
-                return { ...item, marginPercentage: newMarginPct };
-            }
-            return item;
-        }));
-    }, [toBranchId, marginConfigs, isLoaded]);
+        if (!isLoaded) return;
+        setItems(prev => prev.map(item => applyMargins(item)));
+    }, [fromBranchId, toBranchId, marginConfigs, stoneMarginConfigs, globalMetalRate, isLoaded]);
 
     // Prevent Data Loss on Close
     useEffect(() => {
@@ -350,23 +396,16 @@ export default function OnlineSale() {
             touchCode: sku.touchCode || '',
             hsnCode: sku.hsnCode || '',
             taxPercent: parseFloat(sku.taxPercent || 0),
-            marginPercentage: 0, // Will be set below
+            marginPercentage: 0,
             marginAmount: 0,
+            metalMarginPercentage: 0,
+            metalMarginAmount: 0,
+            stoneMarginPercentage: 0,
+            stoneMarginAmount: 0,
             _newlyAdded: true
         };
 
-        // Lookup margin from master using To Branch
-        if (toBranchId) {
-            const cfg = marginConfigs.find(c => 
-                c.branchId.toString() === toBranchId.toString() && 
-                c.category.name === sku.categoryName
-            );
-            if (cfg) {
-                newItem.marginPercentage = parseFloat(cfg.marginPercentage);
-            }
-        }
-
-        setItems(prev => [...prev, newItem]);
+        setItems(prev => [...prev, applyMargins(newItem)]);
         setTimeout(() => {
             setItems(prev => prev.map(i => i.barcodeNo === sku.barcodeNo ? { ...i, _newlyAdded: false } : i));
         }, 2000);
@@ -390,16 +429,13 @@ export default function OnlineSale() {
             hsnCode: s.hsnCode || '',
             hsnCode: s.hsnCode || '',
             taxPercent: parseFloat(s.taxPercent || 0),
-            marginPercentage: (() => {
-                if (!toBranchId) return 0;
-                const cfg = marginConfigs.find(c => 
-                    c.branchId.toString() === toBranchId.toString() && 
-                    c.category.name === s.categoryName
-                );
-                return cfg ? parseFloat(cfg.marginPercentage) : 0;
-            })(),
-            marginAmount: 0
-        }))]);
+            marginPercentage: 0,
+            marginAmount: 0,
+            metalMarginPercentage: 0,
+            metalMarginAmount: 0,
+            stoneMarginPercentage: 0,
+            stoneMarginAmount: 0
+        })).map(item => applyMargins(item)))]);
         setShowBulkModal(false);
         toast.success(`${newItems.length} items added`);
     };
@@ -438,9 +474,12 @@ export default function OnlineSale() {
         const itemTaxPercent = parseFloat(i.taxPercent || 0);
         const taxableValue = (effectiveMetal + parseFloat(i.stoneCost || 0) + parseFloat(i.makingCost || 0));
         
-        // Calculate Margin
-        const marginPct = parseFloat(i.marginPercentage || 0);
-        const marginAmount = taxableValue * (marginPct / 100);
+        // Calculate margins separately for profitability tracking.
+        const metalMarginPct = parseFloat(i.metalMarginPercentage ?? i.marginPercentage ?? 0);
+        const metalMarginAmount = effectiveMetal * (metalMarginPct / 100);
+        const stoneMarginAmount = parseFloat(i.stoneMarginAmount || 0);
+        const marginAmount = metalMarginAmount + stoneMarginAmount;
+        i.metalMarginAmount = metalMarginAmount;
         i.marginAmount = marginAmount; // Update item object for display
 
         const itemTaxAmount = taxableValue * (itemTaxPercent / 100);
@@ -453,10 +492,12 @@ export default function OnlineSale() {
         acc.sgst += itemSgst * q;
         acc.igst += itemIgst * q;
         acc.totalTax += itemTaxAmount * q;
+        acc.metalMargin += metalMarginAmount * q;
+        acc.stoneMargin += stoneMarginAmount * q;
         acc.totalMargin += marginAmount * q;
         acc.totalValue += (taxableValue + itemTaxAmount) * q;
         return acc;
-    }, { grossWt: 0, netWt: 0, stoneWt: 0, metalCost: 0, stoneCost: 0, makingCost: 0, totalTax: 0, totalValue: 0, cgst: 0, sgst: 0, igst: 0, totalMargin: 0 });
+    }, { grossWt: 0, netWt: 0, stoneWt: 0, metalCost: 0, stoneCost: 0, makingCost: 0, totalTax: 0, totalValue: 0, cgst: 0, sgst: 0, igst: 0, metalMargin: 0, stoneMargin: 0, totalMargin: 0 });
 
     const cgst = totals.cgst;
     const sgst = totals.sgst;
@@ -500,6 +541,7 @@ export default function OnlineSale() {
                         barcodeId: i.barcodeId,
                         barcodeNo: i.barcodeNo,
                         productId: i.productId,
+                        categoryId: i.categoryId || null,
                         quantity: i.quantity,
                         metalCost: effectiveMetal,
                         stoneCost: i.stoneCost,
@@ -522,6 +564,11 @@ export default function OnlineSale() {
                         baseTouch: i.baseTouch || null,
                         marginPercentage: parseFloat(i.marginPercentage || 0),
                         marginAmount: parseFloat(i.marginAmount || 0),
+                        metalMarginPercentage: parseFloat(i.metalMarginPercentage || 0),
+                        metalMarginAmount: parseFloat(i.metalMarginAmount || 0),
+                        stoneMarginPercentage: parseFloat(i.stoneMarginPercentage || 0),
+                        stoneMarginAmount: parseFloat(i.stoneMarginAmount || 0),
+                        stones: i.stones || [],
                     };
                 })
             };
@@ -909,8 +956,11 @@ export default function OnlineSale() {
                                                     <div className="text-primary" style={{ color: theme.primaryColor }}>
                                                         ₹{parseFloat(item.marginAmount || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                                                     </div>
-                                                    <div className="text-[9px] text-slate-400 font-medium">
-                                                        {parseFloat(item.marginPercentage || 0)}%
+                                                    <div className="text-[9px] text-slate-400 font-medium leading-tight">
+                                                        M: {parseFloat(item.metalMarginPercentage ?? item.marginPercentage ?? 0).toFixed(2)}%
+                                                    </div>
+                                                    <div className="text-[9px] text-slate-400 font-medium leading-tight">
+                                                        S: {parseFloat(item.stoneMarginPercentage || 0).toFixed(2)}%
                                                     </div>
                                                 </td>
                                                 <td className="py-3 px-4 text-right text-xs font-black text-slate-800">
@@ -1047,10 +1097,14 @@ export default function OnlineSale() {
                                                                             <span>Taxable Value</span>
                                                                             <span>₹{grandTotal.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</span>
                                                                         </div>
-                                                                        <div className="flex justify-between items-center text-[10px] text-primary uppercase font-black mb-1" style={{ color: theme.primaryColor }}>
-                                                                            <span>Margin ({parseFloat(item.marginPercentage || 0)}%)</span>
-                                                                            <span>+ ₹{parseFloat(item.marginAmount || 0).toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
-                                                                        </div>
+                                                                    <div className="flex justify-between items-center text-[10px] text-primary uppercase font-black mb-1" style={{ color: theme.primaryColor }}>
+                                                                        <span>Metal Margin ({parseFloat(item.metalMarginPercentage ?? item.marginPercentage ?? 0).toFixed(2)}%)</span>
+                                                                        <span>+ ₹{parseFloat(item.metalMarginAmount || 0).toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
+                                                                    </div>
+                                                                    <div className="flex justify-between items-center text-[10px] text-primary uppercase font-black mb-1" style={{ color: theme.primaryColor }}>
+                                                                        <span>Stone Margin ({parseFloat(item.stoneMarginPercentage || 0).toFixed(2)}%)</span>
+                                                                        <span>+ ₹{parseFloat(item.stoneMarginAmount || 0).toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
+                                                                    </div>
                                                                         <div className="flex justify-between items-center text-[10px] text-slate-400 uppercase font-black mb-2">
                                                                             <span>GST ({parseFloat(item.taxPercent || 0)}%)</span>
                                                                             <span className="text-emerald-400">
@@ -1104,7 +1158,10 @@ export default function OnlineSale() {
                                                 ₹{totals.metalCost.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                                             </td>
                                             <td className="py-4 px-4 text-right text-sm font-black text-primary" style={{ color: theme.primaryColor }}>
-                                                ₹{totals.totalMargin.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                                                <div>₹{totals.totalMargin.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
+                                                <div className="text-[9px] text-slate-400 font-bold">
+                                                    M ₹{totals.metalMargin.toLocaleString('en-IN', { maximumFractionDigits: 2 })} / S ₹{totals.stoneMargin.toLocaleString('en-IN', { maximumFractionDigits: 2 })}
+                                                </div>
                                             </td>
                                             <td className="py-4 px-4 text-right text-sm font-black text-slate-800">
                                                 ₹{(totals.metalCost + totals.stoneCost + totals.makingCost).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}

@@ -250,6 +250,7 @@ app.use('/api/stock-receipts', require('./routes/stockReceiptRoutes'));
 app.use('/api/online-sales', require('./routes/onlineSaleRoutes'));
 app.use('/api/online-sale-receive', require('./routes/onlineSaleReceiveRoutes'));
 app.use('/api/margin-master', require('./routes/marginMasterRoutes'));
+app.use('/api/stone-margin-master', require('./routes/stoneMarginMasterRoutes'));
 const customerRepairRoutes = require('./routes/customerRepairRoutes');
 app.use('/api/repairs', customerRepairRoutes);
 app.use('/api/schemes/registrations', require('./routes/schemeRegistrationRoutes'));

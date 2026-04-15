@@ -256,6 +256,7 @@ export const MENU_STRUCTURE = [
           { name: 'Branches', icon: FiHome, path: '/branches' },
           { name: 'Counter Master', icon: FiLayers, path: '/master/counter' },
           { name: 'Margin Master', icon: FiPercent, path: '/master/margin-master' },
+          { name: 'Stone Margin Master', icon: FiPercent, path: '/master/stone-margin-master' },
           { name: 'Users', icon: FiUsers, path: '/users' },
           { name: 'State Master', icon: FiArrowUpRight, path: '/master/states' },
         ]

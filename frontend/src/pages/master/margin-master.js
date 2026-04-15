@@ -16,11 +16,12 @@ export default function MarginMaster() {
     const [searchTerm, setSearchTerm] = useState('');
     const [showModal, setShowModal] = useState(false);
     const [editingMargin, setEditingMargin] = useState(null);
-    const [formData, setFormData] = useState({ 
-        branchId: '', 
-        categoryId: '', 
-        marginPercentage: '', 
-        isActive: true 
+    const [formData, setFormData] = useState({
+        fromBranchId: '',
+        toBranchId: '',
+        categoryId: '',
+        marginPercentage: '',
+        isActive: true
     });
 
     const [branches, setBranches] = useState([]);
@@ -104,11 +105,12 @@ export default function MarginMaster() {
     };
 
     const resetForm = () => {
-        setFormData({ 
-            branchId: '', 
-            categoryId: '', 
-            marginPercentage: '', 
-            isActive: true 
+        setFormData({
+            fromBranchId: '',
+            toBranchId: '',
+            categoryId: '',
+            marginPercentage: '',
+            isActive: true
         });
         setEditingMargin(null);
     }
@@ -117,7 +119,8 @@ export default function MarginMaster() {
         if (margin) {
             setEditingMargin(margin);
             setFormData({
-                branchId: margin.branchId.toString(),
+                fromBranchId: margin.fromBranchId.toString(),
+                toBranchId: margin.toBranchId.toString(),
                 categoryId: margin.categoryId.toString(),
                 marginPercentage: margin.marginPercentage.toString(),
                 isActive: margin.isActive
@@ -129,7 +132,8 @@ export default function MarginMaster() {
     };
 
     const filteredMargins = margins.filter(m =>
-        m.branch.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        m.fromBranch.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        m.toBranch.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
         m.category.name.toLowerCase().includes(searchTerm.toLowerCase())
     );
 
@@ -138,7 +142,7 @@ export default function MarginMaster() {
             <div className="flex justify-between items-center mb-6">
                 <div>
                     <h1 className="text-2xl font-black text-slate-800 tracking-tight italic">Margin Master</h1>
-                    <p className="text-slate-500 text-sm mt-1 font-medium">Configure branch & category specific sale margins</p>
+                    <p className="text-slate-500 text-sm mt-1 font-medium">Configure from-branch, to-branch, and category specific sale margins</p>
                 </div>
                 <div className="flex items-center gap-3">
                     <button 
@@ -163,7 +167,7 @@ export default function MarginMaster() {
                     <FiSearch className="text-slate-400" />
                     <input
                         type="text"
-                        placeholder="Search by branch or category..."
+                        placeholder="Search by from branch, to branch, or category..."
                         className="flex-1 bg-transparent text-sm focus:outline-none text-slate-700"
                         value={searchTerm}
                         onChange={(e) => setSearchTerm(e.target.value)}
@@ -175,7 +179,8 @@ export default function MarginMaster() {
                 <table className="table-modern w-full">
                     <thead>
                         <tr>
-                            <th>Branch</th>
+                            <th>From Branch</th>
+                            <th>To Branch</th>
                             <th>Category</th>
                             <th className="text-center">Margin (%)</th>
                             <th className="text-center">Status</th>
@@ -184,13 +189,14 @@ export default function MarginMaster() {
                     </thead>
                     <tbody>
                         {loading ? (
-                            <tr><td colSpan="5" className="text-center py-8">Loading...</td></tr>
+                            <tr><td colSpan="6" className="text-center py-8">Loading...</td></tr>
                         ) : filteredMargins.length === 0 ? (
-                            <tr><td colSpan="5" className="text-center py-8 text-slate-500">No margin configurations found.</td></tr>
+                            <tr><td colSpan="6" className="text-center py-8 text-slate-500">No margin configurations found.</td></tr>
                         ) : (
                             filteredMargins.map((margin) => (
                                 <tr key={margin.id}>
-                                    <td className="font-bold text-slate-700">{margin.branch.name}</td>
+                                    <td className="font-bold text-slate-700">{margin.fromBranch.name}</td>
+                                    <td className="font-bold text-slate-700">{margin.toBranch.name}</td>
                                     <td className="font-medium text-slate-600">
                                         <span className="px-3 py-1 bg-slate-100 rounded-lg">{margin.category.name}</span>
                                     </td>
@@ -239,13 +245,25 @@ export default function MarginMaster() {
                         </div>
                         <form onSubmit={handleSubmit} className="p-6 space-y-5">
                             <div>
-                                <label className="block text-[11px] font-black text-slate-400 uppercase tracking-widest mb-2">Select Branch <span className="text-red-500">*</span></label>
+                                <label className="block text-[11px] font-black text-slate-400 uppercase tracking-widest mb-2">From Branch <span className="text-red-500">*</span></label>
                                 <SearchableSelect
                                     disabled={!!editingMargin}
                                     options={branches.map(b => ({ value: b.id.toString(), label: b.name }))}
-                                    value={formData.branchId}
-                                    onChange={(val) => setFormData({ ...formData, branchId: val })}
-                                    placeholder="Choose Branch"
+                                    value={formData.fromBranchId}
+                                    onChange={(val) => setFormData({ ...formData, fromBranchId: val })}
+                                    placeholder="Choose From Branch"
+                                    fixed={true}
+                                />
+                            </div>
+
+                            <div>
+                                <label className="block text-[11px] font-black text-slate-400 uppercase tracking-widest mb-2">To Branch <span className="text-red-500">*</span></label>
+                                <SearchableSelect
+                                    disabled={!!editingMargin}
+                                    options={branches.map(b => ({ value: b.id.toString(), label: b.name }))}
+                                    value={formData.toBranchId}
+                                    onChange={(val) => setFormData({ ...formData, toBranchId: val })}
+                                    placeholder="Choose To Branch"
                                     fixed={true}
                                 />
                             </div>

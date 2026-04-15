@@ -3,11 +3,17 @@ const prisma = require('../utils/prismaClient');
 // Get All Margin Configurations
 exports.getAllMargins = async (req, res) => {
     try {
-        const { branchId, isActive } = req.query;
+        const { branchId, fromBranchId, toBranchId, isActive } = req.query;
         let where = {};
 
         if (branchId) {
-            where.branchId = parseInt(branchId);
+            where.toBranchId = parseInt(branchId);
+        }
+        if (fromBranchId) {
+            where.fromBranchId = parseInt(fromBranchId);
+        }
+        if (toBranchId) {
+            where.toBranchId = parseInt(toBranchId);
         }
 
         if (isActive !== undefined) {
@@ -17,11 +23,13 @@ exports.getAllMargins = async (req, res) => {
         const margins = await prisma.marginMaster.findMany({
             where,
             include: {
-                branch: { select: { id: true, name: true } },
+                fromBranch: { select: { id: true, name: true } },
+                toBranch: { select: { id: true, name: true } },
                 category: { select: { id: true, name: true } }
             },
             orderBy: [
-                { branch: { name: 'asc' } },
+                { fromBranch: { name: 'asc' } },
+                { toBranch: { name: 'asc' } },
                 { category: { name: 'asc' } }
             ]
         });
@@ -36,24 +44,26 @@ exports.createMargin = async (req, res) => {
     if (req.user.role !== 'admin' && req.user.branchType !== 'HEAD_OFFICE') {
         return res.status(403).json({ error: 'Only administrators or Head Office can configure margins' });
     }
-    const { branchId, categoryId, marginPercentage, isActive } = req.body;
+    const { fromBranchId, toBranchId, categoryId, marginPercentage, isActive } = req.body;
     try {
         const margin = await prisma.marginMaster.create({
             data: {
-                branchId: parseInt(branchId),
+                fromBranchId: parseInt(fromBranchId),
+                toBranchId: parseInt(toBranchId),
                 categoryId: parseInt(categoryId),
                 marginPercentage: parseFloat(marginPercentage),
                 isActive: isActive !== undefined ? isActive : true
             },
             include: {
-                branch: { select: { id: true, name: true } },
+                fromBranch: { select: { id: true, name: true } },
+                toBranch: { select: { id: true, name: true } },
                 category: { select: { id: true, name: true } }
             }
         });
         res.status(201).json(margin);
     } catch (error) {
         if (error.code === 'P2002') {
-            return res.status(400).json({ error: 'Margin configuration already exists for this branch and category' });
+            return res.status(400).json({ error: 'Margin configuration already exists for this from branch, to branch, and category' });
         }
         res.status(500).json({ error: error.message });
     }
@@ -75,7 +85,8 @@ exports.updateMargin = async (req, res) => {
             where: { id: parseInt(id) },
             data,
             include: {
-                branch: { select: { id: true, name: true } },
+                fromBranch: { select: { id: true, name: true } },
+                toBranch: { select: { id: true, name: true } },
                 category: { select: { id: true, name: true } }
             }
         });

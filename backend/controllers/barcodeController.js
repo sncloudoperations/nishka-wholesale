@@ -221,9 +221,9 @@ exports.createBarcodeDrafts = async (req, res) => {
             for (const b of barcodes) {
                 // Sanitize optional fields: convert empty strings to null for Prisma
                 const designId = b.designId && b.designId !== '' ? parseInt(b.designId) : null;
-                const baseTouch = b.baseTouch !== undefined && b.baseTouch !== null && b.baseTouch !== '' ? parseFloat(b.baseTouch) : (line.baseTouch !== undefined && line.baseTouch !== null ? parseFloat(line.baseTouch) : 0);
-                const touch = b.touch !== undefined && b.touch !== null && b.touch !== '' ? parseFloat(b.touch) : (line.purity !== undefined && line.purity !== null && line.purity !== '' ? parseFloat(line.purity) : null);
-                const touchCode = b.touchCode && b.touchCode !== '' ? b.touchCode : null;
+                const baseTouch = line.baseTouch !== undefined && line.baseTouch !== null && line.baseTouch !== '' ? parseFloat(line.baseTouch) : 0;
+                const touch = line.purity !== undefined && line.purity !== null && line.purity !== '' ? parseFloat(line.purity) : null;
+                const touchCode = touch !== null && !Number.isNaN(touch) ? `#0${(touch * 10).toFixed(0)}00` : null;
                 const stoneCharge = b.stoneCharge !== undefined && b.stoneCharge !== null && b.stoneCharge !== '' ? parseFloat(b.stoneCharge) : 0;
 
                 const barcode = await tx.barcodeMaster.create({

@@ -218,6 +218,11 @@ export default function BarcodeGeneration() {
 
     const effectiveLine = getEffectiveLine(selectedLine);
 
+    const buildTouchCode = (value) => {
+        if (value === undefined || value === null || value === '' || isNaN(value)) return '';
+        return `#0${(parseFloat(value) * 10).toFixed(0)}00`;
+    };
+
     const fetchMasterProducts = async () => {
         try {
             const res = await api.get('/products');
@@ -332,6 +337,7 @@ export default function BarcodeGeneration() {
             purity: line.purity,
             baseTouch: line.baseTouch || '',
             touch: line.enteredTouch ?? line.touch ?? line.purity ?? '',
+            touchCode: line.touchCode || buildTouchCode(line.enteredTouch ?? line.touch ?? line.purity),
             grossWeight: eff.effectiveGrossBal > 0 ? eff.effectiveGrossBal.toFixed(3) : 0,
             stoneWeight: 0, // Default to 0 stone weight initially
             otherWeight: 0,
@@ -720,9 +726,6 @@ export default function BarcodeGeneration() {
                     stoneCost: b.stoneCost,
                     platinumCost: b.platinumCost,
                     otherCost: b.otherCost,
-                    baseTouch: b.baseTouch,
-                    touch: b.touch,
-                    touchCode: b.touchCode,
                     designId: b.designId,
                     designCode: b.designCode,
                     stoneCharge: b.stoneCharge,
@@ -1000,21 +1003,10 @@ export default function BarcodeGeneration() {
                                         type="number"
                                         step="0.01"
                                         placeholder="91.60"
-                                        className="w-full h-10 px-3 border border-slate-200 rounded-xl text-sm font-bold focus:ring-2 focus:ring-primary/10 focus:border-primary outline-none shadow-sm transition-all"
+                                        className="w-full h-10 px-3 border border-slate-200 bg-slate-50 text-slate-500 rounded-xl text-sm font-bold outline-none shadow-sm transition-all cursor-not-allowed"
                                         value={entry.touch}
-                                        onChange={e => {
-                                            const val = e.target.value;
-                                            let code = '';
-                                            if (val && !isNaN(val)) {
-                                                const num = parseFloat(val);
-                                                code = `#0${(num * 10).toFixed(0)}00`;
-                                            }
-                                            setEntry({
-                                                ...entry,
-                                                touch: val,
-                                                touchCode: code
-                                            });
-                                        }}
+                                        readOnly
+                                        title="This value is derived from purchase entry"
                                     />
                                 </div>
                                 <div>
