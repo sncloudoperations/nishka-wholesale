@@ -12,7 +12,10 @@ exports.getAllSchemes = async (req, res) => {
 
         const schemes = await prisma.schemeMaster.findMany({
             where,
-            include: { branch: { select: { name: true } } },
+            include: {
+                branch: { select: { name: true } },
+                agreements: { include: { rules: true, categories: true } }
+            },
             orderBy: { createdAt: 'desc' }
         });
         res.json(schemes);
@@ -24,7 +27,8 @@ exports.getAllSchemes = async (req, res) => {
 exports.getSchemeById = async (req, res) => {
     try {
         const scheme = await prisma.schemeMaster.findUnique({
-            where: { id: parseInt(req.params.id) }
+            where: { id: parseInt(req.params.id) },
+            include: { agreements: { include: { rules: true, categories: true } } }
         });
         if (!scheme) return res.status(404).json({ error: 'Scheme not found' });
         res.json(scheme);
@@ -37,7 +41,7 @@ exports.createScheme = async (req, res) => {
     if (req.user.role !== 'admin') return res.status(403).json({ error: 'Admin only' });
     try {
         const {
-            name, description, durationMonths, emiType, emiAmount,
+            name, description, durationMonths, installmentDuration, installmentDurationUnit, emiType, emiAmount,
             bonusType, bonusValue, isActive, allowGoldWeight, branchId,
             appNumberPrefix, appNumberStarting, includeFYInAppNumber,
             emiReceiptPrefix, emiReceiptStarting, includeFYInEMIReceipt
@@ -47,6 +51,8 @@ exports.createScheme = async (req, res) => {
                 name,
                 description,
                 durationMonths: parseInt(durationMonths),
+                installmentDuration: installmentDuration ? parseInt(installmentDuration) : 1,
+                installmentDurationUnit: installmentDurationUnit || 'MONTHS',
                 emiType: emiType || 'FIXED',
                 emiAmount: parseFloat(emiAmount),
                 bonusType: bonusType || 'PERCENTAGE',
@@ -72,7 +78,7 @@ exports.updateScheme = async (req, res) => {
     if (req.user.role !== 'admin') return res.status(403).json({ error: 'Admin only' });
     try {
         const {
-            name, description, durationMonths, emiType, emiAmount,
+            name, description, durationMonths, installmentDuration, installmentDurationUnit, emiType, emiAmount,
             bonusType, bonusValue, isActive, allowGoldWeight, branchId,
             appNumberPrefix, appNumberStarting, includeFYInAppNumber,
             emiReceiptPrefix, emiReceiptStarting, includeFYInEMIReceipt
@@ -83,13 +89,15 @@ exports.updateScheme = async (req, res) => {
                 name,
                 description,
                 durationMonths: durationMonths ? parseInt(durationMonths) : undefined,
+                installmentDuration: installmentDuration ? parseInt(installmentDuration) : undefined,
+                installmentDurationUnit,
                 emiType,
                 emiAmount: emiAmount ? parseFloat(emiAmount) : undefined,
                 bonusType,
                 bonusValue: bonusValue !== undefined ? parseFloat(bonusValue) : undefined,
                 isActive,
                 allowGoldWeight,
-                branchId: branchId ? parseInt(branchId) : undefined,
+                branchId: branchId ? parseInt(branchId) : null,
                 appNumberPrefix,
                 appNumberStarting: appNumberStarting ? parseInt(appNumberStarting) : undefined,
                 includeFYInAppNumber,

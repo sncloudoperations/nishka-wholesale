@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import api from '@/lib/api';
-import { FiPlus, FiEdit2, FiTrash2, FiSave, FiX, FiCheck, FiSearch } from 'react-icons/fi';
+import { FiPlus, FiEdit2, FiTrash2, FiSave, FiX, FiCheck, FiSearch, FiClock, FiSettings, FiCalendar } from 'react-icons/fi';
 import { motion, AnimatePresence } from 'framer-motion';
 import SearchableSelect from '@/components/SearchableSelect';
 import Swal from 'sweetalert2';
@@ -11,7 +11,6 @@ export default function SchemeMaster() {
     const { theme } = useTheme();
     const [schemes, setSchemes] = useState([]);
     const [branches, setBranches] = useState([]);
-    const [agreements, setAgreements] = useState([]);
     const [user, setUser] = useState(null);
     const [loading, setLoading] = useState(true);
     const [isModalOpen, setIsModalOpen] = useState(false);
@@ -25,19 +24,18 @@ export default function SchemeMaster() {
     const [formData, setFormData] = useState({
         name: '',
         description: '',
-        durationMonths: 12,
+        durationMonths: 11,
+        installmentDuration: 1,
+        installmentDurationUnit: 'MONTHS',
         emiType: 'FIXED',
         emiAmount: 0,
         bonusType: 'PERCENTAGE',
         bonusValue: 0,
-        agreementId: '',
         allowGoldWeight: false,
         isActive: true,
-        // Application Number Config
         appNumberPrefix: '',
         appNumberStarting: 1,
         includeFYInAppNumber: true,
-        // EMI Receipt Config
         emiReceiptPrefix: '',
         emiReceiptStarting: 1,
         includeFYInEMIReceipt: true
@@ -48,7 +46,6 @@ export default function SchemeMaster() {
         setUser(storedUser);
         fetchSchemes();
         fetchBranches();
-        fetchAgreements();
     }, []);
 
     const fetchBranches = async () => {
@@ -71,24 +68,55 @@ export default function SchemeMaster() {
         }
     };
 
-    const fetchAgreements = async () => {
-        try {
-            const res = await api.get('/schemes/agreements');
-            setAgreements(res.data.filter(a => a.isActive));
-        } catch (error) {
-            console.error('Error fetching scheme agreements:', error);
-        }
+    const validateForm = () => {
+        if (!formData.name?.trim()) return { step: 1, message: 'Scheme Name is required (Step 1)' };
+        if (!formData.durationMonths || Number(formData.durationMonths) <= 0) return { step: 1, message: 'Valid Duration is required (Step 1)' };
+        if (!formData.emiAmount || Number(formData.emiAmount) <= 0) return { step: 1, message: 'Valid Base EMI is required (Step 1)' };
+        
+        // Step 2 validation
+        if (Number(formData.appNumberStarting) < 0) return { step: 2, message: 'Starting Account Number must be positive (Step 2)' };
+        if (Number(formData.emiReceiptStarting) < 0) return { step: 2, message: 'Starting Receipt Number must be positive (Step 2)' };
+        
+        return null;
     };
 
     const handleSubmit = async (e) => {
         e.preventDefault();
+
+        // Perform smart validation before processing
+        const validationError = validateForm();
+        if (validationError) {
+            setCurrentStep(validationError.step);
+            Swal.fire({
+                title: 'Required Field',
+                text: validationError.message,
+                icon: 'warning',
+                confirmButtonColor: theme.primaryColor,
+                borderRadius: '1.5rem'
+            });
+            return;
+        }
+
         const loadingToast = toast.loading(editingScheme ? 'Updating scheme...' : 'Creating scheme...');
+        
+        // Ensure strictly typed numeric payload for backend compatibility
+        const payload = {
+            ...formData,
+            durationMonths: Number(formData.durationMonths),
+            emiAmount: Number(formData.emiAmount),
+            bonusValue: Number(formData.bonusValue || 0),
+            installmentDuration: Number(formData.installmentDuration || 1),
+            appNumberStarting: Number(formData.appNumberStarting || 1),
+            emiReceiptStarting: Number(formData.emiReceiptStarting || 1),
+            branchId: formData.branchId ? Number(formData.branchId) : null
+        };
+
         try {
             if (editingScheme) {
-                await api.put(`/schemes/master/${editingScheme.id}`, formData);
+                await api.put(`/schemes/master/${editingScheme.id}`, payload);
                 toast.success('Scheme updated successfully!', { id: loadingToast });
             } else {
-                await api.post('/schemes/master', formData);
+                await api.post('/schemes/master', payload);
                 toast.success('New scheme created!', { id: loadingToast });
             }
             setIsModalOpen(false);
@@ -98,14 +126,6 @@ export default function SchemeMaster() {
         } catch (error) {
             const msg = error.response?.data?.error || 'Error saving scheme';
             toast.error(msg, { id: loadingToast });
-            if (msg.includes('Prisma') || error.response?.status === 500) {
-                Swal.fire({
-                    icon: 'error',
-                    title: 'System Sync Required',
-                    text: 'The database schema changed. Please ask the developer to restart the backend server to apply changes.',
-                    confirmButtonColor: '#0f172a'
-                });
-            }
         }
     };
 
@@ -113,12 +133,13 @@ export default function SchemeMaster() {
         setFormData({
             name: '',
             description: '',
-            durationMonths: 12,
+            durationMonths: 11,
+            installmentDuration: 1,
+            installmentDurationUnit: 'MONTHS',
             emiType: 'FIXED',
             emiAmount: 0,
             bonusType: 'PERCENTAGE',
             bonusValue: 0,
-            agreementId: '',
             allowGoldWeight: false,
             isActive: true,
             appNumberPrefix: '',
@@ -138,11 +159,12 @@ export default function SchemeMaster() {
             name: scheme.name,
             description: scheme.description || '',
             durationMonths: scheme.durationMonths,
+            installmentDuration: scheme.installmentDuration || 1,
+            installmentDurationUnit: scheme.installmentDurationUnit || 'MONTHS',
             emiType: scheme.emiType || 'FIXED',
             emiAmount: scheme.emiAmount,
             bonusType: scheme.bonusType || 'PERCENTAGE',
             bonusValue: scheme.bonusValue || 0,
-            agreementId: scheme.agreementId || '',
             allowGoldWeight: scheme.allowGoldWeight,
             isActive: scheme.isActive,
             appNumberPrefix: scheme.appNumberPrefix || '',
@@ -199,7 +221,7 @@ export default function SchemeMaster() {
             <div className="flex justify-between items-center mb-6">
                 <div>
                     <h1 className="text-2xl font-bold text-slate-800 tracking-tight">Scheme Master</h1>
-                    <p className="text-slate-500 text-sm">Define and manage monthly installment schemes</p>
+                    <p className="text-slate-500 text-sm">Define and manage baseline structural settings for schemes</p>
                 </div>
                 <button
                     onClick={() => { resetForm(); setEditingScheme(null); setCurrentStep(1); setIsModalOpen(true); }}
@@ -254,12 +276,9 @@ export default function SchemeMaster() {
                 <table className="w-full text-left">
                     <thead className="bg-slate-50 border-b border-slate-100">
                         <tr>
-                            <th className="px-6 py-4 text-xs font-bold text-slate-500 uppercase">Scheme Name</th>
+                            <th className="px-6 py-4 text-xs font-bold text-slate-500 uppercase">Scheme Details</th>
                             <th className="px-6 py-4 text-xs font-bold text-slate-500 uppercase">Branch</th>
-                            <th className="px-6 py-4 text-xs font-bold text-slate-500 uppercase">Agreement</th>
-                            <th className="px-6 py-4 text-xs font-bold text-slate-500 uppercase">Duration</th>
-                            <th className="px-6 py-4 text-xs font-bold text-slate-500 uppercase">EMI (₹)</th>
-                            <th className="px-6 py-4 text-xs font-bold text-slate-500 uppercase">Sequences</th>
+                            <th className="px-6 py-4 text-xs font-bold text-slate-500 uppercase">Attributes</th>
                             <th className="px-6 py-4 text-xs font-bold text-slate-500 uppercase text-right">Actions</th>
                         </tr>
                     </thead>
@@ -277,32 +296,31 @@ export default function SchemeMaster() {
                                     <td className="px-6 py-4">
                                         <div className="font-bold text-slate-700">{scheme.name}</div>
                                         <div className="text-xs text-slate-500 truncate max-w-xs">{scheme.description}</div>
+                                        <div className="flex gap-1 mt-1">
+                                            {scheme.agreements?.length > 0 ? (
+                                                <span className="text-[9px] font-black bg-indigo-50 text-indigo-600 px-2 py-0.5 rounded uppercase">
+                                                    {scheme.agreements.length} Agreement(s) Linked
+                                                </span>
+                                            ) : (
+                                                <span className="text-[9px] font-black bg-amber-50 text-amber-600 px-2 py-0.5 rounded uppercase">
+                                                    No Agreements
+                                                </span>
+                                            )}
+                                        </div>
                                     </td>
                                     <td className="px-6 py-4">
                                         <div className="font-bold text-slate-700">{scheme.branch?.name || 'All Branches'}</div>
                                     </td>
                                     <td className="px-6 py-4">
-                                        <div className="font-bold text-slate-700">{scheme.agreement?.name || 'Legacy Rules'}</div>
-                                        <div className="text-[10px] font-bold uppercase text-slate-400">
-                                            {scheme.agreement ? `${scheme.agreement.installmentCount} installments` : 'Scheme fields'}
+                                        <div className="grid grid-cols-2 gap-x-6 gap-y-1 max-w-sm">
+                                            <div className="text-[10px] text-slate-400 font-bold uppercase">Duration: <span className="text-slate-800">{scheme.durationMonths} Months</span></div>
+                                            <div className="text-[10px] text-slate-400 font-bold uppercase">EMI: <span className="text-slate-800">₹{Number(scheme.emiAmount).toLocaleString()}</span></div>
+                                            <div className="text-[10px] text-slate-400 font-bold uppercase">Check In: <span className="text-slate-800">{scheme.installmentDuration} {scheme.installmentDurationUnit}</span></div>
+                                            <div className="text-[10px] text-slate-400 font-bold uppercase">Type: <span className="text-slate-800">{scheme.emiType}</span></div>
                                         </div>
-                                    </td>
-                                    <td className="px-6 py-4">
-                                        <div className="font-bold text-slate-700">{scheme.durationMonths} Months</div>
-                                        <div className={`text-[10px] font-bold ${scheme.isActive ? 'text-green-500' : 'text-red-400'}`}>{scheme.isActive ? 'ACTIVE' : 'INACTIVE'}</div>
-                                    </td>
-                                    <td className="px-6 py-4">
-                                        <div className="font-bold text-slate-700">₹{Number(scheme.emiAmount).toLocaleString()}</div>
-                                        <div className={`text-[10px] font-bold uppercase ${scheme.emiType === 'MULTIPLIER' ? 'text-amber-600' : 'text-slate-400'}`}>
-                                            {scheme.emiType} {scheme.emiType === 'MULTIPLIER' ? '(N × EMI)' : 'AMOUNT'}
-                                        </div>
-                                    </td>
-                                    <td className="px-6 py-4">
-                                        <div className="text-xs text-slate-700"><span className="text-slate-400">App No: </span><span className="font-bold">{scheme.appNumberPrefix || ''}{scheme.appNumberStarting}</span></div>
-                                        <div className="text-xs text-slate-700 mt-1"><span className="text-slate-400">Receipt No: </span><span className="font-bold">{scheme.emiReceiptPrefix || ''}{scheme.emiReceiptStarting}</span></div>
                                     </td>
                                     <td className="px-6 py-4 text-right">
-                                        <div className="flex justify-end gap-2 translate-x-4 opacity-0 group-hover:translate-x-0 group-hover:opacity-100 transition-all duration-300">
+                                        <div className="flex justify-end gap-2 transition-all duration-300">
                                             <button onClick={() => handleEdit(scheme)} className="p-2 text-slate-400 hover:text-white rounded-lg transition-all" style={{ '--hover-bg': theme.primaryColor }} onMouseEnter={(e) => e.currentTarget.style.backgroundColor = theme.primaryColor} onMouseLeave={(e) => e.currentTarget.style.backgroundColor = 'transparent'}><FiEdit2 /></button>
                                             <button onClick={() => handleDelete(scheme.id)} className="p-2 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-all"><FiTrash2 /></button>
                                         </div>
@@ -329,7 +347,7 @@ export default function SchemeMaster() {
                             animate={{ opacity: 1, scale: 1, y: 0 }}
                             exit={{ opacity: 0, scale: 0.9, y: 20 }}
                             onClick={(e) => e.stopPropagation()}
-                            className="bg-white rounded-[2.5rem] shadow-2xl w-full max-w-lg overflow-hidden relative z-10"
+                            className="bg-white rounded-[2.5rem] shadow-2xl w-full max-w-lg overflow-hidden relative z-10 border border-white"
                         >
                             <div className="px-8 py-6 border-b border-slate-100 flex justify-between items-center bg-slate-50/50">
                                 <div>
@@ -339,7 +357,6 @@ export default function SchemeMaster() {
                                 <button onClick={() => setIsModalOpen(false)} className="w-10 h-10 flex items-center justify-center bg-white rounded-full shadow-sm text-slate-400 hover:text-slate-600 hover:shadow-md transition-all"><FiX size={20} /></button>
                             </div>
 
-                            {/* Progress Bar */}
                             <div className="flex h-1 bg-slate-100 overflow-hidden">
                                 <motion.div
                                     className="h-full"
@@ -349,9 +366,9 @@ export default function SchemeMaster() {
                                 />
                             </div>
 
-                            <form onSubmit={handleSubmit} className="flex flex-col max-h-[75vh]">
+                            <form onSubmit={handleSubmit} noValidate className="flex flex-col max-h-[85vh]">
                                 <div className="p-8 space-y-6 overflow-y-auto thin-scrollbar">
-                                    <AnimatePresence mode="wait">
+                                    <AnimatePresence>
                                         {currentStep === 1 && (
                                             <motion.div
                                                 key="step1"
@@ -360,7 +377,9 @@ export default function SchemeMaster() {
                                                 exit={{ opacity: 0, x: -20 }}
                                                 className="space-y-4"
                                             >
-                                                <h3 className="text-[11px] font-black uppercase tracking-widest mb-4" style={{ color: theme.primaryColor }}>Core Configuration</h3>
+                                                <h3 className="text-[11px] font-black uppercase tracking-widest mb-4 flex items-center gap-2" style={{ color: theme.primaryColor }}>
+                                                    <FiSettings /> Structure Config
+                                                </h3>
                                                 <div className="grid grid-cols-1 gap-4">
                                                     <div>
                                                         <label className="block text-[11px] font-black text-slate-400 uppercase tracking-wider mb-2 ml-1">Scheme Name</label>
@@ -370,7 +389,7 @@ export default function SchemeMaster() {
                                                             value={formData.name}
                                                             onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                                                             className="w-full px-5 py-3 bg-slate-50 border border-slate-200 rounded-2xl focus:outline-none focus:ring-4 focus:ring-primary/10 focus:border-primary/30 transition-all font-bold text-slate-700"
-                                                            placeholder="e.g. Suvarna Soubhagya"
+                                                            placeholder="e.g. Monthly Savings"
                                                         />
                                                     </div>
                                                     {user?.role === 'admin' && (
@@ -378,54 +397,14 @@ export default function SchemeMaster() {
                                                             <label className="block text-xs font-black text-slate-400 uppercase tracking-wider mb-2 ml-1">Branch Availability</label>
                                                             <SearchableSelect
                                                                 options={[
-                                                                    { value: '', label: 'All Branches (Global)' },
+                                                                    { value: '', label: 'Global (All Branches)' },
                                                                     ...branches.map(b => ({ value: b.id, label: b.name }))
                                                                 ]}
                                                                 value={formData.branchId || ''}
                                                                 onChange={(val) => setFormData({ ...formData, branchId: val })}
-                                                                placeholder="Select Branch"
                                                             />
                                                         </div>
                                                     )}
-                                                    <div>
-                                                        <label className="block text-xs font-black text-slate-400 uppercase tracking-wider mb-2 ml-1">Scheme Agreement</label>
-                                                        <SearchableSelect
-                                                            options={[
-                                                                { value: '', label: 'Use legacy scheme rules' },
-                                                                ...agreements.map(a => ({ value: a.id, label: a.name }))
-                                                            ]}
-                                                            value={formData.agreementId || ''}
-                                                            onChange={(val) => setFormData({ ...formData, agreementId: val })}
-                                                            placeholder="Select Agreement"
-                                                        />
-                                                        <p className="mt-2 text-[10px] font-bold text-slate-400 uppercase tracking-wide">
-                                                            Linked agreements control eligibility, bonus, duration, and weight booking behavior.
-                                                        </p>
-                                                    </div>
-                                                </div>
-                                                <div className="grid grid-cols-2 gap-4">
-                                                    <div>
-                                                        <label className="block text-xs font-black text-slate-400 uppercase tracking-wider mb-2 ml-1">EMI Type</label>
-                                                        <SearchableSelect
-                                                            value={formData.emiType}
-                                                            onChange={(val) => setFormData({ ...formData, emiType: val })}
-                                                            options={[
-                                                                { label: 'FIXED', value: 'FIXED' },
-                                                                { label: 'FLEXIBLE', value: 'FLEXIBLE' },
-                                                                { label: 'MULTIPLIER', value: 'MULTIPLIER' },
-                                                            ]}
-                                                        />
-                                                    </div>
-                                                    <div>
-                                                        <label className="block text-xs font-black text-slate-400 uppercase tracking-wider mb-2 ml-1">Base EMI (₹)</label>
-                                                        <input
-                                                            required
-                                                            type="number"
-                                                            value={formData.emiAmount}
-                                                            onChange={(e) => setFormData({ ...formData, emiAmount: e.target.value })}
-                                                            className="w-full px-5 py-3 bg-slate-50 border border-slate-200 rounded-2xl focus:outline-none focus:ring-4 focus:ring-primary/10 font-bold text-slate-700"
-                                                        />
-                                                    </div>
                                                 </div>
                                                 <div className="grid grid-cols-2 gap-4">
                                                     <div>
@@ -436,25 +415,38 @@ export default function SchemeMaster() {
                                                                 type="number"
                                                                 value={formData.durationMonths}
                                                                 onChange={(e) => setFormData({ ...formData, durationMonths: e.target.value })}
-                                                                className="w-full px-5 py-3 bg-slate-50 border border-slate-200 rounded-2xl focus:outline-none focus:ring-4 focus:ring-primary/10 font-bold text-slate-700"
+                                                                className="w-full px-5 py-3 bg-slate-50 border border-slate-200 rounded-2xl focus:outline-none font-bold text-slate-700"
                                                             />
-                                                            <span className="absolute right-4 top-1/2 -translate-y-1/2 text-[11px] font-black text-slate-400 uppercase">Months</span>
+                                                            <span className="absolute right-4 top-1/2 -translate-y-1/2 text-[10px] font-black text-slate-400">TERM</span>
                                                         </div>
                                                     </div>
                                                     <div>
-                                                        <label className="block text-[11px] font-black text-slate-400 uppercase tracking-wider mb-2 ml-1" style={{ color: theme.primaryColor }}>Yearly Bonus</label>
-                                                        <div className="relative">
-                                                            <input
-                                                                type="number"
-                                                                step="0.01"
-                                                                value={formData.bonusValue}
-                                                                onChange={(e) => setFormData({ ...formData, bonusValue: e.target.value })}
-                                                                style={{ backgroundColor: `${theme.primaryColor}05`, borderColor: `${theme.primaryColor}10`, color: theme.primaryColor }}
-                                                                className="w-full px-5 py-3 border rounded-2xl focus:outline-none focus:ring-4 focus:ring-primary/10 font-bold"
-                                                            />
-                                                            <span className="absolute right-4 top-1/2 -translate-y-1/2 text-[10px] font-black uppercase" style={{ color: `${theme.primaryColor}50` }}>%</span>
-                                                        </div>
+                                                        <label className="block text-xs font-black text-slate-400 uppercase tracking-wider mb-2 ml-1">Base EMI (₹)</label>
+                                                        <input
+                                                            required
+                                                            type="number"
+                                                            value={formData.emiAmount}
+                                                            onChange={(e) => setFormData({ ...formData, emiAmount: e.target.value })}
+                                                            className="w-full px-5 py-3 bg-slate-50 border border-slate-200 rounded-2xl focus:outline-none font-bold text-slate-700"
+                                                        />
                                                     </div>
+                                                </div>
+                                                <div className="grid grid-cols-2 gap-4 p-4 bg-slate-50 rounded-2xl border border-slate-100">
+                                                    <div className="col-span-2 text-[10px] font-black text-slate-400 uppercase mb-1">Check Interval (Installment Period)</div>
+                                                    <input
+                                                        type="number"
+                                                        value={formData.installmentDuration}
+                                                        onChange={(e) => setFormData({ ...formData, installmentDuration: e.target.value })}
+                                                        className="px-4 py-2 bg-white border border-slate-200 rounded-xl focus:outline-none font-bold text-slate-700"
+                                                    />
+                                                    <select
+                                                        value={formData.installmentDurationUnit}
+                                                        onChange={(e) => setFormData({ ...formData, installmentDurationUnit: e.target.value })}
+                                                        className="px-4 py-2 bg-white border border-slate-200 rounded-xl focus:outline-none font-bold text-indigo-600 appearance-none text-center"
+                                                    >
+                                                        <option value="MONTHS">MONTHS</option>
+                                                        <option value="DAYS">DAYS</option>
+                                                    </select>
                                                 </div>
                                             </motion.div>
                                         )}
@@ -467,73 +459,22 @@ export default function SchemeMaster() {
                                                 exit={{ opacity: 0, x: -20 }}
                                                 className="space-y-6"
                                             >
-                                                <h3 className="text-[11px] font-black uppercase tracking-widest mb-4" style={{ color: theme.primaryColor }}>Sequence Management</h3>
+                                                <h3 className="text-[11px] font-black uppercase tracking-widest mb-4 flex items-center gap-2" style={{ color: theme.primaryColor }}>
+                                                    <FiCalendar /> Sequence Management
+                                                </h3>
                                                 <div className="p-6 bg-slate-50 rounded-[2rem] border border-slate-100">
-                                                    <div className="text-[11px] font-black text-slate-500 uppercase mb-4 text-center">Application / Account Number</div>
+                                                    <div className="text-[10px] font-black text-slate-500 uppercase mb-4 text-center">Account Numbering</div>
                                                     <div className="grid grid-cols-2 gap-4">
-                                                        <div>
-                                                            <label className="text-[10px] font-bold text-slate-400 uppercase ml-1">Prefix</label>
-                                                            <input
-                                                                type="text"
-                                                                value={formData.appNumberPrefix}
-                                                                onChange={(e) => setFormData({ ...formData, appNumberPrefix: e.target.value })}
-                                                                className="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl focus:outline-none font-bold text-slate-700"
-                                                                placeholder="e.g. SCH"
-                                                            />
-                                                        </div>
-                                                        <div>
-                                                            <label className="text-[10px] font-bold text-slate-400 uppercase ml-1">Start #</label>
-                                                            <input
-                                                                type="number"
-                                                                value={formData.appNumberStarting}
-                                                                onChange={(e) => setFormData({ ...formData, appNumberStarting: e.target.value })}
-                                                                className="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl focus:outline-none font-bold text-slate-700"
-                                                            />
-                                                        </div>
+                                                        <input type="text" placeholder="Prefix" value={formData.appNumberPrefix} onChange={(e) => setFormData({ ...formData, appNumberPrefix: e.target.value })} className="px-4 py-3 bg-white border border-slate-200 rounded-xl outline-none font-bold text-slate-700" />
+                                                        <input type="number" placeholder="Start From" value={formData.appNumberStarting} onChange={(e) => setFormData({ ...formData, appNumberStarting: e.target.value })} className="px-4 py-3 bg-white border border-slate-200 rounded-xl outline-none font-bold text-slate-700" />
                                                     </div>
-                                                    <label className="flex items-center gap-3 mt-4 cursor-pointer">
-                                                        <input
-                                                            type="checkbox"
-                                                            checked={formData.includeFYInAppNumber}
-                                                            onChange={(e) => setFormData({ ...formData, includeFYInAppNumber: e.target.checked })}
-                                                            className="w-4 h-4 rounded border-slate-300 text-primary focus:ring-primary font-bold"
-                                                        />
-                                                        <span className="text-[12px] font-bold text-slate-500 uppercase">Include Financial Year</span>
-                                                    </label>
                                                 </div>
-
                                                 <div className="p-6 bg-slate-50 rounded-[2rem] border border-slate-100">
-                                                    <div className="text-[10px] font-black text-slate-500 uppercase mb-4 text-center">EMI Receipt Number</div>
+                                                    <div className="text-[10px] font-black text-slate-500 uppercase mb-4 text-center">Receipt Numbering</div>
                                                     <div className="grid grid-cols-2 gap-4">
-                                                        <div>
-                                                            <label className="text-[10px] font-bold text-slate-400 uppercase ml-1">Prefix</label>
-                                                            <input
-                                                                type="text"
-                                                                value={formData.emiReceiptPrefix}
-                                                                onChange={(e) => setFormData({ ...formData, emiReceiptPrefix: e.target.value })}
-                                                                className="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl focus:outline-none font-bold text-slate-700"
-                                                                placeholder="e.g. REC"
-                                                            />
-                                                        </div>
-                                                        <div>
-                                                            <label className="text-[10px] font-bold text-slate-400 uppercase ml-1">Start #</label>
-                                                            <input
-                                                                type="number"
-                                                                value={formData.emiReceiptStarting}
-                                                                onChange={(e) => setFormData({ ...formData, emiReceiptStarting: e.target.value })}
-                                                                className="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl focus:outline-none font-bold text-slate-700"
-                                                            />
-                                                        </div>
+                                                        <input type="text" placeholder="Prefix" value={formData.emiReceiptPrefix} onChange={(e) => setFormData({ ...formData, emiReceiptPrefix: e.target.value })} className="px-4 py-3 bg-white border border-slate-200 rounded-xl outline-none font-bold text-slate-700" />
+                                                        <input type="number" placeholder="Start From" value={formData.emiReceiptStarting} onChange={(e) => setFormData({ ...formData, emiReceiptStarting: e.target.value })} className="px-4 py-3 bg-white border border-slate-200 rounded-xl outline-none font-bold text-slate-700" />
                                                     </div>
-                                                    <label className="flex items-center gap-3 mt-4 cursor-pointer">
-                                                        <input
-                                                            type="checkbox"
-                                                            checked={formData.includeFYInEMIReceipt}
-                                                            onChange={(e) => setFormData({ ...formData, includeFYInEMIReceipt: e.target.checked })}
-                                                            className="w-4 h-4 rounded border-slate-300 text-primary focus:ring-primary font-bold"
-                                                        />
-                                                        <span className="text-[12px] font-bold text-slate-500 uppercase">Include Financial Year</span>
-                                                    </label>
                                                 </div>
                                             </motion.div>
                                         )}
@@ -546,38 +487,19 @@ export default function SchemeMaster() {
                                                 exit={{ opacity: 0, x: -20 }}
                                                 className="space-y-6"
                                             >
-                                                <h3 className="text-[11px] font-black uppercase tracking-widest mb-4" style={{ color: theme.primaryColor }}>Final Review & Status</h3>
-
-                                                <div className="p-6 bg-slate-900 rounded-[2rem] text-white shadow-xl">
-                                                    <div className="space-y-3">
-                                                        <div className="flex justify-between items-center pb-2 border-b border-white/5">
-                                                            <span className="text-[10px] font-bold text-white/50 uppercase">Scheme Name</span>
-                                                            <span className="text-sm font-black">{formData.name}</span>
-                                                        </div>
-                                                        <div className="flex justify-between items-center pb-2 border-b border-white/5">
-                                                            <span className="text-[10px] font-bold text-white/50 uppercase">Base Amount</span>
-                                                            <span className="text-sm font-black" style={{ color: theme.primaryColor }}>₹{formData.emiAmount}</span>
-                                                        </div>
-                                                        <div className="flex justify-between items-center">
-                                                            <span className="text-[10px] font-bold text-white/50 uppercase">Plan Term</span>
-                                                            <span className="text-sm font-black text-emerald-400">{formData.durationMonths} Months</span>
-                                                        </div>
-                                                    </div>
-                                                </div>
-
-                                                <div className="flex flex-col gap-3">
+                                                <h3 className="text-[11px] font-black uppercase tracking-widest mb-4 flex items-center gap-2" style={{ color: theme.primaryColor }}>
+                                                    <FiCheck /> Finalize Basis
+                                                </h3>
+                                                <div className="space-y-3">
                                                     <label className="flex items-center justify-between p-5 bg-slate-50 rounded-2xl cursor-pointer hover:bg-slate-100 transition-all border border-slate-100 group">
                                                         <div className="flex items-center gap-4">
-                                                            <div 
-                                                                className={`w-10 h-10 rounded-xl border-2 flex items-center justify-center transition-all ${formData.allowGoldWeight ? 'text-white' : 'bg-white border-slate-200 text-slate-300'}`}
-                                                                style={formData.allowGoldWeight ? { backgroundColor: theme.primaryColor, borderColor: theme.primaryColor } : {}}
-                                                            >
+                                                            <div className={`w-10 h-10 rounded-xl border-2 flex items-center justify-center transition-all ${formData.allowGoldWeight ? 'text-white' : 'bg-white border-slate-200 text-slate-300'}`} style={formData.allowGoldWeight ? { backgroundColor: theme.primaryColor, borderColor: theme.primaryColor } : {}}>
                                                                 <FiCheck size={20} className={formData.allowGoldWeight ? 'opacity-100' : 'opacity-0'} />
                                                                 <input type="checkbox" className="hidden" checked={formData.allowGoldWeight} onChange={(e) => setFormData({ ...formData, allowGoldWeight: e.target.checked })} />
                                                             </div>
                                                             <div>
-                                                                <p className="text-[11px] font-black text-slate-700 uppercase">Enable Gold Accumulation</p>
-                                                                <p className="text-[10px] font-bold text-slate-400 uppercase">Calculate pure gold grams on payment</p>
+                                                                <p className="text-[11px] font-black text-slate-700 uppercase">Enable Weight Booking</p>
+                                                                <p className="text-[9px] font-bold text-slate-400 uppercase tracking-widest">Store payment value as gold grams</p>
                                                             </div>
                                                         </div>
                                                     </label>
@@ -588,43 +510,30 @@ export default function SchemeMaster() {
                                                                 <input type="checkbox" className="hidden" checked={formData.isActive} onChange={(e) => setFormData({ ...formData, isActive: e.target.checked })} />
                                                             </div>
                                                             <div>
-                                                                <p className="text-[11px] font-black text-slate-700 uppercase">Mark as Active</p>
-                                                                <p className="text-[9px] font-bold text-slate-400 uppercase">Allow enrollments for this scheme</p>
+                                                                <p className="text-[11px] font-black text-slate-700 uppercase">Launch Instantly</p>
+                                                                <p className="text-[9px] font-bold text-slate-400 uppercase tracking-widest">Visible for new enrollments</p>
                                                             </div>
                                                         </div>
                                                     </label>
                                                 </div>
+                                                <p className="text-[11px] text-slate-400 italic bg-amber-50 p-4 rounded-2xl border border-amber-100 font-medium">
+                                                    Note: Specific bonus and category rules for this scheme must be configured separately in the <b>Rules Agreement</b> module.
+                                                </p>
                                             </motion.div>
                                         )}
                                     </AnimatePresence>
+                                    <div className="h-4" /> {/* Spacer for step 3 bottom margin */}
                                 </div>
 
                                 <div className="p-8 bg-slate-50/50 border-t border-slate-100 flex gap-4">
                                     {currentStep > 1 && (
-                                        <button
-                                            type="button"
-                                            onClick={(e) => { e.preventDefault(); e.stopPropagation(); setCurrentStep(currentStep - 1); }}
-                                            className="flex-1 py-4 bg-white border border-slate-200 text-slate-500 font-black rounded-2xl hover:bg-slate-50 transition-all uppercase text-xs tracking-widest shadow-sm"
-                                        >
-                                            Back
-                                        </button>
+                                        <button key="btn-back" type="button" onClick={(e) => { e.preventDefault(); setCurrentStep(prev => prev - 1); }} className="flex-1 py-4 bg-white border border-slate-200 text-slate-500 font-black rounded-2xl hover:bg-slate-50 transition-all uppercase text-xs tracking-widest">Back</button>
                                     )}
                                     {currentStep < 3 ? (
-                                        <button
-                                            type="button"
-                                            onClick={(e) => { e.preventDefault(); e.stopPropagation(); setCurrentStep(currentStep + 1); }}
-                                            style={{ backgroundColor: '#0f172a' }}
-                                            className="flex-[2] py-4 text-white font-black rounded-2xl shadow-xl hover:scale-[1.02] active:scale-[0.98] transition-all uppercase text-xs tracking-widest"
-                                        >
-                                            Next Step
-                                        </button>
+                                        <button key="btn-next" type="button" onClick={(e) => { e.preventDefault(); setCurrentStep(prev => prev + 1); }} style={{ backgroundColor: '#0f172a' }} className="flex-[2] py-4 text-white font-black rounded-2xl shadow-xl transition-all uppercase text-xs tracking-widest">Next</button>
                                     ) : (
-                                        <button
-                                            type="submit"
-                                            style={{ backgroundColor: theme.primaryColor, boxShadow: `0 10px 15px -3px ${theme.primaryColor}30` }}
-                                            className="flex-[2] py-4 text-white font-black rounded-2xl hover:scale-[1.02] active:scale-[0.98] transition-all flex items-center justify-center gap-2 uppercase text-xs tracking-widest whitespace-nowrap"
-                                        >
-                                            <FiSave /> {editingScheme ? 'Update Scheme' : 'Launch Scheme'}
+                                        <button key="btn-submit" type="submit" style={{ backgroundColor: theme.primaryColor }} className="flex-[2] py-4 text-white font-black rounded-2xl shadow-xl transition-all uppercase text-xs tracking-widest flex items-center justify-center gap-2">
+                                            <FiSave /> {editingScheme ? 'Update' : 'Finalize Basis'}
                                         </button>
                                     )}
                                 </div>
@@ -636,3 +545,4 @@ export default function SchemeMaster() {
         </div>
     );
 }
+

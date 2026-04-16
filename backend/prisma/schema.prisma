@@ -487,6 +487,7 @@ model Category {
   oldGoldSaleItems OldGoldSaleItem[]    @relation("OldGoldSaleCategories")
   crmVisits        CRMVisit[]
   marginMasters    MarginMaster[]
+  schemeAgreements SchemeAgreement[]
 }
 
 model SubCategory {
@@ -3359,6 +3360,8 @@ model SchemeMaster {
   name                  String               @unique
   description           String?
   durationMonths        Int
+  installmentDuration   Int                  @default(1)
+  installmentDurationUnit String               @default("MONTHS") // DAYS, MONTHS
   emiType               SchemeEMIType        @default(FIXED)
   emiAmount             Decimal              @db.Decimal(15, 2)
   bonusType             SchemeBonusType      @default(PERCENTAGE)
@@ -3376,8 +3379,55 @@ model SchemeMaster {
   includeFYInEMIReceipt Boolean              @default(true)
   branch                Branch?              @relation(fields: [branchId], references: [id])
   registrations         SchemeRegistration[]
+  agreements            SchemeAgreement[]
 
   @@index([branchId])
+}
+
+model SchemeAgreement {
+  id                         Int                        @id @default(autoincrement())
+  name                       String                     @unique
+  code                       String?                    @unique
+  description                String?
+  schemeId                   Int
+  scheme                     SchemeMaster               @relation(fields: [schemeId], references: [id])
+  categories                 Category[]
+  rules                      SchemeAgreementRule[]
+  notes                      String?
+  terms                      String?
+  isActive                   Boolean                    @default(true)
+  createdAt                  DateTime                   @default(now())
+  updatedAt                  DateTime                   @updatedAt
+  advanceBookingRules        SchemeAdvanceBookingRule[]
+}
+
+model SchemeAgreementRule {
+  id               Int             @id @default(autoincrement())
+  agreementId      Int
+  agreement        SchemeAgreement @relation(fields: [agreementId], references: [id], onDelete: Cascade)
+  installments     Int
+  days             Int             @default(0)
+  bonusType        String          // MC %, VA %, Diamond %, Fixed, etc.
+  bonusValue       Decimal         @db.Decimal(15, 2)
+  note             String?
+}
+
+model SchemeAdvanceBookingRule {
+  id                    Int              @id @default(autoincrement())
+  agreementId           Int?
+  name                  String
+  bookingPercentage     Decimal          @db.Decimal(5, 2)
+  validityDays          Int
+  minAdvanceAmount      Decimal          @default(0) @db.Decimal(15, 2)
+  maxAdvanceAmount      Decimal?         @db.Decimal(15, 2)
+  postExpiryBehavior    String           @default("NORMAL_RATE") // NORMAL_RATE, BLOCK_REDEMPTION, MANAGEMENT_APPROVAL
+  remarks               String?
+  isActive              Boolean          @default(true)
+  createdAt             DateTime         @default(now())
+  updatedAt             DateTime         @updatedAt
+  agreement             SchemeAgreement? @relation(fields: [agreementId], references: [id], onDelete: SetNull)
+
+  @@index([agreementId])
 }
 
 model SchemeRegistration {

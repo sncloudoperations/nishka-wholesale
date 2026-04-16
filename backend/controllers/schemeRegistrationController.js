@@ -1,6 +1,12 @@
 const prisma = require('../utils/prismaClient');
 const SequenceUtils = require('../utils/sequenceUtils');
 const whatsappUtils = require('../utils/whatsappUtils');
+const {
+    addInstallmentDuration,
+    calculateBonus,
+    getEligibilityStatus,
+    getInstallmentCount
+} = require('../utils/schemeAgreementUtils');
 
 // Enrollment
 exports.enrollCustomer = async (req, res) => {
@@ -23,7 +29,10 @@ exports.enrollCustomer = async (req, res) => {
             return res.status(400).json({ error: 'Invalid Branch ID provided.' });
         }
 
-        const scheme = await prisma.schemeMaster.findUnique({ where: { id: parseInt(schemeId) } });
+        const scheme = await prisma.schemeMaster.findUnique({
+            where: { id: parseInt(schemeId) },
+            include: { agreements: true }
+        });
         if (!scheme) return res.status(404).json({ error: 'Scheme not found' });
 
         const branch = await prisma.branch.findUnique({ where: { id: parsedBranchId } });
@@ -130,7 +139,7 @@ exports.getAllRegistrations = async (req, res) => {
             where,
             include: {
                 customer: true,
-                scheme: true,
+                scheme: { include: { agreements: true } },
                 salesman: { select: { name: true } },
                 emis: {
                     include: { payment: true },
@@ -152,7 +161,7 @@ exports.receiveEMI = async (req, res) => {
 
         const reg = await prisma.schemeRegistration.findUnique({
             where: { id: parseInt(registrationId) },
-            include: { scheme: true, emis: true, customer: true }
+            include: { scheme: { include: { agreements: true } }, emis: true, customer: true }
         });
 
         if (!reg) return res.status(404).json({ error: 'Registration not found' });
@@ -162,6 +171,10 @@ exports.receiveEMI = async (req, res) => {
         if (reg.status !== 'ACTIVE') return res.status(400).json({ error: 'Scheme is not active' });
 
         const emiNumber = reg.emis.length + 1;
+        const maxInstallments = getInstallmentCount(reg.scheme);
+        if (maxInstallments && emiNumber > maxInstallments) {
+            return res.status(400).json({ error: `All ${maxInstallments} installments are already completed for this scheme` });
+        }
 
         // Ensure payments array exists and has entries
         const paymentList = Array.isArray(payments) && payments.length > 0 ? payments : [];
@@ -356,7 +369,7 @@ exports.closeScheme = async (req, res) => {
 
         const reg = await prisma.schemeRegistration.findUnique({
             where: { id: parseInt(id) },
-            include: { scheme: true }
+            include: { scheme: { include: { agreements: true } }, emis: true }
         });
 
         if (!reg) return res.status(404).json({ error: 'Registration not found' });
@@ -376,19 +389,18 @@ exports.closeScheme = async (req, res) => {
 
         let bonusCalculated = 0;
         if (status === 'COMPLETED') {
-            if (reg.scheme) {
-                const s = reg.scheme;
-                if (s.bonusType === 'PERCENTAGE') {
-                    bonusCalculated = (parseFloat(reg.totalPaidAmount) * parseFloat(s.bonusValue)) / 100;
-                }
+            const eligibility = getEligibilityStatus(reg);
+            if (!eligibility.eligible) {
+                return res.status(400).json({ error: `Scheme benefits cannot be applied yet: ${eligibility.missing.join(', ')}` });
             }
+            bonusCalculated = calculateBonus({ registration: reg });
         }
 
         const registration = await prisma.schemeRegistration.update({
             where: { id: parseInt(id) },
             data: {
                 status,
-                remarks: remarks + (bonusCalculated > 0 ? ` (Bonus: ₹${bonusCalculated})` : ''),
+                remarks: (remarks || '') + (bonusCalculated > 0 ? ` (Bonus: ₹${bonusCalculated})` : ''),
                 closeOtp: null,
                 closeOtpExpiresAt: null,
                 updatedAt: new Date()
@@ -459,7 +471,7 @@ exports.getEmiReceiptDetails = async (req, res) => {
                 registration: {
                     include: {
                         customer: true,
-                        scheme: true
+                scheme: { include: { agreements: true } }
                     }
                 },
                 payment: true
@@ -514,7 +526,7 @@ exports.getPaymentsDue = async (req, res) => {
             where,
             include: {
                 customer: true,
-                scheme: true,
+                scheme: { include: { agreements: true } },
                 emis: {
                     select: { emiNumber: true }
                 }
@@ -525,15 +537,14 @@ exports.getPaymentsDue = async (req, res) => {
 
         registrations.forEach(reg => {
             const startDate = new Date(reg.startDate);
-            const duration = reg.scheme.durationMonths;
+            const duration = getInstallmentCount(reg.scheme);
             const paidEmiNumbers = new Set(reg.emis.map(e => e.emiNumber));
 
             for (let i = 1; i <= duration; i++) {
                 if (!paidEmiNumbers.has(i)) {
                     // Calculate due date for installment i
                     // Installment 1 is typically due at start, 2 after 1 month, etc.
-                    const dueDate = new Date(startDate);
-                    dueDate.setMonth(startDate.getMonth() + (i - 1));
+                    const dueDate = addInstallmentDuration(startDate, i - 1, reg.scheme);
 
                     if (dueDate >= dateFrom && dueDate <= dateTo) {
                         dueList.push({
@@ -545,7 +556,8 @@ exports.getPaymentsDue = async (req, res) => {
                             emiNumber: i,
                             amountDue: reg.scheme.emiAmount || 0,
                             dueDate: dueDate,
-                            emiType: reg.scheme.emiType
+                            emiType: reg.scheme.emiType,
+                            agreementName: reg.scheme.agreements?.[0]?.name || null
                         });
                     }
                 }

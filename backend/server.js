@@ -246,6 +246,8 @@ app.use('/api/production', require('./routes/productionRoutes'));
 app.use('/api/job-work', require('./routes/jobWorkRoutes'));
 app.use('/api/process-types', require('./routes/processTypeRoutes'));
 app.use('/api/schemes/master', require('./routes/schemeMasterRoutes'));
+app.use('/api/schemes/agreements', require('./routes/schemeAgreementRoutes'));
+app.use('/api/schemes/advance-booking', require('./routes/schemeAdvanceBookingRoutes'));
 app.use('/api/stock-receipts', require('./routes/stockReceiptRoutes'));
 app.use('/api/online-sales', require('./routes/onlineSaleRoutes'));
 app.use('/api/online-sale-receive', require('./routes/onlineSaleReceiveRoutes'));
